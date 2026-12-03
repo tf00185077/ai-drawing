@@ -7,6 +7,34 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read complete [QA AID-250](/AID/issues/AID-250) p2-09 kickoff
+**CLEAR**, fixed task/product `da5df5cb9c9e2c54c4893292ab7f7627a4b6cc1f`. Exact
+109-line report **`ebe8772b6c8e8b053f6ca0a886014683e12650c9`** published unchanged;
+report-only changed-path comparison exits 0, task/product/prior QA/REGISTRY/ROADMAP
+unchanged. Fresh clean local/origin/advertised main matched. Adopt separate
+[Coding AID-251](/AID/issues/AID-251#document-plan) and
+[QA AID-252](/AID/issues/AID-252#document-plan); complete initial
+plans copied at creation and read back exact. QA natively blocked on Coding and
+must pin actual final full SHA including manifest; Producer waits on delivery
+QA's actual verdict through the first-class blocker. Coding releases after linkage
+publication. Use targeted stable read-only file admission, unique full-hash matching
+through bounded metadata, one durable truthful reg_ operation/replay/owner fencing
+coordinated with acquire/retained install, existing measured resource evidence and
+explicit wait/discovery consumers. These are unchanged task obligations, no new
+scope/provisional failed model row/fabricated download proof/generalized engine or
+routine owner vote. Actual existing-interface evidence: Backend 13/0, separate MCP
+9/0 and probe exit 0; real module origins/unique cases, scratch-only SQLite and
+zero external network. No absent-feature/full suites/frontend/build/REGISTRY/fault
+catalog or owner .env/key/model/state read. Producer source/docs/native/publication
+only; no product deployment/probe/restart, real generation/live provider/model/
+artifact/owner Gallery retrieval, Windows or phase/artistic claim. Retain p2-09/
+p2-08 0 rejections, every previous count and verbatim third-rejection CTY stop;
+no p2-09 product delivery/acceptance. Scope/order/exits/Not now unchanged. Budget,
+removals/three real flows remain required. Memory reviewed: existing strict
+validation/exact-ID/distinct-collection/discovery-consumer topics and source-backed
+CLEAR cover this handoff, no new topic or receipt log. Native execution/channel
+receipts stay on Producer.
+
 2026-12-03: p2-08 accepted after complete [Coding AID-248](/AID/issues/AID-248)
 delivery/manifest and independent [QA AID-249](/AID/issues/AID-249) round-1 **PASS**.
 Actual full candidate `246c7f37060c5e993a8442564cf2cb9c61ea9f30`; exact published

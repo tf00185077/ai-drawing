@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-08
-accepted; p2-09 explicit local registration specified for independent kickoff**
+accepted; p2-09 explicit local registration cleared for implementation**
 ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read complete
@@ -19,15 +19,25 @@ expressly obsolete pending-default parameterizations change; original A1 history
 all held-secret/loader/seed/multipart/cancel/registered guards remain. **0 p2-08
 rejections**, no deployment/real generation claim.
 
-Adopt [p2-09 local registration](tasks/p2-09-local-resource-registration/task.md):
-explicit selected file, background full hash/metadata identification, durable job
-and one existing Backend resource ID. [Independent QA AID-250](/AID/issues/AID-250#document-plan)
-reviews fixed published spec/product **`da5df5cb9c9e2c54c4893292ab7f7627a4b6cc1f`**,
-natively following completed [QA AID-249](/AID/issues/AID-249). Complete initial
-plan copied at creation and read back exact. Producer waits on this QA-owned
-child via its first-class blocker; release follows linkage publication. Actual
-CLEAR/AMBIGUITY controls the next handoff, no Coding before CLEAR. No routine owner
-vote, implementation or acceptance of p2-09. Budget, removals and real flows remain.
+[Independent QA AID-250](/AID/issues/AID-250) returned actual p2-09 kickoff
+**CLEAR** against fixed task/product `da5df5cb9c9e2c54c4893292ab7f7627a4b6cc1f`.
+Producer read complete [109-line report](tasks/p2-09-local-resource-registration/kickoff-review.md),
+published unchanged at **`ebe8772b6c8e8b053f6ca0a886014683e12650c9`**; report-only
+changed-path comparison exits 0. Existing owner/claim/resource verification,
+provider limits, registered wait and discovery interfaces fit the complete task.
+
+[Coding AID-251](/AID/issues/AID-251#document-plan) implements
+[explicit local registration](tasks/p2-09-local-resource-registration/task.md) after
+linkage publication; independent [QA AID-252](/AID/issues/AID-252#document-plan)
+follows Coding's native prerequisite and pins its actual final full candidate
+including manifest. Complete initial plans copied at creation and read back exact.
+Producer waits on delivery QA's actual verdict through its first-class blocker.
+Adopt one selected read-only local file, background full-hash/bounded lookup,
+truthful durable reg_ status/replay/fencing coordinated with existing downloads,
+and the sole Backend resource ID/proof. No routine owner vote or generalized
+engine/registry. Only actual PASS plus Producer acceptance publishes product;
+completion alone is no verdict. No p2-09 delivery/acceptance yet, **0 rejections**.
+Budget, removals and real flows remain.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -73,6 +83,13 @@ worktree. Product publication follows exact independent QA and Producer acceptan
 
 ## Verification
 
+p2-09 kickoff existing-interface checks on fixed `da5df5cb`: Backend **13 passed /
+0 skipped**, separate MCP **9 / 0**, interface probe exit **0**. Actual module
+origins/unique cases verified; scratch/memory SQLite only, zero external network.
+No owner .env/key/model/state reads, absent-feature qualification, full suites/
+frontend/build/REGISTRY/fault catalog. Registration/restart behavior remains due
+at final-candidate delivery. Producer source/docs/native/publication checks only.
+
 Independent p2-08 final-candidate full Backend once **2621 passed / 124 inherited
 Windows skips / 0 failed**, MCP **705 / 3 / 0**, frontend **226 / 1 / 0**, build
 exit **0**. One complete active REGISTRY **1251 / 1 inherited lifecycle-export
@@ -94,9 +111,10 @@ judgment are not established. These limits survive software acceptance.
 
 ## Next work
 
-1. [QA AID-250](/AID/issues/AID-250) delivers actual independent kickoff for
-   [p2-09](tasks/p2-09-local-resource-registration/task.md), then separate Coding/
-   exact-candidate QA only after actual CLEAR. Native completion wakes Producer.
+1. [Coding AID-251](/AID/issues/AID-251) delivers the complete cleared
+   [p2-09 task](tasks/p2-09-local-resource-registration/task.md), then independent
+   [QA AID-252](/AID/issues/AID-252) reads/pins its actual final full candidate.
+   Producer reads the actual delivery verdict before acceptance/publication.
 2. Aggregate download budget/reservations and coherent Civitai replacement/removals.
    Observed free-space floor is not a total budget.
 3. Three different real one-sentence checkpoint+LoRA flows with zero manual fixes,
