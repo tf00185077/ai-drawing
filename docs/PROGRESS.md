@@ -7,6 +7,26 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read actual [p2-05 kickoff CLEAR](tasks/p2-05-civitai-discovery/kickoff-review.md)
+from [QA AID-233](/AID/issues/AID-233), reviewed fixed `a24bb23f` and integrated
+unchanged report `c4b5287ad32374c497ce9f80c2c3bd0627e2d1a1` on published main.
+Report changed-path comparison exits 0; product, task and ROADMAP remained unchanged
+by integration. Adopt ordinary recommendation to implement the two read intents
+through existing Backend/provider/public parsers, retain unknown metrics/strict
+sizes and selected-version safety, and extend discovery to 33 while preserving all
+31 prior names/risks. Separate [Coding AID-234](/AID/issues/AID-234) and
+[independent QA AID-235](/AID/issues/AID-235) initial plans were read back exact.
+QA follows Coding's native prerequisite and obtains its actual final candidate;
+Producer waits on QA's actual verdict through its native blocker. Coding is released
+after linkage publication; no routine owner start vote. Kickoff evidence: five
+bounded existing-contract groups and actual FastMCP discovery; one guarded dotenv
+setup attempt passed after empty-CWD recheck. Producer source/docs/native/publication
+checks only; no new product suites/REGISTRY, product-service deployment/probe, real
+generation/download or live model/Gallery retrieval. No implementation delivery or
+software acceptance yet. p2-05 retains 0 rejected deliveries; all previous counts and
+owner three-rejection stop gate remain. Memory reviewed; no new topic; receipts
+stay on the native Producer card.
+
 2026-12-03: p2-04 accepted after actual [Coding AID-224](/AID/issues/AID-224)
 delivery and [independent QA AID-225](/AID/issues/AID-225) round-1 PASS. Exact
 candidate `d558acfb888ebab29714218cf36d311602d7a79f`, report/REGISTRY
@@ -68,7 +88,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-03](tasks/p2-03-bounded-download/acceptance.md) | 11-27 | `0508ac4` | 2 | Bounded downloads: 8 GiB/file, 20 GiB free floor, safetensors, hash, resume, no overwrite |
 | [p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md) | 11-27 | `3e70e04c` | 1 | Typed public allowlist and held-secret filtering; apostrophe-query correction accepted after independent review 2 PASS; merged `1bbeb166`, 51 active / 40 superseded REGISTRY items |
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
-| [p2-05](tasks/p2-05-civitai-discovery/task.md) | — | — | 0 | Independent [QA AID-233](/AID/issues/AID-233) kickoff at fixed published `a24bb23f`; native completion wakes Producer to read actual verdict; no implementation or delivery acceptance |
+| [p2-05](tasks/p2-05-civitai-discovery/task.md) | — | — | 0 | Actual independent CLEAR integrated `c4b5287a`; [Coding AID-234](/AID/issues/AID-234) → [QA AID-235](/AID/issues/AID-235) native continuation; no implementation delivery or acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -156,7 +176,7 @@ selection, defaults, aggregate budget and removals are still open.
 | Retained Civitai resource acquire/status and source info (MCP); generate-like removed from MCP, Backend frozen | Done, p1-02 accepted | `tools/civitai.py`, `services/civitai_resource_*` | `test_civitai_*`, registration exclusion checks | No |
 | Civitai recipe import, resource resolution, safe download, source aliases, local identity ledger | Done | `services/civitai_*`, `api/civitai_*` | `test_civitai_*` | No |
 | Backend private key-file and bounded credential-safe retained provider paths | Done, p2-01 accepted | `services/civitai_provider.py` and retained callers | Exact review 2 D1–D5 PASS; fresh full/fault/registered-path proof | Read-only source HEAD auth comparison; no runtime deployment |
-| Civitai model search by text, type and base model (MCP) | p2-05 independent kickoff; implementation not started | — | — | — |
+| Civitai model search by text, type and base model (MCP) | p2-05 CLEAR; implementation assigned to Coding, independent exact-commit review follows | — | Kickoff existing-contract checks only; no delivered feature | No |
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
