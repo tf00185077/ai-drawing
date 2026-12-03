@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-06 accepted;
-p2-07 resource-bound workflow selection ready for independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
+p2-07 resource-bound workflow selection in independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read [Coding AID-239](/AID/issues/AID-239)
 and independent [QA AID-240](/AID/issues/AID-240) round-1 **PASS** on exact
@@ -14,8 +14,11 @@ All old 33 names/risks plus one read addition remain. **0 p2-06 rejections** ret
 
 Adopt the bounded [p2-07 spec](tasks/p2-07-resource-workflow-selection/task.md):
 existing generate binds chosen resource IDs and selects the local checkpoint/LoRA
-workflow. Obtain fresh independent kickoff before Coding and exact-candidate QA.
-Automatic trigger/recommended defaults follow; unknown-local identification, total
+workflow. [Independent QA AID-241](/AID/issues/AID-241#document-plan) reviews fixed
+published `cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`; complete initial plan read back exact.
+Producer waits on that QA-owned child through its native blocker and reads the
+actual CLEAR/AMBIGUITY before Coding/exact-candidate QA. Kickoff releases after
+this linkage publication. Automatic trigger/recommended defaults follow; unknown-local identification, total
 budget, removals and real qualification remain required. No routine owner vote,
 phase exit or artistic judgment.
 
@@ -84,8 +87,8 @@ p2-06 final-candidate qualification above.
 ## Next work
 
 1. [p2-07 resource-bound workflow selection](tasks/p2-07-resource-workflow-selection/task.md):
-   fresh independent kickoff on the complete spec, then separate Coding and exact-
-   candidate delivery QA only on actual CLEAR. A local one-image/one-LoRA binding
+   [QA AID-241](/AID/issues/AID-241) reviews the complete fixed spec; separate Coding
+   and exact-candidate delivery QA follow only after Producer reads actual CLEAR. A local one-image/one-LoRA binding
    uses existing generate, manifests and records; all 34 names/risks stay unchanged.
    Completion alone is not CLEAR/PASS; Producer owns acceptance/correction.
 2. Trigger/recommended-parameter defaults with explicit overrides/provenance after
