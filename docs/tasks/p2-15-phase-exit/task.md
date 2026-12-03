@@ -5,12 +5,13 @@ Phase 2 · [roadmap exit](../../roadmap/ROADMAP.md#phase-2--one-sentence-flow-re
 ## The three sentences
 
 Fixed by CTY before any run; agents do not change them.
+Source: [CTY's exact message](../../requests/2026-12-03-phase-2-fixed-sentences.md).
 
 | # | Sentence | Must cover |
 |---|---|---|
-| 1 | _CTY to write_ | New checkpoint + new LoRA downloaded |
-| 2 | _CTY to write_ | Two LoRAs |
-| 3 | _CTY to write_ | Non-SDXL family |
+| 1 | 畫零之使魔的路易斯。 | New checkpoint + new LoRA downloaded |
+| 2 | 畫 涼宮春日的憂鬱的涼宮春日。 | Two LoRAs |
+| 3 | 畫LOVELIVE的穗乃果。 | Non-SDXL family |
 
 Sentence 1 is also used by p2-10 and p2-14.
 

@@ -13,8 +13,9 @@
 - p2-09 (explicit local registration) is frozen, unreviewed WIP on `main` (`9460a62`);
   its `resource_register` tool is registered but not accepted.
 - [AID-253](http://127.0.0.1:3100/AID/issues/AID-253) coordinates the fresh
-  continuation. p2-10 has not started its sentence-dependent run: all three
-  p2-15 sentence fields still await CTY's input.
+  continuation. CTY supplied all three [fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md);
+  they are recorded verbatim in p2-15. p2-10 is ready for the diagnostic baseline;
+  its image and Gallery evidence have not yet been produced.
 
 ## Goals at a glance
 
@@ -29,13 +30,12 @@
 
 ## Next work
 
-1. CTY supplies the three fixed exit sentences for [p2-15](tasks/p2-15-phase-exit/task.md)
-   through the [pending question card](http://127.0.0.1:3100/AID/issues/AID-253#interaction-0043aacb-b81c-4bb2-9fa4-4c89e8fbf1fd).
-   The response wakes Producer; no additional start approval is needed.
-2. [p2-10](tasks/p2-10-real-run-baseline/task.md) → [p2-11](tasks/p2-11-fix-blockers/task.md)
+1. [p2-10](tasks/p2-10-real-run-baseline/task.md) → [p2-11](tasks/p2-11-fix-blockers/task.md)
    → [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
+2. p2-10 diagnoses the current flow and records manual fixes. The final three
+   consecutive zero-fix runs remain p2-15; the baseline does not count toward them.
 
 ## Working rules in force
 
