@@ -448,6 +448,11 @@ files, messages or channel IDs through this tool.
 
 ## Strict Mac smoke driver
 
+Session initialization requires the authorized 33-tool catalog, the required
+generation/Gallery intents and the Gallery content contract before the first
+tool call. The two Civitai discovery read intents preserve that qualification
+path and its content, eight-call, lineage and interruption checks.
+
 Use a separate environment; do not modify canonical Backend/MCP venvs for this
 experiment. From the pinned candidate worktree:
 
