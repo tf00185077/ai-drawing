@@ -7,6 +7,29 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read complete [QA AID-241](/AID/issues/AID-241) p2-07 kickoff **CLEAR**,
+fixed source `cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`; exact 135-line report
+published unchanged at `327c25bac523f87650d50af851db12728b553934`. Report-only
+changed-path comparison exits 0, product/task/prior acceptance/REGISTRY/ROADMAP
+unchanged. Adopt targeted exact-ID/path resolution, actual manifest/loader checks,
+explicit empty LoRAs, pre-admission safe errors and detached Backend-owned binding
+snapshots through existing generate/queue/recording. These are cleared task
+obligations, not extra scope. Separate [Coding AID-242](/AID/issues/AID-242#document-plan)
+and [QA AID-243](/AID/issues/AID-243#document-plan) initial plans read back exact;
+QA follows Coding natively and pins its actual final full candidate; Producer
+waits on delivery QA's actual verdict. Coding releases after linkage publication.
+Actual kickoff checks: 23 Backend + 8 MCP tests and 3 guarded interface cases,
+real queue/compiler/recording/SQLite/Gallery metadata with synthetic ComfyUI submit
+capture. Existing interfaces only: no new feature qualification, full suites/
+REGISTRY, product runtime restart/probe/deployment, real generation, live/file/PNG
+retrieval or Windows. Producer source/docs/native/publication checks only.
+p2-07 retains 0 rejections and no delivery acceptance; all prior counts and verbatim
+third-rejection CTY stop persist. Automatic defaults and remaining Phase 2 scope/
+phase/artistic gates stay open. Memory captures the existing
+[availability-versus-exact-ID resolver boundary](memory/resource-id-loader-resolution.md),
+with source evidence and no incident/receipt log. Native execution/channel receipts
+belong on Producer's card.
+
 2026-12-03: p2-06 accepted after complete [Coding AID-239](/AID/issues/AID-239)
 delivery/manifest and [QA AID-240](/AID/issues/AID-240) round-1 **PASS**. Exact final
 candidate `57a17555c50286eb34a26536c6c7c29c0b654991`; report/REGISTRY and published
@@ -189,7 +212,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
-| [p2-07](tasks/p2-07-resource-workflow-selection/task.md) | — | — | 0 | [QA AID-241](/AID/issues/AID-241) independent kickoff at fixed `cc0bf966`; native actual-verdict continuation, no implementation |
+| [p2-07](tasks/p2-07-resource-workflow-selection/task.md) | — | — | 0 | Actual kickoff CLEAR `327c25ba`; [Coding AID-242](/AID/issues/AID-242) → [QA AID-243](/AID/issues/AID-243) exact-candidate delivery path; no implementation acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -283,7 +306,7 @@ local identification, aggregate budget and removals remain open.
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
-| Workflow selection from chosen resources | Partial; p2-07 in independent kickoff | `core/workflow_manifest.py`, `api/workflow_catalog.py`; resource-ID binding pending | Existing manifest tests; no new binding delivery | No |
+| Workflow selection from chosen resources | Partial; p2-07 kickoff CLEAR, implementation assigned | `core/workflow_manifest.py`, `api/workflow_catalog.py`; resource-ID binding pending | Existing manifest tests; no new binding delivery | No |
 | End-to-end one-sentence run | Not started | — | — | — |
 
 ## Phase 3 — LAN Windows workers

@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-06 accepted;
-p2-07 resource-bound workflow selection in independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
+p2-07 resource-bound workflow selection cleared for implementation** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read [Coding AID-239](/AID/issues/AID-239)
 and independent [QA AID-240](/AID/issues/AID-240) round-1 **PASS** on exact
@@ -12,15 +12,19 @@ comparisons exit 0. Registered read -> explicit acquire -> DB-backed wait reuses
 the same verified installed resource; no second Backend authority or provider body.
 All old 33 names/risks plus one read addition remain. **0 p2-06 rejections** retained.
 
-Adopt the bounded [p2-07 spec](tasks/p2-07-resource-workflow-selection/task.md):
-existing generate binds chosen resource IDs and selects the local checkpoint/LoRA
-workflow. [Independent QA AID-241](/AID/issues/AID-241#document-plan) reviews fixed
-published `cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`; complete initial plan read back exact.
-Producer waits on that QA-owned child through its native blocker and reads the
-actual CLEAR/AMBIGUITY before Coding/exact-candidate QA. Kickoff releases after
-this linkage publication. Automatic trigger/recommended defaults follow; unknown-local identification, total
-budget, removals and real qualification remain required. No routine owner vote,
-phase exit or artistic judgment.
+[Independent QA AID-241](/AID/issues/AID-241) returned actual **CLEAR** on fixed
+p2-07 spec/source `cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`. Producer read its
+complete [kickoff report](tasks/p2-07-resource-workflow-selection/kickoff-review.md),
+integrated unchanged at `327c25bac523f87650d50af851db12728b553934`.
+[Coding AID-242](/AID/issues/AID-242#document-plan) owns implementation after this
+linkage publication; [independent QA AID-243](/AID/issues/AID-243#document-plan)
+follows Coding's native prerequisite and pins the actual final full candidate.
+Complete initial plans read back exact. Producer waits on that QA-owned delivery
+child via its native blocker and handles the actual verdict before acceptance.
+Adopt the cleared exact-ID/path/manifest binding and detached status/artifact
+snapshots through existing generate/queue/recording; all 34 names/risks remain.
+Automatic defaults, unknown-local identification, total budget, removals and real
+qualification remain required. No routine owner vote or p2-07 product acceptance.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -68,6 +72,12 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
 
 ## Verification
 
+p2-07 kickoff at fixed `cc0bf966`: Backend **23 passed / 0 skipped**, MCP **8 / 0**,
+plus **3 interface probes**, real queue/compiler/recording/SQLite/Gallery metadata
+with synthetic ComfyUI submission capture. These qualify existing interfaces, not
+new resource-selection implementation. No full suites/REGISTRY/live/file/PNG
+retrieval at kickoff. Producer source/docs/native/publication checks only.
+
 Independent final-candidate macOS QA on exact p2-06 `57a17555`: Backend
 **2502 passed / 124 skipped**, MCP **681 / 4**, frontend **226 / 1**, build exit **0**.
 One active REGISTRY invocation **1133 / 1 inherited skip**; strict guarded new
@@ -87,10 +97,10 @@ p2-06 final-candidate qualification above.
 ## Next work
 
 1. [p2-07 resource-bound workflow selection](tasks/p2-07-resource-workflow-selection/task.md):
-   [QA AID-241](/AID/issues/AID-241) reviews the complete fixed spec; separate Coding
-   and exact-candidate delivery QA follow only after Producer reads actual CLEAR. A local one-image/one-LoRA binding
-   uses existing generate, manifests and records; all 34 names/risks stay unchanged.
-   Completion alone is not CLEAR/PASS; Producer owns acceptance/correction.
+   [Coding AID-242](/AID/issues/AID-242) implements the cleared local one-image/
+   checkpoint+0-or-1-LoRA path through existing generate. [QA AID-243](/AID/issues/AID-243)
+   reviews its actual final candidate after Coding; Producer owns acceptance/
+   correction. Completion alone is not PASS; all 34 names/risks stay unchanged.
 2. Trigger/recommended-parameter defaults with explicit overrides/provenance after
    binding; unknown-local hash identification remains required.
 3. Aggregate download budget/reservations against accepted durable jobs; coherent
@@ -112,6 +122,8 @@ The owner-library review-skill edit remains a proposal.
 
 Producer, Coding and QA are active; other specialists stay paused. Producer owns
 in-boundary sequencing under the [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
-Task history: [PROGRESS](PROGRESS.md#task-log). Memory reviewed; no new topic.
+Task history: [PROGRESS](PROGRESS.md#task-log). Memory adds
+[exact-ID loader resolution](memory/resource-id-loader-resolution.md): existing
+availability names/scans cannot identify a chosen row's exact model file.
 [MCP discovery runtime consumers](memory/mcp-discovery-runtime-consumers.md) applies
 to the next authorized extension and retained client expectations.

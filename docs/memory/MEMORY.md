@@ -4,6 +4,7 @@
 - [Compute target and resource scope](compute-target-and-resource-scope.md) — before judging where a job or training ran, or what models a worker has.
 - [Explicit LoRA list](explicit-lora-list-semantics.md) — before building or forwarding a `loras` list.
 - [Model family loaders](model-family-loader-compatibility.md) — before matching models, LoRAs and workflows.
+- [Resource-ID loader resolution](resource-id-loader-resolution.md) — before turning a selected resource row into a ComfyUI locator or reusing availability helpers for that purpose.
 - [Revision lineage](ordinary-generation-revision-lineage.md) — before revising a result.
 - [Runtime source contract](runtime-source-contract-verification.md) — before claiming the running Backend implements the current checkout's revision or other contract.
 - [Backend startup schema](backend-startup-additive-schema.md) — before relaunching current Backend source against an older SQLite database or reporting the runtime's database changes.
