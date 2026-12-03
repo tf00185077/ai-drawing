@@ -22,7 +22,10 @@
   11,860,808 bytes, verified hash ([delivery](tasks/p2-11a-civitai-delivery-host/manifest.md)).
   It is unaccepted and unpushed: final Backend/MCP suites have three/six failures.
   [Bounded triage](tasks/p2-11a-suite-gate-triage/task.md) compares those failures
-  with pre-fix source; unchanged files alone do not establish a passing baseline.
+  with pre-fix source: all nine reproduce there. No passing full-suite baseline
+  is certified. The smoke failures include post-SIGINT audit traffic, not merely
+  stale counts. A [bounded repair](tasks/p2-11a-suite-gate-repair/task.md) is proposed;
+  CTY must authorize its frozen-fixture and redirect-scope exception before dispatch.
 
 ## Goals at a glance
 
@@ -38,10 +41,12 @@
 ## Next work
 
 1. [p2-11](tasks/p2-11-fix-blockers/task.md): first
-   resolve p2-11a's suite gate: Coding diagnoses on
-   [AID-258](http://127.0.0.1:3100/AID/issues/AID-258), then Producer acts on
-   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259). The executor and independent
-   checklist QA remain blocked; no gate waiver or unrelated repair is authorized.
+   resolve p2-11a's suite gate: diagnosis on
+   [AID-258](http://127.0.0.1:3100/AID/issues/AID-258) is complete. Producer requests
+   CTY's bounded-repair decision on [AID-260](http://127.0.0.1:3100/AID/issues/AID-260#document-plan);
+   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) retains gate coordination.
+   Coding and QA repair cards are created only after approval; the executor and
+   existing redirect QA remain blocked. No gate waiver or repair is authorized yet.
    After acceptance, p2-11b fixes direct MCP startup and verifies the corrected
    deployment setup. Continue with
    [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
