@@ -35,13 +35,15 @@ Baseline before Phase 1: 23 manual interventions per flow.
 | Generation from resource IDs (checkpoint + 0/1 LoRA) | `b2b27727` | No |
 | Automatic trigger words and recommended parameters | `246c7f37` | No |
 | Explicit local registration (p2-09) — stopped, unreviewed WIP | `9460a62` | No |
+| p2-10: sentence 1 through real MCP to Gallery `4464` / artifact `3879`; 19 calls, eight explicit manual interventions; independent checklist QA passed | `9d6293e8` (delivery), `2fb83801` (QA) | Yes, once; not exit |
 
 Lesson: ten tasks produced well-tested parts but no second real run; review rounds
 reached nine rejections on one task. On 2026-12-03 CTY replanned the rest as
 p2-10…p2-15 with real runs first ([ROADMAP](roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26)).
 CTY then requested a [fresh Producer continuation](requests/2026-12-03-fresh-phase-2-continuation.md)
 from updated `main` and supplied the [three fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md).
-The next result is p2-10's diagnostic baseline; no new real-run acceptance is recorded yet.
+The [accepted baseline](tasks/p2-10-real-run-baseline/task.md) now identifies the
+observed blockers; [p2-11](tasks/p2-11-fix-blockers/task.md) fixes only those.
 
 ## Phases 3–6 — existing code, no real run yet
 

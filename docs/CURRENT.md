@@ -5,8 +5,10 @@
 
 ## State
 
-- Phase 0 and Phase 1 are done. Phase 2 has its parts built and tested offline, but
-  only one real run (the hand-run First check, 20 manual interventions).
+- Phase 0 and Phase 1 are done. Phase 2 has an accepted real MCP baseline:
+  [p2-10](tasks/p2-10-real-run-baseline/task.md), 19 calls, eight manual interventions,
+  Gallery `4464`, artifact `3879`; independent checklist QA passed. The earlier
+  hand-run First check needed 20 interventions. Neither is a Phase 2 exit run.
 - CTY replanned the rest of Phase 2 on 2026-12-03 as p2-10…p2-15: real run first, fix
   only what it trips on, then any number of LoRAs, any base model, removals and the
   exit ([ROADMAP](roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26)).
@@ -14,15 +16,15 @@
   its `resource_register` tool is registered but not accepted.
 - [AID-253](http://127.0.0.1:3100/AID/issues/AID-253) coordinates the fresh
   continuation. CTY supplied all three [fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md);
-  they are recorded verbatim in p2-15. p2-10 is ready for the diagnostic baseline;
-  its image and Gallery evidence have not yet been produced.
+  they are recorded verbatim in p2-15. p2-10 is accepted at `9d6293e8`, with
+  QA at `2fb83801`; its image was retrieved through MCP and independently checked.
 
 ## Goals at a glance
 
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Mostly | First check only | Real flow, multi-LoRA, other families, removals |
+| 2. One-sentence image flow | Mostly | MCP baseline, eight fixes | Download host, MCP entrypoint, multi-LoRA, other families, removals |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -30,11 +32,14 @@
 
 ## Next work
 
-1. [p2-10](tasks/p2-10-real-run-baseline/task.md) → [p2-11](tasks/p2-11-fix-blockers/task.md)
-   → [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
+1. [p2-11](tasks/p2-11-fix-blockers/task.md): first
+   [p2-11a](tasks/p2-11a-civitai-delivery-host/task.md) fixes the observed Civitai
+   redirect blocker; then p2-11b fixes direct MCP startup and verifies the already
+   corrected deployment setup. Continue with
+   [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
-2. p2-10 diagnoses the current flow and records manual fixes. The final three
+2. p2-10 diagnosed the current flow and recorded manual fixes. The final three
    consecutive zero-fix runs remain p2-15; the baseline does not count toward them.
 
 ## Working rules in force

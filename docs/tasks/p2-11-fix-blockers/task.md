@@ -12,6 +12,17 @@ Remove each manual fix recorded in [p2-10](../p2-10-real-run-baseline/task.md) `
 - If a row is "a model already on disk cannot be used", fix only that case (reuse when the file's hash matches); do not revive p2-09's general registration design.
 - Add one test per fixed behavior.
 
+## Baseline rows and handling
+
+| Rows in p2-10 | Handling |
+|---|---|
+| 6–8: blocked redirect, manual download, acquisition retry | [p2-11a](../p2-11a-civitai-delivery-host/task.md): one fix for their shared download-host blocker; prove a new network download through MCP. |
+| 2: non-executable MCP entrypoint | p2-11b: direct startup without the private `bash` workaround. |
+| 1, 3–5: path setup, old Backend source/stop and data preservation | Deployment was corrected during the baseline. p2-11b verifies a fresh configured MCP flow needs none of these host operations; add no runtime-management feature or tests for unchanged code. |
+
+Run p2-11a then p2-11b, each with independent checklist delivery QA. Do not
+rewrite the historical eight rows or count existing-file adoption as a new download.
+
 ## Do not
 
 - Fix anything not in `manual-fixes.md`. Put other findings in the [backlog](../BACKLOG.md).
