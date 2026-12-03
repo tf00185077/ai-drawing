@@ -6,7 +6,8 @@ and status stay in their original columns. A nullable `metadata_json` field adds
 version 1 typed metadata and verification evidence. There is no second registry.
 This Backend foundation is [accepted after exact delivery review10 PASS](tasks/p2-02-resource-record/acceptance.md).
 This foundation does not deploy a running service or establish Phase 2 exit.
-The resource generation extension below applies defaults in source.
+The resource generation/defaults extension below is [accepted p2-08 source](tasks/p2-08-resource-defaults/acceptance.md),
+exact candidate `246c7f37`, integration/report `76dae173`; offline qualification only.
 Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)
 adds durable download jobs; the discovery reads below add public provider metadata
 without changing this local record authority.

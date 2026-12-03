@@ -1,54 +1,41 @@
 # Current
 
-2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-07 accepted;
-p2-08 automatic resource defaults cleared for implementation** ([roadmap](roadmap/ROADMAP.md)).
+2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-08
+accepted; p2-09 explicit local registration specified for independent kickoff**
+([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read complete
-[Coding AID-244](/AID/issues/AID-244) delivery and independent
-[QA AID-245](/AID/issues/AID-245) review 2 **PASS** on actual full candidate
-`b2b277279e869806aa36ea565107cda468b09894`. Exact product/report/REGISTRY published
-at `6ddcedb05e145a0781878bfadc2aec72589c9d74`; candidate changed-path and QA-file
-comparisons exit 0, fresh clean local/origin/advertised main matched.
-[Acceptance](tasks/p2-07-resource-workflow-selection/acceptance.md) retains
-**1 p2-07 rejection**, original task/CLEAR and [first FAIL](tasks/p2-07-resource-workflow-selection/review-round-1.md).
-Exact registered-ID graph selection and detached binding are accepted; multipart
-422 and exact legacy cancellation response are restored without weaker guards.
-All 34 names/risks remain. Deployment/real generation is not established.
+[Coding AID-248](/AID/issues/AID-248) delivery/manifest and independent
+[QA AID-249](/AID/issues/AID-249) round-1 **PASS**. Actual final full candidate
+`246c7f37060c5e993a8442564cf2cb9c61ea9f30`; exact accepted product/report/REGISTRY
+published at **`76dae173dcb41ee62c41803cfba46c01f3e3771f`**. All 16 candidate
+changed paths and exact QA-file comparisons exit 0; only review/REGISTRY follows
+candidate. Fresh clean local/origin/advertised main matched publication.
+[Acceptance](tasks/p2-08-resource-defaults/acceptance.md) records actual behavior,
+checks and limits. All 34 names/risks remain, with strict true-default controls,
+ordered triggers, six normalized supported recommendations/precedence and detached
+Backend-owned application through actual generation/binding/recording. Only two
+expressly obsolete pending-default parameterizations change; original A1 history,
+all held-secret/loader/seed/multipart/cancel/registered guards remain. **0 p2-08
+rejections**, no deployment/real generation claim.
 
-[QA AID-247](/AID/issues/AID-247) returned actual p2-08 renewed kickoff **CLEAR**,
-fixed amended spec/product `504764742a1fe7531374cc99d71b10fc5e49f3b0`. Producer read
-the complete [137-line report](tasks/p2-08-resource-defaults/kickoff-review.md),
-published unchanged at `784aa5ae4e50ae56f009ac496b0a1603a239f78f`; report-only
-changed-path comparison exits 0. Original [A1 AMBIGUITY source](https://github.com/tf00185077/ai-drawing/blob/3e761121e6a7ca509d9e14f406f5346218cb1b80/docs/tasks/p2-08-resource-defaults/kickoff-review.md)
-and native attachment remain linked in CLEAR. Backend domain/MCP schema error
-codes stay at their accepted separate strict/private/no-effect boundaries.
-
-[Coding AID-248](/AID/issues/AID-248#document-plan) owns the complete
-[cleared defaults task](tasks/p2-08-resource-defaults/task.md) after linkage
-publication; [independent QA AID-249](/AID/issues/AID-249#document-plan) follows
-Coding's native prerequisite and pins its actual final full candidate including
-manifest. Both complete initial plans read back exact. Producer waits on delivery
-QA's actual verdict via the first-class blocker; completion alone is not PASS.
-Adopt strict true-default controls/false forwarding, deterministic projected
-triggers, six normalized unambiguous recommendation fields with explicit caller/
-workflow-default precedence, fixed skips and detached recorded application through
-existing generate/binding/recording. All 34 names/risks remain; only obsolete
-pending-default expectations may change as specified. No routine owner vote or
-new framework/graph/scope. No implementation delivery/acceptance yet; retain
-**0 p2-08 rejections**. Unknown-local, budget, removals and real flows remain.
+Adopt [p2-09 local registration](tasks/p2-09-local-resource-registration/task.md):
+explicit selected file, background full hash/metadata identification, durable job
+and one existing Backend resource ID. Native independent kickoff is prepared next;
+only actual CLEAR permits Coding/exact-candidate delivery QA. No routine owner vote,
+implementation or acceptance of p2-09. Budget, removals and real flows remain.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
-Existing identities/refs/WIP are preserved; no historical checkout/session restore
-or new linked worktree. Product publishes only after exact independent QA and
-Producer acceptance. Management/proposal lineage remains in that request.
+Existing identities/refs/WIP remain; no old session/history restore or linked
+worktree. Product publication follows exact independent QA and Producer acceptance.
 
 ## Goals at a glance
 
 | Goal | Built | Verified in a real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Mostly | p1-05: three Mac flows with zero manual fixes | Client call limit unverified; 50 s fallback |
-| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Automatic defaults, local identification, total budget, removals and real qualification |
+| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Local identification, total budget, removals and real qualification |
 | 3. LAN Windows workers | Partly | No | Registry/auth/project identity/durable concurrency |
 | 4. Image-to-video clip | Partly; frozen legacy code | No | One fixed tool, NVIDIA worker |
 | 5. LoRA training | Mostly | No | Real training and worker execution |
@@ -76,67 +63,52 @@ Producer acceptance. Management/proposal lineage remains in that request.
 - **Resource-bound generation:** chosen checkpoint + 0/1 LoRA IDs, exact local
   locators/manifest/graph wiring and detached canonical binding through status/
   artifact/Gallery ([p2-07](tasks/p2-07-resource-workflow-selection/acceptance.md)).
-  Metadata does not yet apply trigger/parameter defaults.
+- **Automatic resource defaults:** ordered projected triggers, normalized sampling/size
+  suggestions, explicit controls/precedence and detached recorded application
+  ([p2-08](tasks/p2-08-resource-defaults/acceptance.md)).
 
 ## Verification
 
-p2-08 renewed kickoff on fixed `50476474`: actual existing Backend A1 boundary
-**11 passed / 0 skipped**, separate registered MCP **5 / 0**. Source/module origins
-and unique case counts checked. One denied `.env` precollection attempt corrected
-only in scratch CWD; no `.env`/owner key/state accessed. Original first-kickoff
-**22 Backend / 9 MCP passes and 4 interface probes** remain attributed solely to
-original source `0cb3a3a5`, not added to new counts. These qualify existing
-interfaces, not absent defaults. No full suites/REGISTRY/new-feature fault catalog
-or artifact retrieval this kickoff. Producer source/docs/native/publication only.
+Independent p2-08 final-candidate full Backend once **2621 passed / 124 inherited
+Windows skips / 0 failed**, MCP **705 / 3 / 0**, frontend **226 / 1 / 0**, build
+exit **0**. One complete active REGISTRY **1251 / 1 inherited lifecycle-export
+skip / 0**, 42 actual modules; all 49 selectors and five historical files included.
+Collect-only preflight caught basename collision; actual distinct Backend/MCP
+module origins and unique cases verified before execution. Existing lifecycle
+HTTP export then passes fresh MCP **1** and filtered frontend **1**; two inherited
+MCP smoke-export boundaries remain unverified. Counts overlap, not summed.
+**72 active / 40 superseded**, prior meanings retained plus four checked items.
+One smallest D1–D4 sensitivity each detects/restores; no new skip/weaker unrelated
+guard/product repair/full repeat. Producer source/docs/native/publication only.
+Actual commands and prior source attribution: [review](tasks/p2-08-resource-defaults/review.md).
 
-Independent bounded p2-07 correction QA on `b2b27727`: affected Backend **118
-passed / 0 skipped**, separate actual MCP feature **9 / 0**. All three unchanged
-original regressions pass; actual module origins checked. Exactly one active
-REGISTRY invocation **1139 / 1 inherited skip**, 37 actual modules including all
-five historical files. Skip: existing lifecycle HTTP export fixture not supplied;
-that boundary is not recertified. **68 active / 40 superseded**, prior meanings
-retained plus four checked rows. Counts overlap, not summed.
-
-Prior full Backend/MCP/frontend/build and smallest D1–D4 sensitivity remain
-attributed only to rejected `c7c51758`, including its three Backend failures,
-frontend QA setup correction and disclosed duplicate collection. See
-[first FAIL](tasks/p2-07-resource-workflow-selection/review-round-1.md),
-[review 2](tasks/p2-07-resource-workflow-selection/review.md) and acceptance for
-actual commands/counts. No corrected full-suite claim, repeat qualification,
-new skip/weaker feature assertion or repeated fault catalog. Producer performed
-source/merge/docs/native/publication checks only.
-
-Offline macOS, isolated routes/SQLite/queue/compiler/recording/Gallery and synthetic
-model/ComfyUI/PNG/SDK fixtures. Running product service: not deployed/probed/restarted.
-Real generation: none. Live provider/model/owner Gallery retrieval and Windows:
-not run. No lifecycle-export/restart-durability, Phase 2 exit or artistic claim.
+Offline macOS with real isolated routes/SQLite/queue/compiler/recording/Gallery
+and synthetic model/ComfyUI/PNG/SDK. Running product service: not deployed/probed/
+restarted. Real generation: none. Live provider/model/owner Gallery retrieval,
+Windows, runtime availability, restart durability, Phase 2 exit and artistic
+judgment are not established. These limits survive software acceptance.
 
 ## Next work
 
-1. [p2-08 resource defaults](tasks/p2-08-resource-defaults/task.md):
-   [Coding AID-248](/AID/issues/AID-248) implements the cleared complete task, then
-   [QA AID-249](/AID/issues/AID-249) reads/pins the actual final full candidate for
-   independent delivery review. Producer reads that actual verdict before acceptance.
-2. Unknown-local hash identification/registration into the sole Backend record.
-3. Aggregate download budget/reservations and coherent Civitai replacement/removals.
-   The observed free-space floor is not a total budget.
-4. Three different real one-sentence checkpoint+LoRA flows with zero manual fixes;
-   at least one fresh checkpoint+LoRA download, actual returned image/Gallery trace
+1. Independent kickoff for [p2-09](tasks/p2-09-local-resource-registration/task.md),
+   then separate Coding/exact-candidate QA only after actual CLEAR.
+2. Aggregate download budget/reservations and coherent Civitai replacement/removals.
+   Observed free-space floor is not a total budget.
+3. Three different real one-sentence checkpoint+LoRA flows with zero manual fixes,
+   at least one fresh checkpoint+LoRA download, actual image/Gallery retrieval
    and CTY's separate artistic judgment. Phase 2 remains open.
 
 Follow [verification scope](decisions/verification-scope.md): typed public metadata,
-held secrets only, capped evidence, Git source identity, one final-candidate full
-qualification and bounded corrections. Rejections: p2-08 **0**, p2-07 **1**, p2-06
-**0**, p2-05 **1**, p2-04 **0**, p2-02a **1**, historical p2-02/p2-03 **9/2**.
-At three rejections of one task, stop and ask CTY before another correction; cards/
-runs reset no counts. ROADMAP Thresholds unchanged; owner-library edit is a proposal.
+held values only, capped evidence/Git identity, one final full qualification and
+bounded corrections. Rejections: p2-09 **0**, p2-08 **0**, p2-07 **1**, p2-06 **0**,
+p2-05 **1**, p2-04 **0**, p2-02a **1**, historical p2-02/p2-03 **9/2**. At three
+rejections of one task, stop and ask CTY before another correction; cards/runs
+reset no history. ROADMAP Thresholds stay verbatim; owner-library edit is a proposal.
 
 ## Team
 
-Producer, Coding and QA active; other specialists remain paused. Producer owns
+Producer, Coding and QA coordinate; other specialists remain paused. Producer owns
 in-boundary sequencing under [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
-History: [PROGRESS](PROGRESS.md#task-log). Memory adds the source-backed
-[registered validation boundary](memory/registered-mcp-validation-boundary.md); existing
-[exact-ID resolution](memory/resource-id-loader-resolution.md),
-[distinct collection](memory/pytest-distinct-module-collection.md) and
-[discovery consumers](memory/mcp-discovery-runtime-consumers.md) still apply.
+History: [PROGRESS](PROGRESS.md#task-log). Memory reviewed: existing validation,
+exact-ID resolution, distinct-module and discovery-consumer topics suffice; no
+new topic/receipt log. Native execution/channel receipts stay on Producer.

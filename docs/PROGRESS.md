@@ -7,6 +7,34 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: p2-08 accepted after complete [Coding AID-248](/AID/issues/AID-248)
+delivery/manifest and independent [QA AID-249](/AID/issues/AID-249) round-1 **PASS**.
+Actual full candidate `246c7f37060c5e993a8442564cf2cb9c61ea9f30`; exact published
+integration/report/REGISTRY **`76dae173dcb41ee62c41803cfba46c01f3e3771f`**.
+All 16 changed paths and exact QA files compare unchanged; only review/REGISTRY
+after candidate. Fresh clean local/fetched/advertised main matched. Ordered public
+triggers, six normalized sampling/size recommendations, strict controls/explicit
+precedence/fixed skips and detached Backend application through actual generation/
+recording are accepted. All 34 names/risks and legacy/private guards retained;
+only the two explicitly obsolete pending-default parameterizations changed.
+[Acceptance](tasks/p2-08-resource-defaults/acceptance.md): independent full Backend
+2621/124, MCP 705/3, frontend 226/1/build exit 0; one REGISTRY 1251/1, 42 actual
+modules and unique cases, 72 active/40 superseded. Existing lifecycle export passes
+separate fresh MCP 1 and filtered frontend 1; two smoke-export boundaries remain
+unverified. Counts overlap; no added skips/product repair/full repeat or extra
+fault catalog. Producer source/docs/native/publication checks only. Offline
+isolated routes/SQLite/queue/compiler/recording/Gallery and synthetic models/
+ComfyUI/PNG/SDK; no product deployment/probe/restart, real generation, live provider/
+model/owner Gallery retrieval, Windows or phase/artistic claim. Retain p2-08 **0**
+rejections, original A1/task/CLEAR and all previous counts/owner gates. Adopt
+[p2-09 explicit local registration](tasks/p2-09-local-resource-registration/task.md)
+through fresh independent kickoff: one selected file/background full hash/metadata
+lookup/durable status and sole Backend resource authority, no routine owner vote.
+Budget/removals/three real flows remain required. Roadmap execution/history only;
+scope/order/exits/Not now and verbatim three-rejection stop remain. Memory reviewed;
+existing source-backed topics suffice, no new receipt/topic. Actual native kickoff
+is prepared next; only its CLEAR permits implementation.
+
 2026-12-03: read complete [QA AID-247](/AID/issues/AID-247) renewed p2-08
 kickoff **CLEAR**, fixed amended spec/product `504764742a1fe7531374cc99d71b10fc5e49f3b0`.
 Exact 137-line report `784aa5ae4e50ae56f009ac496b0a1603a239f78f` published unchanged;
