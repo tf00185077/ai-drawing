@@ -7,6 +7,34 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read complete [QA AID-247](/AID/issues/AID-247) renewed p2-08
+kickoff **CLEAR**, fixed amended spec/product `504764742a1fe7531374cc99d71b10fc5e49f3b0`.
+Exact 137-line report `784aa5ae4e50ae56f009ac496b0a1603a239f78f` published unchanged;
+report-only changed-path comparison exits 0, task/product/prior QA/REGISTRY/ROADMAP
+unchanged. Fresh clean local/origin/advertised main matched. Original A1 AMBIGUITY
+report `3e761121`/native attachment preserved and linked; not a rejected delivery.
+Adopt separate [Coding AID-248](/AID/issues/AID-248#document-plan) and
+[QA AID-249](/AID/issues/AID-249#document-plan), both complete initial plans read
+back exact. QA natively blocked on Coding and must pin actual final full SHA
+including manifest; Producer waits on delivery QA's actual verdict. Coding releases
+after linkage publication. Use strict true-default flags/false forwarding,
+deterministic triggers, explicit caller/workflow-default precedence, normalized
+unambiguous six-field recommendations/fixed skips and detached Backend application
+through existing generation. Separate validation codes/unchanged registered schema
+error guard, all 34 names/risks and other legacy guards remain; only expressly
+obsolete pending-default expectations may change. No routine owner vote/framework/
+new graph/scope/library edit. Actual existing A1 checks: Backend 11/0, separate
+registered MCP 5/0; denied .env precollection setup corrected only in scratch CWD,
+no owner key/state read. Original 22/9/4 evidence retains original source and limits,
+not added to these counts. No absent-feature/full suites/REGISTRY/fault catalog or
+artifact retrieval at kickoff. Producer source/docs/native/publication checks only;
+no product deployment/probe/restart, real generation, live provider/model/owner
+Gallery retrieval, Windows or phase/artistic claim. p2-08 0 rejections and all
+prior histories/owner Thresholds persist; no product delivery/acceptance. Remaining
+unknown-local/budget/removals/real flows stay required. Memory reviewed; existing
+validation/collection/resolution topics cover this result, no new entry/receipt log.
+Native execution/channel receipts stay on Producer.
+
 2026-12-03: read actual [QA AID-246](/AID/issues/AID-246) p2-08 kickoff
 **AMBIGUITY** and its complete report `3e761121e6a7ca509d9e14f406f5346218cb1b80`,
 fixed reviewed task/source `0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`.
@@ -302,7 +330,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
 | [p2-07](tasks/p2-07-resource-workflow-selection/acceptance.md) | 12-03 | `b2b27727` | 1 | Resource-ID workflow binding/canonical provenance, corrected retained multipart/cancellation contracts; actual review 2 PASS, exact integration `6ddcedb0`; first FAIL/CLEAR retained |
-| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | First AMBIGUITY `3e761121`; A1 clarified, renewed [AID-247](/AID/issues/AID-247#document-plan) on `50476474`; no rejected delivery/acceptance or Coding clearance |
+| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | Renewed actual kickoff CLEAR `784aa5ae`; [Coding AID-248](/AID/issues/AID-248) → [QA AID-249](/AID/issues/AID-249), first A1 history retained; no implementation acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -397,7 +425,7 @@ defaults, unknown-local identification, aggregate budget and removals remain ope
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
 | Workflow selection from chosen resources | Done, p2-07 accepted | `services/resource_generation.py`, schemas, queue/recording and existing manifests | Exact review 2 PASS; 118 affected Backend/9 actual MCP, REGISTRY 1139/1; retained multipart/cancel restored | Offline fixtures only |
-| Automatic trigger/recommended parameter defaults | Not started; p2-08 A1 clarified | Existing resource metadata/generate/compiler inputs | Renewed independent kickoff required after first AMBIGUITY | No |
+| Automatic trigger/recommended parameter defaults | Not started; p2-08 CLEAR, implementation assigned | Existing resource metadata/generate/compiler inputs | Actual new-feature delivery QA pending | No |
 | End-to-end one-sentence run | Not started | — | — | — |
 
 ## Phase 3 — LAN Windows workers
