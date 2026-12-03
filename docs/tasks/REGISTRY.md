@@ -63,8 +63,12 @@
 | p2-04-durable-download-jobs/D3 | P1 | backend/tests/test_download_process_lifecycle.py::test_backend_lifespan_restart_interrupts_queued_and_running_once_and_keeps_completed | docs/tasks/p2-04-durable-download-jobs/review.md |
 | p2-04-durable-download-jobs/D4 | P1 | backend/tests/test_download_mcp_integration.py; mcp-server/tests/test_download_wait.py; mcp-server/tests/test_wait_for_job.py | docs/tasks/p2-04-durable-download-jobs/review.md |
 | p2-04-durable-download-jobs/D5 | P2 | backend/tests/test_resource_record_migration.py | docs/tasks/p2-04-durable-download-jobs/review.md |
+| p2-05-civitai-discovery/D1 | P1 | backend/tests/test_civitai_discovery.py | docs/tasks/p2-05-civitai-discovery/review.md |
+| p2-05-civitai-discovery/D2 | P1 | backend/tests/test_civitai_discovery.py | docs/tasks/p2-05-civitai-discovery/review.md |
+| p2-05-civitai-discovery/D3 | P1 | backend/tests/test_civitai_discovery.py | docs/tasks/p2-05-civitai-discovery/review.md |
+| p2-05-civitai-discovery/D4 | P2 | backend/tests/test_civitai_discovery.py; mcp-server/tests/test_tool_catalog.py; mcp-server/tests/test_smoke_driver.py; mcp-server/tests/test_smoke_interruption.py; mcp-server/tests/test_wait_for_job.py; mcp-server/tests/test_download_wait.py | docs/tasks/p2-05-civitai-discovery/review.md |
 
-**Active items: 56.** Review confirms each still has a passing test; a lost or failing guarding test is a regression, unless the owner changed that behavior (superseded).
+**Active items: 60.** Review confirms each still has a passing test; a lost or failing guarding test is a regression, unless the owner changed that behavior (superseded).
 
 ## Superseded items
 
