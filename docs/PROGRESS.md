@@ -36,6 +36,7 @@ Baseline before Phase 1: 23 manual interventions per flow.
 | Automatic trigger words and recommended parameters | `246c7f37` | No |
 | Explicit local registration (p2-09) — stopped, unreviewed WIP | `9460a62` | No |
 | p2-10: sentence 1 through real MCP to Gallery `4464` / artifact `3879`; 19 calls, eight explicit manual interventions; independent checklist QA passed | `9d6293e8` (delivery), `2fb83801` (QA) | Yes, once; not exit |
+| p2-11a candidate, unaccepted: first MCP acquisition verified resource `84`; focused regression passed; Backend/MCP suite gate remains unmet (3/6 failures), with [bounded triage](tasks/p2-11a-suite-gate-triage/task.md) pending | `96a81cea` (product), `3a51db88` (evidence), local and unpushed | Initial download only; no new image |
 
 Lesson: ten tasks produced well-tested parts but no second real run; review rounds
 reached nine rejections on one task. On 2026-12-03 CTY replanned the rest as

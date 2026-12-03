@@ -18,13 +18,18 @@
   continuation. CTY supplied all three [fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md);
   they are recorded verbatim in p2-15. p2-10 is accepted at `9d6293e8`, with
   QA at `2fb83801`; its image was retrieved through MCP and independently checked.
+- p2-11a candidate `96a81cea` completed its first real MCP download: resource `84`,
+  11,860,808 bytes, verified hash ([delivery](tasks/p2-11a-civitai-delivery-host/manifest.md)).
+  It is unaccepted and unpushed: final Backend/MCP suites have three/six failures.
+  [Bounded triage](tasks/p2-11a-suite-gate-triage/task.md) compares those failures
+  with pre-fix source; unchanged files alone do not establish a passing baseline.
 
 ## Goals at a glance
 
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Mostly | MCP baseline, eight fixes | Download host, MCP entrypoint, multi-LoRA, other families, removals |
+| 2. One-sentence image flow | Mostly | MCP baseline; initial download verified | Suite gate, MCP entrypoint, multi-LoRA, other families, removals |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -33,9 +38,12 @@
 ## Next work
 
 1. [p2-11](tasks/p2-11-fix-blockers/task.md): first
-   [p2-11a](tasks/p2-11a-civitai-delivery-host/task.md) fixes the observed Civitai
-   redirect blocker; then p2-11b fixes direct MCP startup and verifies the already
-   corrected deployment setup. Continue with
+   resolve p2-11a's suite gate: Coding diagnoses on
+   [AID-258](http://127.0.0.1:3100/AID/issues/AID-258), then Producer acts on
+   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259). The executor and independent
+   checklist QA remain blocked; no gate waiver or unrelated repair is authorized.
+   After acceptance, p2-11b fixes direct MCP startup and verifies the corrected
+   deployment setup. Continue with
    [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
