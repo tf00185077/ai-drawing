@@ -40,6 +40,11 @@ Code: `backend/app/services/civitai_discovery.py`.
 
 ## Downloads
 
+- Provider requests allow only `civitai.com`, `www.civitai.com`, `b2.civitai.com`
+  and the observed delivery host
+  `civitai-delivery-worker-prod.5ac0637cfd0766c97916cefa3764fbdf.r2.cloudflarestorage.com`.
+  HTTPS, default port, no userinfo and at most five redirects still apply; other
+  R2/CDN hosts remain blocked. Cross-origin hops strip credentials as above.
 - Download is a durable Backend job (`dl_<32 hex>`), followed with `wait_for_job`,
   because a checkpoint (about 6.5 GB for SDXL) cannot finish inside one MCP call.
 - Checkpoints and LoRAs: `.safetensors` only, never a pickle fallback. Size and

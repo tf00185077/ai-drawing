@@ -104,14 +104,17 @@ def validate_url(url: str) -> tuple[str, str, int]:
         parsed = urlsplit(url)
         if (any(ord(c) <= 32 or ord(c) == 127 for c in url)
                 or parsed.scheme != 'https'
-                or parsed.hostname not in {'civitai.com', 'www.civitai.com', 'b2.civitai.com'}
+                or parsed.hostname not in {
+                    'civitai.com', 'www.civitai.com', 'b2.civitai.com',
+                    'civitai-delivery-worker-prod.5ac0637cfd0766c97916cefa3764fbdf.r2.cloudflarestorage.com',
+                }
                 or parsed.port not in (None, 443) or parsed.username is not None
                 or parsed.password is not None or '\\' in parsed.netloc):
             raise ValueError()
         return 'https', parsed.hostname, 443
     except (ValueError, TypeError):
         raise CivitaiProviderError('civitai_redirect_blocked', 'Civitai request URL or redirect is blocked',
-                                   'Use HTTPS on civitai.com, www.civitai.com or b2.civitai.com with the default port and no userinfo; at most five redirects are allowed.') from None
+                                   'Use HTTPS on an explicitly allowed Civitai host with the default port and no userinfo; at most five redirects are allowed.') from None
 
 
 def _timeout_error() -> CivitaiProviderError:

@@ -116,6 +116,32 @@ def test_redirect_origin_headers_bytes_and_unconsumed_close(wire, tmp_path, monk
     assert streams[-1].closed
 
 
+def test_observed_delivery_redirect_streams_without_cross_origin_credentials(wire, monkeypatch):
+    from app.services.civitai_provider import ProviderOperation, ProviderDownloadTransport
+    configure(monkeypatch, legacy='delivery-sentinel')
+    delivery = 'civitai-delivery-worker-prod.5ac0637cfd0766c97916cefa3764fbdf.r2.cloudflarestorage.com'
+    seen = []
+
+    def handle(request):
+        seen.append(request)
+        if len(seen) == 1:
+            return httpx.Response(307, headers={
+                'location': f'https://{delivery}/model.safetensors?X-Amz-Signature=SIGNED_SENTINEL',
+                'set-cookie': 'session=cookie-sentinel; Domain=.civitai.com; Path=/',
+            })
+        if len(seen) == 2:
+            return httpx.Response(302, headers={'location': 'https://civitai.com/final'})
+        return httpx.Response(200, stream=Stream())
+
+    wire(handle)
+    with ProviderOperation('download') as op:
+        response = ProviderDownloadTransport(op).get('https://civitai.com/api/download/models/7')
+        assert b''.join(response.body) == b'abcdef'
+    assert [r.url.host for r in seen] == ['civitai.com', delivery, 'civitai.com']
+    assert [r.headers.get('authorization') for r in seen] == ['Bearer delivery-sentinel', None, None]
+    assert all('cookie' not in r.headers and 'proxy-authorization' not in r.headers for r in seen)
+
+
 @pytest.mark.parametrize('url', ['http://civitai.com/a','https://civitai.com.evil/a','https://evilcivitai.com/a','https://civitai.com:444/a','https://user@civitai.com/a','https://b2.civitai.com:80/a','file:///tmp/a'])
 @pytest.mark.parametrize('redirect', [False, True])
 def test_initial_and_redirect_destinations_fail_closed(wire, url, redirect):
