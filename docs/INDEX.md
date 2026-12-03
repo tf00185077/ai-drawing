@@ -24,7 +24,8 @@
 | Phase 2 download limits | [topic](civitai-downloads.md), [decision](decisions/civitai-download-limits.md), [acceptance](tasks/p2-03-bounded-download/acceptance.md) | exact review3 PASS; bounded stock execution accepted |
 | Verification scope | [decision](decisions/verification-scope.md), [request](requests/2026-11-27-verification-reassessment.md) | owner-directed 2026-11-27; allowlist metadata, capped evidence |
 | Phase 2 download jobs | [decision](decisions/civitai-download-jobs.md), [acceptance](tasks/p2-04-durable-download-jobs/acceptance.md), [review](tasks/p2-04-durable-download-jobs/review.md) | accepted `d558acfb`, independent round-1 PASS; exact integration `da135d9a`; 0 rejections |
-| Civitai agent discovery | [task](tasks/p2-05-civitai-discovery/task.md), [first FAIL](tasks/p2-05-civitai-discovery/review-round-1.md), [correction](tasks/p2-05-civitai-discovery/implementation-handoff.md) | 1 rejected delivery; [Coding AID-236](/AID/issues/AID-236) → independent [QA AID-237](/AID/issues/AID-237); original CLEAR/spec unchanged, no acceptance |
+| Civitai agent discovery | [acceptance](tasks/p2-05-civitai-discovery/acceptance.md), [review 2](tasks/p2-05-civitai-discovery/review.md), [first FAIL](tasks/p2-05-civitai-discovery/review-round-1.md) | accepted `3156d87b`, integrated `b45b2d6b`; 1 rejection retained |
+| MCP registered resource reads/reuse | [task](tasks/p2-06-mcp-resource-records/task.md) | spec ready for fresh independent kickoff; no implementation acceptance |
 | Allowlist projection | [acceptance](tasks/p2-02a-allowlist-projection/acceptance.md), [review 2](tasks/p2-02a-allowlist-projection/review.md), [review 1](tasks/p2-02a-allowlist-projection/review-round-1.md) | accepted exact correction `3e70e04c`; 1 rejection retained |
 | MCP server | [mcp.md](mcp.md) | current |
 | Prompt dashboard | [prompt-dashboard.md](prompt-dashboard.md) | current |

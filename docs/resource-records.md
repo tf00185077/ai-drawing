@@ -5,11 +5,17 @@ The existing `downloaded_resources` row is the authoritative model identity.
 and status stay in their original columns. A nullable `metadata_json` field adds
 version 1 typed metadata and verification evidence. There is no second registry.
 This Backend foundation is [accepted after exact delivery review10 PASS](tasks/p2-02-resource-record/acceptance.md).
-Source publication does not identify a loaded service, implement search/download
-jobs/defaults, or establish Phase 2 exit. The discovery reads described below
-add public provider metadata without changing this local record authority.
+This foundation does not deploy a running service or provide generation defaults
+or Phase 2 exit. Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)
+adds durable download jobs; the discovery reads below add public provider metadata
+without changing this local record authority.
 
 ## Civitai discovery metadata
+
+Accepted [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) supplies these source
+contracts after exact independent review 2 PASS; the running product service is
+not deployed/probed by that acceptance. Registered catalog reads/reuse through MCP
+remain the separate [p2-06 task](tasks/p2-06-mcp-resource-records/task.md).
 
 `civitai_search` and `civitai_inspect` are registered read intents backed by
 `GET /api/civitai/search` and `GET /api/civitai/inspect`. They use no database

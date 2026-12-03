@@ -148,7 +148,7 @@ Each description starts with exactly one `Risk: read`, `Risk: mutate` or
 | `lora_train_smoke_test` | mutate | submit once or return existing smoke generation/result |
 <!-- MCP-CATALOG:END -->
 
-The p2-05 source adds `civitai_search` and `civitai_inspect` while retaining all
+Accepted [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) adds `civitai_search` and `civitai_inspect` while retaining all
 31 previous names/risks and acquire/status/wait contracts. Search returns one
 bounded cursor page; inspect requires a version ID and returns a reconstructed
 `source_url` for a later explicit acquire call. Both use Backend-owned public

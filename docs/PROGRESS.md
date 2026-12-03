@@ -7,6 +7,26 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: p2-05 accepted after [Coding AID-236](/AID/issues/AID-236) correction
+and actual [QA AID-237](/AID/issues/AID-237) review 2 **PASS**. Exact candidate
+`3156d87bc8a0b7c14765d4c25ecff4bc0b217d4d`; exact report/REGISTRY and published
+integration `b45b2d6b0bd3628a1a0554beb2137e04ade6be29`. Candidate source/topic/task/
+manifest/first-report bytes compare unchanged; only declared review/REGISTRY added.
+Fresh local/origin/advertised main match. Search/inspect and bounded typed metadata
+are accepted; retained SDK discovery 31→33 fixes F1 without weaker assertions.
+Independent affected 111/0 and one REGISTRY 991/1 pass; 60 active/40 superseded
+meanings. Prior full results stay attributed to rejected `d50fc13a`, including its
+20 MCP failures; no corrected full-suite claim or repeat. Keep **1 rejection**,
+the original task/CLEAR/first FAIL and current source history. Accepted publication
+now includes that corrected current history; no failed product was pushed before
+independent PASS. [Acceptance](tasks/p2-05-civitai-discovery/acceptance.md) records
+exact scope. Offline synthetic Gallery/interruption pass; no product deployment/
+probe, real generation, live provider/model/Gallery retrieval or Windows run.
+Adopt next [p2-06 registered resource reads/reuse](tasks/p2-06-mcp-resource-records/task.md)
+through fresh independent kickoff. Original scope/order/exit/Thresholds and all
+other counts remain; no phase/artistic acceptance. Memory reviewed; existing runtime
+consumer topic applies, no new entry. Native/Discord receipts stay on Producer.
+
 2026-12-03: p2-05 first delivery **FAIL**, read complete
 [QA AID-235](/AID/issues/AID-235) report `ec2101a3` against actual
 [Coding AID-234](/AID/issues/AID-234) candidate
@@ -114,7 +134,8 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-03](tasks/p2-03-bounded-download/acceptance.md) | 11-27 | `0508ac4` | 2 | Bounded downloads: 8 GiB/file, 20 GiB free floor, safetensors, hash, resume, no overwrite |
 | [p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md) | 11-27 | `3e70e04c` | 1 | Typed public allowlist and held-secret filtering; apostrophe-query correction accepted after independent review 2 PASS; merged `1bbeb166`, 51 active / 40 superseded REGISTRY items |
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
-| [p2-05](tasks/p2-05-civitai-discovery/task.md) | — | — | 1 | Rejected local `d50fc13a`, F1 retained SDK discovery compatibility; [Coding AID-236](/AID/issues/AID-236) → independent [QA AID-237](/AID/issues/AID-237) correction/review 2; unchanged CLEAR/spec, no acceptance |
+| [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
+| [p2-06](tasks/p2-06-mcp-resource-records/task.md) | — | — | 0 | Registered resource read/reuse spec ready for fresh independent kickoff; no implementation acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -194,15 +215,17 @@ artifact-retrieval result was added. Accepted p2-02 and p2-03 histories are unch
 
 Accepted so far: real First check (p2-00), private key file (p2-01), Backend
 resource record (p2-02), bounded downloads (p2-03), allowlist projection (p2-02a)
-and durable download jobs/MCP wait (p2-04). Search, MCP record/reuse, workflow
-selection, defaults, aggregate budget and removals are still open.
+durable download jobs/MCP wait (p2-04) and Civitai discovery (p2-05). MCP registered
+record/reuse, unknown-local identification, workflow/defaults, aggregate budget and
+removals are still open.
 
 | Capability | Status | Code | Tests | Real run |
 |---|---|---|---|---|
 | Retained Civitai resource acquire/status and source info (MCP); generate-like removed from MCP, Backend frozen | Done, p1-02 accepted | `tools/civitai.py`, `services/civitai_resource_*` | `test_civitai_*`, registration exclusion checks | No |
 | Civitai recipe import, resource resolution, safe download, source aliases, local identity ledger | Done | `services/civitai_*`, `api/civitai_*` | `test_civitai_*` | No |
 | Backend private key-file and bounded credential-safe retained provider paths | Done, p2-01 accepted | `services/civitai_provider.py` and retained callers | Exact review 2 D1–D5 PASS; fresh full/fault/registered-path proof | Read-only source HEAD auth comparison; no runtime deployment |
-| Civitai model search by text, type and base model (MCP) | p2-05 first delivery rejected; correction 1 prepared | Local unpushed candidate `d50fc13a` | Registered new discovery checks pass; retained SDK smoke fails F1; no acceptance | No |
+| Civitai model search/exact-version inspection (MCP) | Done, p2-05 accepted | Backend discovery router/schema/service; MCP adapters/catalog | Independent review 2 PASS; 111 affected/0, REGISTRY 991/1; corrected SDK smoke | Offline synthetic provider only |
+| MCP registered resource list/detail/reuse | p2-06 spec ready; fresh kickoff next | Existing Backend reads ready; MCP intent pending | No delivered feature | No |
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |

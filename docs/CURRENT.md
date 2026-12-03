@@ -1,26 +1,18 @@
 # Current
 
-2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-04 accepted;
-p2-05 first delivery rejected; correction 1 prepared** ([roadmap](roadmap/ROADMAP.md)).
+2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-05 accepted;
+p2-06 registered resource reads/reuse ready for kickoff** ([roadmap](roadmap/ROADMAP.md)).
 
-[Producer AID-217](/AID/issues/AID-217) read [Coding AID-224](/AID/issues/AID-224)
-and independent [QA AID-225](/AID/issues/AID-225) round-1 **PASS** for candidate
-`d558acfb888ebab29714218cf36d311602d7a79f`. Exact product/report publication:
-`da135d9aa61c8be472ef211119dd6d262f0f1009` ([acceptance](tasks/p2-04-durable-download-jobs/acceptance.md)).
-The [p2-05 task](tasks/p2-05-civitai-discovery/task.md) and actual
-[kickoff CLEAR](tasks/p2-05-civitai-discovery/kickoff-review.md) remain unchanged.
-Read [QA AID-235](/AID/issues/AID-235) round-1 **FAIL** on actual
-[Coding AID-234](/AID/issues/AID-234) candidate
-`d50fc13ac686134916b1d56d8e0ad2e162bf0013`, local and unpushed. F1: retained
-`mcp_smoke_mac.py` expects 31 tools and rejects authorized discovery's 33 before
-the first call. [First report](tasks/p2-05-civitai-discovery/review-round-1.md),
-exact QA source `ec2101a31d1913abd3dec75900e5f582a6c3bee9`.
-Adopt bounded [correction 1](tasks/p2-05-civitai-discovery/implementation-handoff.md):
-[Coding AID-236](/AID/issues/AID-236) → [independent QA AID-237](/AID/issues/AID-237).
-Both complete initial plans read back exact; QA follows Coding's native prerequisite
-and pins its actual new full candidate SHA. Producer waits on review 2 through a
-native blocker. Coding releases after docs-only publication/reconciliation.
-No routine owner vote, p2-05 acceptance, phase exit or artistic judgment.
+[Producer AID-217](/AID/issues/AID-217) read [Coding AID-236](/AID/issues/AID-236)
+and independent [QA AID-237](/AID/issues/AID-237) review 2 **PASS** on exact
+candidate `3156d87bc8a0b7c14765d4c25ecff4bc0b217d4d`.
+Exact source/report/REGISTRY is published at
+`b45b2d6b0bd3628a1a0554beb2137e04ade6be29`
+([acceptance](tasks/p2-05-civitai-discovery/acceptance.md)). F1's retained SDK
+discovery expectation is fixed without weaker guards. **1 rejected delivery
+retained**; original task/CLEAR and first report remain. Adopt ordinary continuation
+to the bounded [p2-06 spec](tasks/p2-06-mcp-resource-records/task.md), requiring fresh
+independent kickoff before Coding. No routine owner vote, phase exit or art judgment.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -33,7 +25,7 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
 | Goal | Built | Verified in a real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Mostly | p1-05: three Mac flows with zero manual fixes | Client call limit unverified; 50 s fallback |
-| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Search/inspect, record/reuse, workflow/defaults, total budget and removals |
+| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Record/reuse/local identification, workflow/defaults, total budget and removals |
 | 3. LAN Windows workers | Partly | No | Registry/auth/project identity/durable concurrency |
 | 4. Image-to-video clip | Partly; frozen legacy code | No | One fixed tool, NVIDIA worker |
 | 5. LoRA training | Mostly | No | Real training and worker execution |
@@ -55,33 +47,36 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
   immediate-expiry install guards are fixed/re-enabled. Single Backend process;
   no aggregate budget/cancel/automatic resume. Source is accepted; the running
   product Backend has not been deployed/probed for these changes.
+- **Civitai discovery:** `civitai_search` / `civitai_inspect`, truthful bounded
+  metadata, exact-version safety/identity and existing acquire source; 33 intents
+  preserve all original 31 names/risks. Retained SDK smoke accepts 33 with all
+  content/lineage/interruption guards ([p2-05](tasks/p2-05-civitai-discovery/acceptance.md)).
+  Registered resource catalog reads/reuse and generation defaults remain open.
 
 ## Verification
 
-Latest independent macOS QA belongs to **rejected p2-05 `d50fc13a`**: Backend
-one full invocation **2440 passed / 124 skipped**; MCP **658 / 4 / 20 failed**;
-frontend **226 / 1**, build exit 0. Active REGISTRY **971 / 1 / 20 failed**, the
-same F1 smoke/interruption cause. Independent discovery **5 passed**; restored
-discovery/catalog **91 passed**. Counts overlap; this is not correction or main
-qualification. REGISTRY stays **56 active / 40 superseded**; no new certification.
-[Review](tasks/p2-05-civitai-discovery/review.md) retains commands and actual failures.
+Latest independent macOS correction QA on exact p2-05 `3156d87b`: affected
+smoke/interruption/catalog/discovery **111 passed / 0 skipped**; one active
+REGISTRY invocation **991 passed / 1 inherited skip**. REGISTRY is **60 active /
+40 superseded**. Counts overlap. Restoring only the old count fails the retained
+SDK selector before any call; exact corrected bytes then pass. No tests weakened.
 
-Correction checks F1, affected smoke/interruption/catalog/discovery and active
-guards; no repeated full qualification. Earlier accepted p2-04 evidence remains
-[separately attributed](tasks/p2-04-durable-download-jobs/acceptance.md). Running
-product service: not deployed/probed. Real generation/download: none. Live
-model/Gallery retrieval: none. Windows/live provider: not run. Producer checks
-source/docs/native/publication, not repeated product suites.
+Earlier full qualification remains attributed to rejected `d50fc13a`: Backend
+2440/124; MCP 658/4/20 failed; frontend 226/1/build pass. No repeated full suites or
+reattribution to corrected main ([review](tasks/p2-05-civitai-discovery/review.md)).
+Retained synthetic Gallery PNG and POSIX interruption checks pass. Running product
+service: not deployed/probed. Real generation: none. Live provider/model/Gallery
+retrieval: none. Windows: not run. Producer checks source/docs/native/publication,
+without repeating product suites.
 
 ## Next work
 
-1. [p2-05 correction 1](tasks/p2-05-civitai-discovery/implementation-handoff.md):
-   [Coding AID-236](/AID/issues/AID-236) fixes F1 without weakening retained guards;
-   [QA AID-237](/AID/issues/AID-237) reviews the actual corrected SHA within bounded
-   scope, then Producer handles its actual PASS/FAIL/AMBIGUITY. Failed source stays
-   local; remote main receives only coordination/rejection documents until PASS.
-2. MCP resource list/reuse and unknown-local hash identification; workflow selection
-   and trigger/recommended-parameter defaults with explicit overrides/provenance.
+1. [p2-06 registered resource reads/reuse](tasks/p2-06-mcp-resource-records/task.md):
+   fresh independent kickoff, then Coding and exact-commit delivery QA on CLEAR.
+   One new read intent uses existing Backend rows; existing generation availability
+   stays distinct. Explicit existing acquire/wait demonstrates verified local reuse.
+2. Unknown-local hash identification; workflow selection and trigger/recommended-
+   parameter defaults with explicit overrides/provenance.
 3. Aggregate download budget/reservations against accepted durable jobs; coherent
    replacement/removal of old Civitai tools/services. The observed floor is not a
    total budget. These remain required before qualification.
@@ -100,5 +95,6 @@ The owner-library review-skill edit remains a proposal.
 
 Producer, Coding and QA are active; other specialists stay paused. Producer owns
 in-boundary sequencing under the [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
-Task history: [PROGRESS](PROGRESS.md#task-log). Memory captured:
-[MCP discovery runtime consumers](memory/mcp-discovery-runtime-consumers.md).
+Task history: [PROGRESS](PROGRESS.md#task-log). Memory reviewed; no new topic.
+[MCP discovery runtime consumers](memory/mcp-discovery-runtime-consumers.md) applies
+to the next authorized extension and retained client expectations.
