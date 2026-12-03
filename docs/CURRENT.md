@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-05 accepted;
-p2-06 registered resource reads/reuse ready for kickoff** ([roadmap](roadmap/ROADMAP.md)).
+p2-06 registered resource reads/reuse in independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read [Coding AID-236](/AID/issues/AID-236)
 and independent [QA AID-237](/AID/issues/AID-237) review 2 **PASS** on exact
@@ -11,8 +11,11 @@ Exact source/report/REGISTRY is published at
 ([acceptance](tasks/p2-05-civitai-discovery/acceptance.md)). F1's retained SDK
 discovery expectation is fixed without weaker guards. **1 rejected delivery
 retained**; original task/CLEAR and first report remain. Adopt ordinary continuation
-to the bounded [p2-06 spec](tasks/p2-06-mcp-resource-records/task.md), requiring fresh
-independent kickoff before Coding. No routine owner vote, phase exit or art judgment.
+to the bounded [p2-06 spec](tasks/p2-06-mcp-resource-records/task.md).
+[Independent QA AID-238](/AID/issues/AID-238) reviews fixed published source
+`95b3e7215ec1b837171ca90a79f853476a669fb0`; complete initial native plan read back
+exact. Producer waits on that QA-owned child via its native blocker and handles
+the actual CLEAR/AMBIGUITY before Coding. No routine owner vote, phase exit or art judgment.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -72,7 +75,8 @@ without repeating product suites.
 ## Next work
 
 1. [p2-06 registered resource reads/reuse](tasks/p2-06-mcp-resource-records/task.md):
-   fresh independent kickoff, then Coding and exact-commit delivery QA on CLEAR.
+   read [QA AID-238](/AID/issues/AID-238)'s actual kickoff, then recipient-owned
+   Coding and exact-commit delivery QA on CLEAR. Completion alone is not CLEAR.
    One new read intent uses existing Backend rows; existing generation availability
    stays distinct. Explicit existing acquire/wait demonstrates verified local reuse.
 2. Unknown-local hash identification; workflow selection and trigger/recommended-
