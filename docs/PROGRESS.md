@@ -7,6 +7,36 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read complete [Coding AID-242](/AID/issues/AID-242) delivery/manifest
+and [QA AID-243](/AID/issues/AID-243) round-1 **FAIL** on actual full candidate
+`c7c5175808816e5f214aa6aa834e77c72a9b18b8`; report-only
+`ac6e8ae2420dfce9a4b28468e3e4330ef83599c7`. F1/F2 are D4/P2 retained multipart
+validation and cancellation-response regressions; the existing all-suites/no-new-
+failures gate fails, with no demonstrated new-path P0/P1 defect. Producer verified
+both source mechanisms and adopts preserving old contracts/unchanged assertions
+while retaining new private errors/detached bindings. Record **1 p2-07 rejection**,
+not a new task or history reset. [First report](tasks/p2-07-resource-workflow-selection/review-round-1.md)
+is preserved byte-for-byte; [handoff](tasks/p2-07-resource-workflow-selection/implementation-handoff.md)
+bounds correction 1/review 2 under the unchanged original task/CLEAR.
+Separate [Coding AID-244](/AID/issues/AID-244#document-plan) →
+[QA AID-245](/AID/issues/AID-245#document-plan), complete initial plans read back
+exact; Producer waits on QA's actual delivered verdict through the native blocker.
+Coding releases after documentation-only publication from accepted remote main
+and reconciliation into retained local feature; failed product remains unpushed.
+Rejected-source QA: Backend 2576/124/3 failed; MCP 691/3; frontend 225/1/1 QA setup
+failure then only fixture recheck 1 pass/build exit 0. REGISTRY selected 1200/1
+plus omitted-only 93/0; 64 active/40 superseded unchanged and no new certification.
+Combined feature 154 passes duplicate Backend's 77 cases, standalone MCP 9 passes;
+separate full suites cover actual modules, counts overlap. Correction checks only
+F1/F2/affected regressions and all executable active guards in one invocation,
+without full-qualification repeat or new D1–D4 fault catalog. Memory records
+[distinct module collection](memory/pytest-distinct-module-collection.md), without
+incident receipts or inflated totals. Offline routes/SQLite/queue/synthetic
+ComfyUI/model/PNG/SDK only; no product deployment/probe/restart, real generation,
+live provider/model/owner Gallery retrieval, Windows or phase/artistic acceptance.
+All prior rejection counts, scope/order/exits and verbatim third-rejection CTY
+stop persist. Native execution/publication/channel receipts stay on Producer.
+
 2026-12-03: read complete [QA AID-241](/AID/issues/AID-241) p2-07 kickoff **CLEAR**,
 fixed source `cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`; exact 135-line report
 published unchanged at `327c25bac523f87650d50af851db12728b553934`. Report-only
@@ -212,7 +242,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
-| [p2-07](tasks/p2-07-resource-workflow-selection/task.md) | — | — | 0 | Actual kickoff CLEAR `327c25ba`; [Coding AID-242](/AID/issues/AID-242) → [QA AID-243](/AID/issues/AID-243) exact-candidate delivery path; no implementation acceptance |
+| [p2-07](tasks/p2-07-resource-workflow-selection/task.md) | — | — | 1 | First FAIL `ac6e8ae2` on `c7c51758`; [Coding AID-244](/AID/issues/AID-244) → [QA AID-245](/AID/issues/AID-245) bounded F1/F2 correction/review 2; original CLEAR retained, no acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -306,7 +336,7 @@ local identification, aggregate budget and removals remain open.
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
-| Workflow selection from chosen resources | Partial; p2-07 kickoff CLEAR, implementation assigned | `core/workflow_manifest.py`, `api/workflow_catalog.py`; resource-ID binding pending | Existing manifest tests; no new binding delivery | No |
+| Workflow selection from chosen resources | Partial; p2-07 first delivery rejected, correction assigned | Existing manifests; unaccepted local resource-ID binding | Rejected-source QA: retained multipart/status regressions; bounded correction/review 2 pending | No |
 | End-to-end one-sentence run | Not started | — | — | — |
 
 ## Phase 3 — LAN Windows workers
