@@ -116,6 +116,25 @@ synthetic provider HTTP; they do not qualify the live provider or deploy a servi
 
 ## Local resource reads
 
+Registered MCP `resource_records` is a thin adapter over the two GETs below.
+It returns the exact Backend list/detail projection under the common `data`
+envelope, with no client cache, re-filtering or second registry. A strict positive
+integer `resource_id` selects detail and cannot be mixed with list filters/paging.
+List text is trimmed and bounded to 200 characters; IDs/bounds/filter shapes and
+mixed selectors are validated before HTTP. Backend `invalid_resource_query` and
+`resource_not_found` codes/hints are preserved; transport failures remain errors.
+No-argument `list_resources` continues to read generation availability/forms.
+
+For explicit reuse, find an installed Civitai row, read its ID, pass its canonical
+`source_url` to existing `civitai_resource_acquire`, then follow the returned `dl_`
+job with `wait_for_job`. Acquire verifies matching local bytes and retains the
+same resource ID with a completed durable job and measured hash/size, without a
+provider model-body request. Metadata GETs, byte verification and job writes belong
+to acquire. Reads do none of these. Retained stale verification remains truthful;
+installed-acquire's job result does not promise a refreshed resource fingerprint.
+Legacy/null source does not invent identity; a canonical source selects through
+the existing provider-file resolver, never an arbitrary path or caller file ID.
+
 `GET /api/resources` returns `{items, total, limit, offset}` in ascending ID order.
 `limit` is an integer 1–100 (default 25), `offset` a nonnegative integer (default 0).
 Exact optional filters are `resource_type`, `provider`, raw `base_model`,

@@ -1,6 +1,6 @@
 # MCP server
 
-The stdio MCP server gives agents 33 tools with one response envelope and one
+The stdio MCP server gives agents 34 tools with one response envelope and one
 risk label per intent. It calls the existing Backend APIs; direct ComfyUI admin
 operations and Discord delivery use their configured service endpoints.
 
@@ -125,6 +125,7 @@ Each description starts with exactly one `Risk: read`, `Risk: mutate` or
 | `wait_for_job` | read | bounded generation/training/download wait; media locators for generation |
 | `cancel_job` | mutate | cancel a queued generation, distinct from LoRA cancel |
 | `list_resources` | read | Backend-host models/workflows and generation forms |
+| `resource_records` | read | exact registered Backend resource list/filter/page or resource_id detail |
 | `deliver_to_discord` | mutate | completed job, destination alias, optional force_resend; bot allowlist/dedup |
 | `gallery_search` | read | filter/paginate images |
 | `gallery_get` | read | exactly one image_id or artifact_id; optional bounded canonical static PNG content |
@@ -156,13 +157,42 @@ metadata GETs, safe defaults and stable recoverable errors. Read the exact
 [discovery fields, limits, safety rules and error schema](resource-records.md#civitai-discovery-metadata).
 Unknown ratings/sizes/recommendations remain unknown; example-image settings are
 not defaults. These reads create no resource/job/file state and certify neither
-downloadability nor a usable local workflow. Reload MCP discovery for 33 tools.
+downloadability nor a usable local workflow. With the registered-resource read
+below, reload MCP discovery for 34 tools.
+
+`resource_records` reads the canonical Backend registry through `GET /api/resources`
+or `GET /api/resources/{resource_id}`. List mode defaults to `limit=25`, `offset=0`,
+with limit 1–100 and nonnegative offset. Optional exact filters are `resource_type`,
+`provider`, `base_model`, `model_family` (`sdxl`) and `status`, plus a 64-hex `sha256`.
+Text is trimmed and bounded to 200 characters; matching follows Backend case rules
+(SHA is case-insensitive). The Backend counts before paging and orders by resource ID.
+Read `data.items`, `total`, `limit`, `offset`; empty pages are successful results.
+Detail uses a strict positive integer `resource_id` alone, without filters/paging,
+and returns the same typed record under `data`. Invalid/mixed inputs fail before
+HTTP; missing IDs retain `resource_not_found`, Backend selector errors retain
+`invalid_resource_query`, and unavailable Backend reads remain errors with hints.
+
+This catalog is distinct from no-argument `list_resources`, which inventories
+generation availability and workflow forms. Registered rows retain truthful
+unknown/legacy/stale/missing-path fields, triggers, recommendations and license.
+Reading does no provider call, download, body hash, scan, acquire or generation.
+Stored verification/path evidence is not fresh verification or loader readiness.
+See the [resource read contract](resource-records.md#local-resource-reads).
+
+To reuse installed bytes explicitly, list with `resource_records(provider="civitai",
+status="installed")`, inspect the chosen `resource_id`, then pass its returned
+canonical `source_url` into `civitai_resource_acquire(source=...)`. Follow the
+returned `dl_` job with `wait_for_job`. Acquire performs provider metadata reads
+and local byte verification, retaining the resource ID and a completed durable
+job when the selected bytes match, without opening a provider model body. A read
+never submits that operation automatically. Missing identity/source remains null;
+source alone does not select arbitrary provider files or imply compatibility.
 
 The two old video submission tools and Civitai generate-like are absent from
 MCP. Their Backend APIs remain unchanged and frozen. Civitai's three retained
 names and all nine LoRA/caption names remain separate until their later phases.
 `health` and `list_workers` use only the existing Backend GET/status routes.
-There is no registry, heartbeat, scheduler or worker-control intent in discovery.
+There is no worker-registration, heartbeat, scheduler or worker-control intent in discovery.
 
 ## Health and configured worker
 
@@ -448,10 +478,10 @@ files, messages or channel IDs through this tool.
 
 ## Strict Mac smoke driver
 
-Session initialization requires the authorized 33-tool catalog, the required
+Session initialization requires the authorized 34-tool catalog, the required
 generation/Gallery intents and the Gallery content contract before the first
-tool call. The two Civitai discovery read intents preserve that qualification
-path and its content, eight-call, lineage and interruption checks.
+tool call. The Civitai discovery and registered-resource read intents preserve
+that qualification path and its content, eight-call, lineage and interruption checks.
 
 Use a separate environment; do not modify canonical Backend/MCP venvs for this
 experiment. From the pinned candidate worktree:

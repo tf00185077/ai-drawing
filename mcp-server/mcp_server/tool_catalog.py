@@ -5,7 +5,7 @@ Tests compare it against FastMCP registration so hidden tools and stale
 names fail quickly.
 
 Design rule: one tool per user intent. Low-level plumbing (workflow JSON
-assembly, resource ledgers, provenance audits, registries) lives behind the
+assembly, raw ledger storage, provenance audits) lives behind the
 backend HTTP API and is never exposed as an MCP tool.
 """
 from __future__ import annotations
@@ -43,6 +43,7 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('wait_for_job', 'mcp_server.tools.wait_for_job', 'wait_for_job', 'read', ('GET /api/generate/job/{job_id}', 'GET /api/lora-train/jobs/{job_id}', 'GET /api/civitai/download-jobs/{job_id}', 'GET /api/gallery/artifacts/{artifact_id}', 'GET /api/gallery/{image_id}')),
     ToolCatalogEntry('cancel_job', 'mcp_server.tools.generate', 'cancel_job', 'mutate', ('DELETE /api/generate/queue/{job_id}',)),
     ToolCatalogEntry('list_resources', 'mcp_server.tools.generate', 'list_available_resources', 'read', ('GET /api/generate/available-resources', 'GET /api/workflow-catalog/generation-forms')),
+    ToolCatalogEntry('resource_records', 'mcp_server.tools.resource_records', 'resource_records', 'read', ('GET /api/resources', 'GET /api/resources/{resource_id}')),
     ToolCatalogEntry('deliver_to_discord', 'mcp_server.tools.discord_delivery', 'deliver_generation_result_to_discord', 'mutate', ('POST <DiscordBot>/operator/v1/deliver-result',)),
     ToolCatalogEntry('gallery_search', 'mcp_server.tools.gallery', 'gallery_list', 'read', ('GET /api/gallery/',)),
     ToolCatalogEntry('gallery_get', 'mcp_server.tools.intents', 'gallery_get', 'read', ('GET /api/gallery/{image_id}', 'GET /api/gallery/artifacts/{artifact_id}')),
