@@ -19,9 +19,9 @@ Give an agent sentence 1 from [p2-15](../p2-15-phase-exit/task.md) and let it go
 
 ## Done when
 
-- [ ] One image and its Gallery ID, from sentence 1.
-- [ ] `manual-fixes.md`: one row per manual fix (step, failure, fix). Zero rows is a valid result.
-- [ ] `used.md`: the services and tools the run touched.
+- [x] One image and its Gallery ID, from sentence 1: [retrieved PNG](http://127.0.0.1:3100/api/attachments/20e6ad89-34fe-4451-a6b9-d5d88476feba/content), Gallery `4464`, artifact `3879`, job `05743dcf-ef29-467d-b037-838fa2ee5157` ([details](used.md#retrieved-result)).
+- [x] [`manual-fixes.md`](manual-fixes.md): eight rows recording host operations, failures and explicit retries/workarounds.
+- [x] [`used.md`](used.md): 19 actual MCP calls and the Backend/external services exercised; real generation and PNG retrieval verified.
 
 ## Limit
 
