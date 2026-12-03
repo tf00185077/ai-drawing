@@ -28,7 +28,11 @@ Windows or phase/artistic claim. Producer source/spec/docs/native/publication ch
 only. Memory adds [registered validation boundary](memory/registered-mcp-validation-boundary.md),
 a reusable source-backed distinction rather than incident/receipt history.
 Phase scope/order/exits/Not now and verbatim third-rejection CTY stop remain;
-renewed native kickoff linkage follows publication.
+actual renewed kickoff is [AID-247](/AID/issues/AID-247#document-plan), fixed amended source
+`504764742a1fe7531374cc99d71b10fc5e49f3b0`, completed [QA AID-246](/AID/issues/AID-246)
+as native prerequisite. Complete initial plan read back exact; Producer waits on
+that QA-owned child/actual verdict through its first-class blocker. Release follows
+linkage publication; execution/channel receipts stay on Producer.
 
 2026-12-03: p2-07 accepted after complete [Coding AID-244](/AID/issues/AID-244)
 delivery/manifest and actual [QA AID-245](/AID/issues/AID-245) review 2 **PASS**.
@@ -298,7 +302,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
 | [p2-07](tasks/p2-07-resource-workflow-selection/acceptance.md) | 12-03 | `b2b27727` | 1 | Resource-ID workflow binding/canonical provenance, corrected retained multipart/cancellation contracts; actual review 2 PASS, exact integration `6ddcedb0`; first FAIL/CLEAR retained |
-| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | First kickoff AMBIGUITY `3e761121`; A1 clarified, renewed independent CLEAR required before Coding; no rejected delivery/acceptance |
+| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | First AMBIGUITY `3e761121`; A1 clarified, renewed [AID-247](/AID/issues/AID-247#document-plan) on `50476474`; no rejected delivery/acceptance or Coding clearance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The

@@ -27,9 +27,12 @@ retain fixed `request_validation_failed`, a safe hint and zero HTTP/admission.
 Both schemas remain strict. No production/test repair or product rejection.
 
 Only that exception and its boundary-memory reference change in the task; D1–D4,
-all defaults/override/provenance rules and 34 names/risks stay. Fresh independent
-kickoff on the amended fixed source must return actual CLEAR before Coding and
-exact-candidate delivery QA. No routine owner vote or inferred clearance. p2-08
+all defaults/override/provenance rules and 34 names/risks stay. Renewed independent
+kickoff [AID-247](/AID/issues/AID-247#document-plan) reviews fixed amended source
+`504764742a1fe7531374cc99d71b10fc5e49f3b0`, natively following completed
+[QA AID-246](/AID/issues/AID-246). Full initial plan read back exact; Producer waits
+on this actual QA-owned child via a native blocker. Release follows linkage
+publication. Actual CLEAR is required before Coding/exact-candidate delivery QA. No routine owner vote or inferred clearance. p2-08
 has no implementation delivery/acceptance and retains **0 rejections**. Unknown-
 local, total budget/reservations, removals and three real qualifying flows remain.
 
@@ -107,9 +110,9 @@ not run. No lifecycle-export/restart-durability, Phase 2 exit or artistic claim.
 ## Next work
 
 1. [p2-08 resource defaults](tasks/p2-08-resource-defaults/task.md): renewed
-   independent kickoff after A1 clarification. Actual CLEAR before separate Coding/
-   exact-candidate QA; AMBIGUITY is not clearance or a rejected delivery. Preserve
-   all original histories and 34 names/risks.
+   independent kickoff [AID-247](/AID/issues/AID-247#document-plan) on fixed amended `50476474`.
+   Actual CLEAR before Coding/exact-candidate QA; original AMBIGUITY is not a
+   rejected delivery. Producer's native blocker names this real kickoff child.
 2. Unknown-local hash identification/registration into the sole Backend record.
 3. Aggregate download budget/reservations and coherent Civitai replacement/removals.
    The observed free-space floor is not a total budget.
