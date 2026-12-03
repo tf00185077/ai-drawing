@@ -1,5 +1,5 @@
 # Owner requests
 
-CTY's requests in their own words, one file per request (`YYYY-MM-DD-<topic>.md`). Decisions that follow from them are in [decisions/](../decisions/).
-
-Latest: [fresh round from published Git main](2026-12-03-git-main-round-continuation.md).
+CTY's directions that are still in force, in CTY's own words, one file per request
+(`YYYY-MM-DD-<topic>.md`). Superseded requests are removed (Git keeps them). The
+decisions that follow are in [decisions/](../decisions/).

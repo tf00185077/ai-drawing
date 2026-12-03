@@ -1,0 +1,31 @@
+# p2-13 · Any base model
+
+Phase 2 · [roadmap](../../roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26) · execution rules apply.
+
+## Task
+
+Stop hard-coding the SDXL family in resource-ID generation, so that supporting a new Civitai base model needs only a mapping row and a workflow template. Then add one non-SDXL family to prove it.
+
+Today the mapping table is `WORKFLOW_FAMILIES` in `backend/app/services/resource_records.py` and `resource_generation.py` rejects any family other than `sdxl` and chooses only `default`/`default_lora`.
+
+## Do
+
+- Choose the template from the workflow manifests by the resources' `model_family`, txt2img capability and LoRA count (works with p2-12's list).
+- Base model with no mapping or no template → "no matching workflow" listing the supported families.
+- Add the first non-SDXL family: **Anima** (its txt2img/LoRA templates are already in `backend/workflows/`), unless CTY names another. Add it in a separate commit that changes only the mapping table and workflow files.
+
+## Do not
+
+- Add templates or mappings for other families "while here"; each later family is its own small change.
+- Rewrite the existing templates or the loader rules beyond what selection needs.
+
+## Done when
+
+- [ ] Real run: a non-SDXL checkpoint + LoRA from Civitai through MCP to a Gallery image; zero manual fixes.
+- [ ] The commit that adds the family touches only the mapping table and workflow files.
+- [ ] Unsupported base model returns "no matching workflow" with the supported list (one test).
+- [ ] SDXL generation still works (existing tests); full Backend and MCP suites pass once.
+
+## Limit
+
+One working day, about 300 non-test lines.

@@ -77,36 +77,19 @@ Non-interactive examples:
 
 Backend settings are defined in `backend/app/config.py`.
 
-### Phase 2 Civitai key file
+Civitai key file: see [Civitai credentials](civitai.md#credentials).
 
-On the owner Mac, the authorized file is `/Users/tf00185088/Desktop/civitai.txt`.
-The approved Phase 2 private setting is
-`CIVITAI_API_KEY_FILE=/Users/tf00185088/Desktop/civitai.txt`. Follow
-[Civitai credential guidance](civitai-credentials.md) for precedence, validation
-and request limits. The p2-01 candidate implements file loading; independent
-QA, integration and loaded-service verification remain separate. Keep the key in its
-owner-only file; never paste its value into shared configuration or evidence.
+### Relaunching an existing host Backend
 
-### Existing host Backend
-
-A host Python process can keep older imported code after its checkout changes.
-Before relaunching it, identify its command, interpreter and open database;
-inspect Backend generation, trainer and ComfyUI queues. Preserve active work
-before stopping the process. Preserve the private configuration and all resolved
-database, Gallery, output, model, training and authored-data paths, including
-defaults that would otherwise move when starting from another worktree.
-
-Launch from a clean, identified source tree with an explicit interpreter, cwd and
-Python import path. Record the full source SHA, relevant file fingerprints,
-process identity and non-secret effective settings. Compare the live OpenAPI
-contract and a persisted generation round trip; `/health` or cwd alone cannot
-identify loaded source. [p1-00a](tasks/p1-00a-mac-runtime-and-retrieval/manifest.md)
-records the historical bounded Mac relaunch and preservation rules. The later
-[p1-05 acceptance](tasks/p1-05-mcp-e2e-smoke-mac/acceptance.md) identifies AID-171's
-persistent runtime/private configuration/backups and retained AID-151 snapshots.
-Preserve them until a controlled replacement. Publication of the reviewed MCP
-read/driver does not restart or attest the currently loaded service; verify
-actual identity/imports/settings/jobs before future work.
+A long-running host Backend can keep older imported code after its checkout changes;
+`/health` or the process cwd does not tell you which source is loaded. Before
+relaunching: identify its command, interpreter and open database; check the
+generation, training and ComfyUI queues; keep the private configuration and every
+resolved data path (database, Gallery, outputs, models, training data). After
+relaunch, check the live `/openapi.json` and one persisted generation round trip.
+Startup adds tables/columns to an older database
+([memory](memory/backend-startup-additive-schema.md),
+[memory](memory/runtime-source-contract-verification.md)).
 
 ## Data and backups
 

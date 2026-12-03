@@ -4,7 +4,7 @@ description: "Inspect the whole database schema delta when relaunching current B
 metadata:
   type: project
   captured_on: "2026-11-24"
-  curated_on: "2026-11-25"
+  curated_on: "2026-12-03"
 ---
 
 ## Context
@@ -22,4 +22,4 @@ Preserve a private prelaunch snapshot, then compare the complete table/column sc
 ## Evidence
 
 - [Database startup](../../backend/app/db/database.py): `init_db`, `_ADDITIVE_COLUMNS` and `Base.metadata.create_all`.
-- p1-00a review round 1: independent schema and old-value preservation audits.
+- Observed in a 2026-11-24 Mac relaunch audit (commit `ad2458e`).

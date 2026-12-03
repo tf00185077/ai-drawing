@@ -1,5 +1,5 @@
 ---
-curated_on: 2026-12-03
+curated_on: "2026-12-03"
 metadata:
   captured_on: 2026-12-03
 ---
@@ -28,7 +28,6 @@ as such rather than adding them into a distinct-feature total.
 
 ## Evidence
 
-- [Independent collection assessment](../tasks/p2-07-resource-workflow-selection/review-round-1.md),
-  Actual commands and results; the separate full suites cover both actual modules.
+- Observed in the p2-07 review (commit `b2b27727` history); separate full suites covered both modules.
 - [Repository pytest configuration](../../pytest.ini), `--import-mode=importlib`.
 - [Isolated test runner](../../tools/offline_pytest.py).

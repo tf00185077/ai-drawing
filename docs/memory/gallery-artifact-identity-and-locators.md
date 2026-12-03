@@ -4,7 +4,7 @@ description: "Keep canonical artifact IDs separate from image IDs and preserve u
 metadata:
   type: project
   captured_on: "2026-11-24"
-  curated_on: "2026-11-24"
+  curated_on: "2026-12-03"
 ---
 
 ## Context
@@ -31,7 +31,7 @@ supported Gallery mappings; keep missing/unsafe mappings explicit. A completed
 Backend job does not establish retrievability, host-filesystem access or decoded
 bytes. Training model output is not Gallery image/video media. For
 wait results, follow the [delivered MCP result/error contract](../mcp.md#bounded-wait-and-results)
-and the [identity/locator decision](../decisions/mcp.md#wait-results-and-media-locators).
+([rules](../mcp.md#rules-agents-get-wrong)).
 An unavailable-locator error can retain completed Backend status; inspect the
 same job and supported Gallery mapping before another read.
 

@@ -1,5 +1,5 @@
 ---
-curated_on: 2026-12-03
+curated_on: "2026-12-03"
 ---
 
 # Which callers need updating when MCP discovery changes?
@@ -35,4 +35,4 @@ verification scope for full qualification and correction rounds.
   `test_three_pairs_exact_eight_calls_and_new_session_content_roundtrip`.
 - [Interruption checks](../../mcp-server/tests/test_smoke_interruption.py).
 - [Catalog contract](../../mcp-server/tests/test_tool_catalog.py) and
-  [verification scope](../decisions/verification-scope.md).
+  [verification decision](../decisions/verification.md).

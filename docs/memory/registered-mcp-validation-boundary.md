@@ -1,5 +1,5 @@
 ---
-curated_on: 2026-12-03
+curated_on: "2026-12-03"
 metadata:
   captured_on: 2026-12-03
 ---
@@ -33,5 +33,4 @@ and safe hints; do not weaken the guard or change an unrelated contract implicit
   `call_tool` resource-selection branches and `_validation_result`.
 - [Executable registered guard](../../mcp-server/tests/test_resource_generation.py),
   `test_registered_selection_schema_is_strict_and_never_echoes_bad_values`.
-- [Accepted resource-binding task](../tasks/p2-07-resource-workflow-selection/task.md),
-  fixed Backend/MCP errors and the registered schema exception.
+- Backend error codes: [Civitai → generating from resource IDs](../civitai.md#generating-from-resource-ids).

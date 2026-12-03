@@ -4,7 +4,7 @@ description: "Verify the loaded Backend contract separately from the checkout be
 metadata:
   type: project
   captured_on: "2026-11-24"
-  curated_on: "2026-11-24"
+  curated_on: "2026-12-03"
 ---
 
 ## Context
@@ -21,6 +21,6 @@ Before claiming deployed behavior, identify the source used to launch the Backen
 
 ## Evidence
 
-- [p1-00 independent review](../tasks/p1-00-mcp-friction-run-mac/review.md): live-schema comparison and read-only status/Gallery evidence.
+- Observed in the Phase 1 Mac friction run (commit `c02ebe7`): a reachable older Backend returned null revision context.
 - `backend/app/schemas/generate.py`: `RevisionContextRequest`, `RevisionContext` and `GenerateRequest.revision_context`.
 - `mcp-server/mcp_server/tools/health.py`: Backend/dependency reachability reads.
