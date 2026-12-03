@@ -134,6 +134,8 @@ class ContractFastMCP(FastMCP):
                         },
                     },
                 )
+        if tool is not None and unknown and name == 'generate' and arguments.get('resource_selection') is not None:
+            return self._validation_result(name, "Invalid resource generation arguments", "Use the closed resource_selection schema and supported template fields.", {})
         if tool is not None and unknown:
             return self._validation_result(name, "Unknown MCP tool arguments", "Remove unsupported fields and use the advertised tool schema.", {"fields": unknown})
         try:
@@ -143,6 +145,8 @@ class ContractFastMCP(FastMCP):
             if not isinstance(cause, ValidationError):
                 return self._convert_contract_result(name, backend_error_payload(name, exc, where="mcp"))
 
+            if name == 'generate' and arguments.get('resource_selection') is not None:
+                return self._validation_result(name, "Invalid resource generation arguments", "Use the closed resource_selection schema and supported template fields.", {})
             result = {
                 "ok": False,
                 "tool": name,

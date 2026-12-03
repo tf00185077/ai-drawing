@@ -10,6 +10,77 @@ or Phase 2 exit. Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.m
 adds durable download jobs; the discovery reads below add public provider metadata
 without changing this local record authority.
 
+## Generate from registered IDs
+
+`POST /api/generate/` and registered MCP `generate(mode="template")` accept optional
+`resource_selection`. Backend resolves existing rows once before queue admission;
+this mode does not acquire, download, repair or update resources. The normal queue,
+compiler, ComfyUI transport and canonical artifact recorder remain the execution path.
+
+```json
+{"prompt":"a ceramic cup", "seed":123,
+ "resource_selection":{"checkpoint_id":1,"loras":[
+   {"resource_id":2,"strength_model":0.6,"strength_clip":0.4}]}}
+```
+
+The selector and each entry are closed objects. `checkpoint_id` and `resource_id`
+are required strict positive integers. `loras` is required, ordered and contains
+zero or one entry. Strengths are finite numbers from 0 to 2; booleans, numeric
+strings and explicit null strengths are rejected. Model strength defaults to 1;
+omitted CLIP strength uses model strength. `loras: []` explicitly selects `default`;
+one LoRA selects `default_lora`. An explicit template must equal that selection.
+
+Use local execution, one image (batch size omitted or 1) and shared batch seed mode.
+Prompt/negative, seed and sampling overrides retain ordinary semantics. Worker,
+custom workflow, independent batches and character/style aliases are unsupported
+with selection. Non-null raw `checkpoint`, `lora`, `loras` (including `[]`),
+`lora_strength`, `diffusion_model`, `text_encoder` or `vae` cannot be mixed in.
+Omitting `resource_selection` preserves the existing generation paths.
+
+Rows must have the canonical checkpoint/LoRA role and installed/available status.
+Only the existing typed projection maps SDXL 1.0, Illustrious, Pony and NoobAI to
+`sdxl`. Unknown or malformed metadata cannot fall back to filenames or legacy notes.
+The selected stored file must be regular and readable under configured role roots.
+Resolution checks that locator in every configured root, including managed
+`AI-Drawing/<run>/<file>` paths; escaping links, missing files and ambiguous
+namesakes are refused. If the accepted projection masks a held value in a path,
+selection refuses it rather than publishing the raw value or substituting a masked
+loader locator. No library scan, model-body hash or new registry is used.
+The selected manifest and actual graph must support the complete checkpoint and
+zero/one model+CLIP LoRA path. Family support is structural, with no image-quality
+or universal member-compatibility guarantee.
+
+| Backend error | HTTP | Recovery |
+|---|---|---|
+| `invalid_resource_selection` | 422 | Use the closed selector and supported local template fields; remove mixed raw selectors/aliases. |
+| `resource_not_found` | 404 | Choose existing IDs from `resource_records`. |
+| `resource_unavailable` | 409 | Choose installed resources with readable, unambiguous files under the configured role roots. |
+| `no_matching_workflow` | 409 | Choose supported resources and the matching valid `default` / `default_lora` template. |
+
+These errors precede admission and have fixed messages/hints without submitted
+values or internal evidence. MCP schema errors may use `request_validation_failed`.
+Existing revision-parent and queue-full behavior remains separate.
+
+Submission and queued/running/completed status include Backend-owned
+`resource_binding`; failed MCP status carries it in `error.details`. Version 1
+contains `template`, `model_family`, `checkpoint` and ordered `loras`. Each bound
+resource contains only `resource_id`, exact loader `locator`, declared `sha256`
+and nullable `sha256_verified`; LoRAs also contain both resolved strengths.
+No caller-supplied binding is accepted. Retained verification is stat-bound evidence,
+not a fresh model-byte check. Null SHA/verification evidence stays unknown.
+
+Selectors, binding and the admitted graph are detached snapshots. Later resource-row,
+template-file or response mutation cannot reselect the graph or relabel its binding.
+Successful canonical artifact `metadata_json.resource_binding` persists through real
+recording and is readable in Gallery detail (`workflow_metadata.metadata_json` through
+MCP) from a fresh database session. Legacy null/absent metadata remains readable.
+This does not promise queued-job durability across a Backend restart.
+
+Resource triggers and recommended parameters do not change prompts or sampling in
+this increment; automatic defaults remain pending. See the
+[p2-07 task and delivery manifest](tasks/p2-07-resource-workflow-selection/manifest.md)
+for qualification boundaries; this source change alone is not acceptance or deployment.
+
 ## Civitai discovery metadata
 
 Accepted [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) supplies these source

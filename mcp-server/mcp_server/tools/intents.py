@@ -11,6 +11,7 @@ from pydantic import StrictBool, StrictInt
 
 from mcp_server.tools import generate as generation, gallery, prompt_library, style_presets, comfyui, comfyui_nodes
 from mcp_server.tools.responses import error_payload
+from mcp_server.resource_selection import ResourceSelection
 
 
 def _invalid(message: str) -> dict[str, Any]:
@@ -46,6 +47,8 @@ def generate(
     seed_mode: Literal['workflow_default', 'random', 'fixed'] | None = None,
     execution_target: Literal['local', 'worker'] = 'local',
     revision_context: dict | None = None,
+    resource_selection: ResourceSelection | None = None,
+    batch_seed_mode: Literal["shared", "independent"] | None = None,
     workflow: str = "",
     image: str | None = None,
     image_pose: str | None = None,
@@ -54,6 +57,10 @@ def generate(
     """Submit an image once using a template or custom_workflow JSON string.
 
     Template mode supports revision_context and workflow-default/seed controls.
+    resource_selection binds existing Backend checkpoint_id and explicit zero/one
+    loras resource_id entries to local single-image default/default_lora. Raw
+    model selectors and character/style aliases cannot be mixed with it. Binding
+    is Backend-owned; triggers/recommended defaults are not applied.
     Custom mode requires workflow; image/image_pose/mask are Gallery-relative
     inputs. Omitted overrides preserve graph defaults. Omitted loras preserves
     loaders; [] disables them. Poll job_status with the returned job_id before
@@ -61,6 +68,16 @@ def generate(
     to local automatically. Character/style resolution is preserved.
     """
     values = locals().copy()
+    if resource_selection is not None:
+        conflicts = (checkpoint, lora, loras, lora_strength, diffusion_model, text_encoder, vae, character, style, image, image_pose, mask)
+        if (mode != "template" or execution_target != "local" or any(value is not None for value in conflicts)
+                or workflow != "" or batch_seed_mode not in (None, "shared")
+                or (batch_size is not None and batch_size != 1)):
+            return generation.invalid_resource_selection()
+    if resource_selection is not None:
+        values['resource_selection'] = ResourceSelection.model_validate(resource_selection).model_dump(exclude_unset=True)
+    if batch_seed_mode is None:
+        values.pop("batch_seed_mode")
     fn = generation.generate_image if mode == "template" else generation.generate_image_custom_workflow
     allowed = set(inspect.signature(fn).parameters)
     unsupported = [key for key, value in values.items() if key not in allowed and key != "mode" and value is not None and not (key == "workflow" and value == "")]

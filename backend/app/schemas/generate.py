@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator, model_validator
 from pydantic_core import PydanticCustomError
+from app.schemas.resource_selection import ResourceSelection, ResourceBinding
 
 
 class RevisionContextRequest(BaseModel):
@@ -60,6 +61,19 @@ class LoraSpec(BaseModel):
 
 class GenerateRequest(BaseModel):
     """POST /api/generate/ 的 Request Body"""
+
+    resource_selection: ResourceSelection | None = Field(
+        default=None,
+        description="Bind installed Backend IDs to local default/default_lora; no raw model selectors or aliases.",
+        examples=[{"checkpoint_id": 1, "loras": []},
+                  {"checkpoint_id": 1, "loras": [{"resource_id": 2, "strength_model": 0.6, "strength_clip": 0.4}]}],
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_resources(cls, raw):
+        from app.services.resource_generation import validate_resource_mode
+        return validate_resource_mode(raw)
 
     checkpoint: str | None = None
     revision_context: RevisionContextRequest | None = None
@@ -134,6 +148,7 @@ class GenerateResponse(BaseModel):
     status: str = "queued"
     message: str | None = None
     revision_context: RevisionContext | None = None
+    resource_binding: ResourceBinding | None = None
 
 
 class QueueItem(BaseModel):
@@ -162,6 +177,12 @@ class GenerateCustomRequest(BaseModel):
     POST /api/generate/custom 的 Request Body
     可傳入自訂 ComfyUI workflow JSON，由 AI 根據使用者描述動態產生。
     """
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_resource_selection(cls, raw):
+        from app.services.resource_generation import validate_resource_mode
+        return validate_resource_mode(raw, custom=True)
 
     workflow: dict[str, Any] = Field(
         ...,

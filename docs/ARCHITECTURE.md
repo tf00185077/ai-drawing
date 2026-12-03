@@ -63,6 +63,11 @@ Records:
 - `core/workflow.py` and related modules fill templates with prompts, models, LoRAs, sampler settings and seeds.
 - Style presets (`style_presets/agent/`): recipes plus saved graphs per preset/profile.
 - Custom workflows can be submitted as full graphs (`/api/generate/custom`).
+- Optional `resource_selection` on ordinary local generation resolves Backend IDs
+  before admission, validates existing `default`/`default_lora` manifests and graph
+  wiring, and snapshots the exact graph/loaders. The detached `resource_binding`
+  follows queue status and canonical artifact metadata; existing resource rows
+  remain authoritative. See [the API contract](resource-records.md#generate-from-registered-ids).
 
 ### MCP server — `mcp-server/`
 

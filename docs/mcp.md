@@ -388,6 +388,30 @@ Use `list_workers` when selecting the configured worker; inspect health reasons
 before generation. This accepted flow is executable in source and verified
 offline. Deployment, real-run wait and the Phase 1 exit remain unverified here.
 
+**Generate from resource IDs:** after `resource_records`, submit one local image:
+
+```python
+generate(mode="template", prompt="a ceramic cup", resource_selection={
+    "checkpoint_id": 1,
+    "loras": [{"resource_id": 2, "strength_model": 0.6, "strength_clip": 0.4}]
+})
+```
+
+Required `loras: []` selects `default`; one entry selects `default_lora`. IDs are
+strict positive integers and selectors/entries reject unknown fields. Strengths
+are finite 0–2 numbers (model defaults 1, CLIP defaults to model). Use local,
+single-image/shared-seed template mode without character/style or raw model
+selectors; even raw `loras: []` conflicts. Backend validates exact rows, paths,
+family, manifest and loader wiring before queueing. No acquisition, trigger words
+or recommended defaults are applied. The tool count and risks remain 34.
+
+Keep `data.job_id` and the Backend-owned `data.resource_binding` at submission;
+`job_status` preserves the binding, including failed jobs under `error.details`.
+Successful artifact detail retains it in `data.workflow_metadata.metadata_json`.
+The snapshot preserves declared SHA and nullable retained verification, with no
+fresh byte-check or restart-durability claim. Fixed resource errors and full API
+shape are in [resource-bound generation](resource-records.md#generate-from-registered-ids).
+
 **Retrieve:** `gallery_get(image_id=...)` retains image metadata and locators;
 `gallery_get(artifact_id=...)` retains full canonical metadata, including existing
 video/legacy/non-PNG behavior. Metadata reads open no content. Set

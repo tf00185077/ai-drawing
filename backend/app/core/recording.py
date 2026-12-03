@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.db.models import GeneratedArtifact, GeneratedImage
 from app.services.civitai_recipe_gallery import persistable_bundle
 from app.core.revision_context import canonical_snapshot
+from app.services.resource_generation import binding_snapshot
 
 
 def _json_or_none(value: dict[str, Any] | str | None) -> str | None:
@@ -89,6 +90,7 @@ def save(
     artifact_file_size: int | None = None,
     artifact_metadata: dict[str, Any] | str | None = None,
     revision_context: dict[str, Any] | None = None,
+    resource_binding: dict[str, Any] | None = None,
     db: Session,
 ) -> GeneratedImage:
     """
@@ -115,6 +117,15 @@ def save(
         metadata = json.loads(artifact_metadata) if isinstance(artifact_metadata, str) else artifact_metadata
         if isinstance(metadata, dict) and "revision_context" in metadata:
             raise ValueError("revision_context is a reserved artifact metadata key")
+    binding = binding_snapshot(resource_binding)
+    if binding is not None:
+        metadata = json.loads(artifact_metadata) if isinstance(artifact_metadata, str) else dict(artifact_metadata or {})
+        metadata["resource_binding"] = binding
+        artifact_metadata = metadata
+    elif artifact_metadata:
+        metadata = json.loads(artifact_metadata) if isinstance(artifact_metadata, str) else artifact_metadata
+        if isinstance(metadata, dict) and "resource_binding" in metadata:
+            raise ValueError("resource_binding is a reserved artifact metadata key")
     record = GeneratedImage(
         image_path=image_path,
         job_id=job_id,

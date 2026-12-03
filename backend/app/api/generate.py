@@ -7,6 +7,11 @@ import json
 from pathlib import Path
 from typing import cast
 
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
+from app.services.resource_generation import ResourceSelectionError, resolve_selection, artifact_binding
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
@@ -52,7 +57,23 @@ from app.schemas.generate import (
     QueueStatusResponse,
 )
 
-router = APIRouter(prefix="/api/generate", tags=["生圖"])
+class ResourceGenerationRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+        async def safe_validation(request: Request):
+            try:
+                return await handler(request)
+            except RequestValidationError as exc:
+                try: raw = await request.json()
+                except ValueError: raise exc
+                if not isinstance(raw, dict) or raw.get('resource_selection') is None:
+                    raise
+                error = ResourceSelectionError('invalid_resource_selection')
+                return JSONResponse(status_code=error.status, content={'detail':error.detail})
+        return safe_validation
+
+
+router = APIRouter(prefix="/api/generate", tags=["生圖"], route_class=ResourceGenerationRoute)
 
 
 def _custom_request_params(body: GenerateCustomRequest) -> dict:
@@ -143,13 +164,18 @@ async def trigger_generate(body: GenerateRequest, db: Session = Depends(get_db))
             params["denoise"] = body.denoise
         if body.loras is not None:
             params["loras"] = [lo.model_dump(exclude_none=True) for lo in body.loras]
+        if body.resource_selection is not None:
+            params.update(resolve_selection(body.resource_selection, body.template, db, get_settings()))
         job_id = submit(params)
         return GenerateResponse(
             job_id=job_id,
             status="queued",
             message="已加入生圖佇列",
             revision_context=context,
+            resource_binding=params.get("resource_binding"),
         )
+    except ResourceSelectionError as e:
+        raise HTTPException(e.status, e.detail) from None
     except RevisionParentError as e:
         raise HTTPException(e.status, e.detail) from None
     except QueueFullError as e:
@@ -572,6 +598,7 @@ async def get_job_status(job_id: str, db: Session = Depends(get_db)):
             "prompt_id": queue_status.get("prompt_id"),
             "submitted_at": queue_status.get("submitted_at"),
             "revision_context": queue_status.get("revision_context"),
+            "resource_binding": queue_status.get("resource_binding"),
             "revision_context_error": None,
         }
         for key in (
@@ -649,6 +676,7 @@ async def get_job_status(job_id: str, db: Session = Depends(get_db)):
             {
                 "id": artifact.id,
                 **project_context(artifact.metadata_json, artifact=True),
+                **({"resource_binding": artifact_binding(artifact.metadata_json)} if artifact_binding(artifact.metadata_json) is not None else {}),
                 "artifact_type": artifact.artifact_type,
                 "mime_type": artifact.mime_type,
                 "gallery_path": artifact.gallery_path,
@@ -701,6 +729,9 @@ async def get_job_status(job_id: str, db: Session = Depends(get_db)):
             else project_context(artifacts[0].metadata_json, artifact=True) if artifacts
             else {"revision_context": None, "revision_context_error": None}
         )
+        binding = artifact_binding(artifacts[0].metadata_json) if artifacts else None
+        if binding is not None:
+            resp["resource_binding"] = binding
         return resp
 
     # 4. 找不到

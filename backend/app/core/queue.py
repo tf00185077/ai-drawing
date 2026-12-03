@@ -51,6 +51,7 @@ from app.core.generation_batches import (
 )
 from app.core.recording import save as recording_save, save_artifact as recording_save_artifact
 from app.core.revision_context import canonical_snapshot
+from app.services.resource_generation import binding_snapshot
 from app.core.resources import default_checkpoint
 from app.core.workflow import (
     apply_params,
@@ -116,6 +117,9 @@ class AuditedWorkflowHashMismatchError(RuntimeError):
 
 class GenerateParams(TypedDict, total=False):
     revision_context: dict[str, Any] | None
+    resource_selection: dict[str, Any]
+    resource_binding: dict[str, Any]
+    resolved_resource_workflow: dict[str, Any]
     execution_engine: str  # comfyui (default) | argus_mlx_i2v
     argus_mlx_i2v: dict[str, Any]
     workflow: dict[str, Any]  # 自訂 workflow，若有則跳過 template 載入
@@ -431,6 +435,7 @@ def _record_failure(
                     "recording_error": None,
                     "is_custom": False,
                     "revision_context": canonical_snapshot(job.params.get("revision_context")),
+                    "resource_binding": binding_snapshot(job.params.get("resource_binding")),
                 }
                 while len(_failed) > MAX_FAILED:
                     _failed.popitem(last=False)
@@ -452,6 +457,7 @@ def _record_failure(
             ),
             "is_custom": bool(job.params.get("workflow")),
             "revision_context": canonical_snapshot(job.params.get("revision_context")),
+            "resource_binding": binding_snapshot(job.params.get("resource_binding")),
         }
         while len(_failed) > MAX_FAILED:
             _failed.popitem(last=False)
@@ -515,6 +521,11 @@ def submit(params: GenerateParams) -> str:
     # Snapshot before publishing any job/batch: callers and siblings own no
     # mutable references into the canonical annotation.
     params = dict(params)
+    if params.get("resource_binding") is not None:
+        params["resource_binding"] = binding_snapshot(params["resource_binding"])
+        for key in ("resource_selection", "loras", "resolved_resource_workflow"):
+            if key in params:
+                params[key] = copy.deepcopy(params[key])
     if params.get("revision_context") is not None:
         params["revision_context"] = canonical_snapshot(params["revision_context"])
     with _lock:
@@ -716,6 +727,7 @@ def get_job_status(job_id: str) -> dict[str, Any] | None:
                 "status": "running",
                 "submitted_at": _running.submitted_at,
                 "revision_context": canonical_snapshot(_running.params.get("revision_context")),
+                "resource_binding": binding_snapshot(_running.params.get("resource_binding")),
             }
         for j in _pending:
             if j.public_job_id == job_id:
@@ -724,9 +736,10 @@ def get_job_status(job_id: str) -> dict[str, Any] | None:
                     "status": "queued",
                     "submitted_at": j.submitted_at,
                     "revision_context": canonical_snapshot(j.params.get("revision_context")),
+                    "resource_binding": binding_snapshot(j.params.get("resource_binding")),
                 }
         if job_id in _failed:
-            return {**_failed[job_id], "revision_context": canonical_snapshot(_failed[job_id].get("revision_context"))}
+            return {**_failed[job_id], "revision_context": canonical_snapshot(_failed[job_id].get("revision_context")), "resource_binding": binding_snapshot(_failed[job_id].get("resource_binding"))}
     return None
 
 
@@ -953,7 +966,9 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
         # 先決定並載入 workflow；checkpoint 預設邏輯需依其節點型別判斷。
         # template 優先序：自訂 workflow > 明確指定的 template > 依 lora 推斷的預設模板。
         custom_wf = job.params.get("workflow")
-        if custom_wf:
+        if job.params.get("resolved_resource_workflow") is not None:
+            wf = copy.deepcopy(job.params["resolved_resource_workflow"])
+        elif custom_wf:
             wf = copy.deepcopy(custom_wf)
         else:
             template = (
@@ -1359,6 +1374,7 @@ def _save_job_outputs(
                     ),
                     recipe_provenance=job.params.get("recipe_provenance"),
                     revision_context=job.params.get("revision_context"),
+                    resource_binding=job.params.get("resource_binding"),
                     db=db,
                 )
             else:

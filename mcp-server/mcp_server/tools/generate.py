@@ -24,6 +24,19 @@ _REVISION_PARENT_HINTS = {
 }
 
 
+_RESOURCE_ERRORS = {
+    "invalid_resource_selection": (422, "Resource selection requires closed selectors and local single-image template mode.", "Use checkpoint_id and an explicit loras list of zero or one entry; remove raw selectors and aliases."),
+    "resource_not_found": (404, "A selected resource record does not exist.", "Choose an existing ID from resource_records."),
+    "resource_unavailable": (409, "A selected resource is unavailable for its required local loader role.", "Choose an installed resource with one unambiguous regular file under the configured role roots."),
+    "no_matching_workflow": (409, "No supported workflow matches the selected resources.", "Choose supported SDXL-family resources and the matching default or default_lora template."),
+}
+
+
+def invalid_resource_selection():
+    _, message, hint = _RESOURCE_ERRORS["invalid_resource_selection"]
+    return error_json("generate_image", "invalid_resource_selection", message, details={"hint":hint})
+
+
 def _generate_image_error_json(exc: Exception) -> str:
     """Project only known parent failures; never trust Backend recovery text."""
     if isinstance(exc, httpx.HTTPStatusError):
@@ -33,6 +46,11 @@ def _generate_image_error_json(exc: Exception) -> str:
             # Undecodable recovery metadata must preserve the original HTTP error.
             body = None
         detail = body.get("detail") if isinstance(body, dict) else None
+        resource_code = detail.get("code") if isinstance(detail, dict) else None
+        if isinstance(resource_code, str) and resource_code in _RESOURCE_ERRORS:
+            status, message, hint = _RESOURCE_ERRORS[resource_code]
+            if exc.response.status_code == status:
+                return error_json("generate_image", resource_code, message, details={"where":"backend", "hint":hint})
         code = detail.get("error") if isinstance(detail, dict) else None
         if isinstance(code, str):
             hint = _REVISION_PARENT_HINTS.get((exc.response.status_code, code))
@@ -75,10 +93,17 @@ def generate_image(
     seed_mode: Literal["workflow_default", "random", "fixed"] | None = None,
     execution_target: Literal["local", "worker"] = "local",
     revision_context: dict | None = None,
+    resource_selection: dict | None = None,
+    batch_seed_mode: Literal["shared", "independent"] | None = None,
 ) -> str:
     """Trigger image generation. Accepts character and style in natural language or a direct prompt. Supports full parameter control: sampler_name, scheduler, lora_strength, denoise, width/height, etc. batch_size allows generating multiple images at once (1-8). template selects the workflow template (e.g. "anima" for the Anima diffusion-model family); omit it to auto-pick default / default_lora based on lora. diffusion_model / text_encoder / vae are components for diffusion-model families (e.g. Anima). loras is an ordered list of {name, strength_model, strength_clip?} for multi-LoRA workflows, taking precedence over the single lora. revision_context optionally annotates ordinary images with request_ref, brief_revision, parent_artifact_id, feedback_ref and feedback_summary (schema_version defaults to string 1.0). Feedback never changes prompt or authorizes execution; parent identity is resolved by Backend. Returns job_id and canonical revision_context or an error message. To generate based on a Civitai image, use Backend Civitai generate-like endpoint (MCP submission removed) instead."""
     # Optional ordinary-image annotation: Backend validates closed request shape
     # and resolves canonical parent identity before enqueue. Feedback stays data.
+    if resource_selection is not None and (
+        execution_target != "local" or any(value is not None for value in (character, style, checkpoint, lora, loras, lora_strength, diffusion_model, text_encoder, vae))
+        or batch_seed_mode not in (None, "shared") or (batch_size is not None and batch_size != 1)
+    ):
+        return invalid_resource_selection()
     try:
         client = _get_client()
         final_prompt = prompt
@@ -96,6 +121,13 @@ def generate_image(
             "prompt": final_prompt,
             "execution_target": execution_target,
         }
+        if resource_selection is not None:
+            body["resource_selection"] = resource_selection
+            # Preserve explicit empty template so Backend can reject mismatch.
+            if template is not None:
+                body["template"] = template
+        if batch_seed_mode is not None:
+            body["batch_seed_mode"] = batch_seed_mode
         if checkpoint:
             body["checkpoint"] = checkpoint
         if template:
@@ -152,6 +184,7 @@ def generate_image(
                 "status": status,
                 "submitted": body,
                 "revision_context": resp.get("revision_context"),
+                "resource_binding": resp.get("resource_binding"),
                 "revision_context_error": resp.get("revision_context_error"),
                 "next": "call job_status with this job_id",
             },
@@ -469,6 +502,7 @@ def get_generation_status(job_id: str) -> str:
                     "image_path": resp.get("image_path", ""),
                     "artifacts": artifacts,
                     "revision_context": resp.get("revision_context"),
+                    "resource_binding": resp.get("resource_binding"),
                     "revision_context_error": resp.get("revision_context_error"),
                     "next": next_step,
                 },
@@ -490,6 +524,7 @@ def get_generation_status(job_id: str) -> str:
                     "node_errors": node_errors,
                     "recording_error": resp.get("recording_error"),
                     "revision_context": resp.get("revision_context"),
+                    "resource_binding": resp.get("resource_binding"),
                     "revision_context_error": resp.get("revision_context_error"),
                     "next": "generation failed; inspect the error, adjust parameters, and resubmit",
                 },
@@ -504,6 +539,7 @@ def get_generation_status(job_id: str) -> str:
                     "status": status,
                     "prompt_id": resp.get("prompt_id"),
                     "revision_context": resp.get("revision_context"),
+                    "resource_binding": resp.get("resource_binding"),
                     "revision_context_error": resp.get("revision_context_error"),
                     "next": "wait, then call job_status again",
                 },
