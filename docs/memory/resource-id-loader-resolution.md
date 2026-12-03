@@ -26,7 +26,8 @@ resolve the selected row's stored path against the configured role roots and
 supported loader locator forms, checking every candidate for that same locator.
 Refuse missing, escaping or ambiguous bindings rather than substituting a namesake;
 do not scan/hash the full library to answer one ID request. This is the specified
-p2-07 boundary; its implementation still requires independent delivery acceptance.
+p2-07 boundary, now source-accepted after independent delivery review. Acceptance
+does not establish deployment, live files on a worker or model compatibility in art.
 
 ## Evidence
 
@@ -34,3 +35,5 @@ p2-07 boundary; its implementation still requires independent delivery acceptanc
   `list_model_files_in_dirs`, `list_checkpoints`, `lora_catalog`.
 - [Resource-bound generation task](../tasks/p2-07-resource-workflow-selection/task.md).
 - [Independent interface assessment](../tasks/p2-07-resource-workflow-selection/kickoff-review.md).
+
+- [Accepted exact-ID implementation](../tasks/p2-07-resource-workflow-selection/acceptance.md).

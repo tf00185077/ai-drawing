@@ -7,6 +7,34 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: p2-07 accepted after complete [Coding AID-244](/AID/issues/AID-244)
+delivery/manifest and actual [QA AID-245](/AID/issues/AID-245) review 2 **PASS**.
+Final full candidate `b2b277279e869806aa36ea565107cda468b09894`; exact integration/
+report/REGISTRY `6ddcedb05e145a0781878bfadc2aec72589c9d74` published. Only the two
+QA documents changed after candidate; product/topic/task/manifest/first FAIL bytes
+compare unchanged, clean local/fresh origin/advertised main matched. Exact-ID
+checkpoint+0/1-LoRA graph selection and detached canonical binding accepted; F1/F2
+restore multipart 422 and exact legacy cancellation shape with real resource
+bindings/private errors intact. **1 rejection** and all original histories remain.
+[Acceptance](tasks/p2-07-resource-workflow-selection/acceptance.md) records independent
+affected Backend 118/0, separate actual MCP feature 9/0 and one REGISTRY 1139/1
+inherited lifecycle-export skip; 37 actual modules including all five historical
+files, 68 active/40 superseded with prior meanings retained. Counts overlap.
+No full qualification or fault catalog repeated; rejected-source results remain
+attributed only to `c7c51758`, including three Backend failures, QA frontend setup
+correction and duplicate collection disclosure. No source repair by Producer/QA,
+new skip or weaker guard. Offline isolated routes/SQLite/queue/recording/Gallery
+and synthetic model/ComfyUI/PNG/SDK only; no product deployment/probe/restart,
+real generation, live provider/model/owner Gallery retrieval or Windows/lifecycle-
+export/restart-durability/phase/artistic claim. Producer source/docs/native/publication
+checks only. Adopt [p2-08 automatic resource defaults](tasks/p2-08-resource-defaults/task.md)
+through fresh independent kickoff: explicit overrides/strict opt-outs, deterministic
+triggers, unambiguous normalized suggestions and truthful recorded application.
+No routine owner vote. Unknown-local identification, total budget, removals and
+three real zero-fix flows remain; phase scope/order/exits and verbatim third-rejection
+CTY stop unchanged. Memory reviewed/annotated; existing topics suffice, no new entry.
+Actual next-card linkage/publication/channel receipts belong on Producer.
+
 2026-12-03: read complete [Coding AID-242](/AID/issues/AID-242) delivery/manifest
 and [QA AID-243](/AID/issues/AID-243) round-1 **FAIL** on actual full candidate
 `c7c5175808816e5f214aa6aa834e77c72a9b18b8`; report-only
@@ -242,7 +270,8 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
-| [p2-07](tasks/p2-07-resource-workflow-selection/task.md) | — | — | 1 | First FAIL `ac6e8ae2` on `c7c51758`; [Coding AID-244](/AID/issues/AID-244) → [QA AID-245](/AID/issues/AID-245) bounded F1/F2 correction/review 2; original CLEAR retained, no acceptance |
+| [p2-07](tasks/p2-07-resource-workflow-selection/acceptance.md) | 12-03 | `b2b27727` | 1 | Resource-ID workflow binding/canonical provenance, corrected retained multipart/cancellation contracts; actual review 2 PASS, exact integration `6ddcedb0`; first FAIL/CLEAR retained |
+| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | Automatic resource trigger/parameter defaults spec ready for fresh independent kickoff; no implementation acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -323,8 +352,8 @@ artifact-retrieval result was added. Accepted p2-02 and p2-03 histories are unch
 Accepted so far: real First check (p2-00), private key file (p2-01), Backend
 resource record (p2-02), bounded downloads (p2-03), allowlist projection (p2-02a),
 durable download jobs/MCP wait (p2-04), Civitai discovery (p2-05) and registered
-catalog reads/reuse (p2-06). Resource-bound generation/workflow/defaults, unknown-
-local identification, aggregate budget and removals remain open.
+catalog reads/reuse (p2-06) and resource-bound workflow selection (p2-07). Automatic
+defaults, unknown-local identification, aggregate budget and removals remain open.
 
 | Capability | Status | Code | Tests | Real run |
 |---|---|---|---|---|
@@ -336,7 +365,8 @@ local identification, aggregate budget and removals remain open.
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
-| Workflow selection from chosen resources | Partial; p2-07 first delivery rejected, correction assigned | Existing manifests; unaccepted local resource-ID binding | Rejected-source QA: retained multipart/status regressions; bounded correction/review 2 pending | No |
+| Workflow selection from chosen resources | Done, p2-07 accepted | `services/resource_generation.py`, schemas, queue/recording and existing manifests | Exact review 2 PASS; 118 affected Backend/9 actual MCP, REGISTRY 1139/1; retained multipart/cancel restored | Offline fixtures only |
+| Automatic trigger/recommended parameter defaults | Not started; p2-08 spec ready | Existing resource metadata/generate/compiler inputs | Fresh independent kickoff required | No |
 | End-to-end one-sentence run | Not started | — | — | — |
 
 ## Phase 3 — LAN Windows workers

@@ -77,9 +77,10 @@ MCP) from a fresh database session. Legacy null/absent metadata remains readable
 This does not promise queued-job durability across a Backend restart.
 
 Resource triggers and recommended parameters do not change prompts or sampling in
-this increment; automatic defaults remain pending. See the
-[p2-07 task and delivery manifest](tasks/p2-07-resource-workflow-selection/manifest.md)
-for qualification boundaries; this source change alone is not acceptance or deployment.
+this accepted increment; [automatic defaults](tasks/p2-08-resource-defaults/task.md)
+are the next spec, not implemented behavior. [p2-07 acceptance](tasks/p2-07-resource-workflow-selection/acceptance.md)
+records exact source, review 2 and the retained first rejection. This is source
+acceptance, not deployment or a real-generation claim.
 
 ## Civitai discovery metadata
 
