@@ -1,7 +1,7 @@
 # Current
 
-2026-12-03 · `main` · Phase 2 active · **company paused by CTY**
-([request](requests/2026-12-03-owner-pause-and-main-snapshot.md)).
+2026-12-03 · `main` · Phase 2 active · **fresh Producer continuation authorized**
+([request](requests/2026-12-03-fresh-phase-2-continuation.md)).
 
 ## State
 
@@ -12,6 +12,9 @@
   exit ([ROADMAP](roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26)).
 - p2-09 (explicit local registration) is frozen, unreviewed WIP on `main` (`9460a62`);
   its `resource_register` tool is registered but not accepted.
+- [AID-253](http://127.0.0.1:3100/AID/issues/AID-253) coordinates the fresh
+  continuation. p2-10 has not started its sentence-dependent run: all three
+  p2-15 sentence fields still await CTY's input.
 
 ## Goals at a glance
 
@@ -26,9 +29,10 @@
 
 ## Next work
 
-1. CTY writes the three exit sentences in [p2-15](tasks/p2-15-phase-exit/task.md).
-2. CTY resumes the company.
-3. [p2-10](tasks/p2-10-real-run-baseline/task.md) → [p2-11](tasks/p2-11-fix-blockers/task.md)
+1. CTY supplies the three fixed exit sentences for [p2-15](tasks/p2-15-phase-exit/task.md)
+   through the [pending question card](http://127.0.0.1:3100/AID/issues/AID-253#interaction-0043aacb-b81c-4bb2-9fa4-4c89e8fbf1fd).
+   The response wakes Producer; no additional start approval is needed.
+2. [p2-10](tasks/p2-10-real-run-baseline/task.md) → [p2-11](tasks/p2-11-fix-blockers/task.md)
    → [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).

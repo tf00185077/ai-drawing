@@ -39,6 +39,8 @@ Baseline before Phase 1: 23 manual interventions per flow.
 Lesson: ten tasks produced well-tested parts but no second real run; review rounds
 reached nine rejections on one task. On 2026-12-03 CTY replanned the rest as
 p2-10…p2-15 with real runs first ([ROADMAP](roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26)).
+CTY then requested a [fresh Producer continuation](requests/2026-12-03-fresh-phase-2-continuation.md)
+from updated `main`; p2-10 remains pending the owner-authored test sentences.
 
 ## Phases 3–6 — existing code, no real run yet
 
