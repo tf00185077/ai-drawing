@@ -7,6 +7,28 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: p2-06 accepted after complete [Coding AID-239](/AID/issues/AID-239)
+delivery/manifest and [QA AID-240](/AID/issues/AID-240) round-1 **PASS**. Exact final
+candidate `57a17555c50286eb34a26536c6c7c29c0b654991`; report/REGISTRY and published
+integration `694fe7af32be442fd6de8dbeae0f14906e5814c1`. All ten candidate changed
+paths and QA files compare unchanged; only report/REGISTRY added after candidate.
+Fresh local/origin/advertised main match. Registered catalog list/detail and explicit
+acquire/wait reuse, strict reads/errors/privacy and coherent 34-tool runtime callers
+are accepted; existing Backend product/projection remains unchanged.
+[Acceptance](tasks/p2-06-mcp-resource-records/acceptance.md) records independent
+Backend 2502/124, MCP 681/4, frontend 226/1/build pass; one REGISTRY 1133/1 inherited
+skip; strict feature 62/0; restored affected 76/0 plus SDK 1 pass. Counts overlap;
+64 active/40 superseded registry meanings, no new skip, weaker guard or full-suite
+repeat. Offline lifecycle/routes/SQLite/SDK/synthetic model/PNG only; product service
+not deployed/probed, no real generation/live provider/model/Gallery retrieval or
+Windows run. Producer source/docs/native/publication checks only. Retain p2-06 0,
+all previous rejection counts and verbatim third-rejection CTY stop. Adopt bounded
+[p2-07 resource-bound workflow selection](tasks/p2-07-resource-workflow-selection/task.md)
+through fresh independent kickoff; automatic defaults follow. Unknown-local,
+aggregate budget, removals and real qualification remain required; no phase/artistic
+acceptance. Memory reviewed; existing relevant topics suffice, no new entry.
+Native successor and channel receipts belong on Producer's card.
+
 2026-12-03: read complete [QA AID-238](/AID/issues/AID-238) kickoff **CLEAR** for
 [p2-06](tasks/p2-06-mcp-resource-records/task.md), fixed reviewed source
 `95b3e7215ec1b837171ca90a79f853476a669fb0`. Exact 117-line report integrated and
@@ -161,7 +183,8 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md) | 11-27 | `3e70e04c` | 1 | Typed public allowlist and held-secret filtering; apostrophe-query correction accepted after independent review 2 PASS; merged `1bbeb166`, 51 active / 40 superseded REGISTRY items |
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
-| [p2-06](tasks/p2-06-mcp-resource-records/task.md) | — | — | 0 | Actual kickoff CLEAR `6e4ec560`; [Coding AID-239](/AID/issues/AID-239) → [QA AID-240](/AID/issues/AID-240) exact-candidate delivery path; no implementation acceptance |
+| [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
+| [p2-07](tasks/p2-07-resource-workflow-selection/task.md) | — | — | 0 | Resource-bound workflow selection spec ready for independent kickoff; no implementation |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -240,10 +263,10 @@ artifact-retrieval result was added. Accepted p2-02 and p2-03 histories are unch
 ## Phase 2 — One-sentence image flow (resources → workflow → image)
 
 Accepted so far: real First check (p2-00), private key file (p2-01), Backend
-resource record (p2-02), bounded downloads (p2-03), allowlist projection (p2-02a)
-durable download jobs/MCP wait (p2-04) and Civitai discovery (p2-05). MCP registered
-record/reuse, unknown-local identification, workflow/defaults, aggregate budget and
-removals are still open.
+resource record (p2-02), bounded downloads (p2-03), allowlist projection (p2-02a),
+durable download jobs/MCP wait (p2-04), Civitai discovery (p2-05) and registered
+catalog reads/reuse (p2-06). Resource-bound generation/workflow/defaults, unknown-
+local identification, aggregate budget and removals remain open.
 
 | Capability | Status | Code | Tests | Real run |
 |---|---|---|---|---|
@@ -251,11 +274,11 @@ removals are still open.
 | Civitai recipe import, resource resolution, safe download, source aliases, local identity ledger | Done | `services/civitai_*`, `api/civitai_*` | `test_civitai_*` | No |
 | Backend private key-file and bounded credential-safe retained provider paths | Done, p2-01 accepted | `services/civitai_provider.py` and retained callers | Exact review 2 D1–D5 PASS; fresh full/fault/registered-path proof | Read-only source HEAD auth comparison; no runtime deployment |
 | Civitai model search/exact-version inspection (MCP) | Done, p2-05 accepted | Backend discovery router/schema/service; MCP adapters/catalog | Independent review 2 PASS; 111 affected/0, REGISTRY 991/1; corrected SDK smoke | Offline synthetic provider only |
-| MCP registered resource list/detail/reuse | p2-06 kickoff CLEAR; implementation assigned | Existing Backend reads ready; new MCP intent pending | 63 existing-contract + 1 existing-composition kickoff checks; no delivered feature | No |
+| MCP registered resource list/detail/reuse | Done, p2-06 accepted | Thin resource_records GET adapter; existing Backend rows/acquire/wait | Exact review 1 PASS; full suites and registered real-route/SQLite reuse | Offline fixtures only |
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
-| Workflow selection from chosen resources | Partial (manifest match exists) | `core/workflow_manifest.py`, `api/workflow_catalog.py` | `test_workflow_match.py` | No |
+| Workflow selection from chosen resources | Partial; p2-07 spec ready for independent kickoff | `core/workflow_manifest.py`, `api/workflow_catalog.py`; resource-ID binding pending | Existing manifest tests; no new binding delivery | No |
 | End-to-end one-sentence run | Not started | — | — | — |
 
 ## Phase 3 — LAN Windows workers

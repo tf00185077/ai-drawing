@@ -25,7 +25,8 @@
 | Verification scope | [decision](decisions/verification-scope.md), [request](requests/2026-11-27-verification-reassessment.md) | owner-directed 2026-11-27; allowlist metadata, capped evidence |
 | Phase 2 download jobs | [decision](decisions/civitai-download-jobs.md), [acceptance](tasks/p2-04-durable-download-jobs/acceptance.md), [review](tasks/p2-04-durable-download-jobs/review.md) | accepted `d558acfb`, independent round-1 PASS; exact integration `da135d9a`; 0 rejections |
 | Civitai agent discovery | [acceptance](tasks/p2-05-civitai-discovery/acceptance.md), [review 2](tasks/p2-05-civitai-discovery/review.md), [first FAIL](tasks/p2-05-civitai-discovery/review-round-1.md) | accepted `3156d87b`, integrated `b45b2d6b`; 1 rejection retained |
-| MCP registered resource reads/reuse | [task](tasks/p2-06-mcp-resource-records/task.md), [kickoff CLEAR](tasks/p2-06-mcp-resource-records/kickoff-review.md) | report `6e4ec560`; [Coding AID-239](/AID/issues/AID-239) → [QA AID-240](/AID/issues/AID-240); no implementation acceptance |
+| MCP registered resource reads/reuse | [acceptance](tasks/p2-06-mcp-resource-records/acceptance.md), [review](tasks/p2-06-mcp-resource-records/review.md) | accepted `57a17555`, exact integration `694fe7af`; 0 rejections, 34 tools |
+| Resource-bound workflow selection | [task](tasks/p2-07-resource-workflow-selection/task.md) | spec ready for independent kickoff; no implementation acceptance |
 | Allowlist projection | [acceptance](tasks/p2-02a-allowlist-projection/acceptance.md), [review 2](tasks/p2-02a-allowlist-projection/review.md), [review 1](tasks/p2-02a-allowlist-projection/review-round-1.md) | accepted exact correction `3e70e04c`; 1 rejection retained |
 | MCP server | [mcp.md](mcp.md) | current |
 | Prompt dashboard | [prompt-dashboard.md](prompt-dashboard.md) | current |

@@ -1,28 +1,23 @@
 # Current
 
-2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-05 accepted;
-p2-06 registered resource reads/reuse cleared for implementation** ([roadmap](roadmap/ROADMAP.md)).
+2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-06 accepted;
+p2-07 resource-bound workflow selection ready for independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
 
-[Producer AID-217](/AID/issues/AID-217) read [Coding AID-236](/AID/issues/AID-236)
-and independent [QA AID-237](/AID/issues/AID-237) review 2 **PASS** on exact
-candidate `3156d87bc8a0b7c14765d4c25ecff4bc0b217d4d`.
-Exact source/report/REGISTRY is published at
-`b45b2d6b0bd3628a1a0554beb2137e04ade6be29`
-([acceptance](tasks/p2-05-civitai-discovery/acceptance.md)). F1's retained SDK
-discovery expectation is fixed without weaker guards. **1 rejected delivery
-retained**; original task/CLEAR and first report remain. Adopt ordinary continuation
-to the bounded [p2-06 spec](tasks/p2-06-mcp-resource-records/task.md).
-[Independent QA AID-238](/AID/issues/AID-238) returned actual **CLEAR** on fixed
-`95b3e7215ec1b837171ca90a79f853476a669fb0`. Producer read the complete
-[kickoff report](tasks/p2-06-mcp-resource-records/kickoff-review.md), integrated
-unchanged at `6e4ec56014a06da8cd117bd5021aeed3feff06e8`.
-[Coding AID-239](/AID/issues/AID-239#document-plan) owns implementation after this
-linkage publication; [independent QA AID-240](/AID/issues/AID-240#document-plan)
-follows its native prerequisite and pins the actual final full candidate SHA.
-Complete initial plans read back exact. Producer waits on delivery QA through its
-native blocker and reads the actual verdict before acceptance/correction.
-Adopt the thin Backend read adapter, explicit existing acquire/wait reuse and
-coherent 33-to-34 runtime consumers. No routine owner vote or p2-06 acceptance.
+[Producer AID-217](/AID/issues/AID-217) read [Coding AID-239](/AID/issues/AID-239)
+and independent [QA AID-240](/AID/issues/AID-240) round-1 **PASS** on exact
+candidate `57a17555c50286eb34a26536c6c7c29c0b654991`. Exact product/report/REGISTRY
+is published at `694fe7af32be442fd6de8dbeae0f14906e5814c1`
+([acceptance](tasks/p2-06-mcp-resource-records/acceptance.md)); changed-path
+comparisons exit 0. Registered read -> explicit acquire -> DB-backed wait reuses
+the same verified installed resource; no second Backend authority or provider body.
+All old 33 names/risks plus one read addition remain. **0 p2-06 rejections** retained.
+
+Adopt the bounded [p2-07 spec](tasks/p2-07-resource-workflow-selection/task.md):
+existing generate binds chosen resource IDs and selects the local checkpoint/LoRA
+workflow. Obtain fresh independent kickoff before Coding and exact-candidate QA.
+Automatic trigger/recommended defaults follow; unknown-local identification, total
+budget, removals and real qualification remain required. No routine owner vote,
+phase exit or artistic judgment.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -35,7 +30,7 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
 | Goal | Built | Verified in a real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Mostly | p1-05: three Mac flows with zero manual fixes | Client call limit unverified; 50 s fallback |
-| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Record/reuse/local identification, workflow/defaults, total budget and removals |
+| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Resource-bound generation/defaults, local identification, total budget and removals |
 | 3. LAN Windows workers | Partly | No | Registry/auth/project identity/durable concurrency |
 | 4. Image-to-video clip | Partly; frozen legacy code | No | One fixed tool, NVIDIA worker |
 | 5. LoRA training | Mostly | No | Real training and worker execution |
@@ -61,40 +56,40 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
   metadata, exact-version safety/identity and existing acquire source; 33 intents
   preserve all original 31 names/risks. Retained SDK smoke accepts 33 with all
   content/lineage/interruption guards ([p2-05](tasks/p2-05-civitai-discovery/acceptance.md)).
-  Registered resource catalog reads/reuse and generation defaults remain open.
+- **Registered catalog/reuse:** `resource_records` provides Backend-authoritative
+  list/filter/page/detail, strict selectors and truthful retained projection;
+  explicit acquire/wait verifies/reuses the same local resource. Actual discovery
+  is 34 with retained SDK/content/lineage/interruption checks
+  ([p2-06](tasks/p2-06-mcp-resource-records/acceptance.md)). Resource-bound generation
+  and automatic defaults remain open.
 
 ## Verification
 
-p2-06 kickoff on fixed `95b3e721`: **63 existing-contract passes** plus **1 private
-existing-composition pass**, real routes/SQLite/local bytes and synthetic provider
-metadata, no provider model body. These check existing interfaces, not the absent
-new tool. Producer verified exact report/source/docs/native handoff/publication;
-no new full suites/REGISTRY or product-runtime proof for kickoff.
+Independent final-candidate macOS QA on exact p2-06 `57a17555`: Backend
+**2502 passed / 124 skipped**, MCP **681 / 4**, frontend **226 / 1**, build exit **0**.
+One active REGISTRY invocation **1133 / 1 inherited skip**; strict guarded new
+feature **62 / 0**. Smallest D1–D4 violations were detected and restored; affected
+feature/catalog **76 / 0** plus SDK selector **1 passed**. Counts overlap. Registry
+is **64 active / 40 superseded**, prior meanings retained, no new skip/weaker guard.
+Actual commands, setup and private bookkeeping corrections are in the
+[review](tasks/p2-06-mcp-resource-records/review.md). No full suite repeated.
+Producer checked source/merge/docs/native/publication, not product suites.
 
-Latest independent macOS correction QA on exact p2-05 `3156d87b`: affected
-smoke/interruption/catalog/discovery **111 passed / 0 skipped**; one active
-REGISTRY invocation **991 passed / 1 inherited skip**. REGISTRY is **60 active /
-40 superseded**. Counts overlap. Restoring only the old count fails the retained
-SDK selector before any call; exact corrected bytes then pass. No tests weakened.
-
-Earlier full qualification remains attributed to rejected `d50fc13a`: Backend
-2440/124; MCP 658/4/20 failed; frontend 226/1/build pass. No repeated full suites or
-reattribution to corrected main ([review](tasks/p2-05-civitai-discovery/review.md)).
-Retained synthetic Gallery PNG and POSIX interruption checks pass. Running product
-service: not deployed/probed. Real generation: none. Live provider/model/Gallery
-retrieval: none. Windows: not run. Producer checks source/docs/native/publication,
-without repeating product suites.
+Disposable lifecycle/SQLite/CLI/SDK loopback and synthetic model/PNG fixtures only.
+Running product service: not deployed/probed. Real generation: none. Live provider/
+model/Gallery retrieval: none. Windows: not run. Earlier p2-05 rejected-source
+qualification remains separately attributed in its acceptance; it is not the new
+p2-06 final-candidate qualification above.
 
 ## Next work
 
-1. [p2-06 registered resource reads/reuse](tasks/p2-06-mcp-resource-records/task.md):
-   [Coding AID-239](/AID/issues/AID-239) implements the actual cleared task;
-   [QA AID-240](/AID/issues/AID-240) reviews its real final candidate after the
-   native prerequisite. One read intent uses existing Backend rows; generation
-   availability stays distinct. Explicit acquire/wait verifies local reuse.
-   Completion alone is not PASS; Producer owns acceptance/correction.
-2. Unknown-local hash identification; workflow selection and trigger/recommended-
-   parameter defaults with explicit overrides/provenance.
+1. [p2-07 resource-bound workflow selection](tasks/p2-07-resource-workflow-selection/task.md):
+   fresh independent kickoff on the complete spec, then separate Coding and exact-
+   candidate delivery QA only on actual CLEAR. A local one-image/one-LoRA binding
+   uses existing generate, manifests and records; all 34 names/risks stay unchanged.
+   Completion alone is not CLEAR/PASS; Producer owns acceptance/correction.
+2. Trigger/recommended-parameter defaults with explicit overrides/provenance after
+   binding; unknown-local hash identification remains required.
 3. Aggregate download budget/reservations against accepted durable jobs; coherent
    replacement/removal of old Civitai tools/services. The observed floor is not a
    total budget. These remain required before qualification.
@@ -104,8 +99,9 @@ without repeating product suites.
 
 Follow [verification scope](decisions/verification-scope.md): typed public metadata,
 held secrets only, capped evidence, Git source identity, one final-candidate full
-qualification, bounded corrections and no packaging loops. p2-06 has **0**, p2-05 **1** rejected
-delivery; p2-04 **0**; p2-02a **1**; historical p2-02/p2-03 **9/2**. At three rejections of one
+qualification, bounded corrections and no packaging loops. Rejected deliveries:
+p2-07 **0**, p2-06 **0**, p2-05 **1**, p2-04 **0**, p2-02a **1**, historical
+p2-02/p2-03 **9/2**. At three rejections of one
 task, stop and ask CTY before another correction. ROADMAP Thresholds are unchanged.
 The owner-library review-skill edit remains a proposal.
 
