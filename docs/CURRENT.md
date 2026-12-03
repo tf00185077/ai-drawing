@@ -1,15 +1,19 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-04 accepted;
-p2-05 search/version inspection ready for independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
+p2-05 search/version inspection in independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read [Coding AID-224](/AID/issues/AID-224)
 and independent [QA AID-225](/AID/issues/AID-225) round-1 **PASS** for candidate
 `d558acfb888ebab29714218cf36d311602d7a79f`. Exact product/report publication:
 `da135d9aa61c8be472ef211119dd6d262f0f1009` ([acceptance](tasks/p2-04-durable-download-jobs/acceptance.md)).
 Adopted the settled agent-facing priority: next is the bounded
-[p2-05 discovery spec](tasks/p2-05-civitai-discovery/task.md), with fresh kickoff
-before Coding. No routine owner vote, phase exit or artistic acceptance.
+[p2-05 discovery spec](tasks/p2-05-civitai-discovery/task.md). Independent
+[QA AID-233](/AID/issues/AID-233) reviews fixed published source
+`a24bb23f64d30a03f2b813d7314b544db7365e60`; its complete initial native plan was
+read back exact. Producer is natively blocked on that QA-owned child and resumes
+on its actual verdict. No Coding dispatch before CLEAR, routine owner vote,
+phase exit or artistic acceptance.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -64,8 +68,9 @@ merge/publication and docs/native state without repeating product suites.
 
 ## Next work
 
-1. [p2-05 search/version inspection](tasks/p2-05-civitai-discovery/task.md): independent
-   kickoff of the actual published spec, then Coding and exact-commit QA on CLEAR.
+1. [p2-05 search/version inspection](tasks/p2-05-civitai-discovery/task.md): read
+   independent [QA AID-233](/AID/issues/AID-233) kickoff CLEAR/AMBIGUITY, then
+   recipient-owned Coding and exact-commit QA on CLEAR. Card completion is not CLEAR.
 2. MCP resource list/reuse and unknown-local hash identification; workflow selection
    and trigger/recommended-parameter defaults with explicit overrides/provenance.
 3. Aggregate download budget/reservations against accepted durable jobs; coherent

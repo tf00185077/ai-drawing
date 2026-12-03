@@ -28,7 +28,11 @@ p2-02a 1, historical p2-02/p2-03 9/2. Adopt the settled agent-facing priority:
 fresh independent kickoff. Aggregate budget and all remaining Phase 2 capabilities
 stay required; no phase exit/artistic acceptance, owner-library change or weakened
 three-rejection stop gate. Memory reviewed; no new topic. Native handoff/Discord
-receipts belong on Producer's card.
+receipts belong on Producer's card. Actual fresh kickoff is
+[QA AID-233](/AID/issues/AID-233), pinned to published `a24bb23f` with completed
+[QA AID-225](/AID/issues/AID-225) as native prerequisite. Its complete initial plan
+was read back exact; Producer is natively blocked on the QA-owned child and reads
+its actual verdict before any implementation dispatch.
 
 2026-12-03: [Git-main continuation AID-232](/AID/issues/AID-232) reconciled the
 existing native chain and preserved the [complete owner request](requests/2026-12-03-git-main-round-continuation.md).
@@ -64,7 +68,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-03](tasks/p2-03-bounded-download/acceptance.md) | 11-27 | `0508ac4` | 2 | Bounded downloads: 8 GiB/file, 20 GiB free floor, safetensors, hash, resume, no overwrite |
 | [p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md) | 11-27 | `3e70e04c` | 1 | Typed public allowlist and held-secret filtering; apostrophe-query correction accepted after independent review 2 PASS; merged `1bbeb166`, 51 active / 40 superseded REGISTRY items |
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
-| [p2-05](tasks/p2-05-civitai-discovery/task.md) | — | — | 0 | Search/version-inspection spec ready for fresh independent kickoff; no implementation or delivery acceptance |
+| [p2-05](tasks/p2-05-civitai-discovery/task.md) | — | — | 0 | Independent [QA AID-233](/AID/issues/AID-233) kickoff at fixed published `a24bb23f`; native completion wakes Producer to read actual verdict; no implementation or delivery acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -152,7 +156,7 @@ selection, defaults, aggregate budget and removals are still open.
 | Retained Civitai resource acquire/status and source info (MCP); generate-like removed from MCP, Backend frozen | Done, p1-02 accepted | `tools/civitai.py`, `services/civitai_resource_*` | `test_civitai_*`, registration exclusion checks | No |
 | Civitai recipe import, resource resolution, safe download, source aliases, local identity ledger | Done | `services/civitai_*`, `api/civitai_*` | `test_civitai_*` | No |
 | Backend private key-file and bounded credential-safe retained provider paths | Done, p2-01 accepted | `services/civitai_provider.py` and retained callers | Exact review 2 D1–D5 PASS; fresh full/fault/registered-path proof | Read-only source HEAD auth comparison; no runtime deployment |
-| Civitai model search by text, type and base model (MCP) | p2-05 spec ready; implementation not started | — | — | — |
+| Civitai model search by text, type and base model (MCP) | p2-05 independent kickoff; implementation not started | — | — | — |
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
