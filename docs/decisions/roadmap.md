@@ -21,6 +21,7 @@ removed; Git history keeps them.
 - A phase exit needs 3 consecutive real runs with zero manual fixes (any human action, retry, workaround or non-MCP call) · earlier runs worked only after repeated manual fixes · owner
 - Finish first, then correct through real runs: a phase reaches a real end-to-end run early and fixes only what real runs trip on · ten Phase 2 tasks polished parts without one real run · owner 2026-12-03
 - Phase 2 tasks follow the execution rules in the [ROADMAP](../roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26): only what the card lists, other needs to the backlog, one day / ~300 lines per task, tests only for changed behavior, no kickoff review, checklist-only QA · owner 2026-12-03
+- Unplanned repairs this round are recorded and deferred unless concrete evidence shows that the entire agreed work cannot proceed; only the smallest necessary scope may then be considered. The p2-11a nine-repair package was rejected, with no full-suite gate waiver · owner-confirmed, 2026-12-03 ([exact request](../requests/2026-12-03-defer-unplanned-repairs.md))
 - Thresholds: report and reassess after 3 non-advancing tasks in a row or a blocker over 2 days; 3 review rejections of one task pause it for a CTY decision · owner 2026-11-27
 
 ## Authority
