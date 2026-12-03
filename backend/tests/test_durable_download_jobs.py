@@ -31,7 +31,7 @@ def test_registered_admission_commits_job_and_owner_before_launch(boundary):
     persisted = job(b, value['job_id'])
     assert persisted['job_domain'] == 'download'
     assert persisted['status'] == 'queued'
-    assert persisted['resource_ids'] == [value['resource']['acquisition_id']]
+    assert value['resource_ids'] == persisted['resource_ids'] == [value['resource']['acquisition_id']]
     assert persisted['components'][0]['downloaded_bytes'] == 0
     assert persisted['updated_at']
     assert len(b.pending) == 1
@@ -138,7 +138,8 @@ def test_invalid_key_is_not_echoed_in_validation_diagnostics(boundary):
     assert raw not in response.text
 
 
-def test_independent_connections_claim_once_without_process_admission_lock(boundary, monkeypatch):
+@pytest.mark.parametrize('key', [None, 'simultaneous'])
+def test_independent_connections_claim_once_without_process_admission_lock(boundary, monkeypatch, key):
     from concurrent.futures import ThreadPoolExecutor
     from contextlib import nullcontext
     from sqlalchemy import create_engine
@@ -153,7 +154,7 @@ def test_independent_connections_claim_once_without_process_admission_lock(bound
     monkeypatch.setattr(acquire, 'bounded_resource_admission', lambda operation: nullcontext())
     try:
         with ThreadPoolExecutor(max_workers=2) as executor:
-            responses = list(executor.map(lambda _: submit(b, 'simultaneous'), range(2)))
+            responses = list(executor.map(lambda _: submit(b, key), range(2)))
         assert all(r.status_code == 202 for r in responses), [r.text for r in responses]
         identities = {r.json()['job_id'] for r in responses}
         assert len(identities) == 1 and len(b.pending) == 1
@@ -163,6 +164,7 @@ def test_independent_connections_claim_once_without_process_admission_lock(bound
             assert db.query(DownloadClaim).count() == 2
         b.pending.pop()()
         assert job(b, identities.pop())['status'] == 'completed'
+        assert len([p for p, _ in b.seen if '/api/download/' in p]) == 1
     finally:
         engine.dispose()
 
@@ -263,3 +265,136 @@ def test_initial_lifecycle_database_contention_consumes_callers_deadline(boundar
             held.rollback()
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize('entry', ['acquire', 'install'])
+@pytest.mark.parametrize('fault', [None, 'size', 'space', 'hash'])
+def test_admitted_operation_terminal_measurements_through_real_downloader(boundary, monkeypatch, entry, fault):
+    import httpx
+    import shutil
+    from types import SimpleNamespace
+    from tests.test_civitai_download_callers import descriptor
+    b = boundary
+    selected = descriptor(b)
+    streams = []
+    class Body(httpx.AsyncByteStream):
+        closed = False
+        async def __aiter__(self):
+            if fault == 'space':
+                monkeypatch.setattr(shutil, 'disk_usage', lambda _: SimpleNamespace(free=0))
+            yield (b.body + b'extra' if fault == 'size' else b'x' * len(b.body) if fault == 'hash' else b.body)
+        async def aclose(self): self.closed = True
+    original = httpx._client.AsyncClient
+    def wire(request):
+        if '/model-versions/' in request.url.path: return httpx.Response(200, json=b.version)
+        if '/api/v1/models/' in request.url.path: return httpx.Response(200, json=b.model)
+        body = Body(); streams.append(body)
+        return httpx.Response(200, stream=body)
+    monkeypatch.setattr(httpx, 'AsyncClient', lambda **kw: original(transport=httpx.MockTransport(wire), **kw))
+    if entry == 'acquire':
+        response = submit(b)
+        assert response.status_code == 202, response.text
+        identity = response.json()['job_id']
+        queued = job(b, identity)
+        b.pending.pop()()
+    else:
+        response = b.client.post('/api/civitai-recipes/resource-install', json={'selected': selected, 'storage_root': 'loras'})
+        assert response.status_code == (200 if fault is None else 500), response.text
+        value = response.json() if fault is None else response.json()['detail']['diagnostic']
+        identity = value['job_id']
+        queued = None
+    state = job(b, identity)
+    component = state['components'][0]
+    assert state['status'] == component['status'] == ('completed' if fault is None else 'failed')
+    assert state['started_at'] and state['finished_at'] and component['updated_at']
+    if queued: assert state['updated_at'] > queued['updated_at']
+    assert component['downloaded_bytes'] == (len(b.body) if fault in {None, 'hash'} else 0)
+    assert state['resource_ids'] == [component['resource_id']]
+    if fault is None:
+        assert component['result']['sha256'] == b.sha
+        assert component['result']['byte_size'] == len(b.body)
+    else:
+        assert state['error']['code'] == component['error']['code'] == {
+            'size': 'civitai_byte_limit_exceeded', 'space': 'civitai_insufficient_space',
+            'hash': 'civitai_verification_failed'}[fault]
+        assert not (b.tmp / 'loras' / 'selected.safetensors').exists()
+    assert len(streams) == 1 and all(s.closed for s in streams)
+
+
+def test_install_refuses_acquire_owner_with_same_job_and_no_second_body(boundary):
+    from tests.test_civitai_download_callers import descriptor
+    b = boundary
+    first = submit(b).json()
+    response = b.client.post('/api/civitai-recipes/resource-install', json={'selected': descriptor(b), 'storage_root': 'loras'})
+    assert response.status_code == 409, response.text
+    assert response.json()['detail']['diagnostic']['job_id'] == first['job_id']
+    assert response.json()['detail']['diagnostic']['resource_id'] == first['resource_ids'][0]
+    assert len(b.pending) == 1 and not [p for p, _ in b.seen if '/api/download/' in p]
+    b.pending.pop()()
+    assert job(b, first['job_id'])['status'] == 'completed'
+    assert len([p for p, _ in b.seen if '/api/download/' in p]) == 1
+
+
+@pytest.mark.parametrize('identity,code,status', [
+    ('dl_bad', 'download_invalid_job_id', 422),
+    ('dl_' + 'f' * 32, 'download_job_not_found', 404),
+])
+def test_registered_status_unknown_and_malformed_ids_are_stable(boundary, identity, code, status):
+    b = boundary
+    response = b.client.get('/api/civitai/download-jobs/' + identity)
+    assert response.status_code == status
+    assert response.json()['detail']['code'] == code
+    assert not b.seen and not b.pending
+
+
+@pytest.mark.parametrize('old_size', [None, 123])
+def test_verified_legacy_installed_resource_records_measured_job_size(boundary, old_size):
+    from tests.test_civitai_download_correction import seed
+    from app.db.models import DownloadedResource
+    b = boundary
+    rid, target = seed(b, final=True)
+    with database.SessionLocal() as db:
+        row = db.get(DownloadedResource, rid)
+        row.status = 'installed'
+        row.file_size = old_size  # explicit operation verifies old/missing measurements
+        db.commit()
+        notes = row.notes
+    response = submit(b)
+    assert response.status_code == 202, response.text
+    state = job(b, response.json()['job_id'])
+    assert state['status'] == 'completed'
+    assert state['resource_ids'] == [rid]
+    component = state['components'][0]
+    assert component['selected_size'] == component['downloaded_bytes'] == len(b.body)
+    assert component['result']['byte_size'] == len(b.body)
+    assert component['result']['sha256'] == b.sha
+    assert target.read_bytes() == b.body and not b.pending
+    with database.SessionLocal() as db:
+        assert db.get(DownloadedResource, rid).notes == notes
+
+
+def test_installed_adoption_cannot_complete_after_verified_file_is_replaced(boundary, monkeypatch):
+    from app.db.models import DownloadedResource, DownloadJob
+    from app.services import civitai_resource_acquire as acquire
+    from tests.test_civitai_download_correction import seed
+    b = boundary
+    rid, target = seed(b, final=True)
+    with database.SessionLocal() as db:
+        row = db.get(DownloadedResource, rid)
+        row.status = 'installed'
+        db.commit()
+        old_notes = row.notes
+    verify = acquire.verified_existing
+    def replace(*args, **kw):
+        proof = verify(*args, **kw)
+        target.rename(target.with_suffix('.retained'))
+        target.write_bytes(b'foreign replacement')
+        return proof
+    monkeypatch.setattr(acquire, 'verified_existing', replace)
+    response = submit(b)
+    assert response.status_code == 422, response.text
+    assert response.json()['detail']['code'] == 'civitai_file_changed'
+    assert not b.pending and target.read_bytes() == b'foreign replacement'
+    with database.SessionLocal() as db:
+        assert db.query(DownloadJob).count() == 0
+        assert db.get(DownloadedResource, rid).notes == old_notes

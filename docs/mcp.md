@@ -33,8 +33,9 @@ image observation. It used current MCP reads/generation plus counted direct
 provider/key/transport/record/default bridges; it does not add tools or automatic
 Phase 2 behavior. All 31 intent names/risks remain. [p2-01](tasks/p2-01-civitai-key-file/task.md)
 enters fresh kickoff for private key-file/credential-safe request behavior;
-provider search, unified records, generic download jobs and automatic defaults
-remain later implementation tasks.
+provider search, agent-facing unified records and automatic defaults remain later
+implementation tasks. The p2-04 candidate adds persisted download jobs below;
+independent review and acceptance are pending.
 
 ## Install
 
@@ -118,7 +119,7 @@ Each description starts with exactly one `Risk: read`, `Risk: mutate` or
 | `civitai_resource_status` | read | read acquisition status |
 | `generate` | mutate | mode=template or custom_workflow; image submission |
 | `job_status` | read | generation job status; no wait |
-| `wait_for_job` | read | bounded generation/training wait plus existing media locators |
+| `wait_for_job` | read | bounded generation/training/download wait; media locators for generation |
 | `cancel_job` | mutate | cancel a queued generation, distinct from LoRA cancel |
 | `list_resources` | read | Backend-host models/workflows and generation forms |
 | `deliver_to_discord` | mutate | completed job, destination alias, optional force_resend; bot allowlist/dedup |
@@ -222,7 +223,7 @@ installs and controls nothing, and never silently falls back worker to local.
 
 ## Bounded wait and results
 
-Call `wait_for_job(job_id, timeout_seconds=50)` after generation or training.
+Call `wait_for_job(job_id, timeout_seconds=50)` after generation, training or resource acquisition.
 Positive finite timeouts above **50 seconds** clamp to 50. The actual calling
 client's enforced tool-call limit is **unverified**: tracked wrappers/settings
 do not configure it. Fifty seconds is the approved fallback policy, not a
@@ -231,11 +232,27 @@ HTTP request and body chunk, Gallery enrichment, polling sleeps and response
 preparation. HTTP's existing 60-second per-request default does not extend it.
 An unfinished read is aborted at the wait deadline; the Backend job continues.
 
-Both domains use UUIDs. Wait reads generation first and tries training only
+Generation and training use UUIDs. Wait reads generation first and tries training only
 after an actual HTTP 404. Connection/5xx failures preserve their safe error
 code/reason/recovery, rather than proving absence or job failure. Once found,
 the same domain is polled. No submission, smoke submission or cancellation
 request is sent. `job_status` and `lora_train_job_status` remain separate reads.
+
+Download acquisition returns `data.job_id` (`dl_<32 lowercase hex>`) and
+`data.resource_ids` alongside the existing resource summaries. An optional
+`idempotency_key` binds a selection to its original job; a conflicting selection
+returns `download_idempotency_conflict`. Keep the returned job ID after timeouts.
+
+For a `dl_` ID, wait reads only `/api/civitai/download-jobs/{job_id}`. It never
+probes generation, training or Gallery. Completed downloads return
+`job_domain: "download"`, resource IDs and per-component verified SHA-256/byte size;
+`artifacts` and `images` are empty lists. Failed downloads retain their safe reason
+and component outcomes in `error.details`. After Backend restart, unfinished jobs
+fail with `download_interrupted`; acquire explicitly to retry. A wait timeout
+retains the last known download status and advises waiting again with the same ID.
+Status reads use stored measurements without model stat/hash. These are candidate
+source behaviors, with independent QA/Producer acceptance still pending; see the
+[download topic](civitai-downloads.md#durable-download-jobs-p2-04-candidate).
 
 Completed generation returns the common success envelope, for example:
 

@@ -350,8 +350,8 @@ def start_acquisition(
 ) -> dict[str, Any]:
     """Inspect, dedupe, and start downloading one Civitai resource.
 
-    Returns immediately with an acquisition_id; the download continues in a
-    background thread and progress is visible via ``acquisition_status``.
+    Commit a durable job and resource IDs before launching the background
+    thread. Legacy resource summaries remain available to retained callers.
     """
     key = durable.key_digest(idempotency_key)
     settings = get_settings()
@@ -485,6 +485,13 @@ def start_acquisition(
                         raise AcquireError("resource_identity_conflict", "Recorded resource identity conflicts with the selected provider file",
                                            hint="Inspect the existing resource ID; choose a distinct provider file without rebinding it.") from None
                 if matched is not None and matched.status in _INSTALLED_STATUSES and matched.local_path and Path(matched.local_path).is_file():
+                    proof = adoptions.get(str(Path(matched.local_path)))
+                    if proof is None or not _matches(Path(matched.local_path), proof):
+                        raise download_error("civitai_file_changed", "Verified existing file changed before admission")
+                    # Preflight verified the actual file against this selection.
+                    # Legacy rows can have no size or a stale declared size;
+                    # the new operation must report the verified measurement.
+                    matched.file_size = chosen["size_bytes"]
                     done_rows.append(matched)
                     operation_rows.append((matched, identity, Path(matched.local_path), True))
                     continue
@@ -583,6 +590,7 @@ def _operation_response(db, job_id, *, warnings=(), replay=False):
     state = value["status"]
     legacy = "already_installed" if state == "completed" and (replay or all(c["result"] and c["result"].get("code") == "verified_existing" for c in value["components"])) else ("installed" if state == "completed" else "failed" if state == "failed" else "downloading")
     return safe_evidence({"job_id": job_id, "job_domain": "download", "job_status": state,
+        "resource_ids": value["resource_ids"],
         "status": legacy, "resource": _resource_summary(rows[0]),
         "resources": [_resource_summary(row) for row in rows], "warnings": list(warnings),
         "next_step": f"Read download job {job_id} with wait_for_job; resource IDs still identify resources."})

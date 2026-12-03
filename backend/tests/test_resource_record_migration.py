@@ -57,6 +57,16 @@ def test_startup_backfill_whole_old_schema_values_aliases_and_files_preserved(tm
     database.init_db(); after_start=audit(engine)
     assert set(after_start)-set(before)=={'download_jobs','download_claims','download_components'}
     assert all(not after_start[t]['values'] for t in set(after_start)-set(before))
+    # Schema startup itself neither invents jobs nor rewrites legacy values.
+    from app.services.download_jobs import resource_link
+    Session = sessionmaker(bind=engine)
+    with Session() as db:
+        assert all(resource_link(db, rid)['job_id'] is None for rid in range(1, len(notes) + 1))
+        from app.services.civitai_resource_acquire import acquisition_status
+        resources = acquisition_status(db, limit=10)['resources']
+        assert len(resources) == len(notes) and all(r['job_id'] is None for r in resources)
+    database.init_db()
+    assert audit(engine) == after_start
     assert set(before)<=set(after_start)
     for table,old_value in before.items():
         now=after_start[table]

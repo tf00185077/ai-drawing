@@ -20,7 +20,7 @@ def child(tmp_path, mode):
     env['TMPDIR'] = str(tmp_path)
     log = (tmp_path / (mode + '-child.log')).open('w')
     process = subprocess.Popen([sys.executable, '-I', '-S', '-B', str(ROOT / 'tools/offline_pytest.py'),
-        '--script', str(SCRIPT), str(tmp_path / 'lifecycle.db'), mode, str(receipt)], env=env, stdout=log, stderr=subprocess.STDOUT)
+        '--script', str(SCRIPT.with_name('download_backend_process.py') if mode.startswith('backend-') else SCRIPT), str(tmp_path / 'lifecycle.db'), mode, str(receipt)], env=env, stdout=log, stderr=subprocess.STDOUT)
     return process, receipt, log
 
 
@@ -72,6 +72,38 @@ def test_dead_owner_is_interrupted_once_without_replay_or_file_inference(tmp_pat
         if boundary == 'published': assert target.read_bytes() == b'actual isolated bytes'
         print('DURABLE_PROCESS=' + json.dumps({'boundary': boundary, 'job_id': identity,
             'before': before, 'after': first, 'repeat_exact': second == first, 'exit': process.returncode}))
+    finally:
+        if process.poll() is None: process.kill(); process.wait(timeout=5)
+        log.close()
+
+
+def test_backend_lifespan_restart_interrupts_queued_and_running_once_and_keeps_completed(tmp_path):
+    process, receipt, log = child(tmp_path, 'backend-start')
+    try:
+        before = ready(process, receipt, log)
+        complete, queued, running = before['jobs']
+        assert [j['status'] for j in before['jobs']] == ['completed', 'queued', 'running']
+        assert running['components'][0]['downloaded_bytes'] == 1024 * 1024
+        final = tmp_path / 'models' / 'complete.safetensors'
+        partial = tmp_path / 'models' / 'running.safetensors.part'
+        kept = {p: p.read_bytes() for p in (final, partial)}
+        requests = (tmp_path / 'body-requests.txt').read_text()
+        assert len(requests.splitlines()) == 2
+        process.kill()
+        assert process.wait(timeout=5) != 0
+        restarted = invoke(tmp_path, 'backend-restart')
+        assert restarted['jobs'][0] == complete
+        for old, current in zip((queued, running), restarted['jobs'][1:]):
+            assert current['job_id'] == old['job_id']
+            assert current['status'] == current['components'][0]['status'] == 'failed'
+            assert current['error']['code'] == current['components'][0]['error']['code'] == 'download_interrupted'
+            assert current['components'][0]['downloaded_bytes'] == old['components'][0]['downloaded_bytes']
+            assert current['finished_at'] and current['error']['hint']
+        # Each invoke is a fresh actual Backend lifespan, not service-only reconciliation.
+        assert invoke(tmp_path, 'backend-restart') == restarted
+        assert {p: p.read_bytes() for p in kept} == kept
+        assert (tmp_path / 'body-requests.txt').read_text() == requests
+        assert not (tmp_path / 'replay-attempt.txt').exists()
     finally:
         if process.poll() is None: process.kill(); process.wait(timeout=5)
         log.close()

@@ -430,8 +430,10 @@ def install_civitai_resource(
         policy = policy if policy is not None else DownloadPolicy.from_settings()
         policy.validate(metadata.size, metadata.sha256)
         policy.validate_format(descriptor["resource_kind"], descriptor["name"])
-        token = durable.owner_for(db.get_bind(), operation)
+        # Capture the known identity for diagnostics even when ownership
+        # initialization discovers an already expired caller deadline.
         existing = _install_row(descriptor, db=db)
+        token = durable.owner_for(db.get_bind(), operation)
         _require_inactive(existing)
         if _has_conflicting_ledger_identity(descriptor, target, db=db):
             return {"status": "blocked", "diagnostic": {"code": "already_exists"}}

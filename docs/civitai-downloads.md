@@ -3,7 +3,8 @@
 The p2-03 candidate applies the [download decision](decisions/civitai-download-limits.md)
 through existing acquisition and retained inspect/select/install. Independent exact
 candidate QA and Producer acceptance remain separate. This is source behavior,
-not a statement about the running Backend or durable download jobs.
+not a statement about the running Backend. The p2-04 candidate adds the durable
+job contract below; independent review and Producer acceptance remain pending.
 
 ## Effective policy and selection
 
@@ -51,9 +52,9 @@ install now also commits admission before opening a model body or creating a par
 Failures after admission publish `failed` and the current sanitized reason under
 `metadata.source_evidence.acquisition` on that same ID. Old notes and known identity
 columns remain evidence. Retained errors include `diagnostic.resource_id`; read it
-through existing acquisition status or canonical resource detail. There is no new
-attempt table, resource registry, generation job, scheduler, MCP intent or hidden
-second submission. A true pre-admission database failure returns `ledger_persistence_failed` without
+through existing acquisition status or canonical resource detail. The p2-04 candidate links these resources to download operation tables; the
+resource row remains the model registry. It adds no generation job, scheduler,
+MCP intent or hidden second submission. A true pre-admission database failure returns `ledger_persistence_failed` without
 publishing a new row. After admission, an unavailable database can prevent failure
 persistence; the response still retains the known ID and actual provider/file
 reason when available, never installation success.
@@ -66,7 +67,7 @@ when an active owner or a final target appears after read-only preflight.
 Acquisition reuses active IDs without publishing competing metadata. Both callers
 serialize their claim sections in this single Backend process and release that
 process-local lock before model-body work. This does not provide cross-process
-reservations or restart recovery. Failed-row retry and verified inactive reuse
+reservations. Durable interruption handling is described below. Failed-row retry and verified inactive reuse
 remain available.
 
 A resumable `.part` needs authority from that existing row: provider, selected
@@ -159,6 +160,53 @@ process-local coordination, without a queue or cross-process reservation.
 
 [p2-03](tasks/p2-03-bounded-download/acceptance.md) is accepted at exact Coding0508ac43
 and independent review3 PASS1e69e9c6. All D/C/E checks pass; two earlier rejections/
-three historical P1s remain. Published source is not runtime deployment. Durable
-operation identity/shared wait follows in [p2-04](tasks/p2-04-durable-download-jobs/task.md);
+three historical P1s remain. Published source is not runtime deployment. The [p2-04 candidate](tasks/p2-04-durable-download-jobs/manifest.md) adds durable
+operation identity and shared wait for independent review;
 aggregate quota/reservations are subsequent work, with no current guarantee inferred.
+
+## Durable download jobs (p2-04 candidate)
+
+`POST /api/civitai/resources/acquire` and registered MCP
+`civitai_resource_acquire(source, idempotency_key=None)` return `job_id` with
+format `dl_<32 lowercase hex>` and top-level `resource_ids`. Legacy `resource`,
+`resources`, `status` and acquisition IDs remain available to retained callers.
+The Backend commits the job, components and exclusive resource/destination claims
+before background work starts. Synchronous single-descriptor install records the
+same lifecycle and refuses an active resource with its current job/resource IDs.
+
+An optional key has 1–128 characters from `[A-Za-z0-9._:-]`. The same key and
+selection replays its original job, including terminal history. A changed selection
+or effective destination returns `download_idempotency_conflict`; another key
+cannot steal active resources. Without a key, an active identical selection returns
+its current job. Two simultaneous admissions create one download. An explicit
+acquire after a failed job can create a new attempt on the same resource ID.
+
+Jobs move from `queued` to `running`, then `completed` or `failed`. Each component
+stores bytes written, update time, selected size, verified size/SHA-256 on success
+and a safe failure reason. A package completes only after all files verify; a
+failure retains successful component results and files. The existing policy/type/
+space refusals remain before admission and create no new resource row.
+
+`GET /api/civitai/download-jobs/{job_id}` reads only persisted status and component
+measurements. It performs no provider request or model stat/hash. Invalid IDs return
+422 `download_invalid_job_id`; unknown valid IDs return 404
+`download_job_not_found`. Resource status includes the latest job ID and persisted
+progress. Old untracked resources return `job_id: null`. All new status fields use
+the accepted shared public filter; signed URLs and authentication are never job data.
+
+Only one Backend process is supported. Its startup reconciles previous queued or
+running operations to `failed` / `download_interrupted`, releases their claims and
+retains files, partials, measurements and completed history. Repeated startup does
+not rewrite those terminal jobs. No request is replayed and file existence cannot
+turn an interrupted operation into success. A retained process lifetime lock
+refuses competing Backend ownership; this is not a multiprocess lease service.
+After interruption, explicitly acquire again rather than expecting automatic resume.
+Schema startup is additive and does not rewrite old rows/notes or invent jobs.
+An explicit acquire of a verified installed legacy file records its measured size
+for the new job and rechecks the verified file identity before completed admission;
+a replacement is refused without changing the old row or overwriting the file.
+
+Use `wait_for_job` for a download ID. It returns resource IDs and per-component
+verified SHA-256/size, with empty media locator lists. The same 50-second overall
+budget and timeout/last-known-status contract apply; waiting again reads the same
+job. No total disk budget, cancel endpoint or automatic retry is provided yet.
