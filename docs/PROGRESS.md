@@ -1,11 +1,26 @@
 # Progress
 
-Progress against the [roadmap](roadmap/ROADMAP.md), based on the code on `main` (2026-11-27). Current state in one screen: [CURRENT](CURRENT.md).
+Progress against the [roadmap](roadmap/ROADMAP.md), based on the code on `main` (2026-12-03). Current state in one screen: [CURRENT](CURRENT.md).
 
 Status: **Done** = in code with tests · **Partial** = some of it in code · **Not started** = not in code.
 Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests only.
 
 ## Task log
+
+2026-12-03: [Git-main continuation AID-232](/AID/issues/AID-232) reconciled the
+existing native chain and preserved the [complete owner request](requests/2026-12-03-git-main-round-continuation.md).
+Management source `9e82e2694b5b7d2072ae35970ebde0d9555047bb` and product baseline
+`3138b77daa5909c551273cf4c51d618d138adb63` match live advertised main; the
+management product pin agrees. Continue existing [Coding AID-224](/AID/issues/AID-224)
+on canonical main, followed by independent [QA AID-225](/AID/issues/AID-225).
+Native plan revisions preserve history while superseding old worktree/session
+mechanics. Fresh kickoff CLEAR is reused; no duplicate execution/review card,
+product requalification, acceptance or rejection-count reset. The unchanged
+three-rejection gate remains. Producer verification here covers Git/source,
+documents and native handoff state only; no new product tests, running-service
+probe, real generation/download or live model/Gallery retrieval. Memory reviewed;
+no new durable topic beyond the request/source contract. Actual continuation and
+project-channel delivery receipts are recorded on AID-232.
 
 One row per task. Each task folder keeps only its spec, kickoff, manifest, review and
 acceptance ([verification scope](decisions/verification-scope.md)); per-round evidence

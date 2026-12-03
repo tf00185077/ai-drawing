@@ -1,6 +1,15 @@
 # Current
 
-2026-11-27 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-02a accepted; revised p2-04 in implementation after fresh kickoff CLEAR** ([roadmap](roadmap/ROADMAP.md))
+2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-02a accepted; revised p2-04 continuing after fresh kickoff CLEAR** ([roadmap](roadmap/ROADMAP.md))
+
+[Git-main round AID-232](/AID/issues/AID-232) continues the existing
+[AID-224](/AID/issues/AID-224) → [AID-225](/AID/issues/AID-225) handoff from product
+baseline `3138b77d`, pinned by management `9e82e269`. The
+[complete attributed request and source contract](requests/2026-12-03-git-main-round-continuation.md)
+supersede historical worktree/session assumptions: use the canonical
+`tim-paperclip/projects/ai-drawing` checkout on main. Coding is the next actor;
+QA still requires its actual exact candidate. No new delivery acceptance or
+rejection-count reset; p2-02a retains 1 rejection and p2-04 remains unaccepted.
 
 ## Goals at a glance
 
@@ -37,7 +46,7 @@ Done 2026-11-24 (`531a68d`). Research data removed (`experiments/`, `research/`,
 
 1. **Read first: [verification scope](decisions/verification-scope.md)** (owner-directed 2026-11-27). Public resource metadata becomes a typed allowlist; committed evidence is capped at 2 MB per task; Git SHAs are the source identity; correction rounds are bounded.
 2. **[p2-02a: accepted](tasks/p2-02a-allowlist-projection/acceptance.md)** — exact corrected source integrated after [review 2 PASS](tasks/p2-02a-allowlist-projection/review.md). The [first rejection](tasks/p2-02a-allowlist-projection/review-round-1.md) and its count remain; no history reset.
-3. **[p2-04: durable download jobs](tasks/p2-04-durable-download-jobs/task.md)** (respecified 2026-11-27): [fresh independent kickoff CLEAR](tasks/p2-04-durable-download-jobs/kickoff-review.md), report `a74501a0` from [QA AID-223](/AID/issues/AID-223), integrated unchanged at `53cd0cef8447eb77e4c9f46e3bb29222a9e99115`. New [Coding AID-224](/AID/issues/AID-224) implements from that published main; [QA AID-225](/AID/issues/AID-225) follows its native prerequisite and pins Coding's actual final SHA. [Producer AID-217](/AID/issues/AID-217) waits on independent delivery QA, then reads the actual verdict. The [owner-requested partial implementation](tasks/p2-04-durable-download-jobs/owner-checkpoint-2026-11-27.md) remains unaccepted. The [handoff](tasks/p2-04-durable-download-jobs/source-handoff.md) names the two known deadline quarantines to fix and re-enable.
+3. **[p2-04: durable download jobs](tasks/p2-04-durable-download-jobs/task.md)** (respecified 2026-11-27): [fresh independent kickoff CLEAR](tasks/p2-04-durable-download-jobs/kickoff-review.md), report `a74501a0` from [QA AID-223](/AID/issues/AID-223), integrated unchanged at `53cd0cef8447eb77e4c9f46e3bb29222a9e99115`. Existing [Coding AID-224](/AID/issues/AID-224) continues on canonical main under the current source contract; [QA AID-225](/AID/issues/AID-225) follows its native prerequisite and pins Coding's actual final SHA. [Producer AID-217](/AID/issues/AID-217) waits on independent delivery QA, then reads the actual verdict. The [owner-requested partial implementation](tasks/p2-04-durable-download-jobs/owner-checkpoint-2026-11-27.md) remains unaccepted. The [handoff](tasks/p2-04-durable-download-jobs/source-handoff.md) names the two known deadline quarantines to fix and re-enable.
 4. **Then the agent-facing part of Phase 2:** Civitai search + inspect, record list/reuse through MCP, workflow selection, trigger words and recommended parameters, removals, and three real one-sentence runs.
 
 Current p2-04 evidence is kickoff source/spec and AST/input inspection only; no
