@@ -60,7 +60,11 @@ def generate(
     resource_selection binds existing Backend checkpoint_id and explicit zero/one
     loras resource_id entries to local single-image default/default_lora. Raw
     model selectors and character/style aliases cannot be mixed with it. Binding
-    is Backend-owned; triggers/recommended defaults are not applied.
+    and application are Backend-owned. Public triggers and compatible supported
+    recommendations apply by default; strict apply_trigger_words and
+    apply_recommended_parameters controls accept false to disable each kind.
+    Explicit non-null sampling overrides win; use_workflow_defaults suppresses
+    resource parameter defaults independently of trigger control.
     Custom mode requires workflow; image/image_pose/mask are Gallery-relative
     inputs. Omitted overrides preserve graph defaults. Omitted loras preserves
     loaders; [] disables them. Poll job_status with the returned job_id before

@@ -65,13 +65,16 @@ class PublicDiagnostic(TypedMetadata):
     field: DiagnosticField
 
 
-class PublicRecommendation(TypedMetadata):
-    value: StrictInt | StrictFloat | Annotated[StrictStr, Field(max_length=64, pattern=r'^[A-Za-z0-9_+. -]+$')]
-    source_field: Literal['sampler','scheduler','steps','cfg','width','height','clip_skip',
+RecommendationSourceField = Literal['sampler','scheduler','steps','cfg','width','height','clip_skip',
         'version.meta.sampler','version.meta.scheduler','version.meta.steps','version.meta.cfg',
         'version.meta.cfgScale','version.meta.width','version.meta.height','version.meta.clip_skip','version.meta.clipSkip',
         'file.metadata.sampler','file.metadata.scheduler','file.metadata.steps','file.metadata.cfg',
         'file.metadata.cfgScale','file.metadata.width','file.metadata.height','file.metadata.clip_skip','file.metadata.clipSkip']
+
+
+class PublicRecommendation(TypedMetadata):
+    value: StrictInt | StrictFloat | Annotated[StrictStr, Field(max_length=64, pattern=r'^[A-Za-z0-9_+. -]+$')]
+    source_field: RecommendationSourceField
 
 
 class PublicLicenseSnapshot(TypedMetadata):

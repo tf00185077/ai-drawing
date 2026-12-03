@@ -5,6 +5,7 @@ ComfyUI splits these into a sampler identifier and a scheduler. Unknown labels
 pass through unchanged so native ComfyUI names keep working.
 """
 from __future__ import annotations
+from typing import Literal
 
 
 _A1111_TO_COMFYUI_SAMPLER = {
@@ -33,6 +34,11 @@ _SCHEDULER_SUFFIXES = {
     "exponential": "exponential",
     "sgm uniform": "sgm_uniform",
 }
+
+# Closed recommendation eligibility, derived from the existing normalization
+# authority. Explicit caller strings still use the permissive legacy helpers.
+SamplerName = Literal[*sorted(set(_A1111_TO_COMFYUI_SAMPLER.values()))]
+SchedulerName = Literal['normal', 'karras', 'exponential', 'sgm_uniform']
 
 
 def runtime_sampler_name(source_name: str) -> str:

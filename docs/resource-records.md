@@ -5,8 +5,9 @@ The existing `downloaded_resources` row is the authoritative model identity.
 and status stay in their original columns. A nullable `metadata_json` field adds
 version 1 typed metadata and verification evidence. There is no second registry.
 This Backend foundation is [accepted after exact delivery review10 PASS](tasks/p2-02-resource-record/acceptance.md).
-This foundation does not deploy a running service or provide generation defaults
-or Phase 2 exit. Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)
+This foundation does not deploy a running service or establish Phase 2 exit.
+The resource generation extension below applies defaults in source.
+Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)
 adds durable download jobs; the discovery reads below add public provider metadata
 without changing this local record authority.
 
@@ -29,6 +30,9 @@ zero or one entry. Strengths are finite numbers from 0 to 2; booleans, numeric
 strings and explicit null strengths are rejected. Model strength defaults to 1;
 omitted CLIP strength uses model strength. `loras: []` explicitly selects `default`;
 one LoRA selects `default_lora`. An explicit template must equal that selection.
+Optional strict booleans `apply_trigger_words` and `apply_recommended_parameters`
+both default to true. Explicit false survives MCP forwarding. Null, strings,
+numbers and unknown keys are rejected in both layers.
 
 Use local execution, one image (batch size omitted or 1) and shared batch seed mode.
 Prompt/negative, seed and sampling overrides retain ordinary semantics. Worker,
@@ -68,6 +72,9 @@ resource contains only `resource_id`, exact loader `locator`, declared `sha256`
 and nullable `sha256_verified`; LoRAs also contain both resolved strengths.
 No caller-supplied binding is accepted. Retained verification is stat-bound evidence,
 not a fresh model-byte check. Null SHA/verification evidence stays unknown.
+The additive nullable `application` member records defaults as specified below.
+Caller-supplied `application` or `resource_binding`, including null, is rejected
+in resource mode before admission.
 
 Selectors, binding and the admitted graph are detached snapshots. Later resource-row,
 template-file or response mutation cannot reselect the graph or relabel its binding.
@@ -76,11 +83,98 @@ recording and is readable in Gallery detail (`workflow_metadata.metadata_json` t
 MCP) from a fresh database session. Legacy null/absent metadata remains readable.
 This does not promise queued-job durability across a Backend restart.
 
-Resource triggers and recommended parameters do not change prompts or sampling in
-this accepted increment; [automatic defaults](tasks/p2-08-resource-defaults/task.md)
-are the next spec, not implemented behavior. [p2-07 acceptance](tasks/p2-07-resource-workflow-selection/acceptance.md)
-records exact source, review 2 and the retained first rejection. This is source
-acceptance, not deployment or a real-generation claim.
+[p2-07 acceptance](tasks/p2-07-resource-workflow-selection/acceptance.md) records
+the preceding binding increment. [Automatic defaults](tasks/p2-08-resource-defaults/task.md)
+extend that path; software acceptance, deployment and real generation are separate.
+
+### Resource defaults and precedence
+
+Only the selected rows' accepted public projection is used, once at admission.
+Checkpoint trigger words precede LoRA words. Exact duplicate metadata strings
+are removed, preserving projected spelling and order. The words precede the
+original positive prompt, joined with `", "`. The caller's prompt is never split,
+deduplicated or interpreted; negative text is unchanged. Disabling triggers
+preserves the original positive prompt byte-for-byte. Creator text remains data.
+
+Only `sampler` → `sampler_name`, `scheduler`, `steps`, `cfg`, `width`, `height`
+can supply parameter defaults. A non-null explicit caller value always wins,
+including falsey values under existing validation. Null means no override;
+dimensions resolve independently. Otherwise disabled recommendations leave
+existing defaults; `use_workflow_defaults=true` suppresses resource parameter
+defaults while retaining existing seed and explicit override behavior. Triggers
+remain independent. Seed, denoise, negative prompt and strengths gain no defaults.
+
+Eligible values must already pass public typed bounds. Known A1111 aliases and
+suffixes normalize with the existing `civitai_sampling` helper. Supported sampler
+identifiers are `ddim`, `ddpm`, `dpm_2`, `dpm_2_ancestral`, `dpm_adaptive`,
+`dpm_fast`, `dpmpp_2m`, `dpmpp_2m_sde`, `dpmpp_2s_ancestral`, `dpmpp_3m_sde`,
+`dpmpp_sde`, `euler`, `euler_ancestral`, `heun`, `lcm`, `lms`, `uni_pc`.
+Schedulers are `normal`, `karras`, `exponential`, `sgm_uniform` (including known
+`SGM Uniform` spelling). A recognized sampler suffix contributes a scheduler
+candidate with the sampler's source provenance. Explicit metadata scheduler
+candidates also participate, even on that same resource. Unknown labels provide
+no guessed value. A supported suffix can still supply a known scheduler when
+the sampler label itself is unsupported. Explicit caller strings keep legacy handling.
+
+A sole usable candidate, or candidates agreeing after normalization, applies.
+Conflicts leave the existing fallback for that field; no resource wins by order.
+For example, `DPM++ 2M Karras` and `dpmpp_2m` agree on sampler; `Karras` agrees
+with the suffix. An explicit metadata scheduler `normal` conflicts with that
+suffix, leaving scheduler fallback. `clip_skip` has no control in these graphs.
+This closed eligibility list does not query or guarantee live ComfyUI availability.
+
+### Exact application snapshot
+
+`resource_binding.application` is absent/null on old snapshots; new resource
+submissions contain the following closed object. Every nested object rejects
+unknown keys. All listed object members are required, except nullable/omitted
+`application` itself. Lists are detached at admission and on subsequent reads.
+
+| Member | Exact public shape |
+|---|---|
+| `apply_trigger_words` | Strict boolean, resolved true/false |
+| `apply_recommended_parameters` | Strict boolean, resolved true/false |
+| `trigger_words` | Ordered list, at most 64 `{resource_id: positive strict integer, word: string}`; word ≤200 characters without control characters. A duplicate retains its first source ID. |
+| `parameters` | List of at most six unique `{parameter, value, sources}` objects. `parameter` is one of `sampler_name`, `scheduler`, `steps`, `cfg`, `width`, `height`. Only applied defaults appear. |
+| `parameters[].value` | For sampler/scheduler, a canonical identifier above. For `steps`, strict integer 1–150; `cfg`, finite number 1–30; `width`/`height`, strict integer 256–2048. Booleans and strings cannot supply numeric values. |
+| `parameters[].sources` | List of 1–4 unique `{resource_id: positive strict integer, source_field}` objects, in selected resource/candidate order. |
+| `skipped` | List of at most 32 unique `{parameter, resource_id: positive strict integer, reason}` objects. `parameter` is one of the six output fields, `trigger_words`, `clip_skip`; `reason` is one of the six fixed codes below. No raw values or notes. |
+
+The exact `source_field` enum reuses the public recommendation contract:
+`sampler`, `scheduler`, `steps`, `cfg`, `width`, `height`, `clip_skip`;
+or `version.meta.` / `file.metadata.` followed by `sampler`, `scheduler`, `steps`,
+`cfg`, `cfgScale`, `width`, `height`, `clip_skip`, `clipSkip`.
+The projection already maps unsupported source provenance to the parameter's
+own key. A suffix-derived scheduler retains the accepted sampler source field.
+
+Skip reason precedence for a present projected suggestion is `caller_override`
+(explicit non-null value), then `disabled`, then `workflow_defaults`, then
+`unsupported_parameter` (`clip_skip`). Remaining unrecognized labels record
+`unsupported_value`; conflicting usable candidates record `conflict` for each
+affected resource. Unsupported candidates do not veto usable candidates. A
+resource can have an unsupported scheduler candidate and a usable/conflicting
+suffix candidate, yielding separate applicable fixed reasons. Disabled triggers
+record `disabled` once per resource with projected words. Missing, invalid or
+filtered metadata adds no candidate, invented reason or raw provenance.
+
+```json
+{"apply_trigger_words":true,"apply_recommended_parameters":true,
+ "trigger_words":[{"resource_id":1,"word":"cupStyle"}],
+ "parameters":[{"parameter":"sampler_name","value":"dpmpp_2m",
+   "sources":[{"resource_id":1,"source_field":"version.meta.sampler"}]},
+  {"parameter":"scheduler","value":"karras",
+   "sources":[{"resource_id":1,"source_field":"version.meta.sampler"}]}],
+ "skipped":[{"parameter":"steps","resource_id":1,"reason":"caller_override"},
+            {"parameter":"clip_skip","resource_id":1,"reason":"unsupported_parameter"}]}
+```
+
+The snapshot records only admission application. Actual compiled prompt/sampling
+remain in existing workflow/image recording; caller and workflow fallback values
+are never labelled recommendations. Row, selector, graph-file and response edits
+cannot change the admitted values or saved application. Existing projection and
+held-secret/transport filtering apply; internal notes/evidence/sample-image settings
+are never parsed by the default resolver. No new table, provider read, resource
+write, inventory scan, model-body read or hash is introduced.
 
 ## Civitai discovery metadata
 

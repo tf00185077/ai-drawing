@@ -64,7 +64,7 @@ class GenerateRequest(BaseModel):
 
     resource_selection: ResourceSelection | None = Field(
         default=None,
-        description="Bind installed Backend IDs to local default/default_lora; no raw model selectors or aliases.",
+        description="Bind installed Backend IDs to local default/default_lora. Public triggers and usable recommendations apply by default; each strict apply_* control can disable its defaults. No raw selectors or aliases.",
         examples=[{"checkpoint_id": 1, "loras": []},
                   {"checkpoint_id": 1, "loras": [{"resource_id": 2, "strength_model": 0.6, "strength_clip": 0.4}]}],
     )

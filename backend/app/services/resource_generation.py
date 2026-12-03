@@ -13,6 +13,7 @@ from app.core.workflow_manifest import CapabilityRequest, manifest_covers, parse
 from app.db.models import DownloadedResource
 from app.schemas.resource_selection import ResourceBinding, ResourceSelection
 from app.services.resource_records import project_resource
+from app.services.resource_defaults import apply_resource_defaults
 
 ERRORS = {
     'invalid_resource_selection': (422, 'Resource selection requires closed selectors and local single-image template mode.',
@@ -37,8 +38,9 @@ def validate_resource_mode(raw, *, custom=False):
     if not isinstance(raw, dict) or raw.get('resource_selection') is None:
         return raw
     conflicts = ('checkpoint','lora','loras','lora_strength','diffusion_model','text_encoder','vae',
-                 'character','style','resource_binding')
-    if (custom or any(raw.get(key) is not None for key in conflicts)
+                 'character','style')
+    if (custom or any(key in raw for key in ('resource_binding', 'application'))
+            or any(raw.get(key) is not None for key in conflicts)
             or raw.get('mode', 'template') != 'template'
             or raw.get('execution_target', 'local') != 'local'
             or raw.get('batch_seed_mode', 'shared') != 'shared'
@@ -139,9 +141,10 @@ def _selected_graph(template, has_lora):
         raise ResourceSelectionError('no_matching_workflow') from None
 
 
-def resolve_selection(selection: ResourceSelection, template, db: Session, settings):
+def resolve_selection(selection: ResourceSelection, template, db: Session, settings, *, params):
     """No writes, acquisition, inventory scan, provider calls or model-byte reads."""
     chosen = 'default_lora' if selection.loras else 'default'
+    records = []
     def bind(resource_id, role):
         # SQLite integer primary keys cannot represent a larger positive ID.
         if resource_id > 2**63 - 1:
@@ -159,6 +162,7 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
         if projected.path_available is not True or projected.local_path != row.local_path:
             raise ResourceSelectionError('resource_unavailable')
         if projected.model_family != 'sdxl': raise ResourceSelectionError('no_matching_workflow')
+        records.append(projected)
         return {'resource_id':row.id,'locator':locator,'sha256':projected.sha256,'sha256_verified':projected.sha256_verified}
     checkpoint = bind(selection.checkpoint_id,'checkpoint')
     loras=[]
@@ -168,8 +172,10 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
                       'strength_clip':entry.strength_clip if entry.strength_clip is not None else entry.strength_model})
     if template is not None and template != chosen: raise ResourceSelectionError('no_matching_workflow')
     graph = _selected_graph(chosen,bool(loras))
-    binding = binding_snapshot({'schema_version':1,'template':chosen,'model_family':'sdxl','checkpoint':checkpoint,'loras':loras})
-    return {'template':chosen,'checkpoint':checkpoint['locator'],
+    defaults, application = apply_resource_defaults(selection, records, params)
+    binding = binding_snapshot({'schema_version':1,'template':chosen,'model_family':'sdxl',
+                                'checkpoint':checkpoint,'loras':loras,'application':application})
+    return {**defaults,'template':chosen,'checkpoint':checkpoint['locator'],
             'loras':[{'name':item['locator'],'strength_model':item['strength_model'],'strength_clip':item['strength_clip']} for item in loras],
             'batch_size':1,'resource_binding':binding,'resource_selection':selection.model_dump(),
             'resolved_resource_workflow':graph}

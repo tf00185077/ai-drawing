@@ -150,7 +150,11 @@ async def test_registered_ids_compile_exact_loaders_and_record_detached_binding(
     assert binding=={'schema_version':1,'template':'default_lora' if with_lora else 'default','model_family':'sdxl',
         'checkpoint':{'resource_id':rig.checkpoint,'locator':'selected.safetensors','sha256':'a'*64,'sha256_verified':None},
         'loras':[{'resource_id':rig.lora,'locator':'AI-Drawing/run/selected.safetensors','sha256':'b'*64,
-                  'sha256_verified':None,'strength_model':0.6,'strength_clip':0.4}] if with_lora else []}
+                  'sha256_verified':None,'strength_model':0.6,'strength_clip':0.4}] if with_lora else [],
+        'application':{'apply_trigger_words':True,'apply_recommended_parameters':True,
+            'trigger_words':[{'word':'DO NOT APPEND','resource_id':rig.checkpoint}], 'parameters':[],
+            'skipped':[{'parameter':'steps','resource_id':resource_id,'reason':'caller_override'}
+                       for resource_id in ([rig.checkpoint,rig.lora] if with_lora else [rig.checkpoint])]}}
     data['resource_binding']['checkpoint']['locator']='response-mutation'
     pending=queue.get_job_status(job); assert pending['resource_binding']==binding
     pending['resource_binding']['checkpoint']['locator']='status-mutation'
@@ -168,7 +172,7 @@ async def test_registered_ids_compile_exact_loaders_and_record_detached_binding(
     if with_lora:
         assert loaders[0]['inputs']['lora_name']=='AI-Drawing/run/selected.safetensors'
         assert (loaders[0]['inputs']['strength_model'],loaders[0]['inputs']['strength_clip'])==(.6,.4)
-    assert graph['6']['inputs']['text']=='explicit cup'
+    assert graph['6']['inputs']['text']=='DO NOT APPEND, explicit cup'
     assert graph['3']['inputs']['steps']==13 and graph['3']['inputs']['cfg']==5.5 and graph['3']['inputs']['seed']==123
     queue._check_running_complete(execution)
     status=rig.client.get(f'/api/generate/job/{job}').json()
@@ -182,7 +186,7 @@ async def test_registered_ids_compile_exact_loaders_and_record_detached_binding(
         stored=json.loads(db.get(GeneratedArtifact,artifact['id']).metadata_json)
         assert stored['resource_binding']==binding
     public=json.dumps([data,running,status,detail,stored])+caplog.text
-    assert all(held not in public for held in ('held-note','held-signature','held-auth','DO NOT APPEND'))
+    assert all(held not in public for held in ('held-note','held-signature','held-auth'))
 
 
 BAD_SHAPES=[{}, {'checkpoint_id':True,'loras':[]},{'checkpoint_id':'1','loras':[]},

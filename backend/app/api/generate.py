@@ -164,7 +164,7 @@ async def trigger_generate(body: GenerateRequest, db: Session = Depends(get_db))
         if body.loras is not None:
             params["loras"] = [lo.model_dump(exclude_none=True) for lo in body.loras]
         if body.resource_selection is not None:
-            params.update(resolve_selection(body.resource_selection, body.template, db, get_settings()))
+            params.update(resolve_selection(body.resource_selection, body.template, db, get_settings(), params=params))
         job_id = submit(params)
         return GenerateResponse(
             job_id=job_id,

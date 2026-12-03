@@ -402,8 +402,15 @@ strict positive integers and selectors/entries reject unknown fields. Strengths
 are finite 0–2 numbers (model defaults 1, CLIP defaults to model). Use local,
 single-image/shared-seed template mode without character/style or raw model
 selectors; even raw `loras: []` conflicts. Backend validates exact rows, paths,
-family, manifest and loader wiring before queueing. No acquisition, trigger words
-or recommended defaults are applied. The tool count and risks remain 34.
+family, manifest and loader wiring before queueing. Public trigger words and
+compatible supported sampling recommendations apply by default. Set strict
+`apply_trigger_words=false` and/or `apply_recommended_parameters=false` inside
+the selector to disable each independently; explicit false is forwarded. Null,
+strings/numbers and unknown selector keys fail schema validation before HTTP.
+Explicit non-null sampling values win; `use_workflow_defaults=true` suppresses
+resource parameter defaults, retaining seed rules and independent trigger control.
+Conflicting/unsupported suggestions leave existing fallback. No acquisition is
+performed. The tool count and risks remain 34.
 
 Keep `data.job_id` and the Backend-owned `data.resource_binding` at submission;
 `job_status` preserves the binding, including failed jobs under `error.details`.
@@ -411,6 +418,13 @@ Successful artifact detail retains it in `data.workflow_metadata.metadata_json`.
 The snapshot preserves declared SHA and nullable retained verification, with no
 fresh byte-check or restart-durability claim. Fixed resource errors and full API
 shape are in [resource-bound generation](resource-records.md#generate-from-registered-ids).
+`resource_binding.application` records resolved flags, applied ordered words,
+normalized recommendations with accepted source provenance and fixed skips.
+See its [exact closed schema and example](resource-records.md#exact-application-snapshot).
+Old snapshots with absent/null application remain readable. Backend owns this
+snapshot; caller `application`/`resource_binding` cannot be supplied. Registered
+schema rejection retains `request_validation_failed`; resource validation reaching
+Backend retains `invalid_resource_selection`, with fixed private hints.
 
 **Retrieve:** `gallery_get(image_id=...)` retains image metadata and locators;
 `gallery_get(artifact_id=...)` retains full canonical metadata, including existing

@@ -1,5 +1,5 @@
 """Closed MCP input shape; Backend alone resolves resource identity and binding."""
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
 
 class SelectionValue(BaseModel):
@@ -22,3 +22,5 @@ class ResourceLoraSelection(SelectionValue):
 class ResourceSelection(SelectionValue):
     checkpoint_id: StrictInt = Field(gt=0)
     loras: list[ResourceLoraSelection] = Field(max_length=1)
+    apply_trigger_words: StrictBool = True
+    apply_recommended_parameters: StrictBool = True
