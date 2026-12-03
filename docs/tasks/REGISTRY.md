@@ -67,8 +67,12 @@
 | p2-05-civitai-discovery/D2 | P1 | backend/tests/test_civitai_discovery.py | docs/tasks/p2-05-civitai-discovery/review.md |
 | p2-05-civitai-discovery/D3 | P1 | backend/tests/test_civitai_discovery.py | docs/tasks/p2-05-civitai-discovery/review.md |
 | p2-05-civitai-discovery/D4 | P2 | backend/tests/test_civitai_discovery.py; mcp-server/tests/test_tool_catalog.py; mcp-server/tests/test_smoke_driver.py; mcp-server/tests/test_smoke_interruption.py; mcp-server/tests/test_wait_for_job.py; mcp-server/tests/test_download_wait.py | docs/tasks/p2-05-civitai-discovery/review.md |
+| p2-06-mcp-resource-records/D1 | P1 | backend/tests/test_mcp_resource_records.py::test_registered_list_detail_projection_and_page_parity; backend/tests/test_mcp_resource_records.py::test_registered_exact_filters_count_before_paging; backend/tests/test_mcp_resource_records.py::test_registered_hash_and_maximum_text_forwarding | docs/tasks/p2-06-mcp-resource-records/review.md |
+| p2-06-mcp-resource-records/D2 | P1 | backend/tests/test_mcp_resource_records.py::test_registered_read_acquire_wait_reuses_same_verified_resource; backend/tests/test_mcp_resource_records.py::test_explicit_acquire_refuses_changed_bytes_after_read | docs/tasks/p2-06-mcp-resource-records/review.md |
+| p2-06-mcp-resource-records/D3 | P1 | backend/tests/test_mcp_resource_records.py::test_reads_do_not_write_hash_scan_acquire_or_leak_held_values; backend/tests/test_mcp_resource_records.py::test_registered_invalid_selectors_fail_before_http; backend/tests/test_mcp_resource_records.py::test_missing_id_and_backend_failures_are_errors | docs/tasks/p2-06-mcp-resource-records/review.md |
+| p2-06-mcp-resource-records/D4 | P2 | mcp-server/tests/test_tool_catalog.py; mcp-server/tests/test_intent_boundary.py; mcp-server/tests/test_wait_for_job.py; mcp-server/tests/test_download_wait.py; mcp-server/tests/test_civitai_tools.py; backend/tests/test_civitai_discovery.py; mcp-server/tests/test_smoke_driver.py; mcp-server/tests/test_smoke_interruption.py | docs/tasks/p2-06-mcp-resource-records/review.md |
 
-**Active items: 60.** Review confirms each still has a passing test; a lost or failing guarding test is a regression, unless the owner changed that behavior (superseded).
+**Active items: 64.** Review confirms each still has a passing test; a lost or failing guarding test is a regression, unless the owner changed that behavior (superseded).
 
 ## Superseded items
 
