@@ -29,6 +29,7 @@ APPROVED_INTENT_RISKS = {
     "list_workers": "read",
     "list_resources": "read",
     "resource_records": "read",
+    "resource_register": "mutate",
     "generate": "mutate",
     "job_status": "read",
     "wait_for_job": "read",
@@ -64,7 +65,7 @@ APPROVED_INTENT_RISKS = {
 
 def test_catalog_risks_match_approved_intent_policy() -> None:
     """A false label (e.g. ComfyUI restart as read) must fail independently."""
-    assert len(INTENDED_TOOLS) == len(APPROVED_INTENT_RISKS) == 34
+    assert len(INTENDED_TOOLS) == len(APPROVED_INTENT_RISKS) == 35
     assert {entry.name: entry.risk for entry in INTENDED_TOOLS} == APPROVED_INTENT_RISKS
     assert all(entry.external for entry in INTENDED_TOOLS)
 
@@ -120,7 +121,7 @@ async def test_generate_image_exposes_multi_lora_schema() -> None:
 @pytest.mark.asyncio
 async def test_removed_tools_and_staged_tools_are_not_registered() -> None:
     registered = {tool.name for tool in await mcp.list_tools()}
-    assert len(registered) == 34
+    assert len(registered) == 35
     assert not registered & {
         "generate_image", "generate_image_custom_workflow", "get_generation_status",
         "generate_video_wan_keyframes", "generate_video_custom_workflow", "civitai_generate_like",

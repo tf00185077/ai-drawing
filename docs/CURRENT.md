@@ -1,8 +1,13 @@
 # Current
 
-2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-08
-accepted; p2-09 explicit local registration cleared for implementation**
-([roadmap](roadmap/ROADMAP.md)).
+2026-12-03 · `main` · Phase 0 and Phase 1 done · **Owner-paused snapshot:
+p2-08 accepted; interrupted p2-09 implementation preserved, not accepted**
+([owner request and snapshot scope](requests/2026-12-03-owner-pause-and-main-snapshot.md)).
+
+AI Drawing is paused with zero live runs. CTY requested publication of the stopped
+local source for roadmap/scope review. This is an explicitly unreviewed snapshot,
+not a p2-09 delivery PASS. The source catalog declares 35 tools; the independently
+accepted baseline remains 34. The roadmap and its exit/stop rules are unchanged.
 
 [Producer AID-217](/AID/issues/AID-217) read complete
 [Coding AID-248](/AID/issues/AID-248) delivery/manifest and independent
@@ -26,23 +31,22 @@ published unchanged at **`ebe8772b6c8e8b053f6ca0a886014683e12650c9`**; report-on
 changed-path comparison exits 0. Existing owner/claim/resource verification,
 provider limits, registered wait and discovery interfaces fit the complete task.
 
-[Coding AID-251](/AID/issues/AID-251#document-plan) implements
-[explicit local registration](tasks/p2-09-local-resource-registration/task.md) after
-linkage publication; independent [QA AID-252](/AID/issues/AID-252#document-plan)
-follows Coding's native prerequisite and pins its actual final full candidate
-including manifest. Complete initial plans copied at creation and read back exact.
-Producer waits on delivery QA's actual verdict through its first-class blocker.
-Adopt one selected read-only local file, background full-hash/bounded lookup,
-truthful durable reg_ status/replay/fencing coordinated with existing downloads,
-and the sole Backend resource ID/proof. No routine owner vote or generalized
-engine/registry. Only actual PASS plus Producer acceptance publishes product;
-completion alone is no verdict. No p2-09 delivery/acceptance yet, **0 rejections**.
-Budget, removals and real flows remain.
+[Coding AID-251](/AID/issues/AID-251#document-plan) was implementing
+[explicit local registration](tasks/p2-09-local-resource-registration/task.md)
+when CTY paused the company. Its active run was cancelled; unfinished source and
+draft tests are preserved in this snapshot without completing the Coding card.
+Independent [QA AID-252](/AID/issues/AID-252#document-plan) remains blocked on Coding;
+it has not reviewed a final delivered candidate. Existing plans, prerequisites,
+the kickoff CLEAR and **0 p2-09 rejections** remain. No final implementation
+manifest, delivery PASS or acceptance is claimed. Budget, removals and real flows
+remain; execution is suspended pending CTY's roadmap/scope review.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
 Existing identities/refs/WIP remain; no old session/history restore or linked
-worktree. Product publication follows exact independent QA and Producer acceptance.
+worktree. Normal accepted-product publication follows independent QA and Producer
+acceptance. CTY explicitly authorized this unreviewed snapshot publication only;
+it neither grants acceptance nor resumes the company.
 
 ## Goals at a glance
 
@@ -83,6 +87,12 @@ worktree. Product publication follows exact independent QA and Producer acceptan
 
 ## Verification
 
+Snapshot-only checks: syntax parsing of the 19 preserved changed Python files,
+Git whitespace/scope, added-content credential patterns, document links,
+unchanged authority/evidence and remote source readback. No feature/full suites or
+REGISTRY qualification were run for this snapshot. Earlier results below retain
+their exact original source attribution and do not establish p2-09 behavior.
+
 p2-09 kickoff existing-interface checks on fixed `da5df5cb`: Backend **13 passed /
 0 skipped**, separate MCP **9 / 0**, interface probe exit **0**. Actual module
 origins/unique cases verified; scratch/memory SQLite only, zero external network.
@@ -111,10 +121,10 @@ judgment are not established. These limits survive software acceptance.
 
 ## Next work
 
-1. [Coding AID-251](/AID/issues/AID-251) delivers the complete cleared
-   [p2-09 task](tasks/p2-09-local-resource-registration/task.md), then independent
-   [QA AID-252](/AID/issues/AID-252) reads/pins its actual final full candidate.
-   Producer reads the actual delivery verdict before acceptance/publication.
+1. Await CTY's roadmap and implementation-scope review. Company execution remains
+   paused; this list does not authorize automatic continuation. The interrupted
+   [p2-09 task](tasks/p2-09-local-resource-registration/task.md) has no completed
+   [Coding delivery](/AID/issues/AID-251) or [delivery-QA verdict](/AID/issues/AID-252).
 2. Aggregate download budget/reservations and coherent Civitai replacement/removals.
    Observed free-space floor is not a total budget.
 3. Three different real one-sentence checkpoint+LoRA flows with zero manual fixes,
@@ -130,8 +140,10 @@ reset no history. ROADMAP Thresholds stay verbatim; owner-library edit is a prop
 
 ## Team
 
-Producer, Coding and QA coordinate; other specialists remain paused. Producer owns
-in-boundary sequencing under [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
+The company is owner-paused; Producer, Coding and QA have no live runs. Specialist
+settings remain unchanged. The [current pause direction](requests/2026-12-03-owner-pause-and-main-snapshot.md)
+suspends the earlier [continuation](requests/2026-11-27-fresh-producer-continuation.md)
+until CTY supplies further direction.
 History: [PROGRESS](PROGRESS.md#task-log). Memory reviewed: existing validation,
 exact-ID resolution, distinct-module and discovery-consumer topics suffice; no
 new topic/receipt log. Native execution/channel receipts stay on Producer.

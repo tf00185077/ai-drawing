@@ -473,6 +473,8 @@ def install_civitai_resource(
             "hint": "Inspect the same resource ID and wait for its current operation before retrying."}}
     except (CivitaiProviderError, OSError) as exc:
         diagnostic = exc.to_dict() if isinstance(exc, CivitaiProviderError) else {"code": "civitai_download_failed"}
+        if getattr(exc, 'job_id', None) is not None:
+            diagnostic['job_id'] = exc.job_id
         if existing is not None:
             diagnostic = {**diagnostic, "resource_id": existing.id}
             return {"status": "blocked", "ledger_id": existing.id, "diagnostic": diagnostic}

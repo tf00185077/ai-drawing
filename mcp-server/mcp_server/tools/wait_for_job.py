@@ -16,6 +16,7 @@ from mcp_server.config import get_mcp_settings
 from mcp_server.media_locators import gallery_locators, LocatorUnavailable
 from mcp_server.tools.lora_train import _backend_error, _strict_backend_result, _STATUS_SUCCESS_FIELDS
 from mcp_server.tools.responses import backend_error_payload, envelope
+from mcp_server.tools.resource_register import snapshot as registration_snapshot, failure as registration_failure
 
 
 # Actual calling-client tool-call limit is unverified. This is the approved
@@ -73,8 +74,12 @@ async def wait_for_job(
     client = get_backend_client()
     settings = get_mcp_settings()
     encoded_id = quote(job_id, safe='')
-    domain = 'download' if job_id.startswith('dl_') else None
+    domain = 'resource_registration' if job_id.startswith('reg_') else 'download' if job_id.startswith('dl_') else None
     read_domain = domain or 'generation'
+    if domain == 'resource_registration':
+        if re.fullmatch(r'reg_[0-9a-f]{32}',job_id) is None:
+            return registration_failure('invalid_resource_registration')
+        state['job_domain']=domain
     if domain == 'download':
         if re.fullmatch(r'dl_[0-9a-f]{32}', job_id) is None:
             return _error('download_invalid_job_id', 'Invalid download job ID.',
@@ -148,9 +153,13 @@ async def wait_for_job(
                             return prepare(_error('job_not_found', 'Neither Backend job domain contains this ID.',
                                                   f'Check the existing job ID {job_id} before submitting another request.', state))
                 else:
-                    route = 'civitai/download-jobs' if domain == 'download' else 'generate/job' if domain == 'generation' else 'lora-train/jobs'
+                    route = 'resources/registration-jobs' if domain == 'resource_registration' else 'civitai/download-jobs' if domain == 'download' else 'generate/job' if domain == 'generation' else 'lora-train/jobs'
                     payload = await client.get_async(f'{route}/{encoded_id}')
-                if domain == 'download':
+                if domain == 'resource_registration':
+                    try: state={**registration_snapshot(payload,job_id),'artifacts':[],'images':[]}
+                    except (ValueError,TypeError):
+                        return prepare(registration_failure('resource_registration_failed',job_id))
+                elif domain == 'download':
                     if (not isinstance(payload, dict) or payload.get('job_id') != job_id
                             or payload.get('job_domain') != 'download'
                             or payload.get('status') not in {'queued', 'running', 'completed', 'failed'}
@@ -170,7 +179,7 @@ async def wait_for_job(
                     state = _generation_state(payload, job_id)
                 state.setdefault('status', 'unknown')
                 check_deadline()
-                if state['status'] in {'failed', 'cancelled'}:
+                if state['status'] in {'failed', 'cancelled', 'interrupted'}:
                     return prepare(_terminal_failure(state))
                 if state['status'] == 'completed':
                     return prepare(await enrich() if domain == 'generation' else {'ok': True, 'data': state})
@@ -180,6 +189,8 @@ async def wait_for_job(
                       f'Call wait_for_job again with the same job_id {job_id}. Do not cancel or resubmit because of this timeout.',
                       {**state, 'timeout_seconds': budget})
     except Exception as exc:
+        if read_domain == 'resource_registration':
+            return registration_failure('resource_registration_job_not_found' if isinstance(exc,httpx.HTTPStatusError) and exc.response.status_code==404 else 'resource_registration_failed',job_id)
         failure = (_backend_error('wait_for_job', exc) if read_domain == 'training'
                    else backend_error_payload('wait_for_job', exc))
         failure['error']['details'].update(state)

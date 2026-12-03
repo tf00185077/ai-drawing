@@ -420,6 +420,37 @@ class DownloadClaim(Base):
     resource_id = Column(Integer, nullable=False, index=True)
 
 
+class ResourceRegistrationJob(Base):
+    """Operation history only; successful identity remains downloaded_resources."""
+    __tablename__ = 'resource_registration_jobs'
+    id = Column(String(36), primary_key=True)
+    selection_digest = Column(String(64), nullable=False)
+    owner_token = Column(String(32), nullable=False)
+    status = Column(String(16), nullable=False, index=True)
+    stage = Column(String(16), nullable=False)
+    resource_id = Column(Integer, nullable=True)
+    hashed_bytes = Column(BigInteger, nullable=False, default=0)
+    total_bytes = Column(BigInteger, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    started_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    finished_at = Column(DateTime, nullable=True)
+    error_json = Column(Text, nullable=True)
+
+
+class ResourceRegistrationKey(Base):
+    __tablename__ = 'resource_registration_keys'
+    key_digest = Column(String(64), primary_key=True)
+    job_id = Column(String(36), nullable=False, index=True)
+    selection_digest = Column(String(64), nullable=False)
+
+
+class ResourceRegistrationClaim(Base):
+    __tablename__ = 'resource_registration_claims'
+    claim_key = Column(String(80), primary_key=True)
+    job_id = Column(String(36), nullable=False, index=True)
+
+
 class LoraOutputReservation(Base):
     """Append-only consumed names; failure/cancellation never returns a serial."""
     __tablename__ = "lora_output_reservations"

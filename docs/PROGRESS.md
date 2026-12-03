@@ -7,6 +7,19 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: CTY requested company pause and publication of the current local project
+for roadmap/implementation-scope review, then explicitly confirmed continuation of
+publication. AI Drawing is natively paused; its active p2-09 Coding run was
+cancelled and live-run readback is empty. This owner-requested snapshot preserves
+the unfinished p2-09 source/draft tests and necessary status documents from
+published base `941de8b1f7956883fae0931930d179dd5a1f43f2`. It is **not** a Coding
+delivery, independent PASS, product acceptance or phase exit. The accepted product
+baseline remains p2-08. Publication checks only syntax, Git/source scope, links,
+credential patterns and remote readback; no new feature/full suites or REGISTRY
+qualification. Original roadmap/task/CLEAR/reports/REGISTRY and all histories stay
+unchanged. Further execution awaits CTY; no automatic resume or scope revision.
+See [owner request and snapshot scope](requests/2026-12-03-owner-pause-and-main-snapshot.md).
+
 2026-12-03: read complete [QA AID-250](/AID/issues/AID-250) p2-09 kickoff
 **CLEAR**, fixed task/product `da5df5cb9c9e2c54c4893292ab7f7627a4b6cc1f`. Exact
 109-line report **`ebe8772b6c8e8b053f6ca0a886014683e12650c9`** published unchanged;

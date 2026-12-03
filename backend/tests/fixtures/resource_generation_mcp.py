@@ -10,6 +10,7 @@ from mcp_server.server import mcp
 from mcp_server.config import get_mcp_settings
 
 original = httpx.Client
+original_async = httpx.AsyncClient
 
 def respond(request):
     print(json.dumps({'request':{'method':request.method,'path':request.url.path,
@@ -20,7 +21,7 @@ def respond(request):
 async def main():
     name,args=json.loads(sys.stdin.readline())
     get_mcp_settings().backend_api_url='http://fixture.invalid'
-    with patch.object(httpx,'Client',side_effect=lambda **kw:original(transport=httpx.MockTransport(respond),**kw)):
+    with patch.object(httpx,'Client',side_effect=lambda **kw:original(transport=httpx.MockTransport(respond),**kw)), patch.object(httpx,'AsyncClient',side_effect=lambda **kw:original_async(transport=httpx.MockTransport(respond),**kw)):
         blocks,payload=await mcp.call_tool(name,args)
     assert json.loads(blocks[0].text)==payload
     print(json.dumps({'result':payload}),flush=True)

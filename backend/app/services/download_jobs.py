@@ -66,7 +66,7 @@ def claim_keys(identity, target):
     selected = {k: identity.get(k) for k in ('provider', 'version_id', 'civitai_file_id')}
     if not selected['civitai_file_id']:
         selected['name'] = Path(target).name
-    return ['file:' + digest(selected), 'path:' + digest(os.path.normcase(os.path.abspath(target)))]
+    return ['file:' + digest(selected), 'path:' + digest(os.path.normcase(os.path.realpath(target)))]
 
 
 @contextmanager
@@ -170,6 +170,8 @@ def owner_for(engine, operation=None):
 def reconcile(db, token):
     # Called only after exclusive lifetime lock acquisition. No file presence,
     # wall-clock timeout or PID can convert a nonterminal operation to success.
+    from app.services.resource_registration import reconcile as reconcile_registration
+    reconcile_registration(db, token)
     jobs = db.query(DownloadJob).filter(DownloadJob.status.in_(ACTIVE), DownloadJob.owner_token != token).all()
     for job in jobs:
         reason = {'code': 'download_interrupted', 'message': 'The previous Backend exited before finalizing this download operation.',
@@ -202,6 +204,8 @@ def replay(db, selection, key):
 
 
 def active_claim(db, keys, selection):
+    from app.services.resource_registration import check_registration_claims
+    check_registration_claims(db, keys)
     claims = db.query(DownloadClaim).filter(DownloadClaim.claim_key.in_(keys)).all()
     if not claims:
         return None

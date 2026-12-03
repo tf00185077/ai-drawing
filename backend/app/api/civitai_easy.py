@@ -70,7 +70,7 @@ def _easy_error(exc: EasyGenerateError) -> HTTPException:
 
 
 def _acquire_error(exc: AcquireError) -> HTTPException:
-    status = 404 if exc.code in {"not_found", "download_job_not_found"} else 409 if exc.code in {"download_idempotency_conflict", "civitai_resource_active", "download_owner_live_or_uncertain", "download_legacy_untracked", "download_database_busy"} else 422
+    status = 404 if exc.code in {"not_found", "download_job_not_found"} else 409 if exc.code in {"resource_registration_active", "download_idempotency_conflict", "civitai_resource_active", "download_owner_live_or_uncertain", "download_legacy_untracked", "download_database_busy"} else 422
     detail = exc.to_dict()
     for key in ("job_id", "resource_id"):
         if getattr(exc, key, None) is not None:

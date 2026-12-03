@@ -10,6 +10,9 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.db.models import DownloadedResource
 from app.schemas.resources import ResourceList, ResourceRecord
+from app.schemas.resource_registration import RegistrationRequest, RegistrationSnapshot
+from app.services import resource_registration
+from app.services.civitai_provider import CivitaiProviderError
 from app.services.resource_records import canonical_base_model, project_resource, workflow_family
 
 
@@ -19,6 +22,8 @@ class ResourceValidationRoute(APIRoute):
         async def sanitized(request: Request):
             try: return await handler(request)
             except RequestValidationError:
+                if request.url.path == '/api/resources/register' or request.url.path.startswith('/api/resources/registration-jobs/'):
+                    return JSONResponse(status_code=422,content={'detail':resource_registration.reason('invalid_resource_registration')})
                 return JSONResponse(status_code=422,content={'detail':{'code':'invalid_resource_query',
                     'message':'Resource selectors must match the documented types and bounds.',
                     'hint':'Use the list/detail parameters in /openapi.json.'}})
@@ -84,6 +89,23 @@ def list_resources(request: Request,
     total=query.count()
     rows=query.order_by(DownloadedResource.id.asc()).limit(limit).offset(offset).all()
     return ResourceList(items=[project_resource(row) for row in rows],total=total,limit=limit,offset=offset)
+
+
+def registration_exception(exc):
+    code = 404 if exc.code == 'resource_registration_job_not_found' else 422 if exc.code == 'invalid_resource_registration' else 409
+    return HTTPException(code, detail={**exc.to_dict(), 'job_id':getattr(exc,'job_id',None)})
+
+
+@router.post('/register',status_code=202,response_model=RegistrationSnapshot)
+def register_resource(body: RegistrationRequest,db: Session=Depends(get_db)):
+    try: return resource_registration.start(db,body)
+    except CivitaiProviderError as exc: raise registration_exception(exc) from None
+
+
+@router.get('/registration-jobs/{job_id}',response_model=RegistrationSnapshot)
+def registration_status(job_id: str,db: Session=Depends(get_db)):
+    try: return resource_registration.status(db,job_id)
+    except CivitaiProviderError as exc: raise registration_exception(exc) from None
 
 
 @router.get('/{resource_id}',response_model=ResourceRecord)

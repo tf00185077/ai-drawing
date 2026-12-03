@@ -392,7 +392,7 @@ def test_registered_discovery_is_read_only_and_keeps_existing_intents(discovery,
     monkeypatch.setattr(civitai_resource_acquire, 'start_acquisition', forbidden)
     monkeypatch.setattr(download_jobs, 'transaction', forbidden)
     tools = {t.name: t for t in asyncio.run(mcp.list_tools())}
-    assert len(tools) == 34
+    assert len(tools) == 35
     for name in ('civitai_search','civitai_inspect'):
         assert tools[name].description.startswith('Risk: read.')
     assert {'civitai_resource_acquire','civitai_resource_status','wait_for_job','generate'} <= set(tools)

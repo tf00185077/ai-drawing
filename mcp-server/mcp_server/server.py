@@ -134,6 +134,8 @@ class ContractFastMCP(FastMCP):
                         },
                     },
                 )
+        if tool is not None and unknown and name == 'resource_register':
+            return self._validation_result(name, 'Invalid resource registration arguments', 'Use the closed resource_register schema with a local absolute path and idempotency key.', {})
         if tool is not None and unknown and name == 'generate' and arguments.get('resource_selection') is not None:
             return self._validation_result(name, "Invalid resource generation arguments", "Use the closed resource_selection schema and supported template fields.", {})
         if tool is not None and unknown:
@@ -145,6 +147,8 @@ class ContractFastMCP(FastMCP):
             if not isinstance(cause, ValidationError):
                 return self._convert_contract_result(name, backend_error_payload(name, exc, where="mcp"))
 
+            if name == 'resource_register':
+                return self._validation_result(name, 'Invalid resource registration arguments', 'Use the closed resource_register schema with a local absolute path and idempotency key.', {})
             if name == 'generate' and arguments.get('resource_selection') is not None:
                 return self._validation_result(name, "Invalid resource generation arguments", "Use the closed resource_selection schema and supported template fields.", {})
             result = {
