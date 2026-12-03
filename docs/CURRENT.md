@@ -21,9 +21,13 @@ rejections**, no deployment/real generation claim.
 
 Adopt [p2-09 local registration](tasks/p2-09-local-resource-registration/task.md):
 explicit selected file, background full hash/metadata identification, durable job
-and one existing Backend resource ID. Native independent kickoff is prepared next;
-only actual CLEAR permits Coding/exact-candidate delivery QA. No routine owner vote,
-implementation or acceptance of p2-09. Budget, removals and real flows remain.
+and one existing Backend resource ID. [Independent QA AID-250](/AID/issues/AID-250#document-plan)
+reviews fixed published spec/product **`da5df5cb9c9e2c54c4893292ab7f7627a4b6cc1f`**,
+natively following completed [QA AID-249](/AID/issues/AID-249). Complete initial
+plan copied at creation and read back exact. Producer waits on this QA-owned
+child via its first-class blocker; release follows linkage publication. Actual
+CLEAR/AMBIGUITY controls the next handoff, no Coding before CLEAR. No routine owner
+vote, implementation or acceptance of p2-09. Budget, removals and real flows remain.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -90,8 +94,9 @@ judgment are not established. These limits survive software acceptance.
 
 ## Next work
 
-1. Independent kickoff for [p2-09](tasks/p2-09-local-resource-registration/task.md),
-   then separate Coding/exact-candidate QA only after actual CLEAR.
+1. [QA AID-250](/AID/issues/AID-250) delivers actual independent kickoff for
+   [p2-09](tasks/p2-09-local-resource-registration/task.md), then separate Coding/
+   exact-candidate QA only after actual CLEAR. Native completion wakes Producer.
 2. Aggregate download budget/reservations and coherent Civitai replacement/removals.
    Observed free-space floor is not a total budget.
 3. Three different real one-sentence checkpoint+LoRA flows with zero manual fixes,

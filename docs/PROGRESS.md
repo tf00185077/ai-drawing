@@ -33,7 +33,12 @@ lookup/durable status and sole Backend resource authority, no routine owner vote
 Budget/removals/three real flows remain required. Roadmap execution/history only;
 scope/order/exits/Not now and verbatim three-rejection stop remain. Memory reviewed;
 existing source-backed topics suffice, no new receipt/topic. Actual native kickoff
-is prepared next; only its CLEAR permits implementation.
+is [QA AID-250](/AID/issues/AID-250#document-plan), fixed published source
+`da5df5cb9c9e2c54c4893292ab7f7627a4b6cc1f`, completed [QA AID-249](/AID/issues/AID-249)
+as native prerequisite. Complete initial plan read back exact; Producer waits on
+this QA-owned child/actual verdict through the first-class blocker. Releases after
+linkage publication; no Coding before CLEAR. Native execution/channel receipts
+stay on Producer.
 
 2026-12-03: read complete [QA AID-247](/AID/issues/AID-247) renewed p2-08
 kickoff **CLEAR**, fixed amended spec/product `504764742a1fe7531374cc99d71b10fc5e49f3b0`.
