@@ -6,7 +6,109 @@ and status stay in their original columns. A nullable `metadata_json` field adds
 version 1 typed metadata and verification evidence. There is no second registry.
 This Backend foundation is [accepted after exact delivery review10 PASS](tasks/p2-02-resource-record/acceptance.md).
 Source publication does not identify a loaded service, implement search/download
-jobs/defaults, or establish Phase 2 exit.
+jobs/defaults, or establish Phase 2 exit. The discovery reads described below
+add public provider metadata without changing this local record authority.
+
+## Civitai discovery metadata
+
+`civitai_search` and `civitai_inspect` are registered read intents backed by
+`GET /api/civitai/search` and `GET /api/civitai/inspect`. They use no database
+session, create no resource/job/file state, and start no download or generation.
+Discovery does not certify downloadability, installation or image quality.
+
+Search accepts optional `query` and `base_model` (trimmed, 1–200 characters),
+`resource_type` (`checkpoint` → provider `Checkpoint`, `lora` → `LORA`), `limit`
+(integer 1–100, default 10), opaque `cursor` (at most 512 characters), and
+`include_nsfw` (boolean, default false). Omitted selectors add no provider filter.
+One call requests one provider cursor page, including text searches; it never
+follows `nextPage`, fills a filtered page, or invents a total. An empty filtered
+page can retain `next_cursor`. Invalid/unknown/duplicate Backend query arguments
+fail before provider HTTP. Backend booleans use literal `true`/`false`.
+
+Public schemas are closed (`extra=forbid`), and OpenAPI describes inputs and
+success responses. Public names/type/base labels are nullable strings, at most
+200 characters without control characters. IDs are positive integers; unknown
+file IDs are null. Every nullable value below remains null when absent or invalid.
+
+| Shape | Fields and bounds |
+|---|---|
+| Search result | `items` (at most requested limit, maximum 100), `next_cursor` (string ≤512 or null), `items_truncated` (provider returned more than limit) |
+| Search item | `model_id`, `name`, `resource_type` (raw provider type), `nsfw` (boolean/null parent flag), `nsfw_level` (parent aggregate integer mask/null), `metrics`, `license`, `versions` (first 10 provider entries, then filtered), `versions_truncated` |
+| Version summary | `version_id`, `name`, `base_model` (raw label), `model_family` (`sdxl`/null), `workflow_support` (`supported`/`unsupported`), `metrics`, `file_size_bytes` (positive integer/null), `safety` |
+| Metrics | `scope` (`model`/`version`), `download_count` and `rating_count` (nonnegative integers/null), `rating` (finite number 0–5/null) |
+| Safety | `state` (`safe`/`mature`/`unknown`/`restricted`), `nsfw_level` (version mask 0–63/null), `inspect_required` (true for unknown safety) |
+| Inspect result | `model_id`, `version_id`, `model_name`, `name`, `resource_type`, `source_url`, `base_model`, `model_family`, `workflow_support`, `availability`, parent `nsfw`/`nsfw_level`, selected-version `safety`, version `metrics`, `files`, `files_truncated`, `trigger_words`, `recommended_parameters`, `license`, `diagnostics` |
+| Public file | `file_id`, `name`, `format` (raw public file metadata label), `size_bytes` (positive integer/null), `sha256` (64 lowercase hex/null), `primary` (boolean/null), `recommended_parameters` |
+
+Metrics preserve their source scope. Missing ratings stay null even when provider
+thumb counts exist. Search size is a hint from the primary or first public file
+within the first 20 file entries, using the shared strict parser. Fractional-byte
+`sizeKB × 1024` is unknown, never rounded. No commercial license filter is applied.
+License uses the existing four-field boolean/permission allowlist; each permission
+list contains each of the five allowed enums at most once. `missing_fields` has
+at most four entries. Search carries no descriptions, images or provider dictionaries.
+
+Inspect requires an explicit positive `version_id`; `include_nsfw` defaults false.
+It fetches that version and its parent model under one shared 20-second metadata
+budget, verifies both identities, and rebuilds `source_url` as
+`https://civitai.com/models/<model_id>?modelVersionId=<version_id>`. The retained
+acquire resolver accepts this URL; inspect does not invoke acquisition or select
+a download file. At most the first 20 public file entries are projected, with
+`files_truncated` if more were supplied. Invalid SHA-256/size remains unknown.
+Explicit non-public availability, unpublished status, parent/embedded moderation
+mode or blocked mask refuses inspection even with NSFW opt-in. Missing availability
+is `unknown`; the typed availability enum is `Public`, `EarlyAccess`, `Private`,
+`Archived`, `Unavailable`, `unknown`, with restricted selections refused before projection.
+
+Triggers and recommendations reuse `provider_snapshot` and the resource public
+allowlist: at most 32 trigger strings of 200 characters, seven recommendation
+keys with range checks and fixed source provenance, and at most 64 deduplicated
+`{code, field}` diagnostics from the existing resource diagnostic enums. Top-level
+recommendations use `version.meta` only. Each file exposes the shared parser's
+version-plus-file recommendations, omitting conflicts with a fixed diagnostic.
+Diagnostics combine file/metadata problems without identifying a selected file.
+Example-image settings are never recommendations. Unsupported/missing base labels
+retain null family, `workflow_support=unsupported`, and `no_matching_workflow`;
+supported mapping alone does not select or certify a workflow.
+
+Default search sends provider `nsfw=false`. Explicitly mature parent flags and
+mature versions are excluded. A parent aggregate mask with mature bits does not
+reject a separately safe version: valid nonzero version masks containing only
+PG/PG13 bits (1/2) are safe absent a conflicting mature parent flag. Missing,
+malformed, zero/unrated or unrecognized masks are unknown. Search can retain
+unknown summaries with `inspect_required=true`; default inspect refuses them.
+Explicit NSFW opt-in permits mature/unknown metadata and sends `nsfw=true` on
+search; blocked masks and provider access/moderation restrictions still win.
+
+Only public model/version metadata GETs and metadata redirects on approved
+provider origins are permitted. The shared transport keeps its overall deadline,
+auth-origin, cookie, logging and held-key protections. Public names/triggers also
+filter the operation's held key snapshot if the key file rotates during the call.
+Opaque non-URL cursor text is preserved; a received locator or held secret in a
+cursor produces a malformed-response error rather than echoing it. No download
+locator, arbitrary upstream body, auth header or signed query is projected or stored.
+
+Backend errors use `{detail: {code, message, hint}}`; messages/hints are fixed.
+Registered MCP returns the same code/hint under `{ok: false, error: ...}` and
+adds HTTP status information. Retrying a discovery read starts no download.
+
+| Code | HTTP | Recovery |
+|---|---|---|
+| `civitai_invalid_selector` | 422 | Correct bounded selectors or the positive version ID. |
+| `civitai_not_found` | 404 | Search again or check the exact version ID. |
+| `civitai_restricted` | 403 | Choose an accessible selection; opt-in never bypasses provider restrictions. |
+| `civitai_safety_unknown` | 403 | Choose a rated safe version or explicitly opt in to unknown metadata. |
+| `civitai_rate_limited` | 429 | Wait and retry the read. |
+| `civitai_unavailable` | 503 | Retry later; includes network and disallowed redirect failures. |
+| `civitai_malformed_response` | 503 | Retry later or choose another version. |
+| `civitai_timeout` | 504 | Retry the read after the metadata deadline/HTTP timeout. |
+| `civitai_credentials_unavailable` | 503 | Repair the configured key file; no fallback for a configured invalid file. |
+
+MCP schema rejections retain `request_validation_failed`; Backend connection
+failures retain the existing MCP `backend_unavailable` contract. Source tests use
+synthetic provider HTTP; they do not qualify the live provider or deploy a service.
+
+## Local resource reads
 
 `GET /api/resources` returns `{items, total, limit, offset}` in ascending ID order.
 `limit` is an integer 1–100 (default 25), `offset` a nonnegative integer (default 0).

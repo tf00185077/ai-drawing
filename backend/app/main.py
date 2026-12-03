@@ -95,6 +95,7 @@ else:
     # 四大模組 API
     from app.api import (
         analytics,
+        civitai_discovery,
         civitai_easy,
         civitai_recipes,
         comfyui,
@@ -114,6 +115,7 @@ else:
     app.include_router(resources.router)
     app.include_router(generate.router)
     app.include_router(civitai_easy.router)
+    app.include_router(civitai_discovery.router)
     app.include_router(civitai_recipes.router)
     app.include_router(gallery.router)
     app.include_router(lora_docs.router)

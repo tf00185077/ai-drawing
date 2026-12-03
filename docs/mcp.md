@@ -1,6 +1,6 @@
 # MCP server
 
-The stdio MCP server gives agents 31 tools with one response envelope and one
+The stdio MCP server gives agents 33 tools with one response envelope and one
 risk label per intent. It calls the existing Backend APIs; direct ComfyUI admin
 operations and Discord delivery use their configured service endpoints.
 
@@ -116,6 +116,8 @@ Each description starts with exactly one `Risk: read`, `Risk: mutate` or
 | `health` | read | Backend, Backend-local ComfyUI and worker reachability; retains unknown reads |
 | `list_workers` | read | zero/one configured worker; configuration separate from current observations |
 | `civitai_source_info` | read | inspect source image metadata |
+| `civitai_search` | read | search one bounded public model metadata page |
+| `civitai_inspect` | read | inspect an exact version and reconstruct its acquire source |
 | `civitai_resource_acquire` | mutate | acquire model/LoRA |
 | `civitai_resource_status` | read | read acquisition status |
 | `generate` | mutate | mode=template or custom_workflow; image submission |
@@ -145,6 +147,16 @@ Each description starts with exactly one `Risk: read`, `Risk: mutate` or
 | `lora_dataset_inspect` | read | inspect a dataset |
 | `lora_train_smoke_test` | mutate | submit once or return existing smoke generation/result |
 <!-- MCP-CATALOG:END -->
+
+The p2-05 source adds `civitai_search` and `civitai_inspect` while retaining all
+31 previous names/risks and acquire/status/wait contracts. Search returns one
+bounded cursor page; inspect requires a version ID and returns a reconstructed
+`source_url` for a later explicit acquire call. Both use Backend-owned public
+metadata GETs, safe defaults and stable recoverable errors. Read the exact
+[discovery fields, limits, safety rules and error schema](resource-records.md#civitai-discovery-metadata).
+Unknown ratings/sizes/recommendations remain unknown; example-image settings are
+not defaults. These reads create no resource/job/file state and certify neither
+downloadability nor a usable local workflow. Reload MCP discovery for 33 tools.
 
 The two old video submission tools and Civitai generate-like are absent from
 MCP. Their Backend APIs remain unchanged and frozen. Civitai's three retained

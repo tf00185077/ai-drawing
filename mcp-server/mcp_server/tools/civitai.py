@@ -1,23 +1,19 @@
-"""Civitai MCP tools — the best-effort "see it, make it mine" flow.
+"""Civitai discovery and retained source/acquire/status adapters.
 
-Four intent-level tools backed by /api/civitai/*:
-
-- civitai_source_info:     preview a Civitai image's prompt/params/resources
-- Backend Civitai generate-like endpoint (MCP submission removed):   generate with that image's parameters and your prompt
-- civitai_resource_acquire: download a model/LoRA to the local model library
-- civitai_resource_status:  poll download progress / list recent resources
-
-The backend owns all state; these tools only pass locators, prompts, and IDs.
+Registered intents are catalog-owned and backed by /api/civitai/*. The Backend
+owns state and provider metadata. The legacy generate-like adapter is unregistered.
 """
 from __future__ import annotations
 
 from typing import Annotated, Any, Literal
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 import httpx
 
 from mcp_server.client import get_backend_client as _get_client
 from mcp_server.tools.responses import backend_error_payload
+
+DiscoveryText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 def _error(tool: str, exc: Exception) -> dict[str, Any]:
@@ -26,6 +22,47 @@ def _error(tool: str, exc: Exception) -> dict[str, Any]:
 
 def _result(tool: str, payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "tool": tool, **payload}
+
+
+def civitai_search(
+    query: DiscoveryText | None = None,
+    resource_type: Literal['checkpoint', 'lora'] | None = None,
+    base_model: DiscoveryText | None = None,
+    limit: Annotated[int, Field(strict=True, ge=1, le=100)] = 10,
+    cursor: Annotated[str | None, Field(max_length=512)] = None,
+    include_nsfw: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Search one bounded Civitai metadata page, using opaque cursor pagination.
+
+    Unknown version safety requires inspection. Ratings may be null. This read
+    neither downloads nor certifies installation, downloadability or image quality.
+    """
+    tool = 'civitai_search'
+    params = {'limit': limit, 'include_nsfw': str(include_nsfw).lower()}
+    for key, value in {'query':query, 'resource_type':resource_type, 'base_model':base_model, 'cursor':cursor}.items():
+        if value is not None: params[key] = value
+    try:
+        return _result(tool, _get_client().get('civitai/search', params=params))
+    except Exception as exc:
+        return _error(tool, exc)
+
+
+def civitai_inspect(
+    version_id: Annotated[int, Field(strict=True, gt=0)],
+    include_nsfw: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Inspect an exact Civitai version's public files and creator metadata.
+
+    Returns a canonical source_url for civitai_resource_acquire, without starting
+    acquisition. Unknown/mature safety requires explicit opt-in; provider blocks
+    always apply. Unsupported base families have no matching workflow.
+    """
+    tool = 'civitai_inspect'
+    try:
+        return _result(tool, _get_client().get('civitai/inspect', params={
+            'version_id': version_id, 'include_nsfw': str(include_nsfw).lower()}))
+    except Exception as exc:
+        return _error(tool, exc)
 
 
 def civitai_source_info(source: str) -> dict[str, Any]:
