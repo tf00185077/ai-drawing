@@ -1,142 +1,137 @@
-# p2-08 automatic resource defaults — independent kickoff
+# p2-08 automatic resource defaults — renewed independent kickoff
 
-Verdict: AMBIGUITY
-Reviewed: 2026-12-03 · [QA AID-246](/AID/issues/AID-246)
-Fixed spec/product source: **`0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`**.
-Checkout baseline: **`7c2ec6c285e39823ff52c6bb1959dc8da8eec1ee`**, canonical main.
-Producer: [AID-217](/AID/issues/AID-217). Specification/interface review only.
+Verdict: CLEAR
+Reviewed: 2026-12-03 · [QA AID-247](/AID/issues/AID-247)
+Fixed amended spec/product source: **`504764742a1fe7531374cc99d71b10fc5e49f3b0`**.
+Checkout baseline: **`0ac0f9565518e0aca3bf667d60c42d58c2e8bee4`**, canonical main.
+Producer: [AID-217](/AID/issues/AID-217). Renewed specification/interface review only.
 
-## Owner alignment and source
+## Owner alignment and original outcome
 
 My independent reading of CTY's attributed direction and active Phase 2: ordinary
-resource-ID generation should use the selected records' triggers and usable
-recommendations without agents copying metadata, preserve caller control and record
-actual application under Backend authority. Routine bounded choices are delegated;
-three real zero-fix flows, remaining scope and artistic judgment remain separate.
-The assignment supplied the task inline; this is not a blind pre-spec reading.
-The task advances that goal. One error-contract contradiction needs clarification.
+resource-ID generation should apply selected records' public triggers and usable
+recommendations, preserve caller control and record actual application under
+Backend authority. The amended complete task advances that goal within the current
+stack. The supplied assignment already included the task; this is not a blind
+pre-spec reading. Routine bounded choices are delegated; remaining Phase 2 scope,
+three real zero-fix flows and CTY's artistic judgment remain separate obligations.
 
-Read the attributed 2026-11-26, 2026-11-27 and 2026-12-03 requests, separating owner
-words from inherited rules/operator framing; complete task, verification decision,
-Phase 2/Thresholds, resource/MCP topics, relevant memory and preceding acceptance.
-No p2-08 manifest exists; no delivery/new-behavior claim is reviewed.
-Read the actual completed [AID-245 PASS comment](/AID/issues/AID-245#comment-5cc88cc3-2db4-401c-8ef4-b79da5b7af21),
-not completion alone: accepted candidate `b2b277279e869806aa36ea565107cda468b09894`,
-exact report/REGISTRY/integration `6ddcedb05e145a0781878bfadc2aec72589c9d74`.
-Those historical results retain their original scope and disclosed limits.
+Read the actual completed [AID-246 AMBIGUITY comment](/AID/issues/AID-246#comment-59eb8a10-69ce-4b34-803b-b823a55c4232).
+Its original **AMBIGUITY A1** report remains unchanged in report-only commit
+**`3e761121e6a7ca509d9e14f406f5346218cb1b80`**:
+[exact original source](https://github.com/tf00185077/ai-drawing/blob/3e761121e6a7ca509d9e14f406f5346218cb1b80/docs/tasks/p2-08-resource-defaults/kickoff-review.md)
+and [retained native attachment](/api/attachments/29f2ad02-b088-4d22-88bb-17a99870d307/content).
+Confirmed that attachment exists and the pre-write current report equals the Git
+original byte-for-byte. Completion did not constitute CLEAR; A1 was a spec
+contradiction, not a production defect or rejected delivery.
 
-Initial checkout was clean. Local HEAD, origin/main and live `git ls-remote origin
-refs/heads/main` matched the checkout baseline. Fixed-source-to-baseline changes
-only CURRENT/INDEX/PROGRESS and ROADMAP execution references; Thresholds compare
-identical. `git diff --exit-code <fixed> <baseline> -- backend mcp-server frontend
-docs/tasks docs/requests docs/decisions docs/resource-records.md docs/mcp.md
-docs/api-contract.md` exited 0. Accepted integration to fixed source also compares
-unchanged for product, tools, pytest.ini, prior task/review and REGISTRY. No reset,
-worktree, session/history restore, product repair, library/config edit or push.
+Read the complete amended task, owner requests of 2026-11-26/27 and 2026-12-03,
+verification decision, active roadmap/Thresholds, p2-07 acceptance/actual review 2,
+resource/MCP contracts and relevant selector/validation/collection memory.
+No p2-08 manifest exists; no implemented defaults or delivered candidate is reviewed.
 
-## A1 — incompatible retained MCP schema-error requirement
+## Exact comparisons
 
-The task's first Scope bullet requires null/coerced controls and unknown selector
-keys to fail with `invalid_resource_selection`, while extending Backend/MCP
-identically. Its compatibility bullet and D4 permit changing only pending-default
-expectations and retain all other feature guards. Unlike the preceding task, it
-contains no exception for registered MCP schema validation.
+Initial checkout clean; local HEAD, origin/main and live `git ls-remote origin
+refs/heads/main` all matched the baseline. Amended-source-to-baseline changes only
+CURRENT/INDEX/PROGRESS and ROADMAP execution references. Original-report-to-amended
+task diff changes only A1's validation wording and its new memory reference.
+Done when plus Delivery compare byte-identical to original fixed spec
+`0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`; Thresholds also compare byte-identical.
 
-The actual registered MCP contract rejects malformed selection before HTTP using
-`request_validation_failed`: `mcp-server/mcp_server/server.py`, `call_tool`'s
-resource-validation branches. The unchanged executable guard
-`mcp-server/tests/test_resource_generation.py::test_registered_selection_schema_is_strict_and_never_echoes_bad_values`
-requires that exact code, including an unknown nested key. Its HTTP client is
-patched to fail on access, and all five cases passed independently in this run.
-The preceding p2-07 task explicitly allows this MCP exception (Scope, lines 77–81).
-
-Concrete contradiction: for a registered request with checkpoint_id 1, loras []
-and an extra selector key, retaining this guard yields `request_validation_failed`,
-contrary to the new unqualified wording. Returning `invalid_resource_selection`
-fails the retained guard; that change is unrelated to applying defaults. This is
-a spec reconciliation, not a demonstrated production defect or rejected delivery.
-
-**Recommendation to Producer:** retain the accepted boundary explicitly: Backend
-selection validation uses fixed `invalid_resource_selection`; registered MCP schema
-rejection may retain fixed `request_validation_failed`, its safe hint and zero HTTP/
-admission effects. Both schemas must strictly reject malformed controls/extra keys.
-Publish that narrow clarification, preserving the existing guard, then obtain actual
-kickoff CLEAR on the revised fixed source before Coding. No CTY choice is reserved;
-no task amendment or implementation was made by QA.
-
-## Other interface findings
-
-No further material mismatch demonstrated. These remain implementation obligations:
-
-- Extend the two closed selectors with strict true-default booleans; MCP uses
-  `model_dump(exclude_unset=True)`, which must preserve explicit false. Resolve
-  metadata only from the selected rows' existing public projection at admission.
-- Projection already bounds ordered words and seven recommendation keys, numeric
-  ranges and accepted source_field values. Compose metadata words only, checkpoint
-  then LoRA, exact deduplication; retain supplied prompt bytes on trigger opt-out.
-- Route forwarding uses non-null checks. Keep explicit invalid/falsey values on
-  their existing validation path; fill each omitted dimension independently.
-  Workflow-default mode suppresses resource parameters, independently of triggers,
-  preserving existing seed modes, explicit overrides and fallback behavior.
-- Pure civitai_sampling helpers intentionally pass unknown labels through. Add the
-  task's bounded eligibility check around recommendation normalization; preserve
-  existing caller-string handling. Resolve suffix/explicit scheduler candidates
-  together, use agreement per output field, and record conflicts/unsupported values.
-- Actual default/default_lora graphs and compiler expose all six target fields;
-  no CLIP-skip node exists. Do not add graph/CLIP-skip support. Extend the existing
-  closed binding with nullable typed application; snapshot/detach once and carry
-  it through existing status, canonical recording and fresh-session Gallery reads.
-  Record only applied recommendations, accepted provenance and fixed skip codes.
-- Retain exact-ID/path/family/graph checks, explicit empty LoRAs, multipart/cancel,
-  legacy/custom/seed/revision/wait/read/reuse/SDK guards and held-secret boundary.
-  Only pending-default assertions are explicitly superseded; no broad weakening.
-
-## Actual bounded checks
-
-`R` is canonical checkout; `S` is PAPERCLIP_RUN_SCRATCH_DIR. Scratch-only Python
-3.11.15 venv installed backend/requirements.txt, mcp-server/requirements.txt,
-`mcp==1.30.0` and pytest-timeout. No dependency/config changes in the project.
-Private run-check.py uses an allowlisted environment, per-run TMPDIR/test root,
-scratch MCP interpreter, disabled bytecode/plugin autoload and unchanged
-`python -I -S -B tools/offline_pytest.py --script` protection. check.py calls unchanged
-`test_support.activate()` before app imports. Pytest uses absolute selectors,
-`-c "$R/pytest.ini" -p pytest_asyncio.plugin -p pytest_timeout --timeout=60
--p no:cacheprovider`, scratch basetemp/log, function asyncio fixture scope, `-q
---tb=short`. Collection verifies actual module paths and unique node IDs.
+These actual commands exited 0 (`A` = amended SHA, `B` = baseline,
+`O` = original report SHA above):
 
 ```bash
-python3 "$S/run-check.py" backend-start \
- backend/tests/test_resource_generation.py::test_registered_ids_compile_exact_loaders_and_record_detached_binding \
- backend/tests/test_resource_generation.py::test_strength_defaults_retained_verification_and_explicit_overrides \
- backend/tests/test_resource_generation.py::test_legacy_validation_and_artifact_metadata_remain_readable \
- backend/tests/test_resource_generation.py::test_queue_admission_detaches_selection_binding_and_graph \
- backend/tests/test_resource_record_allowlist.py \
- backend/tests/test_workflow.py::test_apply_params_replaces_width_height_sampler \
- backend/tests/test_workflow.py::test_apply_params_keeps_template_values_when_param_none \
- backend/tests/test_queue.py::test_process_pending_template_path_defaults_steps_cfg_and_random_seed_when_omitted
-python3 "$S/run-check.py" mcp-start mcp-server/tests/test_resource_generation.py
+git diff --exit-code "$O" "$B" -- backend mcp-server frontend tools pytest.ini \
+ docs/tasks/REGISTRY.md docs/tasks/p2-07-resource-workflow-selection \
+ docs/tasks/p2-08-resource-defaults/kickoff-review.md
+git diff --exit-code "$A" "$B" -- docs/tasks docs/requests docs/decisions \
+ docs/resource-records.md docs/mcp.md docs/api-contract.md
 ```
 
-Backend: **22 passed / 0 skipped / 0 failed**, 7.01 s, four actual modules.
-Separate actual MCP: **9 / 0 / 0**, 0.41 s. Both exit 0; counts are distinct.
-Private guarded probe-interfaces.py: **4 interface cases passed**, exit 0, 60 s
-process bound: existing alias/suffix/unknown behavior; public/generate bounds,
-null/falsey/seed controls; both actual graphs' six fields/independent dimensions;
-detached existing binding and application-less/null reader. No new behavior mocked.
-Two scratch wrapper setup failures occurred before collection (helper/TMPDIR outside
-the guard's writable root); corrected only scratch paths. Existing AnyIO/Pydantic
-deprecations remain. Receipts show scratch/memory SQLite only; the sole denied
-read was Python's macOS system-version plist fallback. No owner key/state accessed.
+Thus product, tests, preceding QA/REGISTRY and first report are unchanged; the
+second comparison includes the entire amended task. No worktree/reset/stash,
+session/history restore, task/Threshold/library/config/product edit or push.
+
+## A1 resolution and complete-task assessment
+
+The first Scope bullet now explicitly preserves Backend domain
+`invalid_resource_selection` and registered MCP schema `request_validation_failed`,
+with a safe fixed hint and zero HTTP/admission effects. Actual
+`ResourceGenerationRoute`, `ResourceSelectionError`, registered `call_tool` and
+`_validation_result` implement these separate boundaries. Both current selectors
+are strict closed schemas. The unchanged registered guard requires its existing
+code and rejects malformed values/unknown nested keys before HTTP. This no longer
+contradicts retained-guard compatibility or D4. No guard weakening or code unification
+is needed. New boolean controls must still reject null/coercions in both layers.
+
+No further material mismatch demonstrated after reviewing the whole amended task:
+
+- D1 is bounded to the selected Backend projection, deterministic metadata-only
+  trigger composition and six existing graph inputs. The existing exact-ID resolver,
+  default/default_lora graphs and compiler provide the necessary extension points.
+- D2 specifies explicit non-null caller precedence, independent dimensions,
+  false controls, workflow-default/seed behavior and per-field normalized agreement.
+  Existing pure helpers pass unknown labels through; implementation must add the
+  bounded recommendation eligibility check while preserving explicit caller strings.
+  Scheduler suffix/explicit candidates must participate together. No live-node query.
+- D3 extends the existing Backend-owned detached binding/recording/read path with
+  one nullable closed application schema, documented exactly in the manifest.
+  Applied values, source IDs/accepted source_field and fixed skips are bounded;
+  absent metadata cannot become inferred defaults or raw provenance. Old snapshots,
+  mutation isolation and actual held-secret filtering remain test obligations.
+- D4 explicitly supersedes only pending-default expectations. Exact loaders,
+  empty LoRAs, 34 names/risks, legacy/custom/multipart/cancel/seed/revision/wait/
+  reuse/SDK/recovery guards remain. Delivery still requires real registered-to-route/
+  SQLite/queue/compiler/recording evidence and independent exact-candidate QA.
+
+## Bounded A1 checks and attributed starting evidence
+
+`R` = canonical checkout; `S` = this run's PAPERCLIP_RUN_SCRATCH_DIR.
+Fresh scratch Python 3.11.15 venv installed both unchanged requirements files,
+`mcp==1.30.0` and pytest-timeout; no project dependency changes.
+Private run-check.py supplies an allowlisted environment and separate explicit
+TMPDIR/test root per run, disables bytecode/plugin autoload, invokes unchanged
+`python -I -S -B "$R/tools/offline_pytest.py" --script <scratch/check.py>`.
+check.py activates unchanged test_support before app imports, uses absolute
+selectors, `-c "$R/pytest.ini" -p pytest_asyncio.plugin -p pytest_timeout
+--timeout=60 -p no:cacheprovider`, scratch basetemp/log, function asyncio fixture
+scope, `-q --tb=short`; hook verifies actual module origin and unique case count.
+
+```bash
+python3 "$S/run-check.py" backend-a1 \
+ backend/tests/test_resource_generation.py::test_backend_closed_shapes_safe_pre_admission 11
+python3 "$S/run-check.py" mcp-a1-fixed \
+ mcp-server/tests/test_resource_generation.py::test_registered_selection_schema_is_strict_and_never_echoes_bad_values 5
+```
+
+Backend: **11 passed / 0 skipped / 0 failed**, 0.51 s, exit 0; real FastAPI/isolated
+SQLite, fixed private domain errors and zero queued/resource/provider/ComfyUI effects.
+Separate actual registered MCP: **5 / 0 / 0**, 0.42 s, exit 0; fixed private schema
+errors, HTTP client forbidden. Both include unknown selector keys; distinct modules.
+One initial MCP precollection error: repository CWD caused a denied .env read;
+corrected only scratch CWD to an empty scratch directory before retry. No .env was
+read. Backend guard also denied filelock's two relative cleanup paths; tests passed.
+Other denied reads were Python's system-version plist fallback. Receipts show only
+scratch/memory SQLite; no owner key/state access. Helpers/logs remain outside Git.
+
+Original AID-246's **22 Backend passes, 9 MCP passes and 4 interface probes** remain
+attributed solely to original fixed `0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7` and
+its preserved report/limits. Their unchanged source supports reuse; they were not
+rerun or added to today's counts. No new-feature qualification follows from them.
 
 ## Limits and disposition
 
-Offline macOS starting interfaces only; no full suites, frontend/build, REGISTRY
-qualification or fault injection for absent p2-08 behavior. Running product service:
-not probed/restarted/deployed. Real generation: none. Artifact retrieval: synthetic
-PNG transport plus isolated actual recording/SQLite/Gallery metadata only; no live
-provider/model/owner Gallery or Windows claim. Scratch helpers/logs stay outside Git.
-Producer owns A1 clarification and renewed kickoff; this AMBIGUITY does not permit
-Coding. No software/phase/artistic acceptance. Rejections remain p2-08 **0**, p2-07
-**1**, p2-06 **0**, p2-05 **1**, p2-04 **0**, p2-02a **1**, historical p2-02/p2-03
-**9/2**. Third same-task rejection stops for CTY before another correction; after
-rejection two, further same-class findings return AMBIGUITY for Producer redesign.
+Offline macOS specification/current-boundary review only. No full suites, frontend/
+build, REGISTRY invocation or fault catalog for absent implementation. Running
+product service: not probed/restarted/deployed. Real generation: none. Artifact
+retrieval: none this run; prior synthetic recording/Gallery checks stay attributed.
+No live provider/model/owner Gallery, Windows, phase-exit or artistic claim.
+
+**CLEAR permits Producer to dispatch the amended task to Coding**, followed by
+separate exact-candidate delivery QA. It does not accept software or Phase 2.
+p2-08 **0 rejected deliveries**; p2-07 **1**, p2-06 **0**, p2-05 **1**, p2-04 **0**,
+p2-02a **1**, historical p2-02/p2-03 **9/2** persist. Third same-task rejection stops
+for CTY before another correction; further same-class findings after rejection
+two return AMBIGUITY for Producer redesign. Cards/runs never reset these counts.
