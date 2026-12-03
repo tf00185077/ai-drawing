@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-05 accepted;
-p2-06 registered resource reads/reuse in independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
+p2-06 registered resource reads/reuse cleared for implementation** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read [Coding AID-236](/AID/issues/AID-236)
 and independent [QA AID-237](/AID/issues/AID-237) review 2 **PASS** on exact
@@ -12,10 +12,17 @@ Exact source/report/REGISTRY is published at
 discovery expectation is fixed without weaker guards. **1 rejected delivery
 retained**; original task/CLEAR and first report remain. Adopt ordinary continuation
 to the bounded [p2-06 spec](tasks/p2-06-mcp-resource-records/task.md).
-[Independent QA AID-238](/AID/issues/AID-238) reviews fixed published source
-`95b3e7215ec1b837171ca90a79f853476a669fb0`; complete initial native plan read back
-exact. Producer waits on that QA-owned child via its native blocker and handles
-the actual CLEAR/AMBIGUITY before Coding. No routine owner vote, phase exit or art judgment.
+[Independent QA AID-238](/AID/issues/AID-238) returned actual **CLEAR** on fixed
+`95b3e7215ec1b837171ca90a79f853476a669fb0`. Producer read the complete
+[kickoff report](tasks/p2-06-mcp-resource-records/kickoff-review.md), integrated
+unchanged at `6e4ec56014a06da8cd117bd5021aeed3feff06e8`.
+[Coding AID-239](/AID/issues/AID-239#document-plan) owns implementation after this
+linkage publication; [independent QA AID-240](/AID/issues/AID-240#document-plan)
+follows its native prerequisite and pins the actual final full candidate SHA.
+Complete initial plans read back exact. Producer waits on delivery QA through its
+native blocker and reads the actual verdict before acceptance/correction.
+Adopt the thin Backend read adapter, explicit existing acquire/wait reuse and
+coherent 33-to-34 runtime consumers. No routine owner vote or p2-06 acceptance.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -58,6 +65,12 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
 
 ## Verification
 
+p2-06 kickoff on fixed `95b3e721`: **63 existing-contract passes** plus **1 private
+existing-composition pass**, real routes/SQLite/local bytes and synthetic provider
+metadata, no provider model body. These check existing interfaces, not the absent
+new tool. Producer verified exact report/source/docs/native handoff/publication;
+no new full suites/REGISTRY or product-runtime proof for kickoff.
+
 Latest independent macOS correction QA on exact p2-05 `3156d87b`: affected
 smoke/interruption/catalog/discovery **111 passed / 0 skipped**; one active
 REGISTRY invocation **991 passed / 1 inherited skip**. REGISTRY is **60 active /
@@ -75,10 +88,11 @@ without repeating product suites.
 ## Next work
 
 1. [p2-06 registered resource reads/reuse](tasks/p2-06-mcp-resource-records/task.md):
-   read [QA AID-238](/AID/issues/AID-238)'s actual kickoff, then recipient-owned
-   Coding and exact-commit delivery QA on CLEAR. Completion alone is not CLEAR.
-   One new read intent uses existing Backend rows; existing generation availability
-   stays distinct. Explicit existing acquire/wait demonstrates verified local reuse.
+   [Coding AID-239](/AID/issues/AID-239) implements the actual cleared task;
+   [QA AID-240](/AID/issues/AID-240) reviews its real final candidate after the
+   native prerequisite. One read intent uses existing Backend rows; generation
+   availability stays distinct. Explicit acquire/wait verifies local reuse.
+   Completion alone is not PASS; Producer owns acceptance/correction.
 2. Unknown-local hash identification; workflow selection and trigger/recommended-
    parameter defaults with explicit overrides/provenance.
 3. Aggregate download budget/reservations against accepted durable jobs; coherent
@@ -90,7 +104,7 @@ without repeating product suites.
 
 Follow [verification scope](decisions/verification-scope.md): typed public metadata,
 held secrets only, capped evidence, Git source identity, one final-candidate full
-qualification, bounded corrections and no packaging loops. p2-05 has **1** rejected
+qualification, bounded corrections and no packaging loops. p2-06 has **0**, p2-05 **1** rejected
 delivery; p2-04 **0**; p2-02a **1**; historical p2-02/p2-03 **9/2**. At three rejections of one
 task, stop and ask CTY before another correction. ROADMAP Thresholds are unchanged.
 The owner-library review-skill edit remains a proposal.

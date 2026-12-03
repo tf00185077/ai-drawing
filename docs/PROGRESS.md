@@ -7,6 +7,27 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read complete [QA AID-238](/AID/issues/AID-238) kickoff **CLEAR** for
+[p2-06](tasks/p2-06-mcp-resource-records/task.md), fixed reviewed source
+`95b3e7215ec1b837171ca90a79f853476a669fb0`. Exact 117-line report integrated and
+published at `6e4ec56014a06da8cd117bd5021aeed3feff06e8`; report changed-path
+comparison exits 0, task/product/authority unchanged. Adopt the thin existing
+Backend GET adapter, strict selectors, truthful projection, explicit acquire/wait
+reuse and coherent 33-to-34 catalog/SDK/wait consumers. Separate
+[Coding AID-239](/AID/issues/AID-239#document-plan) and
+[independent QA AID-240](/AID/issues/AID-240#document-plan) initial plans read back
+exact; QA is natively blocked on Coding and Producer on QA's actual verdict.
+Coding is released after this linkage publication. Kickoff checks: 63 existing
+contract passes and 1 private existing-composition pass, real routes/SQLite/local
+fixture bytes, synthetic provider metadata and no provider model body. These are
+starting-interface checks, not new-tool qualification. Producer source/docs/native/
+publication checks only; no product full suites/REGISTRY repetition, deployment/
+probe, real generation/live download, live model/Gallery retrieval or Windows run.
+p2-06 retains 0 rejections; all previous counts and verbatim three-rejection CTY
+stop remain. No implementation acceptance, phase exit or artistic judgment.
+Memory reviewed; the existing runtime-consumer topic applies, no new entry.
+Native execution and channel receipts stay on Producer's card.
+
 2026-12-03: p2-05 accepted after [Coding AID-236](/AID/issues/AID-236) correction
 and actual [QA AID-237](/AID/issues/AID-237) review 2 **PASS**. Exact candidate
 `3156d87bc8a0b7c14765d4c25ecff4bc0b217d4d`; exact report/REGISTRY and published
@@ -140,7 +161,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md) | 11-27 | `3e70e04c` | 1 | Typed public allowlist and held-secret filtering; apostrophe-query correction accepted after independent review 2 PASS; merged `1bbeb166`, 51 active / 40 superseded REGISTRY items |
 | [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
-| [p2-06](tasks/p2-06-mcp-resource-records/task.md) | — | — | 0 | Independent [QA AID-238](/AID/issues/AID-238) kickoff at fixed `95b3e721`; native verdict continuation, no implementation acceptance |
+| [p2-06](tasks/p2-06-mcp-resource-records/task.md) | — | — | 0 | Actual kickoff CLEAR `6e4ec560`; [Coding AID-239](/AID/issues/AID-239) → [QA AID-240](/AID/issues/AID-240) exact-candidate delivery path; no implementation acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -230,7 +251,7 @@ removals are still open.
 | Civitai recipe import, resource resolution, safe download, source aliases, local identity ledger | Done | `services/civitai_*`, `api/civitai_*` | `test_civitai_*` | No |
 | Backend private key-file and bounded credential-safe retained provider paths | Done, p2-01 accepted | `services/civitai_provider.py` and retained callers | Exact review 2 D1–D5 PASS; fresh full/fault/registered-path proof | Read-only source HEAD auth comparison; no runtime deployment |
 | Civitai model search/exact-version inspection (MCP) | Done, p2-05 accepted | Backend discovery router/schema/service; MCP adapters/catalog | Independent review 2 PASS; 111 affected/0, REGISTRY 991/1; corrected SDK smoke | Offline synthetic provider only |
-| MCP registered resource list/detail/reuse | p2-06 independent kickoff | Existing Backend reads ready; MCP intent pending | No delivered feature | No |
+| MCP registered resource list/detail/reuse | p2-06 kickoff CLEAR; implementation assigned | Existing Backend reads ready; new MCP intent pending | 63 existing-contract + 1 existing-composition kickoff checks; no delivered feature | No |
 | Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
