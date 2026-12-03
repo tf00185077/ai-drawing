@@ -20,7 +20,12 @@ through fresh independent kickoff before Coding. Use the same Backend records an
 generate path, explicit overrides/strict opt-outs, deterministic trigger order and
 unambiguous normalized recommendations with recorded application. Unsupported/
 conflicting suggestions keep existing fallback with fixed reasons. No routine owner
-vote. p2-08 has no CLEAR, implementation delivery or acceptance and 0 rejections.
+vote. Independent kickoff [AID-246](/AID/issues/AID-246#document-plan) reviews fixed published spec/source
+`0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`, natively following completed
+[QA AID-245](/AID/issues/AID-245). Its complete initial plan read back exact.
+Producer waits on that actual QA-owned child through a native blocker; kickoff
+releases after linkage publication. Actual CLEAR/AMBIGUITY controls the next
+handoff, not card completion. p2-08 has no CLEAR, delivery or acceptance and 0 rejections.
 Unknown-local identification, total budget/reservations, removals and three real
 qualifying flows remain required.
 
@@ -92,8 +97,9 @@ not run. No lifecycle-export/restart-durability, Phase 2 exit or artistic claim.
 ## Next work
 
 1. [p2-08 resource defaults](tasks/p2-08-resource-defaults/task.md): fresh independent
-   kickoff on the complete spec/source, actual CLEAR before separate Coding and
-   exact-candidate delivery QA. Preserve original histories and all 34 names/risks.
+   kickoff [AID-246](/AID/issues/AID-246#document-plan) on the complete fixed spec/source; actual CLEAR
+   before separate Coding/exact-candidate delivery QA. Preserve all histories and
+   34 names/risks. Producer's native blocker names this actual kickoff child.
 2. Unknown-local hash identification/registration into the sole Backend record.
 3. Aggregate download budget/reservations and coherent Civitai replacement/removals.
    The observed free-space floor is not a total budget.

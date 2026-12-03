@@ -33,7 +33,11 @@ triggers, unambiguous normalized suggestions and truthful recorded application.
 No routine owner vote. Unknown-local identification, total budget, removals and
 three real zero-fix flows remain; phase scope/order/exits and verbatim third-rejection
 CTY stop unchanged. Memory reviewed/annotated; existing topics suffice, no new entry.
-Actual next-card linkage/publication/channel receipts belong on Producer.
+Actual fresh kickoff is [AID-246](/AID/issues/AID-246#document-plan), fixed published spec/product
+`0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`, completed [QA AID-245](/AID/issues/AID-245)
+as native prerequisite. Full initial plan read back exact; Producer is blocked on
+this real QA-owned child and actual verdict. Kickoff releases after linkage
+publication. Native execution/publication/channel receipts belong on Producer.
 
 2026-12-03: read complete [Coding AID-242](/AID/issues/AID-242) delivery/manifest
 and [QA AID-243](/AID/issues/AID-243) round-1 **FAIL** on actual full candidate
@@ -271,7 +275,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
 | [p2-07](tasks/p2-07-resource-workflow-selection/acceptance.md) | 12-03 | `b2b27727` | 1 | Resource-ID workflow binding/canonical provenance, corrected retained multipart/cancellation contracts; actual review 2 PASS, exact integration `6ddcedb0`; first FAIL/CLEAR retained |
-| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | Automatic resource trigger/parameter defaults spec ready for fresh independent kickoff; no implementation acceptance |
+| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | Actual independent kickoff [AID-246](/AID/issues/AID-246#document-plan) on fixed `0cb3a3a5`; no implementation acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
