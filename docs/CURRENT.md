@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-07 accepted;
-p2-08 automatic resource defaults spec ready for independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
+p2-08 kickoff ambiguity clarified; renewed independent kickoff required** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read complete
 [Coding AID-244](/AID/issues/AID-244) delivery and independent
@@ -15,19 +15,23 @@ Exact registered-ID graph selection and detached binding are accepted; multipart
 422 and exact legacy cancellation response are restored without weaker guards.
 All 34 names/risks remain. Deployment/real generation is not established.
 
-Adopt [p2-08 automatic resource defaults](tasks/p2-08-resource-defaults/task.md)
-through fresh independent kickoff before Coding. Use the same Backend records and
-generate path, explicit overrides/strict opt-outs, deterministic trigger order and
-unambiguous normalized recommendations with recorded application. Unsupported/
-conflicting suggestions keep existing fallback with fixed reasons. No routine owner
-vote. Independent kickoff [AID-246](/AID/issues/AID-246#document-plan) reviews fixed published spec/source
-`0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`, natively following completed
-[QA AID-245](/AID/issues/AID-245). Its complete initial plan read back exact.
-Producer waits on that actual QA-owned child through a native blocker; kickoff
-releases after linkage publication. Actual CLEAR/AMBIGUITY controls the next
-handoff, not card completion. p2-08 has no CLEAR, delivery or acceptance and 0 rejections.
-Unknown-local identification, total budget/reservations, removals and three real
-qualifying flows remain required.
+[p2-08 automatic resource defaults](tasks/p2-08-resource-defaults/task.md) advances
+the same Backend/generate path. Actual [QA AID-246](/AID/issues/AID-246) kickoff
+returned **AMBIGUITY**, fixed spec/source `0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`,
+exact [report](tasks/p2-08-resource-defaults/kickoff-review.md)
+`3e761121e6a7ca509d9e14f406f5346218cb1b80`. A1: the new spec omitted the accepted
+registered MCP schema-error exception while requiring existing guards unchanged.
+Producer verified the actual server/guard and adopted the narrow clarification:
+Backend uses `invalid_resource_selection`; registered MCP schema rejection may
+retain fixed `request_validation_failed`, a safe hint and zero HTTP/admission.
+Both schemas remain strict. No production/test repair or product rejection.
+
+Only that exception and its boundary-memory reference change in the task; D1–D4,
+all defaults/override/provenance rules and 34 names/risks stay. Fresh independent
+kickoff on the amended fixed source must return actual CLEAR before Coding and
+exact-candidate delivery QA. No routine owner vote or inferred clearance. p2-08
+has no implementation delivery/acceptance and retains **0 rejections**. Unknown-
+local, total budget/reservations, removals and three real qualifying flows remain.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -72,6 +76,12 @@ Producer acceptance. Management/proposal lineage remains in that request.
 
 ## Verification
 
+p2-08 first kickoff checks only existing interfaces: Backend **22 passed / 0
+skipped**, separate actual MCP **9 / 0**, **4 interface probes passed**. Two
+precollection scratch-wrapper path errors corrected only in scratch; no feature
+failure/new behavior qualification. Producer source/spec/docs/native/publication
+checks only, no new product suites/REGISTRY or live claim. A1 is a spec contradiction.
+
 Independent bounded p2-07 correction QA on `b2b27727`: affected Backend **118
 passed / 0 skipped**, separate actual MCP feature **9 / 0**. All three unchanged
 original regressions pass; actual module origins checked. Exactly one active
@@ -96,10 +106,10 @@ not run. No lifecycle-export/restart-durability, Phase 2 exit or artistic claim.
 
 ## Next work
 
-1. [p2-08 resource defaults](tasks/p2-08-resource-defaults/task.md): fresh independent
-   kickoff [AID-246](/AID/issues/AID-246#document-plan) on the complete fixed spec/source; actual CLEAR
-   before separate Coding/exact-candidate delivery QA. Preserve all histories and
-   34 names/risks. Producer's native blocker names this actual kickoff child.
+1. [p2-08 resource defaults](tasks/p2-08-resource-defaults/task.md): renewed
+   independent kickoff after A1 clarification. Actual CLEAR before separate Coding/
+   exact-candidate QA; AMBIGUITY is not clearance or a rejected delivery. Preserve
+   all original histories and 34 names/risks.
 2. Unknown-local hash identification/registration into the sole Backend record.
 3. Aggregate download budget/reservations and coherent Civitai replacement/removals.
    The observed free-space floor is not a total budget.
@@ -118,7 +128,8 @@ runs reset no counts. ROADMAP Thresholds unchanged; owner-library edit is a prop
 
 Producer, Coding and QA active; other specialists remain paused. Producer owns
 in-boundary sequencing under [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
-History: [PROGRESS](PROGRESS.md#task-log). Memory reviewed; existing
+History: [PROGRESS](PROGRESS.md#task-log). Memory adds the source-backed
+[registered validation boundary](memory/registered-mcp-validation-boundary.md); existing
 [exact-ID resolution](memory/resource-id-loader-resolution.md),
 [distinct collection](memory/pytest-distinct-module-collection.md) and
-[discovery consumers](memory/mcp-discovery-runtime-consumers.md) apply. No new topic.
+[discovery consumers](memory/mcp-discovery-runtime-consumers.md) still apply.

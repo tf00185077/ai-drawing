@@ -30,8 +30,13 @@ Included:
 - Extend the existing closed `resource_selection` identically in Backend/MCP with
   optional strict boolean `apply_trigger_words` and `apply_recommended_parameters`,
   each default **true** when omitted. False survives serialization; null, strings,
-  numeric coercions and unknown keys fail with the existing fixed
-  `invalid_resource_selection` boundary before admission. Keep required strict IDs,
+  numeric coercions and unknown keys are rejected strictly in both schemas.
+  Backend selection validation uses fixed `invalid_resource_selection`; registered
+  MCP schema rejection may retain fixed `request_validation_failed`, its safe hint
+  and zero HTTP/admission effects, as in the accepted p2-07 boundary. These are
+  separate validation layers, not permission to accept malformed inputs or echo
+  bad values. Preserve the existing registered schema-error guard unchanged.
+  Keep required strict IDs,
   required explicit 0/1 LoRA list, existing strengths, supported local/single/shared
   template mode and raw-selector/alias conflicts. No extra tool or endpoint.
 - Read metadata only through the same selected Backend rows' accepted public
@@ -126,6 +131,7 @@ Read first: [verification scope](../../decisions/verification-scope.md),
 [explicit LoRAs](../../memory/explicit-lora-list-semantics.md),
 [exact-ID resolution](../../memory/resource-id-loader-resolution.md),
 [distinct collection](../../memory/pytest-distinct-module-collection.md),
+[registered MCP validation boundary](../../memory/registered-mcp-validation-boundary.md),
 [owner Phase 2 direction](../../requests/2026-11-26-phase-2-start-and-key-file.md),
 [owner continuation](../../requests/2026-11-27-fresh-producer-continuation.md) and
 [current source contract](../../requests/2026-12-03-git-main-round-continuation.md).

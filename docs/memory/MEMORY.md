@@ -1,5 +1,7 @@
 # Project Memory
 
+- [Registered MCP validation boundary](registered-mcp-validation-boundary.md) — before specifying exact errors for resource selectors or extending the registered generate schema.
+
 - [Distinct pytest module collection](pytest-distinct-module-collection.md) — before combining same-basename Backend/MCP test modules or reporting their distinct coverage.
 
 - [MCP discovery runtime consumers](mcp-discovery-runtime-consumers.md) — before adding, replacing or removing MCP intents or changing discovery expectations.

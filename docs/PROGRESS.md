@@ -7,6 +7,29 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: read actual [QA AID-246](/AID/issues/AID-246) p2-08 kickoff
+**AMBIGUITY** and its complete report `3e761121e6a7ca509d9e14f406f5346218cb1b80`,
+fixed reviewed task/source `0cb3a3a5292ae8e4a1baebb39d31dc53b858cca7`.
+A1 is a spec contradiction: unqualified Backend domain-error wording conflicts
+with the accepted registered MCP schema `request_validation_failed` guard.
+Producer verified server/guard/preceding explicit exception and adopts the narrow
+clarification: Backend `invalid_resource_selection`; registered MCP schema rejection
+may retain `request_validation_failed`, fixed safe hint and zero HTTP/admission.
+Both schemas remain strict; existing assertions and D1–D4 stay unchanged.
+[Amended task](tasks/p2-08-resource-defaults/task.md) requires renewed actual kickoff
+CLEAR before any Coding/exact-candidate delivery QA. No routine owner vote, product
+repair or delivery rejection: p2-08 retains **0**, p2-07 1 and all prior counts
+persist. First ambiguity/report/source and native history retained. Actual starting
+checks: Backend 22/0, separate MCP 9/0, four interface probes passed; two scratch
+wrapper precollection path errors corrected only in scratch. Existing interfaces
+only, no full suites/REGISTRY/new-behavior qualification, product runtime probe/
+deployment/restart, real generation, live provider/model/owner Gallery retrieval,
+Windows or phase/artistic claim. Producer source/spec/docs/native/publication checks
+only. Memory adds [registered validation boundary](memory/registered-mcp-validation-boundary.md),
+a reusable source-backed distinction rather than incident/receipt history.
+Phase scope/order/exits/Not now and verbatim third-rejection CTY stop remain;
+renewed native kickoff linkage follows publication.
+
 2026-12-03: p2-07 accepted after complete [Coding AID-244](/AID/issues/AID-244)
 delivery/manifest and actual [QA AID-245](/AID/issues/AID-245) review 2 **PASS**.
 Final full candidate `b2b277279e869806aa36ea565107cda468b09894`; exact integration/
@@ -275,7 +298,7 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-05](tasks/p2-05-civitai-discovery/acceptance.md) | 12-03 | `3156d87b` | 1 | Civitai search/exact-version inspection and corrected SDK discovery; actual review 2 PASS, integrated `b45b2d6b`; prior FAIL/history retained |
 | [p2-06](tasks/p2-06-mcp-resource-records/acceptance.md) | 12-03 | `57a17555` | 0 | Registered resource reads and explicit acquire/wait reuse; actual review 1 PASS, exact integration `694fe7af`; 34 tools and retained runtime guards |
 | [p2-07](tasks/p2-07-resource-workflow-selection/acceptance.md) | 12-03 | `b2b27727` | 1 | Resource-ID workflow binding/canonical provenance, corrected retained multipart/cancellation contracts; actual review 2 PASS, exact integration `6ddcedb0`; first FAIL/CLEAR retained |
-| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | Actual independent kickoff [AID-246](/AID/issues/AID-246#document-plan) on fixed `0cb3a3a5`; no implementation acceptance |
+| [p2-08](tasks/p2-08-resource-defaults/task.md) | — | — | 0 | First kickoff AMBIGUITY `3e761121`; A1 clarified, renewed independent CLEAR required before Coding; no rejected delivery/acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -370,7 +393,7 @@ defaults, unknown-local identification, aggregate budget and removals remain ope
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
 | Workflow selection from chosen resources | Done, p2-07 accepted | `services/resource_generation.py`, schemas, queue/recording and existing manifests | Exact review 2 PASS; 118 affected Backend/9 actual MCP, REGISTRY 1139/1; retained multipart/cancel restored | Offline fixtures only |
-| Automatic trigger/recommended parameter defaults | Not started; p2-08 spec ready | Existing resource metadata/generate/compiler inputs | Fresh independent kickoff required | No |
+| Automatic trigger/recommended parameter defaults | Not started; p2-08 A1 clarified | Existing resource metadata/generate/compiler inputs | Renewed independent kickoff required after first AMBIGUITY | No |
 | End-to-end one-sentence run | Not started | — | — | — |
 
 ## Phase 3 — LAN Windows workers
