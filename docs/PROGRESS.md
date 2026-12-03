@@ -7,6 +7,29 @@ Real run: **Yes** = seen working against a real ComfyUI/GPU · **No** = tests on
 
 ## Task log
 
+2026-12-03: p2-04 accepted after actual [Coding AID-224](/AID/issues/AID-224)
+delivery and [independent QA AID-225](/AID/issues/AID-225) round-1 PASS. Exact
+candidate `d558acfb888ebab29714218cf36d311602d7a79f`, report/REGISTRY
+`db0b01a25aa4f5946f0b91957aea29ce4cc4ffbc`, published integration
+`da135d9aa61c8be472ef211119dd6d262f0f1009`; both changed-path comparisons exit 0
+and fresh remote main agrees. Persisted download admission/ownership/lifecycle,
+actual process restart interruption, DB-only MCP wait and old-schema preservation
+are accepted. Both immediate-expiry install guards are fixed/re-enabled.
+[Acceptance](tasks/p2-04-durable-download-jobs/acceptance.md) records exact evidence:
+Backend full invocation 2359 passed / 124 skipped / 4 QA environment import failures,
+then those four passed after a venv-only import fix; MCP 672 / 4, frontend 226 / 1,
+build exit 0, active REGISTRY 938 / 1, restored feature/deadline/process 75 / 0.
+Counts overlap; no second Backend full run. REGISTRY 56 active / 40 superseded.
+Producer performed source/merge/docs/native checks, not repeated suites. Offline
+subprocess/synthetic-file proof does not deploy/probe the product service; no real
+generation/live model/Gallery retrieval or Windows run. Rejections remain p2-04 0,
+p2-02a 1, historical p2-02/p2-03 9/2. Adopt the settled agent-facing priority:
+[p2-05 search/version inspection](tasks/p2-05-civitai-discovery/task.md) next, through
+fresh independent kickoff. Aggregate budget and all remaining Phase 2 capabilities
+stay required; no phase exit/artistic acceptance, owner-library change or weakened
+three-rejection stop gate. Memory reviewed; no new topic. Native handoff/Discord
+receipts belong on Producer's card.
+
 2026-12-03: [Git-main continuation AID-232](/AID/issues/AID-232) reconciled the
 existing native chain and preserved the [complete owner request](requests/2026-12-03-git-main-round-continuation.md).
 Management source `9e82e2694b5b7d2072ae35970ebde0d9555047bb` and product baseline
@@ -40,7 +63,8 @@ was removed on 2026-11-27 and remains in Git history.
 | [p2-02](tasks/p2-02-resource-record/acceptance.md) | 11-27 | `211208a` | 9 | Resource row with typed metadata, SDXL base-model mapping, backfill, bounded Backend reads |
 | [p2-03](tasks/p2-03-bounded-download/acceptance.md) | 11-27 | `0508ac4` | 2 | Bounded downloads: 8 GiB/file, 20 GiB free floor, safetensors, hash, resume, no overwrite |
 | [p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md) | 11-27 | `3e70e04c` | 1 | Typed public allowlist and held-secret filtering; apostrophe-query correction accepted after independent review 2 PASS; merged `1bbeb166`, 51 active / 40 superseded REGISTRY items |
-| [p2-04](tasks/p2-04-durable-download-jobs/task.md) | — | `6ec6e7a` (WIP) | — | [Fresh revised kickoff CLEAR](tasks/p2-04-durable-download-jobs/kickoff-review.md), report `a74501a0`, integrated `53cd0cef`; [Coding AID-224](/AID/issues/AID-224) → [QA AID-225](/AID/issues/AID-225) through native prerequisite. Partial checkpoint still unaccepted; no delivery yet |
+| [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md) | 12-03 | `d558acfb` | 0 | Durable download jobs, truthful restart interruption, DB-only MCP wait and additive schema; independent round-1 PASS; exact source/report published at `da135d9a`; both deadline quarantines re-enabled |
+| [p2-05](tasks/p2-05-civitai-discovery/task.md) | — | — | 0 | Search/version-inspection spec ready for fresh independent kickoff; no implementation or delivery acceptance |
 
 Review cost note: p2-02 and p2-03 used 12 delivery rounds between them, mostly on
 free-text credential recognition and evidence packaging. The
@@ -55,7 +79,8 @@ then independent [review 2 PASS](tasks/p2-02a-allowlist-projection/review.md) fo
 and QA report at `1bbeb166020a70c5f47997e55b063ce84d1a383c`; both changed-path diffs
 exit 0. The original task and first rejection remain unchanged. Complete received
 query removal now has a real-caller guard. The two known immediate-expiry install
-quarantines retain their p2-04 fix/re-enable links; all other deadline guards remain.
+quarantines retained their p2-04 fix/re-enable links at that handoff; both are now
+fixed/re-enabled by the accepted p2-04 delivery above; all other deadline guards remain.
 The accepted task retains one rejection across all cards/runs. Routine continuation
 adopted after reading actual [QA AID-223](/AID/issues/AID-223) fresh revised p2-04
 **CLEAR**: report `a74501a002d8e2f73be558468adf6b9ba5b92481`, pinned source
@@ -118,15 +143,17 @@ artifact-retrieval result was added. Accepted p2-02 and p2-03 histories are unch
 ## Phase 2 — One-sentence image flow (resources → workflow → image)
 
 Accepted so far: real First check (p2-00), private key file (p2-01), Backend
-resource record (p2-02), bounded downloads (p2-03) and allowlist projection (p2-02a). Nothing agent-facing is new
-yet: search, MCP record/reuse, workflow selection and defaults are still open.
+resource record (p2-02), bounded downloads (p2-03), allowlist projection (p2-02a)
+and durable download jobs/MCP wait (p2-04). Search, MCP record/reuse, workflow
+selection, defaults, aggregate budget and removals are still open.
 
 | Capability | Status | Code | Tests | Real run |
 |---|---|---|---|---|
 | Retained Civitai resource acquire/status and source info (MCP); generate-like removed from MCP, Backend frozen | Done, p1-02 accepted | `tools/civitai.py`, `services/civitai_resource_*` | `test_civitai_*`, registration exclusion checks | No |
 | Civitai recipe import, resource resolution, safe download, source aliases, local identity ledger | Done | `services/civitai_*`, `api/civitai_*` | `test_civitai_*` | No |
 | Backend private key-file and bounded credential-safe retained provider paths | Done, p2-01 accepted | `services/civitai_provider.py` and retained callers | Exact review 2 D1–D5 PASS; fresh full/fault/registered-path proof | Read-only source HEAD auth comparison; no runtime deployment |
-| Civitai model search by text, type and base model (MCP) | Not started | — | — | — |
+| Civitai model search by text, type and base model (MCP) | p2-05 spec ready; implementation not started | — | — | — |
+| Durable download job/status/wait with restart interruption | Done, p2-04 accepted | `services/download_jobs.py`, acquire/install, lifespan, MCP wait | Exact round-1 PASS; actual disposable Backend kill/restart and registered MCP/DB routes | Offline synthetic files only; product service not deployed/probed |
 | Resource row, typed metadata/mapping and bounded Backend reads | Done, p2-02 accepted; new MCP/unknown-local hash lookup pending | `services/resource_records.py`, `api/resources.py`, compatible writers | Exact review10 D–Z PASS, full suites and fault-sensitive guards | Offline fixtures only |
 | Typed public resource projection and exact held-secret filtering | Done, p2-02a accepted | `services/resource_public_metadata.py`, `services/resource_records.py`, `schemas/resources.py` | Independent review 2: 1071 passed / 3 skipped; source and limits in acceptance | Offline fixtures only |
 | Workflow selection from chosen resources | Partial (manifest match exists) | `core/workflow_manifest.py`, `api/workflow_catalog.py` | `test_workflow_match.py` | No |

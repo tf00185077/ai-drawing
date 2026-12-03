@@ -34,8 +34,9 @@ provider/key/transport/record/default bridges; it does not add tools or automati
 Phase 2 behavior. All 31 intent names/risks remain. [p2-01](tasks/p2-01-civitai-key-file/task.md)
 enters fresh kickoff for private key-file/credential-safe request behavior;
 provider search, agent-facing unified records and automatic defaults remain later
-implementation tasks. The p2-04 candidate adds persisted download jobs below;
-independent review and acceptance are pending.
+implementation tasks. Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)
+adds persisted download jobs and common wait below, with exact independent
+round-1 PASS; the running product service remains undeployed/unprobed here.
 
 ## Install
 

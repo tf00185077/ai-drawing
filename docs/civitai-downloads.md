@@ -1,10 +1,11 @@
 # Bounded Civitai downloads
 
-The p2-03 candidate applies the [download decision](decisions/civitai-download-limits.md)
-through existing acquisition and retained inspect/select/install. Independent exact
-candidate QA and Producer acceptance remain separate. This is source behavior,
-not a statement about the running Backend. The p2-04 candidate adds the durable
-job contract below; independent review and Producer acceptance remain pending.
+Accepted [p2-03](tasks/p2-03-bounded-download/acceptance.md) applies the
+[download decision](decisions/civitai-download-limits.md) through acquisition and
+retained inspect/select/install. Accepted [p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)
+adds the durable job contract below after exact independent round-1 PASS on
+`d558acfb`. This describes accepted source; the running product Backend has not
+been deployed/probed for these changes. Aggregate budget/reservations remain open.
 
 ## Effective policy and selection
 

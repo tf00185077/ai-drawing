@@ -1,69 +1,89 @@
 # Current
 
-2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-02a accepted; revised p2-04 continuing after fresh kickoff CLEAR** ([roadmap](roadmap/ROADMAP.md))
+2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-04 accepted;
+p2-05 search/version inspection ready for independent kickoff** ([roadmap](roadmap/ROADMAP.md)).
 
-[Git-main round AID-232](/AID/issues/AID-232) continues the existing
-[AID-224](/AID/issues/AID-224) → [AID-225](/AID/issues/AID-225) handoff from product
-baseline `3138b77d`, pinned by management `9e82e269`. The
-[complete attributed request and source contract](requests/2026-12-03-git-main-round-continuation.md)
-supersede historical worktree/session assumptions: use the canonical
-`tim-paperclip/projects/ai-drawing` checkout on main. Coding is the next actor;
-QA still requires its actual exact candidate. No new delivery acceptance or
-rejection-count reset; p2-02a retains 1 rejection and p2-04 remains unaccepted.
+[Producer AID-217](/AID/issues/AID-217) read [Coding AID-224](/AID/issues/AID-224)
+and independent [QA AID-225](/AID/issues/AID-225) round-1 **PASS** for candidate
+`d558acfb888ebab29714218cf36d311602d7a79f`. Exact product/report publication:
+`da135d9aa61c8be472ef211119dd6d262f0f1009` ([acceptance](tasks/p2-04-durable-download-jobs/acceptance.md)).
+Adopted the settled agent-facing priority: next is the bounded
+[p2-05 discovery spec](tasks/p2-05-civitai-discovery/task.md), with fresh kickoff
+before Coding. No routine owner vote, phase exit or artistic acceptance.
+
+Use canonical `tim-paperclip/projects/ai-drawing` on main under the
+[Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
+Existing identities/refs/WIP are preserved; no historical checkout/session restore
+or new linked worktree. Product changes publish only after exact independent QA
+and Producer acceptance. Management source/proposal lineage remains in that request.
 
 ## Goals at a glance
 
 | Goal | Built | Verified in a real run | Biggest gap |
 |---|---|---|---|
-| 1. MCP for agents | Mostly | Yes: p1-05, three real Mac flows with zero manual fixes | Client call limit unverified (50 s fallback) |
-| 2. One-sentence image flow | Partly | Hand run only (p2-00, 20 manual interventions) | No Civitai search tool; no agent-facing resource record; no workflow selection |
-| 3. LAN Windows workers | Partly | No | One URL; no auth; no same-project check; serial in-memory queue |
-| 4. Image-to-video clip | Partly (frozen Wan/Argus code) | No | No single image-to-video + interpolation tool; needs the NVIDIA worker |
-| 5. LoRA training | Mostly | No | No real training run yet; cannot run on a worker |
-| 6. Prompt dashboard | Mostly | Not end-to-end | Combinations hold prompt text only, not template/models |
+| 1. MCP for agents | Mostly | p1-05: three Mac flows with zero manual fixes | Client call limit unverified; 50 s fallback |
+| 2. One-sentence image flow | Partly | p2-00 hand run; 20 manual interventions | Search/inspect, record/reuse, workflow/defaults, total budget and removals |
+| 3. LAN Windows workers | Partly | No | Registry/auth/project identity/durable concurrency |
+| 4. Image-to-video clip | Partly; frozen legacy code | No | One fixed tool, NVIDIA worker |
+| 5. LoRA training | Mostly | No | Real training and worker execution |
+| 6. Prompt dashboard | Mostly | Not end-to-end | Reusable recipe includes template/models |
 
-## Built on main
+## Accepted source
 
-- **Phase 1 (closed 2026-11-26).** 31 MCP intent tools with one envelope (`{ok, data}` / `{ok: false, error}`), bounded `wait_for_job` with result locators, `health` and `list_workers`, canonical PNG retrieval and a strict Mac smoke driver ([p1-05 acceptance](tasks/p1-05-mcp-e2e-smoke-mac/acceptance.md), [phase exit](tasks/p1-05-mcp-e2e-smoke-mac/phase-exit.md)).
-- **Phase 2 so far.** Private Civitai key file with credentials only on the final request ([p2-01](tasks/p2-01-civitai-key-file/acceptance.md)); one Backend resource row with typed metadata, SDXL base-model mapping, backfill and bounded list/detail reads ([p2-02](tasks/p2-02-resource-record/acceptance.md), [topic](resource-records.md)); bounded downloads with an 8 GiB per-file limit, a 20 GiB free-space floor, safetensors only, hash check, resume and no overwrite ([p2-03](tasks/p2-03-bounded-download/acceptance.md), [topic](civitai-downloads.md)). None of this is agent-facing yet, and none is deployed to the running Backend.
-- **Resource projection ([p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md)).** Public metadata follows a typed allowlist; exact held keys, received download queries and auth transport are filtered. Free-text credential recognition and its 40 obsolete guard meanings are removed. Old rows and notes remain readable without rewriting storage. Accepted candidate `3e70e04c`, independent review 2 PASS; **1 rejected delivery retained**.
+- **Phase 1:** 31 MCP intents, common envelope, bounded wait/result locators,
+  health/worker reads, MCP PNG retrieval and three real Mac original/revision flows
+  ([p1-05](tasks/p1-05-mcp-e2e-smoke-mac/acceptance.md)).
+- **Phase 2 foundation:** private key file ([p2-01](tasks/p2-01-civitai-key-file/acceptance.md));
+  one Backend resource row and bounded reads ([p2-02](tasks/p2-02-resource-record/acceptance.md));
+  8 GiB/file, observed 20 GiB free floor, safetensors/hash/resume/no-overwrite
+  ([p2-03](tasks/p2-03-bounded-download/acceptance.md)); typed public allowlist and
+  actual held-secret filtering ([p2-02a](tasks/p2-02a-allowlist-projection/acceptance.md)).
+- **Durable downloads:** persisted `dl_` jobs/resource IDs, idempotency/concurrent
+  ownership, progress/component outcomes, truthful restart interruption and DB-only
+  MCP wait ([p2-04](tasks/p2-04-durable-download-jobs/acceptance.md)). Both known
+  immediate-expiry install guards are fixed/re-enabled. Single Backend process;
+  no aggregate budget/cancel/automatic resume. Source is accepted; the running
+  product Backend has not been deployed/probed for these changes.
 
-Task-by-task history: [PROGRESS](PROGRESS.md#task-log).
+## Verification
 
-## Tests
+Latest independent macOS QA is pinned to p2-04 `d558acfb`: Backend one full
+invocation **2359 passed / 124 skipped / 4 environment import failures**; those
+four unchanged cases **all passed** after a QA-venv-only import-path fix. MCP
+**672 / 4**, frontend **226 / 1**, build exit 0. Active REGISTRY **938 / 1** in
+one invocation; restored feature/deadline/process check **75 / 0**. REGISTRY is
+**56 active / 40 superseded**. These overlapping counts are not additive.
+[Review](tasks/p2-04-durable-download-jobs/review.md) retains setup attempts/commands.
 
-Latest independent correction check (macOS, p2-02a candidate `3e70e04c`, `--timeout=60`): **1071 passed / 3 skipped** in one invocation. Overlapping subsets: affected **436 / 1**, REGISTRY **877 / 3**, independent signed-query reproduction **1 passed**. The [REGISTRY](tasks/REGISTRY.md) has **51 active / 40 superseded** items. Two immediate-expiry install cases are quarantined with p2-04 fix/re-enable links; the other skip is optional MCP lifecycle export.
-
-Earlier full qualifications belong to rejected candidate `8d5f2968`: Backend **2340 / 125**, MCP **672 / 4**, frontend **226 / 1**, build passed. Correction review reuses those attributed results under the [settled rule](decisions/verification-scope.md); they are not full runs of the corrected SHA. No running-service probe, real generation or live model/Gallery retrieval was added.
-
-Windows, 2026-11-24: Backend 2018 passed, 6 skipped; MCP 314 passed, 4 skipped. Non-feature tests that failed or hung on Windows were removed ([p0-01](tasks/p0-01-windows-utf8-lora-files/task.md)).
-
-## Phase 0
-
-Done 2026-11-24 (`531a68d`). Research data removed (`experiments/`, `research/`, `model_benchmarks/`).
+Offline evidence includes a killed/restarted disposable Backend and registered
+MCP → real Backend status reads with synthetic files. Running product service:
+not deployed/probed. Real generation/download: none this delivery. Live
+model/Gallery artifact retrieval: none. Windows: not run for this delivery
+(historical 2026-11-24 result remains in PROGRESS). Producer checked exact source,
+merge/publication and docs/native state without repeating product suites.
 
 ## Next work
 
-1. **Read first: [verification scope](decisions/verification-scope.md)** (owner-directed 2026-11-27). Public resource metadata becomes a typed allowlist; committed evidence is capped at 2 MB per task; Git SHAs are the source identity; correction rounds are bounded.
-2. **[p2-02a: accepted](tasks/p2-02a-allowlist-projection/acceptance.md)** — exact corrected source integrated after [review 2 PASS](tasks/p2-02a-allowlist-projection/review.md). The [first rejection](tasks/p2-02a-allowlist-projection/review-round-1.md) and its count remain; no history reset.
-3. **[p2-04: durable download jobs](tasks/p2-04-durable-download-jobs/task.md)** (respecified 2026-11-27): [fresh independent kickoff CLEAR](tasks/p2-04-durable-download-jobs/kickoff-review.md), report `a74501a0` from [QA AID-223](/AID/issues/AID-223), integrated unchanged at `53cd0cef8447eb77e4c9f46e3bb29222a9e99115`. Existing [Coding AID-224](/AID/issues/AID-224) continues on canonical main under the current source contract; [QA AID-225](/AID/issues/AID-225) follows its native prerequisite and pins Coding's actual final SHA. [Producer AID-217](/AID/issues/AID-217) waits on independent delivery QA, then reads the actual verdict. The [owner-requested partial implementation](tasks/p2-04-durable-download-jobs/owner-checkpoint-2026-11-27.md) remains unaccepted. The [handoff](tasks/p2-04-durable-download-jobs/source-handoff.md) names the two known deadline quarantines to fix and re-enable.
-4. **Then the agent-facing part of Phase 2:** Civitai search + inspect, record list/reuse through MCP, workflow selection, trigger words and recommended parameters, removals, and three real one-sentence runs.
+1. [p2-05 search/version inspection](tasks/p2-05-civitai-discovery/task.md): independent
+   kickoff of the actual published spec, then Coding and exact-commit QA on CLEAR.
+2. MCP resource list/reuse and unknown-local hash identification; workflow selection
+   and trigger/recommended-parameter defaults with explicit overrides/provenance.
+3. Aggregate download budget/reservations against accepted durable jobs; coherent
+   replacement/removal of old Civitai tools/services. The observed floor is not a
+   total budget. These remain required before qualification.
+4. Three different real one-sentence checkpoint+LoRA flows with zero manual fixes;
+   at least one fresh checkpoint+LoRA download, actual returned image/Gallery trace
+   and CTY's separate artistic judgment. Phase 2 remains open.
 
-Current p2-04 evidence is kickoff source/spec and AST/input inspection only; no
-delivery tests or acceptance yet. Adopted verification split: Coding runs focused
-feature/regression checks; independent QA owns the one final-candidate full-suite
-qualification and active REGISTRY invocation. No full-suite debugging loop.
-
-Settled 2026-11-27: 3 review rejections of one task pause it for a CTY decision ([thresholds](roadmap/ROADMAP.md#thresholds)). Still a proposal: the `reviewspec-review` skill change in the verification-scope decision.
-
-[Fresh Producer AID-217](/AID/issues/AID-217) continues under the
-[verbatim owner instruction](requests/2026-11-27-fresh-producer-continuation.md).
-Old p2-04 cards' descriptions and current native plans are superseded; their work
-and prior plan revisions remain. Their terminal status is administrative retirement,
-not product acceptance. New p2-04 execution/review cards follow p2-02a acceptance
-and a fresh kickoff; no old Coding run or rejection-count reset is authorized.
+Follow [verification scope](decisions/verification-scope.md): typed public metadata,
+held secrets only, capped evidence, Git source identity, one final-candidate full
+qualification, bounded corrections and no packaging loops. p2-04 has **0** rejected
+deliveries; p2-02a **1**; historical p2-02/p2-03 **9/2**. At three rejections of one
+task, stop and ask CTY before another correction. ROADMAP Thresholds are unchanged.
+The owner-library review-skill edit remains a proposal.
 
 ## Team
 
-Producer, Coding and QA are active; the other specialists are paused. Producer owns
-Phase 2 sequencing under [CTY's delegation](requests/2026-11-26-phase-2-start-and-key-file.md).
+Producer, Coding and QA are active; other specialists stay paused. Producer owns
+in-boundary sequencing under the [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
+Task history: [PROGRESS](PROGRESS.md#task-log). Memory reviewed; no new topic this round.
