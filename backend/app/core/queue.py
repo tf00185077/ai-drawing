@@ -739,7 +739,10 @@ def get_job_status(job_id: str) -> dict[str, Any] | None:
                     "resource_binding": binding_snapshot(j.params.get("resource_binding")),
                 }
         if job_id in _failed:
-            return {**_failed[job_id], "revision_context": canonical_snapshot(_failed[job_id].get("revision_context")), "resource_binding": binding_snapshot(_failed[job_id].get("resource_binding"))}
+            status = {**_failed[job_id], "revision_context": canonical_snapshot(_failed[job_id].get("revision_context"))}
+            if status.get("resource_binding") is not None:
+                status["resource_binding"] = binding_snapshot(status["resource_binding"])
+            return status
     return None
 
 

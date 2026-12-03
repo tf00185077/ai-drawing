@@ -64,8 +64,7 @@ class ResourceGenerationRoute(APIRoute):
             try:
                 return await handler(request)
             except RequestValidationError as exc:
-                try: raw = await request.json()
-                except ValueError: raise exc
+                raw = exc.body
                 if not isinstance(raw, dict) or raw.get('resource_selection') is None:
                     raise
                 error = ResourceSelectionError('invalid_resource_selection')
