@@ -1,7 +1,7 @@
 # Current
 
 2026-12-03 · `main` · Phase 0 and Phase 1 done · **Phase 2 active: p2-06 accepted;
-p2-07 resource-bound workflow selection cleared for implementation** ([roadmap](roadmap/ROADMAP.md)).
+p2-07 first delivery rejected; bounded correction and review 2 assigned** ([roadmap](roadmap/ROADMAP.md)).
 
 [Producer AID-217](/AID/issues/AID-217) read [Coding AID-239](/AID/issues/AID-239)
 and independent [QA AID-240](/AID/issues/AID-240) round-1 **PASS** on exact
@@ -12,19 +12,30 @@ comparisons exit 0. Registered read -> explicit acquire -> DB-backed wait reuses
 the same verified installed resource; no second Backend authority or provider body.
 All old 33 names/risks plus one read addition remain. **0 p2-06 rejections** retained.
 
-[Independent QA AID-241](/AID/issues/AID-241) returned actual **CLEAR** on fixed
-p2-07 spec/source `cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`. Producer read its
-complete [kickoff report](tasks/p2-07-resource-workflow-selection/kickoff-review.md),
-integrated unchanged at `327c25bac523f87650d50af851db12728b553934`.
-[Coding AID-242](/AID/issues/AID-242#document-plan) owns implementation after this
-linkage publication; [independent QA AID-243](/AID/issues/AID-243#document-plan)
-follows Coding's native prerequisite and pins the actual final full candidate.
-Complete initial plans read back exact. Producer waits on that QA-owned delivery
-child via its native blocker and handles the actual verdict before acceptance.
-Adopt the cleared exact-ID/path/manifest binding and detached status/artifact
-snapshots through existing generate/queue/recording; all 34 names/risks remain.
-Automatic defaults, unknown-local identification, total budget, removals and real
-qualification remain required. No routine owner vote or p2-07 product acceptance.
+[Independent QA AID-241](/AID/issues/AID-241) kickoff **CLEAR** remains unchanged
+at `327c25bac523f87650d50af851db12728b553934`, fixed spec/source
+`cc0bf96640d13e208cf0eed5537d5b7b6bd94dbe`. Read actual
+[Coding AID-242](/AID/issues/AID-242) full candidate
+`c7c5175808816e5f214aa6aa834e77c72a9b18b8` and [QA AID-243](/AID/issues/AID-243)
+round-1 **FAIL**, report `ac6e8ae2420dfce9a4b28468e3e4330ef83599c7`.
+F1/F2: new error handling crashes retained malformed multipart validation;
+legacy cancellation status adds an absent binding field. The existing no-new-
+failures gate fails; D4 remains P2, no new-path P0/P1 defect demonstrated.
+**1 p2-07 rejection** retained. [First report](tasks/p2-07-resource-workflow-selection/review-round-1.md)
+and [bounded handoff](tasks/p2-07-resource-workflow-selection/implementation-handoff.md)
+preserve the unchanged original task/CLEAR.
+
+[Coding AID-244](/AID/issues/AID-244#document-plan) repairs only these retained
+contracts without weaker assertions, new skips or lost new-mode privacy/binding.
+[Independent QA AID-245](/AID/issues/AID-245#document-plan) follows Coding natively,
+pins its actual final full SHA and checks findings/affected regressions/active
+REGISTRY. Both complete initial plans read back exact; Producer waits on that
+QA-owned verdict through the first-class blocker. Coding releases after this
+docs-only publication and reconciliation into the retained local failed feature;
+the release comment records both source SHAs. Failed product remains local and
+unpushed; remote publication contains only report/handoff/state/memory documents
+over accepted `6895db948633ab055ddfd12dec84365945435273`. No p2-07 acceptance.
+All 34 names/risks and automatic defaults/remaining Phase 2 work remain required.
 
 Use canonical `tim-paperclip/projects/ai-drawing` on main under the
 [Git-main source contract](requests/2026-12-03-git-main-round-continuation.md).
@@ -72,11 +83,19 @@ and Producer acceptance. Management source/proposal lineage remains in that requ
 
 ## Verification
 
-p2-07 kickoff at fixed `cc0bf966`: Backend **23 passed / 0 skipped**, MCP **8 / 0**,
-plus **3 interface probes**, real queue/compiler/recording/SQLite/Gallery metadata
-with synthetic ComfyUI submission capture. These qualify existing interfaces, not
-new resource-selection implementation. No full suites/REGISTRY/live/file/PNG
-retrieval at kickoff. Producer source/docs/native/publication checks only.
+p2-07 rejected full candidate `c7c51758`: independent Backend **2576 passed /
+124 skipped / 3 failed**, MCP **691 / 3 / 0 failed** after actual Backend HTTP
+export. Frontend **225 / 1 / 1 QA setup failure** from a missing test root;
+only that unchanged fixture rechecked **1 / 0**, build exit **0**. REGISTRY selected
+**1200 / 1** plus omitted-only **93 / 0**; full-suite rows fail through F1/F2,
+prior **64 active / 40 superseded** meanings remain. Combined **154** feature
+passes are duplicate Backend collection (77 twice), standalone MCP **9 / 0**;
+separate full suites cover both actual modules. Counts overlap; no correction
+qualification is inferred. [Actual review](tasks/p2-07-resource-workflow-selection/review-round-1.md)
+records setup/collection limits and restored bounded sensitivity. Correction QA is
+F1/F2/affected tests plus one complete active-REGISTRY invocation, no repeat full
+qualification or fresh D1–D4 fault catalog. Producer verified source mechanisms,
+docs/native/publication only, with no product suite repetition.
 
 Independent final-candidate macOS QA on exact p2-06 `57a17555`: Backend
 **2502 passed / 124 skipped**, MCP **681 / 4**, frontend **226 / 1**, build exit **0**.
@@ -97,10 +116,11 @@ p2-06 final-candidate qualification above.
 ## Next work
 
 1. [p2-07 resource-bound workflow selection](tasks/p2-07-resource-workflow-selection/task.md):
-   [Coding AID-242](/AID/issues/AID-242) implements the cleared local one-image/
-   checkpoint+0-or-1-LoRA path through existing generate. [QA AID-243](/AID/issues/AID-243)
-   reviews its actual final candidate after Coding; Producer owns acceptance/
-   correction. Completion alone is not PASS; all 34 names/risks stay unchanged.
+   [Coding AID-244](/AID/issues/AID-244) bounded correction 1, then
+   [QA AID-245](/AID/issues/AID-245) actual exact-candidate review 2. Preserve
+   multipart validation and legacy cancellation shape with real resource bindings
+   intact. Producer reads the actual verdict before acceptance/publication;
+   completion alone is not PASS. Keep 1 rejection and all 34 names/risks.
 2. Trigger/recommended-parameter defaults with explicit overrides/provenance after
    binding; unknown-local hash identification remains required.
 3. Aggregate download budget/reservations against accepted durable jobs; coherent
@@ -113,7 +133,7 @@ p2-06 final-candidate qualification above.
 Follow [verification scope](decisions/verification-scope.md): typed public metadata,
 held secrets only, capped evidence, Git source identity, one final-candidate full
 qualification, bounded corrections and no packaging loops. Rejected deliveries:
-p2-07 **0**, p2-06 **0**, p2-05 **1**, p2-04 **0**, p2-02a **1**, historical
+p2-07 **1**, p2-06 **0**, p2-05 **1**, p2-04 **0**, p2-02a **1**, historical
 p2-02/p2-03 **9/2**. At three rejections of one
 task, stop and ask CTY before another correction. ROADMAP Thresholds are unchanged.
 The owner-library review-skill edit remains a proposal.
@@ -122,7 +142,9 @@ The owner-library review-skill edit remains a proposal.
 
 Producer, Coding and QA are active; other specialists stay paused. Producer owns
 in-boundary sequencing under the [owner continuation](requests/2026-11-27-fresh-producer-continuation.md).
-Task history: [PROGRESS](PROGRESS.md#task-log). Memory adds
+Task history: [PROGRESS](PROGRESS.md#task-log). Memory captures
+[distinct pytest collection](memory/pytest-distinct-module-collection.md) before
+combining same-basename layer tests, alongside
 [exact-ID loader resolution](memory/resource-id-loader-resolution.md): existing
 availability names/scans cannot identify a chosen row's exact model file.
 [MCP discovery runtime consumers](memory/mcp-discovery-runtime-consumers.md) applies

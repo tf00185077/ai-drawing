@@ -1,5 +1,7 @@
 # Project Memory
 
+- [Distinct pytest module collection](pytest-distinct-module-collection.md) — before combining same-basename Backend/MCP test modules or reporting their distinct coverage.
+
 - [MCP discovery runtime consumers](mcp-discovery-runtime-consumers.md) — before adding, replacing or removing MCP intents or changing discovery expectations.
 - [Compute target and resource scope](compute-target-and-resource-scope.md) — before judging where a job or training ran, or what models a worker has.
 - [Explicit LoRA list](explicit-lora-list-semantics.md) — before building or forwarding a `loras` list.
