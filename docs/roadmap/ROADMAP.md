@@ -40,7 +40,9 @@ First check: p1-00 — run the flow on the Mac with today's tools and log every 
 Exit: an agent goes from nothing to a retrieved image and one traceable revision, in 3 consecutive real runs with zero manual fixes.
 Demo: run the smoke script against the Mac ComfyUI; show the image, its revision and their Gallery records.
 
-### Phase 2 — One-sentence flow: resources → workflow → image (active 2026-11-26)
+<a id="phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26"></a>
+
+### Phase 2 — One-sentence flow: resources → workflow → image (complete 2026-12-04)
 
 Role: core. Depends on: Phase 1 (envelope, `wait_for_job`).
 Scope:
@@ -58,7 +60,7 @@ Unknowns, riskiest first: whether login-required files download with the free AP
 First check: one manual search → download (with the key) → register → `default_lora` generate run with the real Civitai API before writing task specs; record every failure and the list of services the run used.
 Done so far (2026-11-26 → 12-03): a hand-run First check (one real search → download → register → `default_lora` image, 20 manual interventions); private key file; resource record with typed allowlist; bounded `.safetensors` downloads; durable download jobs; Civitai search/inspect; registered resource reads and reuse; generation from resource IDs (checkpoint + 0/1 LoRA); automatic trigger words and recommended parameters. Those component deliveries were verified offline. p2-10 then completed one real MCP baseline to Gallery `4464`, with 19 calls and eight manual interventions; independent checklist QA passed. This is not an exit run. Per-task results: [PROGRESS](../PROGRESS.md).
 
-Remaining tasks (replanned 2026-12-03, run in this order; finish first, then correct through real runs):
+Phase 2 tasks (replanned 2026-12-03, completed in this order with bounded real-run corrections):
 
 | Task | Does | Done when |
 |---|---|---|
@@ -67,7 +69,7 @@ Remaining tasks (replanned 2026-12-03, run in this order; finish first, then cor
 | [p2-12](../tasks/p2-12-multi-lora/task.md) Any number of LoRAs | No fixed LoRA limit; prove with two | Real run with two LoRAs, both triggers applied |
 | [p2-13](../tasks/p2-13-any-base-model/task.md) Any base model | Family/template chosen from data; add one non-SDXL family | Real run on a non-SDXL family; new family needs no code change |
 | [p2-14](../tasks/p2-14-remove-unused-civitai/task.md) Remove — accepted | Delete Civitai code the real runs do not use | Accepted: services 23 → 8, removal inventory, no new failures, one real MCP rerun zero fixes; [closeout](../tasks/p2-14-remove-unused-civitai/acceptance.md) |
-| [p2-15](../tasks/p2-15-phase-exit/task.md) Phase exit | Three fixed sentences, three consecutive real runs | [Series 3 accepted](../tasks/p2-15-phase-exit/series-3/disposition.md): **D1 MET / D2 PENDING**; 3 fresh sessions,39 counted calls,3 actual original PNGs,0 manual fixes. Product bfc8c0c1; earlier rejections retained, counts 2 rejections/2 aborts/1 historical fix/0 failed fixes. CTY all-three receipt/aesthetics remain open; Phase2 active |
+| [p2-15](../tasks/p2-15-phase-exit/task.md) Phase exit — complete | Three fixed sentences, three consecutive real runs | [Series 3 accepted](../tasks/p2-15-phase-exit/series-3/disposition.md): **D1 MET / D2 MET**; 3 fresh sessions,39 counted calls,3 original PNGs,0 manual fixes. [CTY acknowledged all three](../tasks/p2-15-phase-exit/series-3/owner-receipt.md): **“三張都看見了 而且可行”**. Product bfc8c0c1; earlier rejections/counts retained. Phase 2 exit complete |
 
 Execution rules for these tasks (owner-confirmed 2026-12-03):
 - **Only what the task card lists.** Any other need found during a task becomes one line in the [backlog](../tasks/BACKLOG.md) and is not implemented.
@@ -83,6 +85,11 @@ Not in Phase 2: download cancellation, automatic resume and multi-process concur
 
 Exit: from one sentence, an agent finds a checkpoint and LoRAs on Civitai, registers them and gets back an image that used every selected LoRA's trigger words, in 3 consecutive real runs with zero manual fixes. The three runs use three different sentences fixed in [p2-15](../tasks/p2-15-phase-exit/task.md) before the first run: at least one downloads both a new checkpoint and a new LoRA, at least one uses two LoRAs, and at least one uses a non-SDXL family; the others may reuse resources the agent finds in the resource record. Any manual fix resets the count.
 Demo: give an agent one sentence; show the Civitai search, the download job, the resource records, the selected workflow, the applied trigger words and parameters, the image and its Gallery record. CTY judges the image.
+
+Result (2026-12-04): both original exit items are satisfied by series 3 and the
+explicit owner receipt above. Technical acceptance/publication `8d303bac` and
+the separate owner assessment retain their evidence and limits. AID-264 records
+the overall mandate closeout after AID-283; this receipt does not start Phase 3.
 
 ### Phase 3 — Same-LAN Windows workers
 

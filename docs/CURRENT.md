@@ -1,8 +1,9 @@
 # Current
 
-2026-12-04 · `main` · Phase 2 active · **normal Producer work resumed**
+2026-12-04 · `main` · **Phase 2 exit complete; CTY received all three images**
 ([latest direction](requests/2026-12-04-resume-normal-producer.md)); the
-[Phase 2 completion mandate](requests/2026-12-04-fresh-phase-2-completion.md) remains active.
+[Phase 2 completion mandate](requests/2026-12-04-fresh-phase-2-completion.md) has its
+exit evidence satisfied; AID-264 records the overall mandate closeout from AID-283.
 
 ## State
 
@@ -62,7 +63,7 @@
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Components and removals accepted | Series 3: three fresh sessions, original PNGs retrieved, zero manual fixes | CTY receipt of all three images |
+| 2. One-sentence image flow | Components and removals accepted | Series 3: three fresh sessions, original PNGs retrieved, zero manual fixes; CTY saw all three | Phase 2 exit complete |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -136,7 +137,8 @@
    [independent QA AID-295](/AID/issues/AID-295) → this same Producer card.
    [Independent QA PASS](tasks/p2-15-phase-exit/series-3/review.md) **`9d8d4f3d`**
    reviews exact combined **`afe74809`**; separate [Producer acceptance](tasks/p2-15-phase-exit/series-3/disposition.md)
-   accepts **D1 MET / D2 PENDING**. Three consecutive new sessions, exact order,
+   accepts **D1 MET / D2 MET** after the [owner receipt](tasks/p2-15-phase-exit/series-3/owner-receipt.md).
+   Three consecutive new sessions, exact order,
    **39 counted calls / 3 generations / 2 new downloads / 0 manual fixes**.
    Checkpoint94 + LoRA95 were genuinely new; sentence2 wires LoRAs91/80 and all
    triggers; sentence3 uses Anima86/88. Original retrieved PNGs: Gallery
@@ -150,11 +152,16 @@
    Counters stay **2 rejections / 2 aborts / 1 historical product fix / 0 failed fixes**;
    this successful series adds none. A future third rejection requires CTY's
    native decision before correction/restart. Preserve earlier series and counts.
-   Next: deliver ALL THREE actual originals through the authorized Hermes direct
-   media route, retain actual transport output and obtain CTY's receipt. D1 is
-   ticked; D2 and aesthetics remain pending. AID-264 still waits on AID-283, which
-   retains a native owner-input continuation while delivery is pending. No new
-   generation, start vote, notification repair or Phase 3 work. Phase 2 stays active.
+   ALL THREE originals were handed through the authorized Hermes direct media
+   route. Three returned media copies match the originals. CTY's human-only
+   interaction answer at **15:33:05.566 UTC** states **“三張都看見了 而且可行”**.
+   Both original boxes are ticked; the positive assessment is recorded verbatim,
+   without an aesthetic score. The historical missing `send_message` API receipt
+   remains explicit; actual owner acknowledgement establishes delivery.
+   Next: AID-264 reads this completed AID-283 disposition and records overall
+   mandate closure. Phase 2 exit is complete. Accepted phase order remains
+   unchanged; this receipt starts no Phase 3 implementation, new generation,
+   notification repair or additional approval flow.
 
 ## Working rules in force
 

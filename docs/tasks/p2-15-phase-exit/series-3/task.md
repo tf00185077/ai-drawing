@@ -42,11 +42,13 @@ Any manual fix invalidates all three; retain evidence and return the blocker.
 ## Done when — original checklist unchanged
 
 - [x] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
-- [ ] CTY has seen the three images (aesthetic judgment is CTY's).
+- [x] CTY has seen the three images (aesthetic judgment is CTY's).
 
 [Independent QA PASS](review.md) `9d8d4f3d` on exact combined `afe74809` and
-separate [Producer acceptance](disposition.md): **D1 MET / D2 PENDING**.
-Three actual original PNGs retained; owner receipt and aesthetics remain open.
+separate [Producer acceptance](disposition.md): **D1 MET / D2 MET**.
+Three actual original PNGs retained; [CTY's answered receipt](owner-receipt.md)
+states **“三張都看見了 而且可行”**. Owner assessment recorded without an aesthetic
+score; Phase 2 exit satisfied.
 
 ## Delivery and limits
 

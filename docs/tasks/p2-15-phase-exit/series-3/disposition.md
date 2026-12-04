@@ -1,13 +1,14 @@
 # p2-15 · Series 3 Producer disposition
 
 2026-12-04 · [Producer AID-283](/AID/issues/AID-283).
-**Technical ACCEPTED: D1 MET / D2 PENDING actual CTY receipt. Aesthetics PENDING.**
-Phase 2 remains active until the original owner-delivery item is satisfied.
+**ACCEPTED: D1 MET / D2 MET. Phase 2 exit satisfied.**
+CTY's receipt and positive assessment are recorded verbatim below, separately
+from the technical acceptance.
 
 - [x] Three consecutive runs, zero manual fixes. Required sentence, call,
   resource, workflow, trigger/settings, job/image/Gallery records verified.
-- [ ] CTY has seen all three images. Attachment or attempted handoff alone does
-  not establish receipt; CTY's aesthetic judgment remains separate.
+- [x] CTY has seen all three images. The [answered owner interaction](owner-receipt.md)
+  records: **“三張都看見了 而且可行”**. No aesthetic score is inferred.
 
 ## Accepted evidence
 
@@ -56,7 +57,7 @@ CRC, 1024×1024 dimensions, embedded workflow, retained MCP-decoded bytes and fu
 canonical on-disk PNG bytes. Run 3's PreviewImage 3889 is additional output of the
 same generation; the delivered primary original is SaveImage 3888.
 
-## Limits, publication and owner continuation
+## Limits, publication and owner receipt
 
 All adverse findings in the [QA review](review.md) remain intact, including seven
 same-ID timeouts, run-3 HTTP404 followed by completed same-ID `job_status`,
@@ -79,15 +80,21 @@ lock and all resources/data remain preserved. No new memory topic: existing
 provenance, loader, runtime and same-job recovery guidance already covers the
 durable lessons; logs/receipts and an undiagnosed cause do not belong in memory.
 
-Producer hands Hermes **all three originals**, hashes and canonical locators in
-mapped `discord:1562710701280202813` under CTY's direct reply/media authorization.
-Actual transport output and owner acknowledgement belong on the Producer card.
-If receipt is pending, a real native owner-input interaction here with
-`wake_assignee` preserves continuation; no replacement generation or notification
-repair. Mark D2 only after actual receipt, and aesthetics only after CTY judges.
+Technical acceptance and all three originals were published at `8d303bac` and
+handed to Hermes with hashes/canonical locators in mapped
+`discord:1562710701280202813` under CTY's direct reply/media authorization.
+The actual reply returned three `MEDIA:` files, all byte-matched by Producer.
+The retained separate automated error is `not_found: ["send_message"]`; no
+automated send receipt is claimed. CTY subsequently answered the real human-only
+interaction at **15:33:05.566 UTC**, explicitly acknowledging all three images:
+**“三張都看見了 而且可行”**. [Owner receipt and assessment](owner-receipt.md)
+establish D2. The positive assessment is preserved as given, without an invented
+numeric aesthetic rating or further owner-input gate. No replacement generation,
+notification repair, new QA or suites are required for this documentation closeout.
 
 Carry **2 rejections / 2 aborts / 1 historical product fix attempt / 0 failed
 blocker fixes**; both correction attempts 1 PASSED. This series adds zero to all
 four counts. Any future third rejection requires CTY's options/recommendation
-decision before correction/restart. No Phase 3 implementation; [AID-264](/AID/issues/AID-264)
-continues to wait on this card's delivery/disposition.
+decision before correction/restart. No Phase 3 implementation. This card's
+technical/disposition/delivery obligations are satisfied; [AID-264](/AID/issues/AID-264)
+reads its completed result for overall mandate closure.

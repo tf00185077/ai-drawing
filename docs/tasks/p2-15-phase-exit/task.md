@@ -54,11 +54,13 @@ Read first: [MCP](../../mcp.md), [verification](../../decisions/verification.md)
 ## Done when
 
 - [x] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
-- [ ] CTY has seen the three images (aesthetic judgment is CTY's).
+- [x] CTY has seen the three images (aesthetic judgment is CTY's).
 
 Current acceptance: [series-3 independent QA PASS](series-3/review.md) `9d8d4f3d`
 on combined `afe74809`, separately [accepted by Producer](series-3/disposition.md).
-**D1 MET / D2 PENDING actual CTY receipt; aesthetics PENDING.** Three fresh sessions,
+**D1 MET / D2 MET** after [CTY's explicit receipt](series-3/owner-receipt.md),
+**“三張都看見了 而且可行”**. The positive owner assessment is preserved without
+an invented aesthetic score. Three fresh sessions,
 39 counted calls, three original retrieved PNGs, zero manual fixes. Earlier
 rejected series below remain historical findings, not current D1 status.
 
@@ -104,6 +106,7 @@ client and redirect correction attempts 1 PASSED. Complete [series 3](series-3/t
 [AID-294](/AID/issues/AID-294) → [QA AID-295](/AID/issues/AID-295) →
 existing [Producer AID-283](/AID/issues/AID-283), released after verified publication.
 All three fresh sessions restart; correction downloads are existing inventory.
-Series 3 subsequently met D1; its separate disposition above leaves only D2 open.
+Series 3 subsequently met D1 and CTY's actual acknowledgement met D2; both
+original criteria are complete. The earlier adverse evidence remains unchanged.
 A third rejection requires CTY's native decision
 before more correction/restart; no new start vote otherwise.
