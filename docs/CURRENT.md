@@ -63,15 +63,18 @@
 1. [p2-12](tasks/p2-12-multi-lora/task.md) is accepted and published at `c6188a37`.
    Normal closeout [AID-270](http://127.0.0.1:3100/AID/issues/AID-270) is done;
    temporary test/report [AID-271](http://127.0.0.1:3100/AID/issues/AID-271) remains cancelled.
-2. [p2-13](tasks/p2-13-any-base-model/task.md) is technically accepted;
-   publication/readback and channel receipt belong to
-   [Producer AID-274](http://127.0.0.1:3100/AID/issues/AID-274).
-   Its completion releases AID-264 to dispatch
-   [p2-14](tasks/p2-14-remove-unused-civitai/task.md), using the actual
-   [p2-13 tool/service record](tasks/p2-13-any-base-model/used.md), then
+2. [p2-13](tasks/p2-13-any-base-model/task.md) is accepted and published at
+   `71efd4e0`; [Producer AID-274](http://127.0.0.1:3100/AID/issues/AID-274) is done,
+   with source/readback and channel receipt recorded there.
+3. [p2-14](tasks/p2-14-remove-unused-civitai/task.md) awaits CTY's
+   [removal-size choice](http://127.0.0.1:3100/AID/issues/AID-264#document-p2-14-size-decision):
+   the named legacy modules exceed the general approximate 300-line cap.
+   The saved native question wakes AID-264 after the answer; implementation
+   has not started and no exception is assumed. Preserve the actually used
+   [p2-13 tools/services](tasks/p2-13-any-base-model/used.md), then continue to
    [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
-3. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
+4. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
 
 ## Working rules in force
 
