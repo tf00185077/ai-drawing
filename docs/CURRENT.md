@@ -29,13 +29,19 @@
   the entire agreed work cannot proceed. The [impact assessment](tasks/p2-11a-suite-gate-repair/impact.md)
   establishes no such workflow blocker; the nine findings are in the backlog.
   The suite gate remains unmet; p2-09 stays frozen and no repair is dispatched.
+- p2-11b candidate `127bc724` now starts directly and completed a seven-call real
+  MCP flow using installed resources `83`/`82`, with zero host/product fixes:
+  Gallery `4465`, artifact `3880` ([delivery](tasks/p2-11b-mcp-entrypoint/manifest.md)).
+  Independent [QA](tasks/p2-11b-mcp-entrypoint/review.md) at `c97115dd` confirms
+  D1/D2 MET and **FAIL — D3 NOT MET**: Backend 3 / MCP 6 failures remain. Both
+  candidates are local, unaccepted and unpushed; the rerun is not exit evidence.
 
 ## Goals at a glance
 
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Mostly | MCP baseline; initial download verified | Suite gate, MCP entrypoint, multi-LoRA, other families, removals |
+| 2. One-sentence image flow | Mostly | Baseline; initial download; direct-start configured flow | Suite gate/acceptance, multi-LoRA, other families, removals |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -45,16 +51,15 @@
 
 1. [p2-11](tasks/p2-11-fix-blockers/task.md): CTY accepted
    [plan revision 2's sequencing](requests/2026-12-04-p2-11b-sequencing.md).
-   Already-planned p2-11b may proceed while p2-11a's D3, acceptance and publication
-   remain held. The nine repairs remain deferred; no suite gate is waived.
-   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) retains gate coordination.
-   The [p2-11b spec](tasks/p2-11b-mcp-entrypoint/task.md) is assigned to Coding
-   [AID-262](http://127.0.0.1:3100/AID/issues/AID-262); independent checklist QA
-   [AID-263](http://127.0.0.1:3100/AID/issues/AID-263) waits natively for Coding,
-   and the coordinator waits for QA's actual verdict. A completed handoff or
-   review does not establish a passing suite gate. The p2-11a executor and redirect QA
-   remain blocked; no repair cards are opened. p2-11b covers direct MCP startup
-   and existing deployment confirmation only, reusing installed resources.
+   The permitted p2-11b Coding/QA handoff is complete, with an adverse D3 verdict;
+   prerequisite closure does not resolve the gate. The nine repairs remain
+   deferred. [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) now presents a
+   [bounded gate exception](tasks/p2-11-fix-blockers/gate-proposal.md) for CTY:
+   cover only the two exact p2-11 candidates and nine inherited failure nodes,
+   retaining actual failed results and independent checklist reviews. **Pending;
+   no gate adjustment is authorized yet.** The alternative is to keep p2-11 held.
+   The p2-11a executor and existing redirect QA remain blocked; no repair or new
+   implementation card is opened and publication remains held.
    After accepted p2-11 work, continue with
    [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
