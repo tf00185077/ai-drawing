@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "issue": "AID-287",
+  "series": 2,
+  "sentence_number": 2,
+  "sentence": "畫 涼宮春日的憂鬱的涼宮春日。",
+  "outcome": "NOT RUN",
+  "reason": "Predecessor AID-286 is INVALID: required new checkpoint download failed civitai_redirect_blocked at 0 bytes. Only the new LoRA completed; no generation/image. Approved predecessor gate forbids sentence-2 selection or generation.",
+  "technical_sentence_pass": false,
+  "series_valid_so_far": false,
+  "counted_successful_runs": 0,
+  "session": {
+    "issue_id": "5da77e3f-d063-4d47-808a-693ccda6641c",
+    "run_id": "b513a1eb-8dd5-48dd-8e50-31671472e85d",
+    "session_id": "01a240c8-e2a2-7a51-bdb4-11cd87f9ce08",
+    "thread_id": "01a240c8-e2a2-7a51-bdb4-11cd87f9ce08",
+    "identity_source": "Native injected environment; independent comparison against all three series-1 sentence identities and series-2 sentence 1.",
+    "fresh_session_verified": true
+  },
+  "boundary": {
+    "audit_identity_capture_utc": "2026-12-04T11:21:42.697831+00:00",
+    "predecessor_verification_utc": "2026-12-04T11:23:17.398695+00:00",
+    "read_only_verification_end_utc": "2026-12-04T11:24:55.311295+00:00",
+    "counted_start_utc": null,
+    "counted_end_utc": null,
+    "counted_boundary_entered": false,
+    "note": "Recorded audit timestamps, not a generation execution. Repository/instruction reads began before the first identity capture; no earlier timestamp is inferred."
+  },
+  "source": {
+    "workspace": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing",
+    "branch": "main",
+    "published_series_baseline": "48f64457b75ed0b21ac9a98d172ded09b1c44d2b",
+    "accepted_product": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "head_before": "1808ec7c4ba0b2f6ea192821c3235221499e8057",
+    "head_after_read_only_verification": "1808ec7c4ba0b2f6ea192821c3235221499e8057",
+    "outside_docs_equal_accepted_before_and_after": true,
+    "runtime_identity": "Not inspected or certified in this NOT RUN card. No health/source/contract/Gallery call or current persisted generation round trip. Predecessor runtime evidence remains attributed to AID-286.",
+    "untracked_lock_preserved": true,
+    "worktree_created": false
+  },
+  "predecessor": {
+    "issue": "AID-286",
+    "issue_id": "f3773059-2fb7-4fd6-b6c3-bcc4e00c7957",
+    "issue_status": "done; not used as evidence of PASS",
+    "candidate": "1808ec7c4ba0b2f6ea192821c3235221499e8057",
+    "outcome": "invalid_aborted_before_generation_checkpoint_download_failed",
+    "session": {
+      "issue_id": "f3773059-2fb7-4fd6-b6c3-bcc4e00c7957",
+      "run_id": "d252bcbd-5542-4a34-95bd-30e1c2044787",
+      "session_id": "01a240be-ba32-7c21-80d5-baa03584c82f",
+      "thread_id": "01a240be-ba32-7c21-80d5-baa03584c82f",
+      "identity_source": "Native injected PAPERCLIP_TASK_ID/PAPERCLIP_RUN_ID/CODEX_SESSION_ID/CODEX_THREAD_ID; this fresh AID-286 execution, not a resumed series-1 session."
+    },
+    "source_before_after": "48f64457b75ed0b21ac9a98d172ded09b1c44d2b",
+    "checkpoint": {
+      "resource_id": 92,
+      "model_id": 1214846,
+      "version_id": 1716055,
+      "file_id": 1617984,
+      "job_id": "dl_e31dc9abe74d4f808c007e0d0e3e8a96",
+      "status": "failed",
+      "error_code": "civitai_redirect_blocked",
+      "downloaded_bytes": 0,
+      "selected_size_bytes": 6938040682,
+      "installed": false,
+      "sha256_verified": null
+    },
+    "lora": {
+      "resource_id": 93,
+      "model_id": 1365147,
+      "version_id": 1542308,
+      "file_id": 1443600,
+      "job_id": "dl_14b8990b1a4a495db39b50914a7e7d52",
+      "status": "completed",
+      "downloaded_bytes": 228474988,
+      "sha256": "bc24e51a4a5c5a3252f4f3bb6be6ea29fea3b3f5f1f3be7b2a5d457de950aac3",
+      "sha256_verified": true,
+      "resume_used": false
+    },
+    "raw_attachment": {
+      "id": "85e2c583-e8ec-46e1-85f7-ffb562d6ec2f",
+      "url": "/api/attachments/85e2c583-e8ec-46e1-85f7-ffb562d6ec2f/content",
+      "bytes": 495269,
+      "sha256": "333f2e0bfaee77645bfee471a841ed74ac1ac3d57f43716d53fe18830e5c9f17",
+      "download_hash_verified_here": true
+    },
+    "reports_attachment": {
+      "id": "293dae64-980a-472a-bf9c-0b1b51b14cb1",
+      "url": "/api/attachments/293dae64-980a-472a-bf9c-0b1b51b14cb1/content",
+      "bytes": 14056,
+      "sha256": "015a2557bbab1d07f0307d4fd54a3dc0615de1d5ff416d52f57e5670b2805b62",
+      "download_hash_verified_here": true,
+      "all_three_report_files_match_committed_bytes": true
+    },
+    "independent_wire_check": {
+      "initializations": 16,
+      "discoveries": 16,
+      "tool_calls": 15,
+      "request_and_full_response_match_wire": true,
+      "text_envelopes_match_structured_content": true,
+      "generate_calls": 0,
+      "complete_checkpoint_failure_and_both_resource_envelopes_read": true
+    },
+    "gate_pass": false,
+    "manual_fix_observed_in_predecessor": false
+  },
+  "client": {
+    "attachment_id": "bb614124-1d32-43e6-8c2b-aed7680ca884",
+    "zip_bytes": 9398,
+    "zip_sha256": "2894eb22f491610dee8e7ca25118067fd7115b937642a2bcf12248546ad7abf0",
+    "recovered_to_this_run_scratch": true,
+    "all_entry_hashes_verified": [
+      {
+        "file": "client.py",
+        "sha256": "a617b4a9aac70e18c0f34eca35311ae76e0d54b4558b6a417e89af9f61dcfdc3",
+        "verified": true
+      },
+      {
+        "file": "wire_tap.py",
+        "sha256": "431b7fb61ed9cabd50f36066d58f9988c4d1648e88ce7f0cb391d1be6535da5b",
+        "verified": true
+      },
+      {
+        "file": "README.md",
+        "sha256": "47ad702e6d8d7ea1ffdf27637f026e8b8be3cbf338c97bf5ebf2092403d30beb",
+        "verified": true
+      },
+      {
+        "file": "original-intended.json",
+        "sha256": "aef527ca5e8346d8f197d12939f928a9c1a4140cfb384b02bcaed6e0699d51cd",
+        "verified": true
+      },
+      {
+        "file": "long-unicode-request.json",
+        "sha256": "44d0f7a5557542342f1ee21da4edea7285c3bd0e3a15bb894d3ed1035043bb05",
+        "verified": true
+      }
+    ],
+    "executed": false,
+    "modified": false,
+    "historical_original_intended_sent": false
+  },
+  "mcp_calls": [],
+  "mcp_call_totals": {
+    "initializations": 0,
+    "discoveries": 0,
+    "preflight_tools": 0,
+    "counted_tools": 0,
+    "acquire": 0,
+    "generate": 0,
+    "gallery_content": 0
+  },
+  "resource_selections": [],
+  "prompt": null,
+  "selected_workflow": null,
+  "model_family": null,
+  "resource_binding": null,
+  "compiled_graph": null,
+  "loader_bindings": [],
+  "selected_triggers": [],
+  "applied_triggers": [],
+  "effective_settings": null,
+  "generation_job_id": null,
+  "image_id": null,
+  "artifact_id": null,
+  "gallery_id": null,
+  "canonical_locators": null,
+  "png": null,
+  "interventions_and_retries": [],
+  "manual_product_fixes": 0,
+  "client_corrections": 0,
+  "read_only_access_disclosure": [
+    "Required repository/instruction/memory/topic/source evidence reads.",
+    "Paperclip current and predecessor issue/thread reads; three durable attachment recoveries and audit-attachment read-back.",
+    "Local hash/ZIP/full-envelope/request-wire/source/session comparisons.",
+    "Paperclip evidence uploads, work products and own-card comments/status outside any counted boundary.",
+    "No Backend/ComfyUI/Civitai/Gallery service calls, DB access, resource preselection or live-source certification."
+  ],
+  "offline_tests": "Not run as directed; no tests added or edited. No suites/build or no-new-failures claim.",
+  "running_service": "Not checked in this card.",
+  "real_generation": "NOT RUN",
+  "artifact_retrieval": "No current generated artifact or PNG exists; only Paperclip evidence attachments retrieved.",
+  "attachments": {
+    "raw": {
+      "attachment_id": "b127caba-0e1a-446b-a560-d41ec3ea10ac",
+      "work_product_id": "b93997d8-d071-4855-a561-e94cab815fef",
+      "url": "/api/attachments/b127caba-0e1a-446b-a560-d41ec3ea10ac/content",
+      "bytes": 441407,
+      "sha256": "0e0fc61ec933cf7569e943162bc322d628409469e250ab3d3789aedb8cd1062e",
+      "read_back_hash_verified": true,
+      "contents": "This audit plus attributed immutable predecessor archives and recovered reviewed client; no current MCP results or PNG."
+    },
+    "png": null
+  },
+  "secret_audit": {
+    "utc": "2026-12-04T11:23:51.325365+00:00",
+    "files_scanned": 19,
+    "secret_value_sources_compared": 1,
+    "actual_secret_value_matches": 0,
+    "scope": "Current audit records and recovered unchanged client sources. Imported predecessor archive also matches its previously audited exact SHA-256. No credentials/headers/signed URLs were copied into this audit."
+  },
+  "exit_items": {
+    "D1": "NOT MET; series 2 INVALID, 0 successful runs. Sentence 2 NOT RUN.",
+    "D2": "PENDING; no series-2 images, receipt or aesthetic evidence."
+  },
+  "stop_counts": {
+    "carried_from_series_1": {
+      "task_rejections": 1,
+      "aborted_executions": 1,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "sentence_1_added": {
+      "task_rejections_added": 0,
+      "aborted_executions_added": 1,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "this_card_added": {
+      "task_rejections": 0,
+      "aborted_executions": 0,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "observed_total": {
+      "task_rejections": 1,
+      "aborted_executions": 2,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "client_correction_attempt_1": "PASSED; unchanged. NOT RUN adds no abort or rejection."
+  },
+  "handoff": {
+    "sentence_3": "Existing AID-288 reads actual predecessor outcome and records NOT RUN without selections, generation or suites/build.",
+    "review": "Existing independent QA AID-289 after bounded sentence-card deliveries.",
+    "producer": "Existing AID-283 owns disposition and any separate correction/review/restart; no parent comment required.",
+    "publication": "Local docs-only candidate; exact commit and report attachment on this producing card. No push by Coding."
+  },
+  "preservation": "Series-1 and run-1 files unchanged. Models/datasets/outputs/Gallery/database/lock and unrelated work preserved. No notification repair or replacement generation."
+}
