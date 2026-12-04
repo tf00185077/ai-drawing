@@ -41,8 +41,12 @@ Any manual fix invalidates all three; retain evidence and return the blocker.
 
 ## Done when — original checklist unchanged
 
-- [ ] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
+- [x] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
 - [ ] CTY has seen the three images (aesthetic judgment is CTY's).
+
+[Independent QA PASS](review.md) `9d8d4f3d` on exact combined `afe74809` and
+separate [Producer acceptance](disposition.md): **D1 MET / D2 PENDING**.
+Three actual original PNGs retained; owner receipt and aesthetics remain open.
 
 ## Delivery and limits
 

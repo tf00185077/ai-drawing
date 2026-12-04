@@ -62,7 +62,7 @@
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Components and removals accepted | Baseline; download; direct start; two LoRAs; Anima; removal rerun with zero fixes | Three-run exit |
+| 2. One-sentence image flow | Components and removals accepted | Series 3: three fresh sessions, original PNGs retrieved, zero manual fixes | CTY receipt of all three images |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -129,21 +129,32 @@
    frontend 27 passed/build passed. No generation or exit run in this correction.
    Latest totals: **2 task rejections, 2 aborted executions, 1 product fix attempt /
    0 failed blocker fixes**. Both client and redirect correction attempts 1 PASSED.
-   Next: complete [series-3 restart](tasks/p2-15-phase-exit/series-3/task.md),
+   Complete [series 3](tasks/p2-15-phase-exit/series-3/task.md) now has actual results:
    [sentence 1 AID-292](/AID/issues/AID-292) →
    [sentence 2 AID-293](/AID/issues/AID-293) →
    [sentence 3 AID-294](/AID/issues/AID-294) →
    [independent QA AID-295](/AID/issues/AID-295) → this same Producer card.
-   Release only after verified publication; dispatch is not execution evidence.
-   Pin actual published baseline and preserve equality to accepted `bfc8c0c1`.
-   Correction resource 92 and all prior downloads are existing inventory; sentence
-   1 must download a genuinely new checkpoint AND LoRA. Any next rejection
-   reaches three and requires CTY's native decision before more correction/restart.
-   Preserve both earlier series and all counts; no old image/preflight counts.
-   AID-264 still waits on AID-283. Both original checklist items remain open.
-   Deliver the successful series' actual images through the authorized Hermes
-   direct media route and record CTY receipt/aesthetics separately. No kickoff,
-   start vote, notification repair or Phase 3 work. Phase 2 remains active.
+   [Independent QA PASS](tasks/p2-15-phase-exit/series-3/review.md) **`9d8d4f3d`**
+   reviews exact combined **`afe74809`**; separate [Producer acceptance](tasks/p2-15-phase-exit/series-3/disposition.md)
+   accepts **D1 MET / D2 PENDING**. Three consecutive new sessions, exact order,
+   **39 counted calls / 3 generations / 2 new downloads / 0 manual fixes**.
+   Checkpoint94 + LoRA95 were genuinely new; sentence2 wires LoRAs91/80 and all
+   triggers; sentence3 uses Anima86/88. Original retrieved PNGs: Gallery
+   **4471/4472/4473**, canonical artifacts **3886/3887/3888**. Original PNGs,
+   embedded graphs, canonical bytes and provenance independently agree.
+   Published start `ca638f3a`; every executable input equals accepted `bfc8c0c1`.
+   Retained final Mac suites: Backend660 passed; MCP334 passed/1 skipped/3 exact
+   baseline failures; frontend27 passed/build passed. No new failures or reruns
+   for reporting. Disclosed same-ID timeout/HTTP404 and observer/package errors
+   remain in QA; no resubmission or product/client/host repair.
+   Counters stay **2 rejections / 2 aborts / 1 historical product fix / 0 failed fixes**;
+   this successful series adds none. A future third rejection requires CTY's
+   native decision before correction/restart. Preserve earlier series and counts.
+   Next: deliver ALL THREE actual originals through the authorized Hermes direct
+   media route, retain actual transport output and obtain CTY's receipt. D1 is
+   ticked; D2 and aesthetics remain pending. AID-264 still waits on AID-283, which
+   retains a native owner-input continuation while delivery is pending. No new
+   generation, start vote, notification repair or Phase 3 work. Phase 2 stays active.
 
 ## Working rules in force
 

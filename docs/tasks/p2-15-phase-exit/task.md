@@ -53,8 +53,14 @@ Read first: [MCP](../../mcp.md), [verification](../../decisions/verification.md)
 
 ## Done when
 
-- [ ] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
+- [x] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
 - [ ] CTY has seen the three images (aesthetic judgment is CTY's).
+
+Current acceptance: [series-3 independent QA PASS](series-3/review.md) `9d8d4f3d`
+on combined `afe74809`, separately [accepted by Producer](series-3/disposition.md).
+**D1 MET / D2 PENDING actual CTY receipt; aesthetics PENDING.** Three fresh sessions,
+39 counted calls, three original retrieved PNGs, zero manual fixes. Earlier
+rejected series below remain historical findings, not current D1 status.
 
 Series 1 [QA](review.md) and separate [Producer disposition](disposition.md):
 **D1 NOT MET / D2 PENDING**. One valid image; sentence 2 aborted before any
@@ -98,5 +104,6 @@ client and redirect correction attempts 1 PASSED. Complete [series 3](series-3/t
 [AID-294](/AID/issues/AID-294) → [QA AID-295](/AID/issues/AID-295) →
 existing [Producer AID-283](/AID/issues/AID-283), released after verified publication.
 All three fresh sessions restart; correction downloads are existing inventory.
-Both original boxes stay open. A third rejection requires CTY's native decision
+Series 3 subsequently met D1; its separate disposition above leaves only D2 open.
+A third rejection requires CTY's native decision
 before more correction/restart; no new start vote otherwise.
