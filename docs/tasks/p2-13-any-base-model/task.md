@@ -2,6 +2,13 @@
 
 Phase 2 · [roadmap](../../roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26) · execution rules apply.
 
+Purpose: complete the family-selection part of the one-sentence flow after
+[p2-12 acceptance](../p2-12-multi-lora/acceptance.md), retaining its uncapped LoRA list.
+
+Delivery chain: [Coding AID-272](http://127.0.0.1:3100/AID/issues/AID-272)
+→ [QA AID-273](http://127.0.0.1:3100/AID/issues/AID-273)
+→ [Producer AID-274](http://127.0.0.1:3100/AID/issues/AID-274), with native prerequisites.
+
 ## Task
 
 Stop hard-coding the SDXL family in resource-ID generation, so that supporting a new Civitai base model needs only a mapping row and a workflow template. Then add one non-SDXL family to prove it.
@@ -14,6 +21,13 @@ Today the mapping table is `WORKFLOW_FAMILIES` in `backend/app/services/resource
 - Base model with no mapping or no template → "no matching workflow" listing the supported families.
 - Add the first non-SDXL family: **Anima** (its txt2img/LoRA templates are already in `backend/workflows/`), unless CTY names another. Add it in a separate commit that changes only the mapping table and workflow files.
 
+Inputs: [family loaders](../../memory/model-family-loader-compatibility.md),
+[exact resource locators](../../memory/resource-id-loader-resolution.md),
+[Gallery provenance](../../memory/gallery-resource-provenance.md),
+[runtime source guidance](../../memory/runtime-source-contract-verification.md),
+and [MCP](../../mcp.md). Existing Anima templates include `anima` and
+`gen_txt2img_anima_lora_model_only`; use their actual split loaders and manifests.
+
 ## Do not
 
 - Add templates or mappings for other families "while here"; each later family is its own small change.
@@ -25,6 +39,11 @@ Today the mapping table is `WORKFLOW_FAMILIES` in `backend/app/services/resource
 - [ ] The commit that adds the family touches only the mapping table and workflow files.
 - [ ] Unsupported base model returns "no matching workflow" with the supported list (one test).
 - [ ] SDXL generation still works (existing tests); no new test failures compared with `main` before the task.
+
+Delivery: exact candidate and separate family-addition SHAs, `manifest.md` with
+the checklist and actual MCP/resource/workflow/trigger/parameter/job/image/Gallery
+evidence, and `used.md` for p2-14. Upload the retrieved image and raw evidence to
+the Coding card; keep committed evidence small. This proof does not count toward p2-15.
 
 ## Limit
 
