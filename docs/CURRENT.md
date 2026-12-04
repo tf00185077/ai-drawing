@@ -79,8 +79,13 @@
    10,202 pure source deletions; 18 added glue lines (82 counting both sides),
    within one day. All three original Done-when items are accepted.
    [Producer closeout AID-277](http://127.0.0.1:3100/AID/issues/AID-277) records
-   exact publication/readback and mapped-channel delivery. AID-264 waits natively
-   for its truthful completion before dispatching [p2-15](tasks/p2-15-phase-exit/task.md).
+   publication/readback at **`f0050322dd5b01e642898eac8305a908a318ca85`**.
+   Mapped-channel reporting is blocked before chat/send: prescribed Hermes
+   `conversations_list` returns `Error executing tool conversations_list: 'str' object has no attribute 'get'`.
+   No Discord receipt exists for this result. Hermes runtime/operator owns
+   restoring that lookup; Producer then delivers the existing result/image and
+   verifies receipts. AID-264 waits natively for AID-277's truthful completion
+   before dispatching [p2-15](tasks/p2-15-phase-exit/task.md).
    Preserve the [retained tools/services](tasks/p2-14-remove-unused-civitai/used.md),
    including current acquisition. Anything else goes to the [backlog](tasks/BACKLOG.md).
 4. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
