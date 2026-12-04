@@ -202,7 +202,8 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
             raise ResourceSelectionError('resource_not_found')
         row = db.get(DownloadedResource, resource_id)
         if row is None: raise ResourceSelectionError('resource_not_found')
-        if row.resource_type != role or row.status not in {'installed','available'} or not row.local_path:
+        roles = {'checkpoint', 'diffusion_model'} if role == 'checkpoint' else {role}
+        if row.resource_type not in roles or row.status not in {'installed','available'} or not row.local_path:
             raise ResourceSelectionError('resource_unavailable')
         try: projected = project_resource(row)
         except (ValidationError, ValueError, TypeError):
@@ -221,6 +222,7 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
     if not matching: raise no_match()
     chosen, _, graph = matching[0]
     split = any(node['class_type'] == 'UNETLoader' for node in graph.values())
+    if not split and records[0].resource_type != 'checkpoint': raise ResourceSelectionError('resource_unavailable')
     checkpoint['locator'] = _locator(records[0].local_path, getattr(settings,
         'comfyui_diffusion_models_dir' if split else 'comfyui_checkpoints_dir'))
     # Fixed split components use the template's exact locator in their own roots.

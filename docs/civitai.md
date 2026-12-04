@@ -108,6 +108,8 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
   refuses missing, escaping or ambiguous paths; see
   [resource-ID loader resolution](memory/resource-id-loader-resolution.md).
   The graph's loader determines checkpoint vs diffusion-model roots. Fixed
+  A split-package `diffusion_model` row is a valid `checkpoint_id` for a UNET
+  graph; checkpoint-loader graphs still require a checkpoint row. Fixed
   text encoder/VAE locators are checked in their configured roots as well.
   Future families need a `WORKFLOW_FAMILIES` mapping row and a manifest/graph
   using the supported checkpoint or split-loader topology, without a new
