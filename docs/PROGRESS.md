@@ -49,6 +49,12 @@ CTY [accepted the p2-11b sequencing exception](requests/2026-12-04-p2-11b-sequen
 planned implementation and real MCP verification may proceed while p2-11a's
 suite gate, acceptance and publication remain held. The nine repairs remain
 deferred. This decision adds no test or live-run evidence.
+Producer has dispatched the [p2-11b spec](tasks/p2-11b-mcp-entrypoint/task.md) to
+[Coding AID-262](http://127.0.0.1:3100/AID/issues/AID-262), with
+[independent QA AID-263](http://127.0.0.1:3100/AID/issues/AID-263) waiting natively
+for its exact candidate and measured checklist. Gate coordinator AID-259 waits
+for that verdict; p2-11a and its existing QA remain held. This is an authorized
+handoff, with no additional test, service, generation or retrieval evidence yet.
 
 ## Phases 3–6 — existing code, no real run yet
 

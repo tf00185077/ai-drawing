@@ -47,9 +47,12 @@
    [plan revision 2's sequencing](requests/2026-12-04-p2-11b-sequencing.md).
    Already-planned p2-11b may proceed while p2-11a's D3, acceptance and publication
    remain held. The nine repairs remain deferred; no suite gate is waived.
-   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) retains gate coordination
-   and owns the p2-11b task spec and separate Coding/independent QA cards, with QA
-   waiting natively for Coding. The p2-11a executor and existing redirect QA
+   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) retains gate coordination.
+   The [p2-11b spec](tasks/p2-11b-mcp-entrypoint/task.md) is assigned to Coding
+   [AID-262](http://127.0.0.1:3100/AID/issues/AID-262); independent checklist QA
+   [AID-263](http://127.0.0.1:3100/AID/issues/AID-263) waits natively for Coding,
+   and the coordinator waits for QA's actual verdict. A completed handoff or
+   review does not establish a passing suite gate. The p2-11a executor and redirect QA
    remain blocked; no repair cards are opened. p2-11b covers direct MCP startup
    and existing deployment confirmation only, reusing installed resources.
    After accepted p2-11 work, continue with

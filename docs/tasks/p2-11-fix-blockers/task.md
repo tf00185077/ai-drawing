@@ -17,8 +17,8 @@ Remove each manual fix recorded in [p2-10](../p2-10-real-run-baseline/task.md) `
 | Rows in p2-10 | Handling |
 |---|---|
 | 6–8: blocked redirect, manual download, acquisition retry | [p2-11a](../p2-11a-civitai-delivery-host/task.md): one fix for their shared download-host blocker; prove a new network download through MCP. |
-| 2: non-executable MCP entrypoint | p2-11b: direct startup without the private `bash` workaround. |
-| 1, 3–5: path setup, old Backend source/stop and data preservation | Deployment was corrected during the baseline. p2-11b verifies a fresh configured MCP flow needs none of these host operations; add no runtime-management feature or tests for unchanged code. |
+| 2: non-executable MCP entrypoint | [p2-11b](../p2-11b-mcp-entrypoint/task.md): direct startup without the private `bash` workaround. |
+| 1, 3–5: path setup, old Backend source/stop and data preservation | Deployment was corrected during the baseline. [p2-11b](../p2-11b-mcp-entrypoint/task.md) verifies a fresh configured MCP flow needs none of these host operations; add no runtime-management feature or tests for unchanged code. |
 
 Run p2-11a then p2-11b, each with independent checklist delivery QA. Do not
 rewrite the historical eight rows or count existing-file adoption as a new download.
@@ -28,8 +28,10 @@ allows p2-11b implementation and real MCP verification now that a's product reru
 is recorded, while a's D3, acceptance and publication remain held. The full-suite
 criterion below is unchanged. The nine unplanned repairs remain deferred; reuse
 installed resources and start no p2-12 work under this exception.
-[AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owns
-the p2-11b spec and separate Coding/independent QA handoff.
+[AID-259](http://127.0.0.1:3100/AID/issues/AID-259) coordinates the gate;
+[AID-262](http://127.0.0.1:3100/AID/issues/AID-262) owns p2-11b Coding and
+[AID-263](http://127.0.0.1:3100/AID/issues/AID-263) its independent checklist QA.
+QA waits natively for Coding; the coordinator waits for the actual verdict.
 
 ## Do not
 
