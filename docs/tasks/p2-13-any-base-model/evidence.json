@@ -1,0 +1,314 @@
+{
+  "candidate": "8562b4f3bfe95ed3fe06c1c57e17b6e1180851f6",
+  "job_id": "d6e62a95-1459-4345-9cf1-c359f476c353",
+  "prompt_id": null,
+  "image_id": 4467,
+  "artifact_id": 3882,
+  "workflow": "gen_txt2img_anima_lora_model_only",
+  "loader_nodes": [
+    [
+      "10",
+      {
+        "model": [
+          "1",
+          0
+        ],
+        "lora_name": "AnimaNEWNSS8.safetensors",
+        "strength_model": 0.7
+      }
+    ]
+  ],
+  "applied_clip_strength": null,
+  "clip_patched": false,
+  "resource_binding": {
+    "schema_version": 1,
+    "template": "gen_txt2img_anima_lora_model_only",
+    "model_family": "anima",
+    "checkpoint": {
+      "resource_id": 86,
+      "locator": "anima-base-v1.0.safetensors",
+      "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+      "sha256_verified": true
+    },
+    "loras": [
+      {
+        "resource_id": 88,
+        "locator": "AnimaNEWNSS8.safetensors",
+        "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+        "sha256_verified": true,
+        "strength_model": 0.7,
+        "strength_clip": 0.2
+      }
+    ],
+    "application": {
+      "apply_trigger_words": true,
+      "apply_recommended_parameters": true,
+      "trigger_words": [
+        {
+          "resource_id": 88,
+          "word": "@sw33t"
+        }
+      ],
+      "parameters": [],
+      "skipped": []
+    }
+  },
+  "prompt": "@sw33t, a blue ceramic teacup and a small vase of white daisies on a wooden table beside a sunny window, anime illustration, soft daylight",
+  "parameters": {
+    "seed": 2026120413,
+    "steps": 12,
+    "cfg": 4,
+    "width": 512,
+    "height": 512,
+    "sampler_name": "euler",
+    "scheduler": "simple"
+  },
+  "image": {
+    "encoding": "base64",
+    "mime_type": "image/png",
+    "byte_length": 376250,
+    "sha256": "f4c7ff3a10fea6adecec5d3899ca2e232cc1d08ee5a8abe37bae75da5da6d5de",
+    "width": 512,
+    "height": 512
+  },
+  "call_count": 8,
+  "wait_timeouts": 0,
+  "generation_submissions": 1,
+  "manual_fixes": 0,
+  "failed_blocker_fixes": 0,
+  "task_rejections": 0,
+  "elapsed_seconds": 47.97,
+  "resources": [
+    {
+      "resource_id": 86,
+      "resource_name": "anima-base-v1.0.safetensors",
+      "resource_type": "diffusion_model",
+      "provider": "civitai",
+      "source_url": "https://civitai.com/models/2458426?modelVersionId=2945208",
+      "model_id": "2458426",
+      "version_id": "2945208",
+      "civitai_file_id": "2824391",
+      "air": "urn:air:anima:checkpoint:civitai:2458426@2945208",
+      "base_model": "Anima",
+      "model_family": "anima",
+      "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+      "sha256_verified": true,
+      "declared_size_bytes": 4182218328,
+      "measured_size_bytes": 4182218328,
+      "status": "installed",
+      "installed": true,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/diffusion_models/anima-base-v1.0.safetensors",
+      "path_available": true,
+      "trigger_words": [],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": true,
+          "allowCommercialUse": [
+            "Image",
+            "RentCivit"
+          ],
+          "allowDerivatives": true,
+          "allowDifferentLicense": false
+        },
+        "missing_fields": []
+      },
+      "metadata_origin": "civitai_provider",
+      "metadata_version": 1,
+      "diagnostics": []
+    },
+    {
+      "resource_id": 88,
+      "resource_name": "AnimaNEWNSS8.safetensors",
+      "resource_type": "lora",
+      "provider": "civitai",
+      "source_url": "https://civitai.com/models/2554999?modelVersionId=2983243",
+      "model_id": "2554999",
+      "version_id": "2983243",
+      "civitai_file_id": "2862708",
+      "air": "urn:air:anima:lora:civitai:2554999@2983243",
+      "base_model": "Anima",
+      "model_family": "anima",
+      "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+      "sha256_verified": true,
+      "declared_size_bytes": 183614840,
+      "measured_size_bytes": 183614840,
+      "status": "installed",
+      "installed": true,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/AnimaNEWNSS8.safetensors",
+      "path_available": true,
+      "trigger_words": [
+        "@sw33t"
+      ],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": true,
+          "allowCommercialUse": [
+            "Image",
+            "RentCivit",
+            "Rent"
+          ],
+          "allowDerivatives": false,
+          "allowDifferentLicense": false
+        },
+        "missing_fields": []
+      },
+      "metadata_origin": "civitai_provider",
+      "metadata_version": 1,
+      "diagnostics": []
+    }
+  ],
+  "acquisition_jobs": [
+    {
+      "job_id": "dl_bd587d8d103e412892576a018c8d2613",
+      "job_domain": "download",
+      "status": "completed",
+      "resource_ids": [
+        85,
+        86,
+        87
+      ],
+      "policy": {
+        "max_bytes": 8589934592,
+        "free_space_floor_bytes": 21474836480
+      },
+      "created_at": "2026-12-04T03:42:01.170486Z",
+      "started_at": "2026-12-04T03:42:01.186580Z",
+      "updated_at": "2026-12-04T03:42:54.967952Z",
+      "finished_at": "2026-12-04T03:42:54.967952Z",
+      "error": null,
+      "components": [
+        {
+          "resource_id": 85,
+          "status": "completed",
+          "selected_size": 1192135096,
+          "downloaded_bytes": 1192135096,
+          "updated_at": "2026-12-04T03:42:13.261737Z",
+          "result": {
+            "code": "download_verified",
+            "byte_size": 1192135096,
+            "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+            "resume_used": false
+          },
+          "error": null
+        },
+        {
+          "resource_id": 86,
+          "status": "completed",
+          "selected_size": 4182218328,
+          "downloaded_bytes": 4182218328,
+          "updated_at": "2026-12-04T03:42:52.167362Z",
+          "result": {
+            "code": "download_verified",
+            "byte_size": 4182218328,
+            "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+            "resume_used": false
+          },
+          "error": null
+        },
+        {
+          "resource_id": 87,
+          "status": "completed",
+          "selected_size": 253806246,
+          "downloaded_bytes": 253806246,
+          "updated_at": "2026-12-04T03:42:54.967546Z",
+          "result": {
+            "code": "download_verified",
+            "byte_size": 253806246,
+            "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+            "resume_used": false
+          },
+          "error": null
+        }
+      ],
+      "artifacts": [],
+      "images": []
+    },
+    {
+      "job_id": "dl_a330767fe4ed4ae28b4ddd2f17adbf27",
+      "job_domain": "download",
+      "status": "completed",
+      "resource_ids": [
+        88
+      ],
+      "policy": {
+        "max_bytes": 8589934592,
+        "free_space_floor_bytes": 21474836480
+      },
+      "created_at": "2026-12-04T03:42:02.662694Z",
+      "started_at": "2026-12-04T03:42:02.670896Z",
+      "updated_at": "2026-12-04T03:42:02.771548Z",
+      "finished_at": "2026-12-04T03:42:02.771548Z",
+      "error": null,
+      "components": [
+        {
+          "resource_id": 88,
+          "status": "completed",
+          "selected_size": 183614840,
+          "downloaded_bytes": 183614840,
+          "updated_at": "2026-12-04T03:42:02.770819Z",
+          "result": {
+            "code": "adopted_existing",
+            "byte_size": 183614840,
+            "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+            "resume_used": false
+          },
+          "error": null
+        }
+      ],
+      "artifacts": [],
+      "images": []
+    }
+  ],
+  "runtime": {
+    "candidate": "8562b4f3bfe95ed3fe06c1c57e17b6e1180851f6",
+    "old_pid": 16173,
+    "new_pid": 24058,
+    "command": [
+      "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/backend/.venv/bin/python",
+      "-m",
+      "uvicorn",
+      "app.main:app",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "8001"
+    ],
+    "cwd": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/backend",
+    "runtime_log": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/data/logs/p2-13-backend-host.log",
+    "database_tables_checked": 22,
+    "changed_tables": [],
+    "live_binding_family_type": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+      "title": "Model Family"
+    },
+    "persisted_round_trip": "MCP job_status + Gallery binding/full graph and retrieved PNG match the candidate"
+  },
+  "family_addition_commit": "cd8bca9246ebba3a4f31500fab3145397763cbf8",
+  "pre_task_main": "5a2fb95b4b8960cd6d1e42f81c6165f4cfccb640",
+  "preparation": {
+    "restricted_inspections": 4,
+    "rejected_generation_before_diffusion_role_correction": 1,
+    "outside_mcp_data_or_model_repairs": 0,
+    "service_relaunches_before_proof": 2
+  },
+  "uploads_verified": [
+    {
+      "attachment_id": "bae02f12-8dfc-4aba-8e8b-4aedd043cf31",
+      "file": "anima-proof.png",
+      "byte_length": 376250,
+      "sha256": "f4c7ff3a10fea6adecec5d3899ca2e232cc1d08ee5a8abe37bae75da5da6d5de",
+      "downloaded_bytes_match": true
+    },
+    {
+      "attachment_id": "5c6b6608-6f70-416e-976f-0be77477e389",
+      "file": "p2-13-raw-evidence.zip",
+      "byte_length": 1306946,
+      "sha256": "d2d06f6a690c3127e750c0803d86be91e38c1a7c72a352a0f42340860c51d3d9",
+      "downloaded_bytes_match": true
+    }
+  ]
+}

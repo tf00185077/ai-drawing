@@ -107,7 +107,7 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
 - Exact-ID resolution uses the row's stored path against configured roots and
   refuses missing, escaping or ambiguous paths; see
   [resource-ID loader resolution](memory/resource-id-loader-resolution.md).
-  The graph's loader determines checkpoint vs diffusion-model roots. Fixed
+  The graph's loader determines checkpoint vs diffusion-model roots.
   A split-package `diffusion_model` row is a valid `checkpoint_id` for a UNET
   graph; checkpoint-loader graphs still require a checkpoint row. Fixed
   text encoder/VAE locators are checked in their configured roots as well.
