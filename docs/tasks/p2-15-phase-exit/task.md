@@ -86,7 +86,17 @@ original checklist item. Series-1 evidence and stop counts remain unchanged.
 
 Series 2 [QA](series-2/review.md) and [Producer disposition](series-2/disposition.md):
 **D1 NOT MET / D2 PENDING**, zero successful runs. Required checkpoint download
-failed at zero bytes; no generation, sentences 2–3 NOT RUN. Latest totals are
+failed at zero bytes; no generation, sentences 2–3 NOT RUN. Totals at that rejection were
 **2 rejections / 2 aborts / 0 product fix attempts / 0 failed blocker fixes**.
-The [bounded checkpoint correction](../p2-15b-checkpoint-redirect/task.md) and
-independent QA now precede any full restart; a third rejection requires CTY.
+
+The bounded checkpoint correction is now independently [QA PASS](../p2-15b-checkpoint-redirect/review.md)
+`525bc44e` and separately [accepted](../p2-15b-checkpoint-redirect/acceptance.md):
+new product/test/launch baseline **`bfc8c0c1`**, same-file full acquisition verified.
+Latest totals: **2 rejections / 2 aborts / 1 product fix attempt / 0 failed blocker fixes**;
+client and redirect correction attempts 1 PASSED. Complete [series 3](series-3/task.md):
+[AID-292](/AID/issues/AID-292) → [AID-293](/AID/issues/AID-293) →
+[AID-294](/AID/issues/AID-294) → [QA AID-295](/AID/issues/AID-295) →
+existing [Producer AID-283](/AID/issues/AID-283), released after verified publication.
+All three fresh sessions restart; correction downloads are existing inventory.
+Both original boxes stay open. A third rejection requires CTY's native decision
+before more correction/restart; no new start vote otherwise.

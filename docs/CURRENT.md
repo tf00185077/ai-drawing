@@ -116,16 +116,29 @@
    at `b0172cd9` and separately [dispositioned](tasks/p2-15-phase-exit/series-2/disposition.md):
    **zero successful runs**. Required checkpoint **92** failed
    `civitai_redirect_blocked` at **0 bytes**; LoRA **93** completed. No generation
-   was submitted; sentences 2–3 correctly NOT RUN. Exact destination/rule is unproved.
-   Latest totals: **2 task rejections, 2 aborted executions, 0 product fix attempts /
-   0 failed blocker fixes**. Client correction attempt 1 remains PASSED.
-   Next: bounded [checkpoint correction AID-290](/AID/issues/AID-290) →
-   [independent QA AID-291](/AID/issues/AID-291) → this same Producer card.
-   Diagnose this same file's failure before a minimal correction, preserving
-   existing download rules; no alternate model or generation as a workaround.
-   After reviewed correction, accept/publish its exact source as the next baseline,
-   then restart ALL THREE sentences in new sessions/order. Any next rejection
-   reaches three and requires CTY's decision before more correction/restart.
+   was submitted; sentences 2–3 correctly NOT RUN. That original wire did not
+   retain the redirect Location; the later same-file reproduction is separate.
+   The bounded [checkpoint correction AID-290](/AID/issues/AID-290) now has
+   [independent QA PASS](tasks/p2-15b-checkpoint-redirect/review.md) `525bc44e`
+   and separate [Producer acceptance](tasks/p2-15b-checkpoint-redirect/acceptance.md).
+   Product/test/actual launch source **`bfc8c0c1`** adds only the observed exact
+   `b2-large.civitai.com` hostname, with one regression and no relaxed protections.
+   Same resource **92**, version/file **1716055/1617984**, fully acquired through
+   MCP: **6,938,040,682 bytes**, verified/available. Retained final Mac results:
+   Backend 660 passed; MCP 334 passed/1 skipped/3 reproduced baseline failures;
+   frontend 27 passed/build passed. No generation or exit run in this correction.
+   Latest totals: **2 task rejections, 2 aborted executions, 1 product fix attempt /
+   0 failed blocker fixes**. Both client and redirect correction attempts 1 PASSED.
+   Next: complete [series-3 restart](tasks/p2-15-phase-exit/series-3/task.md),
+   [sentence 1 AID-292](/AID/issues/AID-292) →
+   [sentence 2 AID-293](/AID/issues/AID-293) →
+   [sentence 3 AID-294](/AID/issues/AID-294) →
+   [independent QA AID-295](/AID/issues/AID-295) → this same Producer card.
+   Release only after verified publication; dispatch is not execution evidence.
+   Pin actual published baseline and preserve equality to accepted `bfc8c0c1`.
+   Correction resource 92 and all prior downloads are existing inventory; sentence
+   1 must download a genuinely new checkpoint AND LoRA. Any next rejection
+   reaches three and requires CTY's native decision before more correction/restart.
    Preserve both earlier series and all counts; no old image/preflight counts.
    AID-264 still waits on AID-283. Both original checklist items remain open.
    Deliver the successful series' actual images through the authorized Hermes

@@ -43,12 +43,17 @@ Pre-correction product is accepted `5f2d9efb`; reviewed series-2 evidence is
 
 ## Done when
 
-- [ ] The same legitimate checkpoint version/file reaches a completed full-body,
+- [x] The same legitimate checkpoint version/file reaches a completed full-body,
   hash-verified, available resource through registered MCP, without bypassing
   existing download protections or manual repair during that verification flow.
   Check: real MCP acquisition/persisted resource (P1). Evidence: exact diagnosis,
   source/launch SHA, request/redirect rule, complete calls, download job/resource
   IDs, bytes and expected/actual SHA-256; preserve the original failed job too.
+
+Accepted: product `bfc8c0c1`, [Coding delivery](manifest.md) `7c12ce9c`,
+[independent QA PASS](review.md) `525bc44e`, separate
+[Producer acceptance](acceptance.md). Full same-file acquisition verified;
+one product fix attempt, zero failed blocker fixes. Original p2-15 remains open.
 
 ## Delivery and continuation
 
