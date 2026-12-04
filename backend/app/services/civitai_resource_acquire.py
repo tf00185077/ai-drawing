@@ -158,7 +158,7 @@ def _resolve_version_metadata(locator, *, transport, headers):
                 "locator_is_not_a_model",
                 "這是圖片/貼文連結，不是模型頁",
                 hint="要下載模型請提供 civitai.com/models/… 連結（圖片頁右側資源卡可連到模型頁），"
-                     "或改用 civitai_generate_like 直接參考該圖片生圖",
+                     "使用 civitai_search 尋找模型，然後以 civitai_inspect 檢查版本",
             )
         model_id, version_id = parsed.model_id, parsed.model_version_id
 
@@ -669,14 +669,3 @@ def _run_one(session: Session, spec: dict[str, Any], *, transport: Any, settings
             session.rollback()
         if not isinstance(exc, Exception):
             raise
-
-
-def acquisition_status(db: Session, *, acquisition_id: int | None = None, limit: int = 10) -> dict[str, Any]:
-    query = db.query(DownloadedResource).filter(DownloadedResource.provider == "civitai")
-    if acquisition_id is not None:
-        row = query.filter(DownloadedResource.id == acquisition_id).one_or_none()
-        if row is None:
-            raise AcquireError("not_found", f"找不到 acquisition_id={acquisition_id}")
-        return {"resources": [_resource_summary(row)]}
-    rows = query.order_by(DownloadedResource.id.desc()).limit(max(1, min(limit, 50))).all()
-    return {"resources": [_resource_summary(row) for row in rows]}

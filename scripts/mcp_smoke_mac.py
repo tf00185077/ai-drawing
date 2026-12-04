@@ -117,7 +117,7 @@ async def session(config,evidence,label):
                 await client.initialize()
                 catalog=await client.list_tools()
                 names={t.name for t in catalog.tools}
-                require(len(names)==35 and {'gallery_get','generate','wait_for_job','health','list_resources','resource_register'}<=names,'unexpected MCP discovery')
+                require(len(names)==33 and {'gallery_get','generate','wait_for_job','health','list_resources','resource_register','civitai_search','civitai_inspect','civitai_resource_acquire','resource_records'}<=names,'unexpected MCP discovery')
                 gallery=next(t for t in catalog.tools if t.name=='gallery_get')
                 require(gallery.description.startswith('Risk: read.') and gallery.inputSchema['properties'].get('include_content',{}).get('default') is False,'content contract absent from discovery')
                 evidence.append('events.jsonl',{'phase':'preparation' if label=='qualification' else 'audit',

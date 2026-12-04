@@ -45,11 +45,9 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 |---|---|---|
 | `health` | read | Backend, Backend-local ComfyUI and worker reachability |
 | `list_workers` | read | the configured worker, configuration separate from observation |
-| `civitai_source_info` | read | inspect source image metadata (to be removed in p2-14) |
 | `civitai_search` | read | one page of public model search |
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |
 | `civitai_resource_acquire` | mutate | start a download job for a model/LoRA |
-| `civitai_resource_status` | read | acquisition status (to be removed in p2-14) |
 | `resource_records` | read | registered resources: list/filter/page or one `resource_id` |
 | `resource_register` | mutate | register a local file by hash (frozen p2-09 WIP, unreviewed) |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |

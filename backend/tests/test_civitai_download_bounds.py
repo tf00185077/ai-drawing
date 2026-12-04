@@ -119,13 +119,11 @@ def test_invalid_or_oversize_metadata_refuses_without_side_effects(tmp_path,size
     assert result.status=='failed' and transport.calls==0 and not target.parent.exists()
 
 
-def test_selected_size_is_exact_and_shared_across_both_callers_and_snapshot():
+def test_selected_size_is_exact_and_shared_across_acquisition_and_snapshot():
     from app.services.civitai_resource_acquire import choose_file, AcquireError
-    from app.services.civitai_resource_install import inspect_civitai_resource
     from app.services.resource_records import provider_snapshot
     file=dict(id=11,name='a.safetensors',hashes={'SHA256':'a'*64},sizeKB=2.75/1024,downloadUrl='https://civitai.com/api/download/models/7',virusScanResult='clean')
     with pytest.raises(AcquireError): choose_file({'files':[file]})
-    assert inspect_civitai_resource({'id':7,'modelId':8,'files':[file]})['candidates'][0]['byte_size'] is None
     assert provider_snapshot({'files':[file]},None,file).declared_size_bytes is None
 
 

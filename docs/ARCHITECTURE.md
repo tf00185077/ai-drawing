@@ -33,7 +33,7 @@ FastAPI app started in `main.py`. On startup it initializes the database and sta
 | Dataset folder watcher | `services/watcher.py` | Auto-captions new training images with WD Tagger |
 | LoRA trainer worker | `services/lora_trainer.py` | Runs training jobs |
 
-Routers (`api/`): `generate`, `gallery`, `prompt_library`, `prompt_templates`, `style_presets`, `workflow_catalog`, `civitai_easy`, `civitai_recipes`, `lora_train`, `lora_docs`, `comfyui`, `workers`, `system`, `analytics`.
+Routers (`api/`): `generate`, `gallery`, `prompt_library`, `prompt_templates`, `style_presets`, `workflow_catalog`, `civitai_discovery`, `civitai_easy` (acquisition), `lora_train`, `lora_docs`, `comfyui`, `workers`, `system`, `analytics`.
 
 Storage:
 - SQLite at `backend/auto_draw.db` by default (`config.py`). Main tables: `generated_images`, `generated_artifacts`, `generation_batches`, `lora_training_jobs`, `downloaded_resources`, plus Civitai alias/variation tables (`db/models.py`).

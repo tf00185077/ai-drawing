@@ -42,9 +42,7 @@ def test_acquisition_held_key_signed_urls_transport_absent_every_phase(boundary,
         with database.SessionLocal() as db:
             row=db.get(DownloadedResource,rid)
             observations.append(json.dumps({c.name:str(getattr(row,c.name)) for c in row.__table__.columns}))
-        for path in ['/api/resources',f'/api/resources/{rid}',
-            '/api/civitai/resources/status',f'/api/civitai/resources/status?acquisition_id={rid}',
-            '/api/civitai-recipes/local-ledger']:
+        for path in ['/api/resources',f'/api/resources/{rid}']:
             response=b.client.get(path)
             assert response.status_code==200,response.text
             observations.append(response.text)

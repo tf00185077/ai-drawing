@@ -395,6 +395,6 @@ def test_registered_discovery_is_read_only_and_keeps_existing_intents(discovery,
     assert len(tools) == 35
     for name in ('civitai_search','civitai_inspect'):
         assert tools[name].description.startswith('Risk: read.')
-    assert {'civitai_resource_acquire','civitai_resource_status','wait_for_job','generate'} <= set(tools)
+    assert {'civitai_resource_acquire','resource_records','wait_for_job','generate'} <= set(tools)
     data(call('civitai_search'))
     data(call('civitai_inspect', version_id=21))

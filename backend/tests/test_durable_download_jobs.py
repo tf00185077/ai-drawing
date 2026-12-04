@@ -97,26 +97,9 @@ def test_status_uses_stored_measurements_without_model_stat(boundary, monkeypatc
         return original(path, *args, **kwargs)
     monkeypatch.setattr(Path, 'stat', stat)
     assert job(b, first['job_id']) == before
-    status = b.client.get('/api/civitai/resources/status', params={
-        'acquisition_id': first['resource']['acquisition_id']}).json()['resources'][0]
-    assert status['job_id'] == first['job_id']
     assert before['components'][0]['downloaded_bytes'] == len(b.body)
     assert before['components'][0]['status'] == 'completed'
     assert 'SIGNED' not in json.dumps(before)
-
-
-def test_retained_install_creates_and_finishes_the_same_durable_domain(boundary):
-    from tests.civitai_support import descriptor
-    b = boundary
-    response = b.client.post('/api/civitai-recipes/resource-install', json={
-        'selected': descriptor(b), 'storage_root': 'loras'})
-    assert response.status_code == 200, response.text
-    value = response.json()
-    assert value.get('job_id', '').startswith('dl_'), value
-    persisted = job(b, value['job_id'])
-    assert persisted['status'] == 'completed'
-    assert persisted['resource_ids'] == [value['ledger_id']]
-    assert persisted['components'][0]['downloaded_bytes'] == len(b.body)
 
 
 def test_repeated_completed_callback_cannot_change_history_or_submit(boundary):
@@ -267,15 +250,12 @@ def test_initial_lifecycle_database_contention_consumes_callers_deadline(boundar
         engine.dispose()
 
 
-@pytest.mark.parametrize('entry', ['acquire', 'install'])
 @pytest.mark.parametrize('fault', [None, 'size', 'space', 'hash'])
-def test_admitted_operation_terminal_measurements_through_real_downloader(boundary, monkeypatch, entry, fault):
+def test_admitted_operation_terminal_measurements_through_real_downloader(boundary, monkeypatch, fault):
     import httpx
     import shutil
     from types import SimpleNamespace
-    from tests.civitai_support import descriptor
     b = boundary
-    selected = descriptor(b)
     streams = []
     class Body(httpx.AsyncByteStream):
         closed = False
@@ -291,18 +271,11 @@ def test_admitted_operation_terminal_measurements_through_real_downloader(bounda
         body = Body(); streams.append(body)
         return httpx.Response(200, stream=body)
     monkeypatch.setattr(httpx, 'AsyncClient', lambda **kw: original(transport=httpx.MockTransport(wire), **kw))
-    if entry == 'acquire':
-        response = submit(b)
-        assert response.status_code == 202, response.text
-        identity = response.json()['job_id']
-        queued = job(b, identity)
-        b.pending.pop()()
-    else:
-        response = b.client.post('/api/civitai-recipes/resource-install', json={'selected': selected, 'storage_root': 'loras'})
-        assert response.status_code == (200 if fault is None else 500), response.text
-        value = response.json() if fault is None else response.json()['detail']['diagnostic']
-        identity = value['job_id']
-        queued = None
+    response = submit(b)
+    assert response.status_code == 202, response.text
+    identity = response.json()['job_id']
+    queued = job(b, identity)
+    b.pending.pop()()
     state = job(b, identity)
     component = state['components'][0]
     assert state['status'] == component['status'] == ('completed' if fault is None else 'failed')
@@ -319,20 +292,6 @@ def test_admitted_operation_terminal_measurements_through_real_downloader(bounda
             'hash': 'civitai_verification_failed'}[fault]
         assert not (b.tmp / 'loras' / 'selected.safetensors').exists()
     assert len(streams) == 1 and all(s.closed for s in streams)
-
-
-def test_install_refuses_acquire_owner_with_same_job_and_no_second_body(boundary):
-    from tests.civitai_support import descriptor
-    b = boundary
-    first = submit(b).json()
-    response = b.client.post('/api/civitai-recipes/resource-install', json={'selected': descriptor(b), 'storage_root': 'loras'})
-    assert response.status_code == 409, response.text
-    assert response.json()['detail']['diagnostic']['job_id'] == first['job_id']
-    assert response.json()['detail']['diagnostic']['resource_id'] == first['resource_ids'][0]
-    assert len(b.pending) == 1 and not [p for p, _ in b.seen if '/api/download/' in p]
-    b.pending.pop()()
-    assert job(b, first['job_id'])['status'] == 'completed'
-    assert len([p for p, _ in b.seen if '/api/download/' in p]) == 1
 
 
 @pytest.mark.parametrize('identity,code,status', [

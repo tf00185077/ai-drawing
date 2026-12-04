@@ -395,10 +395,10 @@ def test_registered_mcp_admission_background_rotation_status_and_reuse(productio
     # still used the first immutable snapshot.
     assert [r.headers['authorization'] for r in seen[:2]]==['Bearer metadata-sentinel']*2
     pending.pop()()
-    status=call_mcp('civitai_resource_status',{'acquisition_id':acquisition_id})
-    assert status['data']['resources'][0]['status']=='installed'
+    status=call_mcp('resource_records',{'resource_id':acquisition_id})
+    assert status['data']['status']=='installed'
     assert [r.headers.get('authorization') for r in seen[-2:]]==['Bearer download-sentinel',None]
-    assert Path(status['data']['resources'][0]['local_path']).read_bytes()==b'abcdef'
+    assert Path(status['data']['local_path']).read_bytes()==b'abcdef'
     reused=call_mcp('civitai_resource_acquire',{'source':'7'})
     assert reused['data']['status']=='already_installed' and not pending
     with database.SessionLocal() as db:
@@ -439,44 +439,10 @@ def test_registered_errors_survive_metadata_and_background_status(production_rou
     admitted=call_mcp('civitai_resource_acquire',{'source':'7'})
     acquisition_id=admitted['data']['resource']['acquisition_id']
     pending.pop()()
-    status=call_mcp('civitai_resource_status',{'acquisition_id':acquisition_id})
-    resource=status['data']['resources'][0]
-    assert resource['status']=='failed' and resource['error']['code']==expected and resource['error']['hint']
+    status=client.get('/api/civitai/download-jobs/'+admitted['data']['job_id']).json()
+    assert status['status']=='failed' and status['error']['code']==expected and status['error']['hint']
     assert 'error-sentinel' not in json.dumps(status) and 'SIGNED_SENTINEL' not in json.dumps(status)
     assert not (tmp_path/'loras/fixture.safetensors').exists()
-
-
-def test_retained_inspect_install_routes_use_private_file_and_preserve_identity(production_routes,wire,tmp_path,monkeypatch):
-    from app.db import database
-    from app.db.models import DownloadedResource
-    client,_=production_routes
-    key=tmp_path/'key';key.write_text('inspect-sentinel');configure(monkeypatch,key)
-    monkeypatch.setenv('COMFYUI_LORAS_DIR',str(tmp_path/'loras'));get_settings.cache_clear()
-    version,model=resource_payload();seen=[];streams=[]
-    def handle(request):
-        seen.append(request)
-        if '/api/v1/models/' in request.url.path: return httpx.Response(200,json=model)
-        stream=Stream();streams.append(stream)
-        if request.url.host=='civitai.com': return httpx.Response(307,headers={'location':'https://b2.civitai.com/f'},stream=stream)
-        return httpx.Response(200,stream=stream)
-    wire(handle)
-    inspected=client.post('/api/civitai-recipes/resource-inspect',json={'locator':'https://civitai.com/models/8?modelVersionId=7'})
-    assert inspected.status_code==200, inspected.json()
-    selected=client.post('/api/civitai-recipes/resource-select',json={'inspect':inspected.json(),'selectors':{'civitai_file_id':11}})
-    assert selected.status_code==200, selected.json()
-    key.write_text('install-sentinel')
-    installed=client.post('/api/civitai-recipes/resource-install',json={'selected':selected.json()['selected'],'storage_root':'loras'})
-    assert installed.status_code==200, installed.json()
-    assert [r.headers.get('authorization') for r in seen]==['Bearer inspect-sentinel','Bearer install-sentinel',None]
-    with database.SessionLocal() as db:
-        row=db.query(DownloadedResource).one()
-        assert row.id==installed.json()['ledger_id'] and row.civitai_file_id=='11' and row.version_id=='7'
-    key.write_text('')
-    for route,body in [('resource-inspect',{'locator':'https://civitai.com/models/8'}),('resource-install',{'selected':selected.json()['selected'],'storage_root':'loras'})]:
-        response=client.post('/api/civitai-recipes/'+route,json=body)
-        assert response.json()['detail']['code']=='civitai_credentials_unavailable'
-        assert response.json()['detail']['hint']
-    assert len(seen)==3 and all(s.closed for s in streams)
 
 
 @pytest.mark.parametrize('status,code', [(401,'unauthorized'),(403,'unauthorized'),(429,'civitai_api_error'),(503,'civitai_api_error')])
@@ -604,9 +570,9 @@ def test_registered_cookie_responses_install_without_replaying_credentials(produ
     admitted=call_mcp('civitai_resource_acquire',{'source':'7'});assert admitted['ok']
     identity=admitted['data']['resource']['acquisition_id'];assert len(pending)==1
     pending.pop()()
-    status=call_mcp('civitai_resource_status',{'acquisition_id':identity})
-    row=status['data']['resources'][0]
-    assert row['status']=='installed' and row['acquisition_id']==identity
+    status=call_mcp('resource_records',{'resource_id':identity})
+    row=status['data']
+    assert row['status']=='installed' and row['resource_id']==identity
     assert Path(row['local_path']).read_bytes()==b'abcdef'
     assert [r.headers.get('authorization') for r in downloads]==['Bearer registered-cookie-sentinel',None,None]
     for request in seen:
@@ -622,9 +588,8 @@ def test_registered_cookie_responses_install_without_replaying_credentials(produ
     assert 'registered-cookie-sentinel' not in durable+json.dumps(admitted)+json.dumps(status)
 
 
-@pytest.mark.parametrize('entry',['acquire','install'])
 @pytest.mark.parametrize('bad',['format','oversize','fractional','sha','space','unknown_space'])
-def test_p203_production_admission_gates_have_no_body_partial_or_row(production_routes,wire,tmp_path,monkeypatch,entry,bad):
+def test_p203_production_admission_gates_have_no_body_partial_or_row(production_routes,wire,tmp_path,monkeypatch,bad):
     from app.db import database
     from app.db.models import DownloadedResource
     import shutil
@@ -646,16 +611,8 @@ def test_p203_production_admission_gates_have_no_body_partial_or_row(production_
         if '/api/v1/models/' in request.url.path:return httpx.Response(200,json=model)
         raise AssertionError('pre-admission body traffic')
     wire(handler)
-    if entry=='acquire':
-        response=call_mcp('civitai_resource_acquire',{'source':'7'})
-        assert response['ok'] is False
-    else:
-        inspected=client.post('/api/civitai-recipes/resource-inspect',json={'locator':'https://civitai.com/models/8'})
-        selection=client.post('/api/civitai-recipes/resource-select',json={'inspect':inspected.json(),'selectors':{'civitai_file_id':11}})
-        if selection.status_code==200:
-            response=client.post('/api/civitai-recipes/resource-install',json={'selected':selection.json()['selected'],'storage_root':'loras'})
-            assert response.status_code in {409,422}
-        else: assert selection.status_code in {409,422}
+    response=call_mcp('civitai_resource_acquire',{'source':'7'})
+    assert response['ok'] is False
     with database.SessionLocal() as db: assert db.query(DownloadedResource).count()==0
     assert not pending and not (tmp_path/'loras').exists()
     assert all('/api/download/' not in path for path in requests)

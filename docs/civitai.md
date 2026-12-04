@@ -116,3 +116,13 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
   generation branch. Availability does not prove artistic compatibility.
 
 Code: `backend/app/services/resource_generation.py`, `resource_defaults.py`.
+
+## Retained Phase 2 surface
+
+Search, inspect, acquisition, durable download status and resource records are the
+Civitai flow. Recipe import/build/run, variants, variation sets, generate-like,
+source-image preview, the local identity ledger and source-alias operations have
+been removed. Gallery keeps ordinary workflow replay and JSON/CSV exports; recipe
+replay/export is retired. Historical database tables, provenance columns and all
+existing records/files remain untouched. Use `resource_records` for installed
+resources and `wait_for_job`/`job_status` for download progress.

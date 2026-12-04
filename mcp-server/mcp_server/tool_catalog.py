@@ -33,11 +33,9 @@ class ToolCatalogEntry:
 INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('health', 'mcp_server.tools.health', 'health', 'read', ('GET /health', 'GET /api/system/status', 'GET /api/workers/status')),
     ToolCatalogEntry('list_workers', 'mcp_server.tools.health', 'list_workers', 'read', ('GET /api/workers/status',)),
-    ToolCatalogEntry('civitai_source_info', 'mcp_server.tools.civitai', 'civitai_source_info', 'read', ('GET /api/civitai/source-info',)),
     ToolCatalogEntry('civitai_search', 'mcp_server.tools.civitai', 'civitai_search', 'read', ('GET /api/civitai/search',)),
     ToolCatalogEntry('civitai_inspect', 'mcp_server.tools.civitai', 'civitai_inspect', 'read', ('GET /api/civitai/inspect',)),
     ToolCatalogEntry('civitai_resource_acquire', 'mcp_server.tools.civitai', 'civitai_resource_acquire', 'mutate', ('POST /api/civitai/resources/acquire',)),
-    ToolCatalogEntry('civitai_resource_status', 'mcp_server.tools.civitai', 'civitai_resource_status', 'read', ('GET /api/civitai/resources/status',)),
     ToolCatalogEntry('generate', 'mcp_server.tools.intents', 'generate', 'mutate', ('POST /api/generate/', 'POST /api/generate/custom')),
     ToolCatalogEntry('job_status', 'mcp_server.tools.generate', 'get_generation_status', 'read', ('GET /api/generate/job/{job_id}',)),
     ToolCatalogEntry('wait_for_job', 'mcp_server.tools.wait_for_job', 'wait_for_job', 'read', ('GET /api/generate/job/{job_id}', 'GET /api/lora-train/jobs/{job_id}', 'GET /api/civitai/download-jobs/{job_id}', 'GET /api/resources/registration-jobs/{job_id}', 'GET /api/gallery/artifacts/{artifact_id}', 'GET /api/gallery/{image_id}')),

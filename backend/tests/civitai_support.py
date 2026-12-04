@@ -54,22 +54,15 @@ def acquire_http(b):
     return b.client.post('/api/civitai/resources/acquire',json={'locator':'https://civitai.com/models/10?modelVersionId=21'})
 
 
-
-def descriptor(b):
-    from app.services.civitai_resource_install import inspect_civitai_resource, select_civitai_resource
-    return select_civitai_resource(inspect_civitai_resource(b.model),{'civitai_file_id':32})['selected']
-
-
 def seed(b, *, final=False):
-    selected = descriptor(b)
-    target = b.tmp/'loras'/selected['name']
+    target = b.tmp/'loras'/b.file['name']
     if final:
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(b.body)
     with database.SessionLocal() as db:
         row = DownloadedResource(provider='civitai', resource_type='lora',
-            resource_name=selected['name'], status='planned',
-            source_url=selected['download_url_identity'], model_id='10', version_id='21',
+            resource_name=b.file['name'], status='planned',
+            source_url='https://civitai.com/api/download/models/21', model_id='10', version_id='21',
             civitai_file_id='32', sha256=b.sha, file_size=len(b.body),
             local_path=str(target), storage_root='loras', notes=' exact historical notes ')
         db.add(row); db.commit()

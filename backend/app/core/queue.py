@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import logging
 import random
@@ -69,12 +68,6 @@ WORKFLOW_TEMPLATE = "default"
 WORKFLOW_TEMPLATE_LORA = "default_lora"
 
 
-def _canonical_workflow_sha256(workflow: dict[str, Any]) -> str:
-    return hashlib.sha256(
-        json.dumps(workflow, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-
-
 def _upload_workflow_local_inputs(
     workflow: dict[str, Any], comfy: ComfyUIClient, input_root: Path
 ) -> None:
@@ -111,10 +104,6 @@ class QueueFullError(Exception):
     """佇列已滿"""
 
 
-class AuditedWorkflowHashMismatchError(RuntimeError):
-    """Immutable recipe workflow no longer matches its audited digest."""
-
-
 class GenerateParams(TypedDict, total=False):
     revision_context: dict[str, Any] | None
     resource_selection: dict[str, Any]
@@ -149,7 +138,6 @@ class GenerateParams(TypedDict, total=False):
     scheduler: str
     lora_strength: float
     denoise: float
-    recipe_provenance: dict[str, Any]  # CIV-F verified CIV-E bundle, persisted on completion
     server_owned_verbatim: bool  # internal saved-style-workflow submission marker
     fixed_video_template: str  # backend-owned Discord fixed graph marker
     staged_input_paths: list[str]  # opaque backend staging files; never caller paths
@@ -547,7 +535,7 @@ def submit(params: GenerateParams) -> str:
         public_job_id = str(uuid.uuid4())
         submitted_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         if batch_seed_mode == "independent":
-            if params.get("workflow") or params.get("recipe_provenance") or params.get("server_owned_verbatim"):
+            if params.get("workflow") or params.get("server_owned_verbatim"):
                 raise ValueError("independent batch seed mode only supports template generation")
             seeds = _allocate_unique_seeds(batch_size)
             jobs: list[_Job] = []
@@ -622,26 +610,6 @@ def submit_saved_workflow(workflow: dict[str, Any], *, execution_target: str = "
             "execution_target": execution_target,
         }
     )
-
-
-def submit_audited_recipe(params: GenerateParams, *, job_id: str) -> str:
-    """Queue one already-validated immutable recipe under its pre-bound opaque job id.
-
-    This is deliberately internal-only: callers cannot select a job id through HTTP/MCP.
-    """
-    if params.get("batch_seed_mode") == "independent":
-        raise ValueError(
-            "independent batch seed mode does not support audited workflows"
-        )
-    if "workflow" not in params or "recipe_provenance" not in params or not isinstance(job_id, str) or not job_id:
-        raise ValueError("audited recipe submission requires immutable workflow, provenance, and job id")
-    submitted_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-    with _lock:
-        if len(_pending) >= MAX_PENDING:
-            raise QueueFullError("生圖佇列已滿，請稍後再試")
-        _pending.append(_Job(job_id=job_id, params=dict(params), submitted_at=submitted_at))
-    logger.info("Audited recipe job %s queued", job_id)
-    return job_id
 
 
 def get_status() -> dict[str, Any]:
@@ -934,37 +902,6 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
             )
             return
 
-        audited_bundle = job.params.get("recipe_provenance")
-        if audited_bundle is not None:
-            audited_workflow = audited_bundle.get("workflow") if isinstance(audited_bundle, dict) else None
-            submitted_workflow = job.params.get("workflow")
-            declared_digest = audited_bundle.get("workflow_sha256") if isinstance(audited_bundle, dict) else None
-            if (
-                not isinstance(audited_workflow, dict)
-                or not isinstance(submitted_workflow, dict)
-                or not isinstance(declared_digest, str)
-                or submitted_workflow != audited_workflow
-                or _canonical_workflow_sha256(audited_workflow) != declared_digest
-                or _canonical_workflow_sha256(submitted_workflow) != declared_digest
-            ):
-                raise AuditedWorkflowHashMismatchError("audited_workflow_hash_mismatch")
-
-            # Provenance-bearing submissions are immutable: bypass defaults, uploads,
-            # randomization, and apply_params, then submit the audited snapshot verbatim.
-            prompt = copy.deepcopy(audited_workflow)
-            job.params["workflow_json"] = prompt
-            prompt_id = comfy.submit_prompt(prompt)
-            if not isinstance(prompt_id, str) or not prompt_id.strip():
-                raise ValueError(
-                    "ComfyUI response is missing a non-empty string prompt_id"
-                )
-            with _lock:
-                if _running and _running.execution_id == job.execution_id:
-                    _running.prompt_id = prompt_id
-                _our_prompt_ids.add(prompt_id)
-            logger.info("Audited recipe job %s submitted to ComfyUI, prompt_id=%s", job.job_id, prompt_id)
-            return
-
         settings = get_settings()
         # 先決定並載入 workflow；checkpoint 預設邏輯需依其節點型別判斷。
         # template 優先序：自訂 workflow > 明確指定的 template > 依 lora 推斷的預設模板。
@@ -1192,12 +1129,6 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
                 _running.prompt_id = prompt_id
             _our_prompt_ids.add(prompt_id)
         logger.info("Job %s submitted to ComfyUI, prompt_id=%s", job.job_id, prompt_id)
-    except AuditedWorkflowHashMismatchError as e:
-        logger.error("Audited recipe job %s rejected before ComfyUI submit: %s", job.job_id, e)
-        with _lock:
-            if _running and _running.execution_id == job.execution_id:
-                _running = None
-        _record_failure(job, e)
     except ComfyUIError as e:
         # ComfyUI /prompt 驗證/執行被拒：永久性失敗，不重試（過去插回隊首會無限重試而堵塞隊列）。
         # 把 node_errors 結構化記錄，供 agent 查 job 狀態後自我修正並重送。
@@ -1375,7 +1306,6 @@ def _save_job_outputs(
                         if job.batch_index is not None
                         else None
                     ),
-                    recipe_provenance=job.params.get("recipe_provenance"),
                     revision_context=job.params.get("revision_context"),
                     resource_binding=job.params.get("resource_binding"),
                     db=db,

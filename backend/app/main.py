@@ -97,7 +97,6 @@ else:
         analytics,
         civitai_discovery,
         civitai_easy,
-        civitai_recipes,
         comfyui,
         generate,
         gallery,
@@ -116,7 +115,6 @@ else:
     app.include_router(generate.router)
     app.include_router(civitai_easy.router)
     app.include_router(civitai_discovery.router)
-    app.include_router(civitai_recipes.router)
     app.include_router(gallery.router)
     app.include_router(lora_docs.router)
     app.include_router(lora_train.router)
