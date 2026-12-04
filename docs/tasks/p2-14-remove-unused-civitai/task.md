@@ -5,6 +5,10 @@ Phase 2 · [roadmap](../../roadmap/ROADMAP.md#phase-2--one-sentence-flow-resourc
 Purpose: remove the unused Civitai feature paths after
 [p2-13 acceptance](../p2-13-any-base-model/acceptance.md), preserving the proven flow.
 
+Delivery chain: [Coding AID-275](http://127.0.0.1:3100/AID/issues/AID-275)
+→ [QA AID-276](http://127.0.0.1:3100/AID/issues/AID-276)
+→ [Producer AID-277](http://127.0.0.1:3100/AID/issues/AID-277), with native prerequisites.
+
 ## Task
 
 Delete the Civitai code that the real runs of p2-10…p2-13 did not use, with its tests, so Phase 2 leaves the project smaller.
@@ -35,6 +39,12 @@ route in `api/civitai_easy.py`; the unused generate-like service has the same ba
 
 One working day.
 
-The general roadmap line cap needs a removal-size decision before implementation:
-[concrete inventory and pending CTY choice](http://127.0.0.1:3100/AID/issues/AID-264#document-p2-14-size-decision).
-No bulk-deletion exception is assumed.
+CTY [approved a p2-14-only exception](../../requests/2026-12-04-p2-14-removal-size-exception.md):
+pure deletions are uncapped and counted separately; added/rewritten non-test
+glue remains about 300 lines. The original scope and three Done-when items stay.
+
+Delivery: exact candidate SHA; `manifest.md` listing deleted files/routes/tools,
+source-line counts and actual test/MCP/resource/workflow/trigger/parameter/job/
+image/Gallery evidence; `used.md` for the retained flow. Upload the retrieved
+image and raw evidence to the Coding card; committed evidence stays small.
+The sentence-1 rerun is technical removal proof and does not count toward p2-15.

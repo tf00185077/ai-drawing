@@ -71,7 +71,7 @@ Remaining tasks (replanned 2026-12-03, run in this order; finish first, then cor
 
 Execution rules for these tasks (owner-confirmed 2026-12-03):
 - **Only what the task card lists.** Any other need found during a task becomes one line in the [backlog](../tasks/BACKLOG.md) and is not implemented.
-- **Size limit.** At most one working day and about 300 changed lines of non-test code per task; larger work is split and reported to CTY before continuing.
+- **Size limit.** At most one working day and about 300 changed lines of non-test code per task; larger work is split and reported to CTY before continuing. **p2-14 only:** CTY [exempts pure deletions](../requests/2026-12-04-p2-14-removal-size-exception.md), counted separately; added/rewritten non-test glue stays about 300 lines and the one-day limit stays.
 - **Tests: no new failures** ([request](../requests/2026-12-04-test-cut.md)). Run the Backend, MCP and frontend suites once at the end of the task on the macOS host. A task passes when no test fails that did not already fail on `main` before it; known failures are listed in the [backlog](../tasks/BACKLOG.md) and are not repaired inside the task.
 - **Tests cover only business logic and key functions** of Phase 1–2. One test per fixed behavior or new business rule; no speculative edge cases; no tests for schemas, docs, cross-layer parity or test harnesses; delete tests together with the code they check. Later phases get tests when they are redefined ([AGENTS](../../AGENTS.md#what-tests-to-keep)).
 - **Light review.** No kickoff review. QA checks the task's Done-when list only; findings outside it go to the backlog and cannot reject the delivery. A rejection fixes only the rejected item.

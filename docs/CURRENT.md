@@ -66,14 +66,19 @@
 2. [p2-13](tasks/p2-13-any-base-model/task.md) is accepted and published at
    `71efd4e0`; [Producer AID-274](http://127.0.0.1:3100/AID/issues/AID-274) is done,
    with source/readback and channel receipt recorded there.
-3. [p2-14](tasks/p2-14-remove-unused-civitai/task.md) awaits CTY's
-   [removal-size choice](http://127.0.0.1:3100/AID/issues/AID-264#document-p2-14-size-decision):
-   the named legacy modules exceed the general approximate 300-line cap.
-   The saved native question wakes AID-264 after the answer; implementation
-   has not started and no exception is assumed. Preserve the actually used
-   [p2-13 tools/services](tasks/p2-13-any-base-model/used.md), then continue to
-   [p2-15](tasks/p2-15-phase-exit/task.md).
-   Anything else goes to the [backlog](tasks/BACKLOG.md).
+3. [p2-14](tasks/p2-14-remove-unused-civitai/task.md) is released under CTY's
+   [answered deletion-only size exception](requests/2026-12-04-p2-14-removal-size-exception.md):
+   pure deletions are uncapped and counted separately; added/rewritten non-test
+   glue stays about 300 lines and one day. The original three Done-when items remain.
+   [Coding AID-275](http://127.0.0.1:3100/AID/issues/AID-275) →
+   [independent QA AID-276](http://127.0.0.1:3100/AID/issues/AID-276) →
+   [Producer acceptance AID-277](http://127.0.0.1:3100/AID/issues/AID-277).
+   AID-264 waits natively on that acceptance, which owns bounded correction
+   or exact reviewed-product publication. Preserve the actually used
+   [p2-13 tools/services](tasks/p2-13-any-base-model/used.md), including current
+   acquisition, then continue to [p2-15](tasks/p2-15-phase-exit/task.md).
+   No removal delivery or new real run is accepted yet. Anything else goes to
+   the [backlog](tasks/BACKLOG.md).
 4. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
 
 ## Working rules in force
