@@ -1,10 +1,10 @@
 ---
-curated_on: 2026-12-03
+name: resource-id-loader-resolution
+description: "Availability names do not identify the exact file selected by a resource ID."
 metadata:
-  captured_on: 2026-12-03
+  type: project
+  curated_on: "2026-12-04"
 ---
-
-# Can an availability name identify an exact resource ID?
 
 ## Context
 
@@ -32,5 +32,4 @@ live files on a worker or artistic compatibility.
 
 - [Availability helpers](../../backend/app/core/resources.py):
   `list_model_files_in_dirs`, `list_checkpoints`, `lora_catalog`.
-
 - [Exact-ID implementation](../../backend/app/services/resource_generation.py).

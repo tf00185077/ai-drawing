@@ -12,12 +12,10 @@
 - [Media identities and locators](gallery-artifact-identity-and-locators.md) — before assuming a completed image has an artifact ID or usable path/URL.
 - [Gallery seed precision](gallery-seed-precision.md) — when reading or showing seeds.
 - [Gallery routing](gallery-document-asset-routing.md) — before changing the Vite proxy.
-- [Frontend cache isolation](frontend-shared-cache-isolation.md) — when running frontend tests in parallel checkouts.
 - [Runtime source contract](runtime-source-contract-verification.md) — before claiming the running Backend implements the current checkout.
 - [Backend startup schema](backend-startup-additive-schema.md) — before relaunching current Backend source against an older database.
 - [Worker PowerShell control](worker-powershell-control.md) — before running, updating or redeploying the Windows worker.
 - [Worker tests off Windows](windows-worker-offline-test-limits.md) — before exercising worker process creation on macOS or Linux.
 - [Discord bot config and ledger](discord-bot-config-and-ledger.md) — before starting or reconfiguring the Discord bot.
-- [MCP discovery consumers](mcp-discovery-runtime-consumers.md) — before adding, replacing or removing MCP tools (p2-14 removes some).
-- [Distinct pytest module collection](pytest-distinct-module-collection.md) — before combining same-basename Backend/MCP tests.
+- [MCP discovery consumers](mcp-discovery-runtime-consumers.md) — before adding, replacing or removing MCP tools.
 - [Paperclip question cards](native-interaction-card-lineage.md) — before asking CTY several questions in Paperclip.

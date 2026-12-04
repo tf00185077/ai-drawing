@@ -3,8 +3,7 @@ name: runtime-source-contract-verification
 description: "Verify the loaded Backend contract separately from the checkout before relying on revision lineage or another newly deployed behavior."
 metadata:
   type: project
-  captured_on: "2026-11-24"
-  curated_on: "2026-12-03"
+  curated_on: "2026-12-04"
 ---
 
 ## Context
@@ -17,10 +16,10 @@ An agent can send valid current-source revision context to a reachable older Bac
 
 ## How to apply
 
-Before claiming deployed behavior, identify the source used to launch the Backend and verify its live schema plus an actual persistence round trip. For a controlled relaunch, record source SHA/fingerprints, command, cwd, process and effective non-secret data paths; preserve existing records and check active jobs. Do not infer the loaded commit from health, process cwd or a later checkout hash.
+Follow [host Backend relaunch guidance](../setup.md#relaunching-an-existing-host-backend) for process, queue and data-path checks. Identify the launch source by Git SHA, then check the live `/openapi.json` and a persisted generation round trip before claiming the deployed contract. Do not infer the loaded commit from health, process cwd or a later checkout hash.
 
 ## Evidence
 
-- Observed in the Phase 1 Mac friction run (commit `c02ebe7`): a reachable older Backend returned null revision context.
-- `backend/app/schemas/generate.py`: `RevisionContextRequest`, `RevisionContext` and `GenerateRequest.revision_context`.
-- `mcp-server/mcp_server/tools/health.py`: Backend/dependency reachability reads.
+- [Revision schemas](../../backend/app/schemas/generate.py): `RevisionContextRequest`, `RevisionContext` and `GenerateRequest.revision_context`.
+- [MCP health](../../mcp-server/mcp_server/tools/health.py): Backend/dependency reachability reads.
+- [Verification decision](../decisions/verification.md): source identity is the Git commit.

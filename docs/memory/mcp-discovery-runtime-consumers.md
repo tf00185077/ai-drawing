@@ -1,8 +1,10 @@
 ---
-curated_on: "2026-12-04"
+name: mcp-discovery-runtime-consumers
+description: "The SDK smoke driver has its own MCP discovery expectations alongside the tool catalog."
+metadata:
+  type: project
+  curated_on: "2026-12-04"
 ---
-
-# Which callers need updating when MCP discovery changes?
 
 ## Context
 
@@ -21,11 +23,10 @@ Passing only catalog and new-feature tests does not establish client compatibili
 
 ## How to apply
 
-Update the driver's expectation for the authorized catalog change and preserve
-its required-tool, content, envelope, lineage and interruption checks. Keep an
-independent expected contract; do not derive the expected count from the response
-being checked or remove discovery validation. Check the change with one real
-driver run.
+Update the driver's expected count and required names alongside the catalog.
+Keep these expectations independent of the discovery response and retain the
+Gallery content check. Follow the task's real-run requirements to verify the
+changed client path.
 
 ## Evidence
 

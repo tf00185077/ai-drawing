@@ -1,10 +1,10 @@
 ---
-curated_on: "2026-12-03"
+name: registered-mcp-validation-boundary
+description: "Registered MCP schema rejection and Backend resource validation return different error codes."
 metadata:
-  captured_on: 2026-12-03
+  type: project
+  curated_on: "2026-12-04"
 ---
-
-# Which layer owns a resource-selection validation error?
 
 ## Context
 
@@ -15,17 +15,15 @@ Backend validation uses the domain code `invalid_resource_selection`.
 
 ## Why
 
-Both boundaries reject malformed input safely, but their accepted error codes
-are different. Requiring a single domain code for every layer can contradict an
-unchanged MCP guard without improving the product or default-application behavior.
+An input rejected before HTTP cannot produce the Backend's domain error.
+Expecting that code at both boundaries misidentifies a working MCP schema guard
+as a failed resource-selection rule.
 
 ## How to apply
 
-When specifying or extending resource selectors, preserve the strict shape and
-no-effect/private-error guarantees in both schemas. State the registered MCP
-schema-error exception explicitly alongside Backend domain errors. Check the
-registered path before requiring an exact code, and preserve pre-HTTP validation
-and safe hints; do not weaken the guard or change an unrelated contract implicitly.
+When specifying or extending resource selectors, distinguish MCP schema errors
+from Backend domain errors. Check the registered MCP path before requiring an
+exact code; preserve its pre-HTTP rejection and fixed safe hint.
 
 ## Evidence
 
@@ -33,4 +31,5 @@ and safe hints; do not weaken the guard or change an unrelated contract implicit
   `call_tool` resource-selection branches and `_validation_result`.
 - [Executable registered guard](../../mcp-server/tests/test_resource_generation.py),
   `test_registered_selection_schema_is_strict_and_never_echoes_bad_values`.
-- Backend error codes: [Civitai → generating from resource IDs](../civitai.md#generating-from-resource-ids).
+- [Backend resource validation](../../backend/app/services/resource_generation.py),
+  `validate_resource_mode` and `ERRORS`.
