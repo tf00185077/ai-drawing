@@ -45,6 +45,73 @@ def compile_job():
     return execution, execution.graphs[0]
 
 
+async def test_two_resource_loras_chain_in_selection_order_and_persist_full_application(rig):
+    second_path = rig.roots[1] / 'second.safetensors'
+    second_path.write_bytes(b'fixture model')
+    with rig.factory() as db:
+        second = DownloadedResource(resource_name='second', resource_type='lora', source_url='https://source.invalid/',
+            local_path=str(second_path), status='installed', sha256='c' * 64,
+            metadata_json=db.get(DownloadedResource, rig.lora).metadata_json)
+        db.add(second); db.commit(); second_id = second.id
+    # Select in the opposite order to the resource IDs. Full trigger sets also
+    # exceed the former aggregate cap; sampler + scheduler gives six sources.
+    ids = [rig.checkpoint, second_id, rig.lora]
+    words = [['base'], [f'second-{i}' for i in range(32)], [f'first-{i}' for i in range(32)]]
+    for resource_id, triggers in zip(ids, words):
+        metadata(rig, resource_id, words=triggers, parameters={
+            'sampler': 'DPM++ 2M Karras', 'scheduler': 'Karras', 'steps': 29, 'cfg': 6.5,
+            'width': 768, 'height': 896, 'clip_skip': 2})
+    selected = {'checkpoint_id': rig.checkpoint, 'loras': [
+        {'resource_id': second_id, 'strength_model': .75, 'strength_clip': .25},
+        {'resource_id': rig.lora, 'strength_model': .6}]}
+    result = await call(rig, 'generate', {'prompt': 'a cup', 'negative_prompt': 'blur',
+        'seed': 123, 'steps': 13, 'cfg': 5.5, 'width': 512, 'height': 512,
+        'resource_selection': selected})
+    assert result['ok'], result
+    job = result['data']['job_id']; binding = result['data']['resource_binding']
+    assert [(item['resource_id'], item['locator'], item['strength_model'], item['strength_clip'])
+            for item in binding['loras']] == [
+        (second_id, 'second.safetensors', .75, .25),
+        (rig.lora, 'AI-Drawing/run/selected.safetensors', .6, .6)]
+    assert binding['application']['trigger_words'] == [
+        {'word': word, 'resource_id': resource_id}
+        for resource_id, triggers in zip(ids, words) for word in triggers]
+    scheduler = next(p for p in binding['application']['parameters'] if p['parameter'] == 'scheduler')
+    assert scheduler['sources'] == [
+        {'resource_id': resource_id, 'source_field': f'version.meta.{field}'}
+        for resource_id in ids for field in ('sampler', 'scheduler')]
+    assert skipped(binding) == {(field, rid, 'caller_override')
+        for rid in ids for field in ('steps', 'cfg', 'width', 'height')} | {
+        ('clip_skip', rid, 'unsupported_parameter') for rid in ids}
+    execution, graph = compile_job()
+    loaders = [(nid, node['inputs']) for nid, node in graph.items() if node['class_type'] == 'LoraLoader']
+    assert len(loaders) == 2
+    upstream = '4'
+    for (nid, inputs), (name, model, clip) in zip(loaders, [
+            ('second.safetensors', .75, .25), ('AI-Drawing/run/selected.safetensors', .6, .6)]):
+        assert inputs == {'model': [upstream, 0], 'clip': [upstream, 1],
+                          'lora_name': name, 'strength_model': model, 'strength_clip': clip}
+        upstream = nid
+    assert graph['3']['inputs']['model'] == [upstream, 0]
+    assert graph['6']['inputs']['clip'] == graph['7']['inputs']['clip'] == [upstream, 1]
+    prompt = ', '.join([word for triggers in words for word in triggers] + ['a cup'])
+    assert graph['6']['inputs']['text'] == prompt
+    assert graph['3']['inputs']['steps'] == 13 and graph['3']['inputs']['cfg'] == 5.5
+    queue._check_running_complete(execution)
+    queue._reset_for_test()
+    status = (await call(rig, 'job_status', {'job_id': job}))['data']
+    assert status['resource_binding'] == binding
+    artifact_id = status['artifacts'][0]['id']
+    detail = await call(rig, 'gallery_get', {'artifact_id': artifact_id})
+    assert json.loads(detail['data']['workflow_metadata']['metadata_json'])['resource_binding'] == binding
+    with rig.factory() as db:
+        artifact = db.get(GeneratedArtifact, artifact_id)
+        assert json.loads(artifact.metadata_json)['resource_binding'] == binding
+        assert json.loads(artifact.workflow_json) == graph
+        image = db.query(GeneratedImage).filter_by(job_id=job).one()
+        assert image.prompt == artifact.prompt == prompt
+
+
 @pytest.mark.parametrize('with_lora', [False, True])
 async def test_registered_defaults_reach_real_graph_and_canonical_fresh_reads(rig, monkeypatch, caplog, with_lora):
     metadata(rig, rig.checkpoint, words=['cup', 'Exact Case', 'cup'], parameters={

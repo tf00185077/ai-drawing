@@ -87,6 +87,11 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
 
 - `generate(mode="template", resource_selection={checkpoint_id, loras:[...]})`
   resolves exact rows before queueing; it never downloads or repairs a resource.
+- Resource-ID selections accept any number of LoRAs. The SDXL `default_lora`
+  graph grows one model/CLIP loader per entry in selection order, with each
+  entry's own strengths; an empty list uses `default` without a LoRA loader.
+  Aggregate trigger and recommendation provenance records every selected entry
+  without a LoRA-count cap. Other families remain a separate task.
 - Defaults applied from the record (each can be turned off with
   `apply_trigger_words=false` / `apply_recommended_parameters=false`):
   trigger words (checkpoint first, then LoRAs, duplicates removed) go before the

@@ -194,7 +194,6 @@ BAD_SHAPES=[{}, {'checkpoint_id':True,'loras':[]},{'checkpoint_id':'1','loras':[
     {'checkpoint_id':1,'loras':[{'resource_id':2,'strength_model':'1'}]},
     {'checkpoint_id':1,'loras':[{'resource_id':2,'strength_model':True}]},
     {'checkpoint_id':1,'loras':[{'resource_id':2,'strength_clip':3}]},
-    {'checkpoint_id':1,'loras':[{'resource_id':2},{'resource_id':2}]},
     {'checkpoint_id':1,'loras':[],'binding':'held-auth'}]
 
 

@@ -25,7 +25,7 @@ class ResourceLoraSelection(ClosedResourceValue):
 
 class ResourceSelection(ClosedResourceValue):
     checkpoint_id: StrictInt = Field(gt=0)
-    loras: list[ResourceLoraSelection] = Field(max_length=1)
+    loras: list[ResourceLoraSelection]
     apply_trigger_words: StrictBool = True
     apply_recommended_parameters: StrictBool = True
 
@@ -41,7 +41,7 @@ class RecommendationSource(ClosedResourceValue):
 
 
 class AppliedRecommendation(ClosedResourceValue):
-    sources: list[RecommendationSource] = Field(min_length=1, max_length=4)
+    sources: list[RecommendationSource] = Field(min_length=1)
 
 
 class AppliedSampler(AppliedRecommendation):
@@ -91,9 +91,9 @@ class SkippedDefault(ClosedResourceValue):
 class ResourceApplication(ClosedResourceValue):
     apply_trigger_words: StrictBool
     apply_recommended_parameters: StrictBool
-    trigger_words: list[AppliedTrigger] = Field(max_length=64)
+    trigger_words: list[AppliedTrigger]
     parameters: list[AppliedParameter] = Field(max_length=6)
-    skipped: list[SkippedDefault] = Field(max_length=32)
+    skipped: list[SkippedDefault]
 
     @model_validator(mode='after')
     def unique_parameters(self):
@@ -119,5 +119,5 @@ class ResourceBinding(ClosedResourceValue):
     template: Literal['default', 'default_lora']
     model_family: Literal['sdxl']
     checkpoint: BoundResource
-    loras: list[BoundLora] = Field(max_length=1)
+    loras: list[BoundLora]
     application: ResourceApplication | None = None

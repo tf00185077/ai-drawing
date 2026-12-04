@@ -21,6 +21,6 @@ class ResourceLoraSelection(SelectionValue):
 
 class ResourceSelection(SelectionValue):
     checkpoint_id: StrictInt = Field(gt=0)
-    loras: list[ResourceLoraSelection] = Field(max_length=1)
+    loras: list[ResourceLoraSelection]
     apply_trigger_words: StrictBool = True
     apply_recommended_parameters: StrictBool = True

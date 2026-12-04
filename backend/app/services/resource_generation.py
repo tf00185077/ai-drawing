@@ -17,7 +17,7 @@ from app.services.resource_defaults import apply_resource_defaults
 
 ERRORS = {
     'invalid_resource_selection': (422, 'Resource selection requires closed selectors and local single-image template mode.',
-        'Use checkpoint_id and an explicit loras list of zero or one entry; remove raw selectors and aliases.'),
+        'Use checkpoint_id and an explicit ordered loras list; remove raw selectors and aliases.'),
     'resource_not_found': (404, 'A selected resource record does not exist.', 'Choose an existing ID from resource_records.'),
     'resource_unavailable': (409, 'A selected resource is unavailable for its required local loader role.',
         'Choose an installed resource with one unambiguous regular file under the configured role roots.'),
@@ -99,7 +99,8 @@ def _locator(stored, configured):
         raise ResourceSelectionError('resource_unavailable') from None
 
 
-def _selected_graph(template, has_lora):
+def _selected_graph(template, lora_count):
+    has_lora = bool(lora_count)
     try:
         raw = json.loads((workflow.WORKFLOWS_DIR / f'{template}.meta.json').read_text(encoding='utf-8'))
         manifest = parse_manifest(template, raw)
@@ -136,7 +137,21 @@ def _selected_graph(template, has_lora):
         decode=graph[node('VAEDecode')]['inputs']
         if decode.get('samples') != [node('KSampler'),0] or decode.get('vae') != [ck,2]: raise ValueError()
         if graph[node('SaveImage')]['inputs'].get('images') != [node('VAEDecode'),0]: raise ValueError()
-        return deepcopy(graph)
+        graph = deepcopy(graph)
+        if has_lora:
+            # Validate the supported template above, then grow its model/CLIP
+            # chain to the selected list. apply_params fills loaders in order.
+            loader = graph[model]
+            next_id = max(int(key) for key in graph) + 1
+            for offset in range(lora_count - 1):
+                new_id = str(next_id + offset)
+                graph[new_id] = deepcopy(loader)
+                graph[new_id]['inputs'].update(model=[model, 0], clip=[model, 1])
+                model = new_id
+            graph[node('KSampler')]['inputs']['model'] = [model, 0]
+            for text in texts:
+                graph[text]['inputs']['clip'] = [model, 1]
+        return graph
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         raise ResourceSelectionError('no_matching_workflow') from None
 
@@ -171,7 +186,7 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
         loras.append({**item,'strength_model':entry.strength_model,
                       'strength_clip':entry.strength_clip if entry.strength_clip is not None else entry.strength_model})
     if template is not None and template != chosen: raise ResourceSelectionError('no_matching_workflow')
-    graph = _selected_graph(chosen,bool(loras))
+    graph = _selected_graph(chosen,len(loras))
     defaults, application = apply_resource_defaults(selection, records, params)
     binding = binding_snapshot({'schema_version':1,'template':chosen,'model_family':'sdxl',
                                 'checkpoint':checkpoint,'loras':loras,'application':application})

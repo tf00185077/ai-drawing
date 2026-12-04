@@ -25,7 +25,7 @@ _REVISION_PARENT_HINTS = {
 
 
 _RESOURCE_ERRORS = {
-    "invalid_resource_selection": (422, "Resource selection requires closed selectors and local single-image template mode.", "Use checkpoint_id and an explicit loras list of zero or one entry; remove raw selectors and aliases."),
+    "invalid_resource_selection": (422, "Resource selection requires closed selectors and local single-image template mode.", "Use checkpoint_id and an explicit ordered loras list; remove raw selectors and aliases."),
     "resource_not_found": (404, "A selected resource record does not exist.", "Choose an existing ID from resource_records."),
     "resource_unavailable": (409, "A selected resource is unavailable for its required local loader role.", "Choose an installed resource with one unambiguous regular file under the configured role roots."),
     "no_matching_workflow": (409, "No supported workflow matches the selected resources.", "Choose supported SDXL-family resources and the matching default or default_lora template."),
