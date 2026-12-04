@@ -1,7 +1,8 @@
 # Current
 
-2026-12-04 · `main` · Phase 2 active · **fresh test-cut round authorized**
-([request](requests/2026-12-04-fresh-phase-2-completion.md)).
+2026-12-04 · `main` · Phase 2 active · **normal Producer work resumed**
+([latest direction](requests/2026-12-04-resume-normal-producer.md)); the
+[Phase 2 completion mandate](requests/2026-12-04-fresh-phase-2-completion.md) remains active.
 
 ## State
 
@@ -50,9 +51,12 @@
 
 ## Next work
 
-1. [p2-12](tasks/p2-12-multi-lora/task.md) is accepted. Publication/readback belongs
-   to [AID-270](http://127.0.0.1:3100/AID/issues/AID-270); its completion releases
-   [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) to dispatch p2-13.
+1. [p2-12](tasks/p2-12-multi-lora/task.md) remains accepted. CTY cancelled the
+   current test round on [AID-270](http://127.0.0.1:3100/AID/issues/AID-270).
+   [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) resumes normal coordination:
+   reconcile the existing publication/report receipts, then dispatch p2-13.
+   Acceptance commit `c6188a37` is already on fetched `origin/main`; completed
+   implementation, QA and acceptance are retained.
 2. [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).

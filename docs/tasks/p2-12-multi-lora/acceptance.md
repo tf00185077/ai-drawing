@@ -46,9 +46,11 @@ scalar retains the last loader. Resource `80` still has a null public verificati
 flag. The four-step image is visibly distorted; this accepts technical behavior,
 not image quality or CTY's aesthetics. This is not a p2-15 exit run.
 
-Publication and full remote-SHA readback are recorded on
-[AID-270](http://127.0.0.1:3100/AID/issues/AID-270). The separate memory-curation
-commit `70f676f3482bb95306f464b951051607e810240d` is preserved in the publication
-ancestry. No product change follows the reviewed candidate. Once publication is
-verified, [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) resumes with p2-13,
-then p2-14 and p2-15. Phase 2 remains active.
+CTY [cancelled the current test round](../../requests/2026-12-04-resume-normal-producer.md)
+on [AID-270](http://127.0.0.1:3100/AID/issues/AID-270); this completed acceptance
+is retained. Publication/report receipt reconciliation now belongs to
+[AID-264](http://127.0.0.1:3100/AID/issues/AID-264), followed by p2-13, p2-14 and
+p2-15. Acceptance commit `c6188a37899db98fd8a8b6a9b6249c85869cb396` is present
+on fetched `origin/main`. The separate memory-curation commit
+`70f676f3482bb95306f464b951051607e810240d` is preserved in that ancestry.
+Only documentation changed after the reviewed product candidate. Phase 2 remains active.
