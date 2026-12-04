@@ -1,0 +1,1825 @@
+{
+  "schema_version": 1,
+  "sentence_number": 3,
+  "original_sentence": "畫LOVELIVE的穗乃果。",
+  "coding_verdict": "VALID sentence3 contribution; all3 Coding contributions demonstrated, independent series QA pending",
+  "qualification": "D1 technical evidence3/3, not independent PASS or Producer acceptance. D2 actual CTY receipt/aesthetics pending.",
+  "issue": {
+    "identifier": "AID-294",
+    "id": "2363fed9-f1a5-4c44-993c-8a486c5bdf03"
+  },
+  "session": {
+    "PAPERCLIP_TASK_ID": "2363fed9-f1a5-4c44-993c-8a486c5bdf03",
+    "PAPERCLIP_RUN_ID": "04accf69-6afc-4871-ae45-06f897360617",
+    "PAPERCLIP_AGENT_ID": "d5b0a59f-7642-4691-ae18-dc4ef8d27e38",
+    "CODEX_THREAD_ID": "01a2412d-31bf-7761-b57d-e03f786edb52",
+    "executionRunId": "04accf69-6afc-4871-ae45-06f897360617",
+    "executionLockedAt": "2026-12-04T13:10:09.873Z",
+    "checkoutRunId": "04accf69-6afc-4871-ae45-06f897360617",
+    "startedAt": "2026-12-04T13:10:09.884Z",
+    "original_sentence": "畫LOVELIVE的穗乃果。",
+    "source_before_count": "4a434ea843b12465f546c6ecc226c5de05dac4b9",
+    "accepted_product": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+    "published_baseline": "ca638f3ad1c426669248f0935190d434537611ee",
+    "preflight_utc": "2026-12-04T13:12:39.069663+00:00",
+    "counted_start_utc": "2026-12-04T13:13:38.512669+00:00",
+    "counted_end_utc": "2026-12-04T13:19:43.474948+00:00",
+    "source_after_count": "4a434ea843b12465f546c6ecc226c5de05dac4b9"
+  },
+  "evidence_finalized_utc": "2026-12-04T13:26:23.125362+00:00",
+  "source": {
+    "published_baseline": "ca638f3ad1c426669248f0935190d434537611ee",
+    "release_comment_id": "e006aa34-b14d-4e5f-9fba-1c716dc7f7af",
+    "accepted_product_test_launch": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+    "counted_start": "4a434ea843b12465f546c6ecc226c5de05dac4b9",
+    "counted_end": "4a434ea843b12465f546c6ecc226c5de05dac4b9",
+    "all_non_documentation_inputs_equal_accepted_at_both_boundaries": true,
+    "canonical_branch": "main",
+    "worktree_used": false,
+    "pushed": false,
+    "runtime_pid": 67063,
+    "retained_runtime_ready_utc": "2026-12-04T12:05:58.264582+00:00",
+    "retained_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+    "preflight_evidence": [
+      "preflight/local-checks.json",
+      "recovered/coding/runtime-deployment.json",
+      "recovered/coding/openapi-after.json",
+      "pre-03-persisted-download/response.json",
+      "pre-02-predecessor-artifact/response.json"
+    ],
+    "source_contract_limit": "No new direct/live OpenAPI fetch in this session. Retained source/contract, actual unchanged process start/cwd/listener and registered MCP persisted flow correlated. Live contract equality from predecessor preflight retained as predecessor evidence."
+  },
+  "predecessors": [
+    {
+      "sentence_number": 1,
+      "original_sentence": "畫零之使魔的路易斯。",
+      "candidate": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+      "run_id": "3c5fdf18-251f-4cfa-bd15-0c35a6d9f171",
+      "provider_session_id": "01a24110-c64b-7321-952f-d91d76ee0589",
+      "counted_start_utc": "2026-12-04T12:42:23.604698+00:00",
+      "counted_end_utc": "2026-12-04T12:49:06.136732+00:00",
+      "source": {
+        "published_start": "ca638f3ad1c426669248f0935190d434537611ee",
+        "accepted_product_test_launch": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+        "counted_start": "ca638f3ad1c426669248f0935190d434537611ee",
+        "counted_end": "ca638f3ad1c426669248f0935190d434537611ee",
+        "all_non_documentation_inputs_equal_accepted_at_both_boundaries": true,
+        "canonical_branch": "main",
+        "worktree_used": false,
+        "runtime_pid": 67063,
+        "runtime_process_start_local": "2026-12-04 20:05:57 Asia/Taipei",
+        "retained_ready_utc": "2026-12-04T12:05:58.264582+00:00",
+        "live_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+        "retained_and_live_evidence": [
+          "recovered/coding/runtime-deployment.json",
+          "recovered/coding/source-after-deployment.json",
+          "recovered/coding/openapi-after.json",
+          "source-runtime-preflight.json",
+          "pre-live-openapi.json",
+          "pre-04-persisted-download/response.json",
+          "pre-05-persisted-artifact/response.json"
+        ]
+      },
+      "actual_attachments_verified": true,
+      "original_png": {
+        "retrieval": "registered gallery_get(artifact_id=3886,include_content=true), decoded original bytes",
+        "file": "sentence-1-original.png",
+        "bytes": 1386516,
+        "sha256": "1be763dd4a86578289c9e4b1420eea3339480e35ed9ab2e4c11b7c60e23284ba",
+        "width": 1024,
+        "height": 1024,
+        "physical_gallery_bytes_equal": true,
+        "opened_successfully": true
+      },
+      "preserved_evidence_files": [
+        {
+          "path": "run-1.md",
+          "sha256": "12a6f8ebe9c2bfe1b7c51d05ef77af172f496717a45ccdd17d4605ec7476c189"
+        },
+        {
+          "path": "run-1.json",
+          "sha256": "278c2525419c47934ac47298bb1b2ace7c487724682b24dfedee791d87d77e08"
+        }
+      ]
+    },
+    {
+      "sentence_number": 2,
+      "original_sentence": "畫 涼宮春日的憂鬱的涼宮春日。",
+      "candidate": "4a434ea843b12465f546c6ecc226c5de05dac4b9",
+      "run_id": "a48d17c9-eeb5-4c19-b109-45d23e7f0229",
+      "provider_session_id": "01a24121-28e2-7510-afdb-7e8c5f677184",
+      "counted_start_utc": "2026-12-04T12:59:49.592041+00:00",
+      "counted_end_utc": "2026-12-04T13:03:40.533443+00:00",
+      "source": {
+        "published_baseline": "ca638f3ad1c426669248f0935190d434537611ee",
+        "release_comment_id": "e006aa34-b14d-4e5f-9fba-1c716dc7f7af",
+        "accepted_product_test_launch": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+        "counted_start": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+        "counted_end": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+        "canonical_branch": "main",
+        "worktree_used": false,
+        "all_non_documentation_inputs_equal_accepted_at_both_boundaries": true,
+        "runtime_pid": 67063,
+        "runtime_ready_utc": "2026-12-04T12:05:58.264582+00:00",
+        "live_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+        "preflight_evidence": [
+          "preflight-local.json",
+          "pre-live-openapi.json",
+          "retained/runtime-deployment.json",
+          "retained/openapi-after.json",
+          "pre-01-persisted-download/response.json",
+          "pre-02-predecessor-artifact/response.json"
+        ],
+        "predecessor_evidence_preserved": {
+          "candidate": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+          "run-1.md_sha256": "12a6f8ebe9c2bfe1b7c51d05ef77af172f496717a45ccdd17d4605ec7476c189",
+          "run-1.json_sha256": "278c2525419c47934ac47298bb1b2ace7c487724682b24dfedee791d87d77e08"
+        }
+      },
+      "actual_attachments_verified": true,
+      "original_png": {
+        "file": "sentence-2-original.png",
+        "bytes": 1539063,
+        "sha256": "05159a18b26c8b201b5c52487d99a263f51e6c0331c5cd6211b7f99d9a23d179",
+        "width": 1024,
+        "height": 1024,
+        "physical_gallery_bytes_equal": true,
+        "embedded_workflow_equals_artifact": true,
+        "crc_all_chunks_valid": true
+      },
+      "preserved_evidence_files": [
+        {
+          "path": "run-2.md",
+          "sha256": "530b13f91149453a46a63de4dec757a970f67f121c9895433db8309bbe0edfb4"
+        },
+        {
+          "path": "run-2.json",
+          "sha256": "53845c06c257965fe6de07951d85a3c4227c1f2e9bd73048013c533ca30a89df"
+        }
+      ]
+    }
+  ],
+  "predecessor_actual_attachment_recovery": [
+    {
+      "name": "client",
+      "attachment_id": "bb614124-1d32-43e6-8c2b-aed7680ca884",
+      "bytes": 9398,
+      "sha256": "2894eb22f491610dee8e7ca25118067fd7115b937642a2bcf12248546ad7abf0"
+    },
+    {
+      "name": "coding",
+      "attachment_id": "f92f1ae9-ea54-46d1-baed-de62e2470e34",
+      "bytes": 836101,
+      "sha256": "569b3545437ba3be61a9ed56a67e55ed9dcdd0275dd8ddb418077418d3de092f"
+    },
+    {
+      "name": "qa",
+      "attachment_id": "8ddea2f3-9ad8-4390-abfd-4931f30517ff",
+      "bytes": 1203462,
+      "sha256": "067d5979c8548960fc4bd9c492e10f6c6b9389571738a2e99d132e5ee4300e46"
+    },
+    {
+      "name": "run1-raw",
+      "attachment_id": "7d0cecec-81a3-4ff5-8d53-7cd1fd2beb18",
+      "bytes": 6367296,
+      "sha256": "5685bbcd8a39f4899e33a253fe1cc0a8ddfff66a954af2fba8f4232541b4709c"
+    },
+    {
+      "name": "run1-candidate",
+      "attachment_id": "fe9d07ba-5069-454d-8423-bbbaadd935fb",
+      "bytes": 17788,
+      "sha256": "2d513b7d92ae56bf25ec0f734747408ed5f808290da6fb7a9cc946b770403bea"
+    },
+    {
+      "name": "run2-raw",
+      "attachment_id": "0cc41fb7-1d4a-480a-a71f-37f51cf08564",
+      "bytes": 6626745,
+      "sha256": "ab12ce404cda5e9168bafdc44973e620171135e331c0b7eed9e2b26c25baab4f"
+    },
+    {
+      "name": "run2-candidate",
+      "attachment_id": "4d900082-c86e-4dfe-801b-5c968e7b44b5",
+      "bytes": 18133,
+      "sha256": "34b0e56156d2bbe07ebdf81186e8ae91015065ae09d83a9b5ff3d87c55a0992b"
+    },
+    {
+      "name": "run1.png",
+      "attachment_id": "d0129efb-d6ff-414b-a18a-6dc8c20aa7f0",
+      "bytes": 1386516,
+      "sha256": "1be763dd4a86578289c9e4b1420eea3339480e35ed9ab2e4c11b7c60e23284ba"
+    },
+    {
+      "name": "run2.png",
+      "attachment_id": "242dc657-0045-4681-bc40-1288fde2bada",
+      "bytes": 1539063,
+      "sha256": "05159a18b26c8b201b5c52487d99a263f51e6c0331c5cd6211b7f99d9a23d179"
+    }
+  ],
+  "predecessor_indexed_members_verified": {
+    "sentence1": 414,
+    "sentence2": 218,
+    "correction_coding": 285,
+    "correction_qa": 95
+  },
+  "predecessor_full_download_confirmation": [
+    {
+      "job_id": "dl_88b06e55965f4e26a9843cca0079e8a3",
+      "resource_id": 94,
+      "status": "completed",
+      "component": {
+        "resource_id": 94,
+        "status": "completed",
+        "selected_size": 6938040728,
+        "downloaded_bytes": 6938040728,
+        "updated_at": "2026-12-04T12:46:09.248699Z",
+        "result": {
+          "code": "download_verified",
+          "byte_size": 6938040728,
+          "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+          "resume_used": false
+        },
+        "error": null
+      }
+    },
+    {
+      "job_id": "dl_40db7956600542deb81b268e9ba54843",
+      "resource_id": 95,
+      "status": "completed",
+      "component": {
+        "resource_id": 95,
+        "status": "completed",
+        "selected_size": 114436052,
+        "downloaded_bytes": 114436052,
+        "updated_at": "2026-12-04T12:43:53.649938Z",
+        "result": {
+          "code": "download_verified",
+          "byte_size": 114436052,
+          "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+          "resume_used": false
+        },
+        "error": null
+      }
+    }
+  ],
+  "client": {
+    "attachment_id": "bb614124-1d32-43e6-8c2b-aed7680ca884",
+    "zip_bytes": 9398,
+    "zip_sha256": "2894eb22f491610dee8e7ca25118067fd7115b937642a2bcf12248546ad7abf0",
+    "client_bytes": 5849,
+    "client_sha256": "a617b4a9aac70e18c0f34eca35311ae76e0d54b4558b6a417e89af9f61dcfdc3",
+    "wire_tap_bytes": 888,
+    "wire_tap_sha256": "431b7fb61ed9cabd50f36066d58f9988c4d1648e88ce7f0cb391d1be6535da5b",
+    "all5_SHA256SUMS_members_match_at_start_and_end": true,
+    "interpreter_spelling": "mcp-server/.venv/bin/python",
+    "sdk_version": "1.26.0",
+    "launcher": "scripts/run-mcp-server.sh",
+    "sdk_timeout_seconds": 75,
+    "wait_timeout_seconds": 50,
+    "discovery_tools": 33,
+    "historical_fixture_submitted": false
+  },
+  "resources": {
+    "utc": "2026-12-04T13:14:59.155747+00:00",
+    "original_sentence": "畫LOVELIVE的穗乃果。",
+    "reason": "Reuse currently inspected installed Anima base plus compatible Niji Sweet Spot style LoRA; Honoka Kosaka character specified in prompt. No download required. Personal non-commercial use. Workflow auto-selects supported model-only LoRA template.",
+    "selection": {
+      "checkpoint_id": 86,
+      "loras": [
+        {
+          "resource_id": 88,
+          "strength_model": 0.7,
+          "strength_clip": 0.7
+        }
+      ],
+      "apply_trigger_words": true,
+      "apply_recommended_parameters": true
+    },
+    "resources": [
+      {
+        "resource_id": 86,
+        "resource_name": "anima-base-v1.0.safetensors",
+        "resource_type": "diffusion_model",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/2458426?modelVersionId=2945208",
+        "model_id": "2458426",
+        "version_id": "2945208",
+        "civitai_file_id": "2824391",
+        "air": "urn:air:anima:checkpoint:civitai:2458426@2945208",
+        "base_model": "Anima",
+        "model_family": "anima",
+        "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+        "sha256_verified": true,
+        "declared_size_bytes": 4182218328,
+        "measured_size_bytes": 4182218328,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/diffusion_models/anima-base-v1.0.safetensors",
+        "path_available": true,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      },
+      {
+        "resource_id": 88,
+        "resource_name": "AnimaNEWNSS8.safetensors",
+        "resource_type": "lora",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/2554999?modelVersionId=2983243",
+        "model_id": "2554999",
+        "version_id": "2983243",
+        "civitai_file_id": "2862708",
+        "air": "urn:air:anima:lora:civitai:2554999@2983243",
+        "base_model": "Anima",
+        "model_family": "anima",
+        "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+        "sha256_verified": true,
+        "declared_size_bytes": 183614840,
+        "measured_size_bytes": 183614840,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/AnimaNEWNSS8.safetensors",
+        "path_available": true,
+        "trigger_words": [
+          "@sw33t"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit",
+              "Rent"
+            ],
+            "allowDerivatives": false,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      }
+    ],
+    "provider_metadata": [
+      {
+        "model_id": 2458426,
+        "version_id": 2945208,
+        "model_name": "Anima",
+        "name": "base-v1.0",
+        "resource_type": "Checkpoint",
+        "source_url": "https://civitai.com/models/2458426?modelVersionId=2945208",
+        "base_model": "Anima",
+        "model_family": "anima",
+        "workflow_support": "supported",
+        "availability": "unknown",
+        "nsfw": false,
+        "nsfw_level": 7,
+        "safety": {
+          "state": "safe",
+          "nsfw_level": 1,
+          "inspect_required": false
+        },
+        "metrics": {
+          "scope": "version",
+          "download_count": 112492,
+          "rating": null,
+          "rating_count": null
+        },
+        "files": [
+          {
+            "file_id": 2824387,
+            "name": "qwen_3_06b_base.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 1192135096,
+            "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+            "primary": false,
+            "recommended_parameters": {}
+          },
+          {
+            "file_id": 2824391,
+            "name": "anima-base-v1.0.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 4182218328,
+            "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+            "primary": true,
+            "recommended_parameters": {}
+          },
+          {
+            "file_id": 2004692,
+            "name": "qwen_image_vae_pruned_fp8.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 253806246,
+            "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+            "primary": false,
+            "recommended_parameters": {}
+          }
+        ],
+        "files_truncated": false,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "diagnostics": []
+      },
+      {
+        "model_id": 2554999,
+        "version_id": 2983243,
+        "model_name": "Niji Sweet Spot",
+        "name": "Anima_v3",
+        "resource_type": "LORA",
+        "source_url": "https://civitai.com/models/2554999?modelVersionId=2983243",
+        "base_model": "Anima",
+        "model_family": "anima",
+        "workflow_support": "supported",
+        "availability": "unknown",
+        "nsfw": false,
+        "nsfw_level": 31,
+        "safety": {
+          "state": "safe",
+          "nsfw_level": 3,
+          "inspect_required": false
+        },
+        "metrics": {
+          "scope": "version",
+          "download_count": 5085,
+          "rating": null,
+          "rating_count": null
+        },
+        "files": [
+          {
+            "file_id": 2862708,
+            "name": "AnimaNEWNSS8.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 183614840,
+            "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+            "primary": true,
+            "recommended_parameters": {}
+          }
+        ],
+        "files_truncated": false,
+        "trigger_words": [
+          "@sw33t"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit",
+              "Rent"
+            ],
+            "allowDerivatives": false,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "diagnostics": []
+      }
+    ],
+    "physical_files": [
+      {
+        "resource_id": 86,
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/diffusion_models/anima-base-v1.0.safetensors",
+        "bytes": 4182218328,
+        "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+        "physical_bytes_equal_current_provider_hash": true
+      },
+      {
+        "resource_id": 88,
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/AnimaNEWNSS8.safetensors",
+        "bytes": 183614840,
+        "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+        "physical_bytes_equal_current_provider_hash": true
+      }
+    ],
+    "split_components": [
+      {
+        "loader": "CLIPLoader",
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/text_encoders/qwen_3_06b_base.safetensors",
+        "bytes": 1192135096,
+        "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+        "civitai_file_id": 2824387,
+        "matching_inventory_records": [
+          {
+            "resource_id": 29,
+            "resource_name": "qwen_3_06b_base.safetensors",
+            "resource_type": "text_encoder",
+            "provider": "local_inventory",
+            "source_url": null,
+            "model_id": null,
+            "version_id": null,
+            "civitai_file_id": null,
+            "air": null,
+            "base_model": null,
+            "model_family": null,
+            "sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+            "sha256_verified": null,
+            "declared_size_bytes": null,
+            "measured_size_bytes": null,
+            "status": "available",
+            "installed": true,
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/text_encoders/qwen_3_06b_base.safetensors",
+            "path_available": true,
+            "trigger_words": [],
+            "recommended_parameters": {},
+            "license": {
+              "values": {},
+              "missing_fields": [
+                "allowNoCredit",
+                "allowCommercialUse",
+                "allowDerivatives",
+                "allowDifferentLicense"
+              ]
+            },
+            "metadata_origin": "legacy_notes",
+            "metadata_version": 1,
+            "diagnostics": [
+              {
+                "code": "missing_trigger_words",
+                "field": "trigger_words"
+              },
+              {
+                "code": "license_incomplete",
+                "field": "license"
+              },
+              {
+                "code": "invalid_declared_size",
+                "field": "declared_size_bytes"
+              },
+              {
+                "code": "no_matching_workflow",
+                "field": "base_model"
+              },
+              {
+                "code": "missing_provider_identity",
+                "field": "model_id"
+              },
+              {
+                "code": "missing_provider_identity",
+                "field": "version_id"
+              },
+              {
+                "code": "missing_provider_identity",
+                "field": "civitai_file_id"
+              },
+              {
+                "code": "verification_unknown",
+                "field": "sha256"
+              }
+            ]
+          }
+        ],
+        "binding_note": "Template fixed path, not an additional resource-ID selector. Full physical hash matches current Civitai file; legacy inventory hash-verification nulls are preserved."
+      },
+      {
+        "loader": "VAELoader",
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/vae/qwen_image_vae.safetensors",
+        "bytes": 253806246,
+        "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+        "civitai_file_id": 2004692,
+        "matching_inventory_records": [
+          {
+            "resource_id": 9,
+            "resource_name": "qwen_image_vae.safetensors",
+            "resource_type": "vae",
+            "provider": "local_inventory",
+            "source_url": null,
+            "model_id": null,
+            "version_id": null,
+            "civitai_file_id": null,
+            "air": null,
+            "base_model": null,
+            "model_family": null,
+            "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+            "sha256_verified": null,
+            "declared_size_bytes": null,
+            "measured_size_bytes": null,
+            "status": "available",
+            "installed": true,
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/vae/qwen_image_vae.safetensors",
+            "path_available": true,
+            "trigger_words": [],
+            "recommended_parameters": {},
+            "license": {
+              "values": {},
+              "missing_fields": [
+                "allowNoCredit",
+                "allowCommercialUse",
+                "allowDerivatives",
+                "allowDifferentLicense"
+              ]
+            },
+            "metadata_origin": "legacy_notes",
+            "metadata_version": 1,
+            "diagnostics": [
+              {
+                "code": "missing_trigger_words",
+                "field": "trigger_words"
+              },
+              {
+                "code": "license_incomplete",
+                "field": "license"
+              },
+              {
+                "code": "invalid_declared_size",
+                "field": "declared_size_bytes"
+              },
+              {
+                "code": "no_matching_workflow",
+                "field": "base_model"
+              },
+              {
+                "code": "missing_provider_identity",
+                "field": "model_id"
+              },
+              {
+                "code": "missing_provider_identity",
+                "field": "version_id"
+              },
+              {
+                "code": "missing_provider_identity",
+                "field": "civitai_file_id"
+              },
+              {
+                "code": "verification_unknown",
+                "field": "sha256"
+              }
+            ]
+          },
+          {
+            "resource_id": 65,
+            "resource_name": "qwen_image_vae.safetensors",
+            "resource_type": "vae",
+            "provider": "civitai",
+            "source_url": "https://civitai.com/models/2026594?modelVersionId=3071702",
+            "model_id": "2026594",
+            "version_id": "3071702",
+            "civitai_file_id": "2004692",
+            "air": null,
+            "base_model": "Anima",
+            "model_family": "anima",
+            "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+            "sha256_verified": null,
+            "declared_size_bytes": 253806246,
+            "measured_size_bytes": null,
+            "status": "installed",
+            "installed": true,
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/vae/qwen_image_vae.safetensors",
+            "path_available": true,
+            "trigger_words": [],
+            "recommended_parameters": {},
+            "license": {
+              "values": {
+                "allowNoCredit": false,
+                "allowDerivatives": false,
+                "allowDifferentLicense": true
+              },
+              "missing_fields": [
+                "allowCommercialUse"
+              ]
+            },
+            "metadata_origin": "legacy_notes",
+            "metadata_version": 1,
+            "diagnostics": [
+              {
+                "code": "missing_trigger_words",
+                "field": "trigger_words"
+              },
+              {
+                "code": "invalid_license_field",
+                "field": "license"
+              },
+              {
+                "code": "license_incomplete",
+                "field": "license"
+              },
+              {
+                "code": "verification_unknown",
+                "field": "sha256"
+              }
+            ]
+          },
+          {
+            "resource_id": 72,
+            "resource_name": "qwen_image_vae.safetensors",
+            "resource_type": "vae",
+            "provider": "civitai",
+            "source_url": "https://civitai.com/models/2768126?modelVersionId=3116055",
+            "model_id": "2768126",
+            "version_id": "3116055",
+            "civitai_file_id": "2996302",
+            "air": null,
+            "base_model": "Anima",
+            "model_family": "anima",
+            "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+            "sha256_verified": null,
+            "declared_size_bytes": 253806246,
+            "measured_size_bytes": null,
+            "status": "installed",
+            "installed": true,
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/vae/qwen_image_vae.safetensors",
+            "path_available": true,
+            "trigger_words": [],
+            "recommended_parameters": {},
+            "license": {
+              "values": {
+                "allowNoCredit": true,
+                "allowDerivatives": true,
+                "allowDifferentLicense": true
+              },
+              "missing_fields": [
+                "allowCommercialUse"
+              ]
+            },
+            "metadata_origin": "legacy_notes",
+            "metadata_version": 1,
+            "diagnostics": [
+              {
+                "code": "missing_trigger_words",
+                "field": "trigger_words"
+              },
+              {
+                "code": "invalid_license_field",
+                "field": "license"
+              },
+              {
+                "code": "license_incomplete",
+                "field": "license"
+              },
+              {
+                "code": "verification_unknown",
+                "field": "sha256"
+              }
+            ]
+          },
+          {
+            "resource_id": 78,
+            "resource_name": "qwen_image_vae.safetensors",
+            "resource_type": "vae",
+            "provider": "civitai",
+            "source_url": "https://civitai.com/models/2639339?modelVersionId=3067703",
+            "model_id": "2639339",
+            "version_id": "3067703",
+            "civitai_file_id": "2004692",
+            "air": null,
+            "base_model": "Anima",
+            "model_family": "anima",
+            "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+            "sha256_verified": null,
+            "declared_size_bytes": 253806246,
+            "measured_size_bytes": null,
+            "status": "installed",
+            "installed": true,
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/vae/qwen_image_vae.safetensors",
+            "path_available": true,
+            "trigger_words": [],
+            "recommended_parameters": {},
+            "license": {
+              "values": {
+                "allowNoCredit": true,
+                "allowDerivatives": true,
+                "allowDifferentLicense": true
+              },
+              "missing_fields": [
+                "allowCommercialUse"
+              ]
+            },
+            "metadata_origin": "legacy_notes",
+            "metadata_version": 1,
+            "diagnostics": [
+              {
+                "code": "missing_trigger_words",
+                "field": "trigger_words"
+              },
+              {
+                "code": "invalid_license_field",
+                "field": "license"
+              },
+              {
+                "code": "license_incomplete",
+                "field": "license"
+              },
+              {
+                "code": "verification_unknown",
+                "field": "sha256"
+              }
+            ]
+          }
+        ],
+        "binding_note": "Template fixed path, not an additional resource-ID selector. Full physical hash matches current Civitai file; legacy inventory hash-verification nulls are preserved."
+      }
+    ],
+    "license_policy": "personal non-commercial; current complete license metadata retained",
+    "strength_clip_note": "Selection/binding preserves0.7 but LoraLoaderModelOnly applies only strength_model; CLIP encoder stays unpatched"
+  },
+  "downloads": {
+    "new_acquisitions_this_sentence": 0,
+    "new_resources_this_sentence": [],
+    "selected_reused_resources": [
+      86,
+      88
+    ],
+    "scope": "Current sentence selection only; no deletion/force-download/registration or row patch."
+  },
+  "mcp": {
+    "preflight_call_count": 3,
+    "counted_call_count": 12,
+    "calls": [
+      {
+        "name": "pre-01-persisted-download",
+        "phase": "preflight",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_26d7971b2afc4900982f0a38a8202d62",
+          "job_type": "download",
+          "timeout_seconds": 10
+        },
+        "ok": false,
+        "error_code": "request_validation_failed",
+        "start": "2026-12-04T13:12:50.096408+00:00",
+        "end": "2026-12-04T13:12:50.098246+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "pre-02-predecessor-artifact",
+        "phase": "preflight",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3887
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:12:50.623409+00:00",
+        "end": "2026-12-04T13:12:50.641138+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "pre-03-persisted-download",
+        "phase": "preflight",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_26d7971b2afc4900982f0a38a8202d62",
+          "timeout_seconds": 10
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:13:15.998910+00:00",
+        "end": "2026-12-04T13:13:16.016820+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-01-resource-records",
+        "phase": "counted",
+        "tool": "resource_records",
+        "args": {
+          "limit": 100
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:13:39.023726+00:00",
+        "end": "2026-12-04T13:13:39.080002+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-02-files-workflows",
+        "phase": "counted",
+        "tool": "list_resources",
+        "args": {},
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:13:39.606281+00:00",
+        "end": "2026-12-04T13:13:39.826305+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-03-anima-inspect",
+        "phase": "counted",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 2945208
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:14:01.463714+00:00",
+        "end": "2026-12-04T13:14:01.941553+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-04-style-inspect",
+        "phase": "counted",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 2983243
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:14:02.462928+00:00",
+        "end": "2026-12-04T13:14:02.892205+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-05-generate",
+        "phase": "counted",
+        "tool": "generate",
+        "args": {
+          "mode": "template",
+          "prompt": "1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+          "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+          "resource_selection": {
+            "checkpoint_id": 86,
+            "loras": [
+              {
+                "resource_id": 88,
+                "strength_model": 0.7,
+                "strength_clip": 0.7
+              }
+            ],
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true
+          },
+          "seed": 294003,
+          "steps": 24,
+          "cfg": 3.5,
+          "width": 1024,
+          "height": 1024,
+          "batch_size": 1,
+          "sampler_name": "dpmpp_2m",
+          "scheduler": "simple",
+          "denoise": 1.0
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:15:09.627858+00:00",
+        "end": "2026-12-04T13:15:09.647481+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-06-generation-wait",
+        "phase": "counted",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+          "timeout_seconds": 50
+        },
+        "ok": false,
+        "error_code": "timeout",
+        "start": "2026-12-04T13:15:15.420266+00:00",
+        "end": "2026-12-04T13:16:05.426720+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-07-generation-wait",
+        "phase": "counted",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+          "timeout_seconds": 50
+        },
+        "ok": false,
+        "error_code": "timeout",
+        "start": "2026-12-04T13:16:13.177319+00:00",
+        "end": "2026-12-04T13:17:03.188572+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-08-generation-wait",
+        "phase": "counted",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+          "timeout_seconds": 50
+        },
+        "ok": false,
+        "error_code": "timeout",
+        "start": "2026-12-04T13:17:08.761215+00:00",
+        "end": "2026-12-04T13:17:58.773347+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-09-generation-wait",
+        "phase": "counted",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+          "timeout_seconds": 50
+        },
+        "ok": false,
+        "error_code": "backend_http_error",
+        "start": "2026-12-04T13:18:18.512888+00:00",
+        "end": "2026-12-04T13:18:31.525910+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-10-same-job-status",
+        "phase": "counted",
+        "tool": "job_status",
+        "args": {
+          "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16"
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:19:22.483914+00:00",
+        "end": "2026-12-04T13:19:22.502645+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-11-artifact-png",
+        "phase": "counted",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3888,
+          "include_content": true
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:19:32.253224+00:00",
+        "end": "2026-12-04T13:19:32.330066+00:00",
+        "wire_correlates": true
+      },
+      {
+        "name": "run-12-gallery-image",
+        "phase": "counted",
+        "tool": "gallery_get",
+        "args": {
+          "image_id": 4473
+        },
+        "ok": true,
+        "error_code": null,
+        "start": "2026-12-04T13:19:32.884299+00:00",
+        "end": "2026-12-04T13:19:32.902265+00:00",
+        "wire_correlates": true
+      }
+    ],
+    "complete_requests_responses_wires": "raw and png-sdk attachments together; every counted/preflight request correlates with actual structuredContent wire",
+    "counted_error_counts": {
+      "timeout": 3,
+      "backend_http_error_404": 1
+    },
+    "preflight_error_counts": {
+      "request_validation_failed": 1
+    }
+  },
+  "generation": {
+    "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+    "comfyui_prompt_id": "5bc332aa-a06e-4ef7-99cc-763274e4c369",
+    "ack": {
+      "ok": true,
+      "data": {
+        "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+        "status": "queued",
+        "submitted": {
+          "prompt": "1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+          "execution_target": "local",
+          "resource_selection": {
+            "checkpoint_id": 86,
+            "loras": [
+              {
+                "resource_id": 88,
+                "strength_model": 0.7,
+                "strength_clip": 0.7
+              }
+            ],
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true
+          },
+          "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+          "seed": 294003,
+          "steps": 24,
+          "cfg": 3.5,
+          "batch_size": 1,
+          "width": 1024,
+          "height": 1024,
+          "sampler_name": "dpmpp_2m",
+          "scheduler": "simple",
+          "denoise": 1.0
+        },
+        "revision_context": null,
+        "resource_binding": {
+          "schema_version": 1,
+          "template": "gen_txt2img_anima_lora_model_only",
+          "model_family": "anima",
+          "checkpoint": {
+            "resource_id": 86,
+            "locator": "anima-base-v1.0.safetensors",
+            "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+            "sha256_verified": true
+          },
+          "loras": [
+            {
+              "resource_id": 88,
+              "locator": "AnimaNEWNSS8.safetensors",
+              "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+              "sha256_verified": true,
+              "strength_model": 0.7,
+              "strength_clip": 0.7
+            }
+          ],
+          "application": {
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true,
+            "trigger_words": [
+              {
+                "resource_id": 88,
+                "word": "@sw33t"
+              }
+            ],
+            "parameters": [],
+            "skipped": []
+          }
+        },
+        "revision_context_error": null,
+        "next": "call job_status with this job_id"
+      }
+    },
+    "terminal_status": {
+      "ok": true,
+      "data": {
+        "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+        "status": "completed",
+        "image_id": 4473,
+        "image_path": "2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+        "artifacts": [
+          {
+            "id": 3888,
+            "revision_context": null,
+            "revision_context_error": null,
+            "resource_binding": {
+              "schema_version": 1,
+              "template": "gen_txt2img_anima_lora_model_only",
+              "model_family": "anima",
+              "checkpoint": {
+                "resource_id": 86,
+                "locator": "anima-base-v1.0.safetensors",
+                "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+                "sha256_verified": true
+              },
+              "loras": [
+                {
+                  "resource_id": 88,
+                  "locator": "AnimaNEWNSS8.safetensors",
+                  "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+                  "sha256_verified": true,
+                  "strength_model": 0.7,
+                  "strength_clip": 0.7
+                }
+              ],
+              "application": {
+                "apply_trigger_words": true,
+                "apply_recommended_parameters": true,
+                "trigger_words": [
+                  {
+                    "resource_id": 88,
+                    "word": "@sw33t"
+                  }
+                ],
+                "parameters": [],
+                "skipped": []
+              }
+            },
+            "artifact_type": "image",
+            "mime_type": "image/png",
+            "gallery_path": "2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+            "file_size": 1260139,
+            "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+            "source_node_id": "9",
+            "source_node_type": "SaveImage"
+          },
+          {
+            "id": 3889,
+            "revision_context": null,
+            "revision_context_error": null,
+            "resource_binding": {
+              "schema_version": 1,
+              "template": "gen_txt2img_anima_lora_model_only",
+              "model_family": "anima",
+              "checkpoint": {
+                "resource_id": 86,
+                "locator": "anima-base-v1.0.safetensors",
+                "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+                "sha256_verified": true
+              },
+              "loras": [
+                {
+                  "resource_id": 88,
+                  "locator": "AnimaNEWNSS8.safetensors",
+                  "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+                  "sha256_verified": true,
+                  "strength_model": 0.7,
+                  "strength_clip": 0.7
+                }
+              ],
+              "application": {
+                "apply_trigger_words": true,
+                "apply_recommended_parameters": true,
+                "trigger_words": [
+                  {
+                    "resource_id": 88,
+                    "word": "@sw33t"
+                  }
+                ],
+                "parameters": [],
+                "skipped": []
+              }
+            },
+            "artifact_type": "image",
+            "mime_type": "image/png",
+            "gallery_path": "2026-12-04/ComfyUI_temp_kjcvc_00001_4e6c1ee9_1.png",
+            "file_size": 1412466,
+            "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+            "source_node_id": "13",
+            "source_node_type": "PreviewImage"
+          }
+        ],
+        "revision_context": null,
+        "resource_binding": {
+          "schema_version": 1,
+          "template": "gen_txt2img_anima_lora_model_only",
+          "model_family": "anima",
+          "checkpoint": {
+            "resource_id": 86,
+            "locator": "anima-base-v1.0.safetensors",
+            "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+            "sha256_verified": true
+          },
+          "loras": [
+            {
+              "resource_id": 88,
+              "locator": "AnimaNEWNSS8.safetensors",
+              "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+              "sha256_verified": true,
+              "strength_model": 0.7,
+              "strength_clip": 0.7
+            }
+          ],
+          "application": {
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true,
+            "trigger_words": [
+              {
+                "resource_id": 88,
+                "word": "@sw33t"
+              }
+            ],
+            "parameters": [],
+            "skipped": []
+          }
+        },
+        "revision_context_error": null,
+        "next": "call gallery_get(image_id=...) with image_id to deliver the result"
+      }
+    },
+    "generated_prompt_before_automatic_triggers": "1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+    "effective_prompt": "@sw33t, 1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+    "effective_negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+    "selected_workflow": "gen_txt2img_anima_lora_model_only",
+    "model_family": "anima",
+    "resource_binding": {
+      "schema_version": 1,
+      "template": "gen_txt2img_anima_lora_model_only",
+      "model_family": "anima",
+      "checkpoint": {
+        "resource_id": 86,
+        "locator": "anima-base-v1.0.safetensors",
+        "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e",
+        "sha256_verified": true
+      },
+      "loras": [
+        {
+          "resource_id": 88,
+          "locator": "AnimaNEWNSS8.safetensors",
+          "sha256": "ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334",
+          "sha256_verified": true,
+          "strength_model": 0.7,
+          "strength_clip": 0.7
+        }
+      ],
+      "application": {
+        "apply_trigger_words": true,
+        "apply_recommended_parameters": true,
+        "trigger_words": [
+          {
+            "resource_id": 88,
+            "word": "@sw33t"
+          }
+        ],
+        "parameters": [],
+        "skipped": []
+      }
+    },
+    "compiled_workflow": {
+      "1": {
+        "inputs": {
+          "unet_name": "anima-base-v1.0.safetensors",
+          "weight_dtype": "default"
+        },
+        "class_type": "UNETLoader",
+        "_meta": {
+          "title": "Load Anima diffusion model"
+        }
+      },
+      "2": {
+        "inputs": {
+          "clip_name": "qwen_3_06b_base.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        },
+        "class_type": "CLIPLoader",
+        "_meta": {
+          "title": "Load Qwen text encoder"
+        }
+      },
+      "3": {
+        "inputs": {
+          "vae_name": "qwen_image_vae.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+          "title": "Load Qwen image VAE"
+        }
+      },
+      "4": {
+        "inputs": {
+          "width": 1024,
+          "height": 1024,
+          "batch_size": 1
+        },
+        "class_type": "EmptySD3LatentImage",
+        "_meta": {
+          "title": "Latent 512 square"
+        }
+      },
+      "5": {
+        "inputs": {
+          "text": "@sw33t, 1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+          "clip": [
+            "2",
+            0
+          ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+          "title": "Positive prompt"
+        }
+      },
+      "6": {
+        "inputs": {
+          "text": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+          "clip": [
+            "2",
+            0
+          ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+          "title": "Negative prompt"
+        }
+      },
+      "10": {
+        "inputs": {
+          "model": [
+            "1",
+            0
+          ],
+          "lora_name": "AnimaNEWNSS8.safetensors",
+          "strength_model": 0.7
+        },
+        "class_type": "LoraLoaderModelOnly",
+        "_meta": {
+          "title": "Load Anima Masterpiece LoRA"
+        }
+      },
+      "7": {
+        "inputs": {
+          "seed": 294003,
+          "steps": 24,
+          "cfg": 3.5,
+          "sampler_name": "dpmpp_2m",
+          "scheduler": "simple",
+          "denoise": 1.0,
+          "model": [
+            "10",
+            0
+          ],
+          "positive": [
+            "5",
+            0
+          ],
+          "negative": [
+            "6",
+            0
+          ],
+          "latent_image": [
+            "4",
+            0
+          ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+          "title": "KSampler"
+        }
+      },
+      "8": {
+        "inputs": {
+          "samples": [
+            "7",
+            0
+          ],
+          "vae": [
+            "3",
+            0
+          ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+          "title": "Decode"
+        }
+      },
+      "9": {
+        "inputs": {
+          "filename_prefix": "anima_lora_test",
+          "images": [
+            "8",
+            0
+          ]
+        },
+        "class_type": "SaveImage",
+        "_meta": {
+          "title": "Save"
+        }
+      },
+      "13": {
+        "inputs": {
+          "images": [
+            "8",
+            0
+          ]
+        },
+        "class_type": "PreviewImage",
+        "_meta": {
+          "title": "Preview"
+        }
+      }
+    },
+    "effective_settings": {
+      "seed": 294003,
+      "steps": 24,
+      "cfg": 3.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": [
+        "10",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "width": 1024,
+      "height": 1024
+    },
+    "actual_loader_chain": [
+      "node1 UNETLoader anima-base-v1.0.safetensors",
+      "node10 LoraLoaderModelOnly AnimaNEWNSS8.safetensors strength_model0.7",
+      "node7 KSampler model10:0",
+      "node2 independent CLIPLoader qwen_3_06b_base.safetensors type=qwen_image -> text nodes5/6",
+      "node3 VAELoader qwen_image_vae.safetensors -> VAEDecode8 -> SaveImage9 / PreviewImage13"
+    ],
+    "model_only_strength_note": "Bound strength_clip0.7 has no execution effect in LoraLoaderModelOnly; independent CLIP encoder is unpatched.",
+    "png_embedded_graph_equals_artifact": true,
+    "one_generation_produced_two_artifacts": "Primary SaveImage3888 and additional PreviewImage3889; only primary PNG selected/retrieved as the required result."
+  },
+  "artifact": {
+    "artifact_id": 3888,
+    "artifact_type": "image",
+    "mime_type": "image/png",
+    "gallery_path": "2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+    "artifact_url": "/gallery/2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+    "file_size": 1260139,
+    "job_id": "4e6c1ee9-5b2f-452a-93ab-b87a66ef1a16",
+    "revision_context": null,
+    "revision_context_error": null,
+    "source_node_id": "9",
+    "source_node_type": "SaveImage",
+    "workflow_metadata": {
+      "workflow_json": "{\"1\": {\"inputs\": {\"unet_name\": \"anima-base-v1.0.safetensors\", \"weight_dtype\": \"default\"}, \"class_type\": \"UNETLoader\", \"_meta\": {\"title\": \"Load Anima diffusion model\"}}, \"2\": {\"inputs\": {\"clip_name\": \"qwen_3_06b_base.safetensors\", \"type\": \"qwen_image\", \"device\": \"default\"}, \"class_type\": \"CLIPLoader\", \"_meta\": {\"title\": \"Load Qwen text encoder\"}}, \"3\": {\"inputs\": {\"vae_name\": \"qwen_image_vae.safetensors\"}, \"class_type\": \"VAELoader\", \"_meta\": {\"title\": \"Load Qwen image VAE\"}}, \"4\": {\"inputs\": {\"width\": 1024, \"height\": 1024, \"batch_size\": 1}, \"class_type\": \"EmptySD3LatentImage\", \"_meta\": {\"title\": \"Latent 512 square\"}}, \"5\": {\"inputs\": {\"text\": \"@sw33t, 1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality\", \"clip\": [\"2\", 0]}, \"class_type\": \"CLIPTextEncode\", \"_meta\": {\"title\": \"Positive prompt\"}}, \"6\": {\"inputs\": {\"text\": \"lowres, bad anatomy, bad hands, text, watermark, nude, nsfw\", \"clip\": [\"2\", 0]}, \"class_type\": \"CLIPTextEncode\", \"_meta\": {\"title\": \"Negative prompt\"}}, \"10\": {\"inputs\": {\"model\": [\"1\", 0], \"lora_name\": \"AnimaNEWNSS8.safetensors\", \"strength_model\": 0.7}, \"class_type\": \"LoraLoaderModelOnly\", \"_meta\": {\"title\": \"Load Anima Masterpiece LoRA\"}}, \"7\": {\"inputs\": {\"seed\": 294003, \"steps\": 24, \"cfg\": 3.5, \"sampler_name\": \"dpmpp_2m\", \"scheduler\": \"simple\", \"denoise\": 1.0, \"model\": [\"10\", 0], \"positive\": [\"5\", 0], \"negative\": [\"6\", 0], \"latent_image\": [\"4\", 0]}, \"class_type\": \"KSampler\", \"_meta\": {\"title\": \"KSampler\"}}, \"8\": {\"inputs\": {\"samples\": [\"7\", 0], \"vae\": [\"3\", 0]}, \"class_type\": \"VAEDecode\", \"_meta\": {\"title\": \"Decode\"}}, \"9\": {\"inputs\": {\"filename_prefix\": \"anima_lora_test\", \"images\": [\"8\", 0]}, \"class_type\": \"SaveImage\", \"_meta\": {\"title\": \"Save\"}}, \"13\": {\"inputs\": {\"images\": [\"8\", 0]}, \"class_type\": \"PreviewImage\", \"_meta\": {\"title\": \"Preview\"}}}",
+      "prompt": "@sw33t, 1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+      "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+      "metadata_json": "{\"resource_binding\": {\"schema_version\": 1, \"template\": \"gen_txt2img_anima_lora_model_only\", \"model_family\": \"anima\", \"checkpoint\": {\"resource_id\": 86, \"locator\": \"anima-base-v1.0.safetensors\", \"sha256\": \"bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e\", \"sha256_verified\": true}, \"loras\": [{\"resource_id\": 88, \"locator\": \"AnimaNEWNSS8.safetensors\", \"sha256\": \"ef99a5e78c673685a42567eee8832c5ad32e20aae90a28961b3068cbc9f38334\", \"sha256_verified\": true, \"strength_model\": 0.7, \"strength_clip\": 0.7}], \"application\": {\"apply_trigger_words\": true, \"apply_recommended_parameters\": true, \"trigger_words\": [{\"resource_id\": 88, \"word\": \"@sw33t\"}], \"parameters\": [], \"skipped\": []}}}",
+      "fps": null,
+      "frame_count": null,
+      "duration": null,
+      "width": null,
+      "height": null,
+      "created_at": "2026-12-04T13:18:31.572231"
+    },
+    "next": "deliver artifact to user"
+  },
+  "gallery_image": {
+    "image_id": 4473,
+    "image_path": "2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+    "image_url": "/gallery/2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/anima_lora_test_00158_4e6c1ee9_0.png",
+    "revision_context": null,
+    "revision_context_error": null,
+    "metadata": {
+      "checkpoint": "anima-base-v1.0.safetensors",
+      "lora": "AnimaNEWNSS8.safetensors",
+      "template": "gen_txt2img_anima_lora_model_only",
+      "diffusion_model": "anima-base-v1.0.safetensors",
+      "text_encoder": "qwen_3_06b_base.safetensors",
+      "vae": "qwen_image_vae.safetensors",
+      "seed": 294003,
+      "steps": 24,
+      "cfg": 3.5,
+      "prompt": "@sw33t, 1girl, solo, Honoka Kosaka from Love Live! School Idol Project, orange hair, side ponytail, blue eyes, cheerful open smile, Otonokizaka school uniform, blue blazer, white shirt, red bow, plaid skirt, fully clothed, standing on a sunlit school rooftop, bright blue sky, lively anime illustration, detailed face, best quality",
+      "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+      "created_at": "2026-12-04T13:18:31.571766"
+    },
+    "next": "deliver image to user; iterate with gallery_rerun or a new generate call"
+  },
+  "retrieved_png": {
+    "file": "sentence-3-original.png",
+    "bytes": 1260139,
+    "sha256": "4bacebc20a320233d7fb5c5134c2387ecf85476755c3d9ae49a80d5fc60e3637",
+    "width": 1024,
+    "height": 1024,
+    "all_chunk_crcs_valid": 23,
+    "embedded_graph_equals_artifact": true,
+    "canonical_physical_gallery_bytes_equal": true,
+    "opened_successfully": true
+  },
+  "attachments": [
+    {
+      "kind": "png",
+      "attachment_id": "64528a2a-b740-41c1-b3b2-35f648084fe8",
+      "work_product_id": "5565cb4d-b8bc-43ef-9986-b6ef079e03b8",
+      "bytes": 1260139,
+      "sha256": "4bacebc20a320233d7fb5c5134c2387ecf85476755c3d9ae49a80d5fc60e3637",
+      "content_readback_matches": true,
+      "visual_opened": true,
+      "aesthetic_judgment": "reserved for CTY"
+    },
+    {
+      "filename": "series-3-final-checks.zip",
+      "bytes": 12579,
+      "sha256": "a4f1723af6b02860e46a49db6b100f5453fd7b248bcda0dcac5107aac4256f32",
+      "indexed_members_verified": 19,
+      "attachment_id": "713a7356-2162-4036-a2f7-a842d551ac9b",
+      "work_product_id": "f4e31709-143e-43cb-87bc-57e123d78c60",
+      "content_readback_matches": true
+    },
+    {
+      "filename": "series-3-sentence-3-raw.zip",
+      "bytes": 3645555,
+      "sha256": "b2ed1c2e0da38ddb94d3c071695ca9053d9afabf6d3fb02a523925f68b53e0c7",
+      "indexed_members_verified": 273,
+      "attachment_id": "e37bc696-d7e1-48b7-a163-2010bc093d64",
+      "work_product_id": "c9325294-5514-4b1b-b61b-5868545ea14c",
+      "content_readback_matches": true
+    },
+    {
+      "filename": "series-3-sentence-3-png-sdk.zip",
+      "bytes": 7663072,
+      "sha256": "353bb309137a9886fd497dceefb729c9d4c9f935e208b5f6b21061cd314fc226",
+      "indexed_members_verified": 12,
+      "attachment_id": "67caadca-7186-4b39-a484-64fccf851df0",
+      "work_product_id": "8833eb5d-c947-4111-a5af-c81a9dbef468",
+      "content_readback_matches": true
+    }
+  ],
+  "verification": {
+    "offline_tests": {
+      "utc": "2026-12-04T13:21:05.003469+00:00",
+      "source": "4a434ea843b12465f546c6ecc226c5de05dac4b9",
+      "accepted_product": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+      "each_final_command_executed_once": true,
+      "no_new_failures": true,
+      "backend": "660 passed",
+      "mcp": "3 failed, 334 passed, 1 skipped",
+      "frontend": "27 passed; build passed",
+      "baseline_failures": [
+        "FAILED mcp-server/tests/test_intent_boundary.py::test_catalog_registered_success_failure_envelope[None-resource_register]",
+        "FAILED mcp-server/tests/test_intent_boundary.py::test_catalog_registered_success_failure_envelope[http-resource_register]",
+        "FAILED mcp-server/tests/test_intent_boundary.py::test_catalog_registered_success_failure_envelope[connection-resource_register]"
+      ],
+      "current_failures": [
+        "FAILED mcp-server/tests/test_intent_boundary.py::test_catalog_registered_success_failure_envelope[None-resource_register]",
+        "FAILED mcp-server/tests/test_intent_boundary.py::test_catalog_registered_success_failure_envelope[http-resource_register]",
+        "FAILED mcp-server/tests/test_intent_boundary.py::test_catalog_registered_success_failure_envelope[connection-resource_register]"
+      ],
+      "retained_baseline_attachment": "f92f1ae9-ea54-46d1-baed-de62e2470e34",
+      "baseline_source_equal_to_current_executable_inputs": true,
+      "checks": [
+        {
+          "name": "backend",
+          "cmd": [
+            "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/backend/.venv/bin/python",
+            "-m",
+            "pytest",
+            "-c",
+            "pytest.ini",
+            "backend/tests",
+            "-q",
+            "--timeout=60",
+            "--tb=short"
+          ],
+          "cwd": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing",
+          "environment": {
+            "TMPDIR": "/var/folders/3y/22v9l19d1t11l9vxxxvhf_v40000gn/T/paperclip-run-aid-294-04accf69-6af-FPkaRL/final-test-tmp/",
+            "AI_DRAWING_TEST_ROOT": "/var/folders/3y/22v9l19d1t11l9vxxxvhf_v40000gn/T/paperclip-run-aid-294-04accf69-6af-FPkaRL/final-test-tmp/backend"
+          },
+          "start": "2026-12-04T13:19:43.509835+00:00",
+          "end": "2026-12-04T13:20:36.717688+00:00",
+          "exit": 0,
+          "log": "backend.log"
+        },
+        {
+          "name": "mcp",
+          "cmd": [
+            "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/mcp-server/.venv/bin/python",
+            "-m",
+            "pytest",
+            "-c",
+            "pytest.ini",
+            "mcp-server/tests",
+            "-q",
+            "--timeout=60",
+            "--tb=short"
+          ],
+          "cwd": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing",
+          "environment": {
+            "TMPDIR": "/var/folders/3y/22v9l19d1t11l9vxxxvhf_v40000gn/T/paperclip-run-aid-294-04accf69-6af-FPkaRL/final-test-tmp/",
+            "AI_DRAWING_TEST_ROOT": "/var/folders/3y/22v9l19d1t11l9vxxxvhf_v40000gn/T/paperclip-run-aid-294-04accf69-6af-FPkaRL/final-test-tmp/mcp"
+          },
+          "start": "2026-12-04T13:19:43.510051+00:00",
+          "end": "2026-12-04T13:19:47.013634+00:00",
+          "exit": 1,
+          "log": "mcp.log"
+        },
+        {
+          "name": "frontend-test",
+          "cmd": [
+            "npm",
+            "test"
+          ],
+          "cwd": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/frontend",
+          "environment": {
+            "TMPDIR": "/var/folders/3y/22v9l19d1t11l9vxxxvhf_v40000gn/T/paperclip-run-aid-294-04accf69-6af-FPkaRL/final-test-tmp/"
+          },
+          "start": "2026-12-04T13:19:43.510163+00:00",
+          "end": "2026-12-04T13:19:45.093431+00:00",
+          "exit": 0,
+          "log": "frontend-test.log"
+        },
+        {
+          "name": "frontend-build",
+          "cmd": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "cwd": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing/frontend",
+          "environment": {
+            "TMPDIR": "/var/folders/3y/22v9l19d1t11l9vxxxvhf_v40000gn/T/paperclip-run-aid-294-04accf69-6af-FPkaRL/final-test-tmp/"
+          },
+          "start": "2026-12-04T13:20:36.718191+00:00",
+          "end": "2026-12-04T13:20:37.504524+00:00",
+          "exit": 0,
+          "log": "frontend-build.log"
+        }
+      ],
+      "output_files": [
+        {
+          "file": "backend.log",
+          "bytes": 1374,
+          "sha256": "fb6657dec6db604e2df4833cf26ee51900ec85194c85176aaa88eaeb2d885b90"
+        },
+        {
+          "file": "mcp.log",
+          "bytes": 1916,
+          "sha256": "30776ffd7407241ed4643f0812ef56a4fd3ed2c87226168cf5523ac376a340d2"
+        },
+        {
+          "file": "frontend-test.log",
+          "bytes": 1115,
+          "sha256": "49b56f8a50e2c8e555ae4b265739cdfd7c8c7a7aa67d83e72f4044485d2eacc9"
+        },
+        {
+          "file": "frontend-build.log",
+          "bytes": 569,
+          "sha256": "c38e97ee32b32fc20b957beeea9c8a3d0c40bacd19c8fba64ee68060e858a1b3"
+        }
+      ]
+    },
+    "running_service": "Retained source/launch/contract plus actual samePID/start/cwd/listener and persisted MCP readbacks; no relaunch or live OpenAPI assertion.",
+    "real_generation": "One local registered generate completed non-SDXL Anima; same-ID status read after transient404. No submission repeat.",
+    "artifact_retrieval": "Original PNG through registered gallery_get; full hash/size/CRC/embedded graph and canonical Gallery bytes match; opened.",
+    "attachment_readback": "All four uploads exact body readback; raw273 + PNGSDK12 + finalchecks19 indexed members verified.",
+    "new_tests_added": false,
+    "product_changes": false
+  },
+  "adverse_observations": {
+    "recorded_utc": "2026-12-04T13:22:25.435205+00:00",
+    "preflight": [
+      {
+        "call": "pre-01-persisted-download",
+        "code": "request_validation_failed",
+        "actual": "Unsupported job_type argument; no Backend request from this rejected MCP call. Advertised arguments read back, new pre-03 request read same retained job successfully before count. Accepted client unchanged."
+      },
+      {
+        "kind": "local_reader_error",
+        "actual": "Preflight auditor KeyError result before any further call; actual download projection is components[0].result, inspected before count."
+      },
+      {
+        "kind": "local_path_read_errors",
+        "actual": "Read-only source/doc discovery guessed absent role file, Paperclip server route glob and model_families.json. Existing role/graph/resolver paths read; no source or runtime mutation."
+      }
+    ],
+    "counted": [
+      {
+        "calls": [
+          "run-06-generation-wait",
+          "run-07-generation-wait",
+          "run-08-generation-wait"
+        ],
+        "code": "timeout",
+        "actual": "Three bounded50-second running results for same acknowledged job ID. No resubmission."
+      },
+      {
+        "call": "run-09-generation-wait",
+        "code": "backend_http_error",
+        "status_code": 404,
+        "actual": "Wait read HTTP404 after running observations. Complete wire/error retained. Subsequent first same-ID job_status at run-10 returned completed with image4473/SaveImage artifact3888 and PreviewImage artifact3889. Root cause not diagnosed or repaired."
+      },
+      {
+        "kind": "split_loader_semantics",
+        "actual": "Selected/bound strength_clip0.7 is preserved; actual LoraLoaderModelOnly applies strength_model0.7 only. Qwen CLIP is independently loaded and unpatched."
+      },
+      {
+        "kind": "additional_output",
+        "actual": "One generation produced both SaveImage artifact3888 and PreviewImage artifact3889. Primary original retrieved from SaveImage3888; no second generation or alternate result."
+      }
+    ],
+    "classification": "No product/client/host edits, relaunch, resubmission, resource download or manual generation repair. Read-only request/observer authoring errors and service read errors disclosed for independent QA.",
+    "packaging": [
+      {
+        "kind": "local_size_guard",
+        "actual": "First combined raw ZIP was11307808bytes and failed local8MiB guard before any upload. Full PNG SDK invocation split into its own archive; no raw record omitted, no MCP repeat or product change."
+      }
+    ]
+  },
+  "counts": {
+    "task_rejections": 2,
+    "aborted_executions": 2,
+    "historical_product_fix_attempts": 1,
+    "failed_blocker_fixes": 0,
+    "client_correction_attempt1": "PASSED",
+    "redirect_correction_attempt1": "PASSED",
+    "this_sentence_generation_submissions": 1,
+    "this_sentence_acquisitions": 0,
+    "this_sentence_manual_fixes": 0,
+    "this_sentence_product_client_runtime_interventions": 0,
+    "new_independent_qa_verdict": false
+  },
+  "remaining": [
+    "Independent series QA AID-295 on exact combined candidate; no Coding push.",
+    "Producer AID-283 acceptance/publication/all-three-image Hermes handoff and actual CTY receipt/aesthetic judgment.",
+    "Any further rejection reaches3; Producer native CTY options/recommendation interaction with wake_assignee and Hermes before any correction/restart."
+  ]
+}
