@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "issue": "AID-279",
+  "series": 1,
+  "sentence_number": 1,
+  "sentence": "畫零之使魔的路易斯。",
+  "outcome": "technical_sentence_pass",
+  "series_valid_so_far": true,
+  "manual_fixes": 0,
+  "generation_submissions": 1,
+  "source": {
+    "workspace": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing",
+    "branch": "main",
+    "head": "23df4090fa42c22404e6dcb095a4fe27f22bf11f",
+    "published_baseline": "f64c820c39fc6644d0fbaa0e2b43f117378e6d93",
+    "accepted_product": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "product_equal_accepted_before_and_after": true,
+    "retained_launch_pid": 3225,
+    "launch_source": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "live_contract_operations": 97,
+    "live_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+    "runtime_evidence": "p2-14 manifest retained launch; same PID/start/cwd; read-only live OpenAPI; persisted p2-14 artifact 3884 then current resource-binding/compiled-workflow round trip"
+  },
+  "session": {
+    "issue_id": "e69bf039-161d-4e99-8dc2-8071c3c199fe",
+    "run_id": "9262d3f4-8d14-43e5-9f7b-bd24da390fcc",
+    "session_id": "01a2406d-1e27-7bd3-bb39-20d7847eae9b",
+    "thread_id": "01a2406d-1e27-7bd3-bb39-20d7847eae9b",
+    "identity_source": "injected native CODEX_SESSION_ID/CODEX_THREAD_ID/PAPERCLIP_RUN_ID; fresh AID-279 execution"
+  },
+  "boundary": {
+    "start_utc": "2026-12-04T09:43:08.620714+00:00",
+    "end_utc": "2026-12-04T09:46:35.709741+00:00",
+    "verification_utc": "2026-12-04T09:47:01.133998+00:00",
+    "definition": "first sentence-specific search through final Gallery metadata read; preflight excluded"
+  },
+  "preflight": {
+    "registered_tools": 33,
+    "catalog_rows": 88,
+    "inventoried_safetensors_files": 278,
+    "calls": [
+      "health",
+      "list_resources",
+      "resource_records(limit=100)",
+      "gallery_get(artifact_id=3884)"
+    ],
+    "observer_error": "SDK Tap __aenter__ missing; scratch-only protocol correction before any discovered tool/product call; no product intervention",
+    "model_root_discovery": "Initial assumed ComfyUI path absent; resolved read-only effective model roots before boundary"
+  },
+  "resources": [
+    {
+      "resource_id": 89,
+      "resource_name": "Illustrious-XL-v1.0.safetensors",
+      "resource_type": "checkpoint",
+      "source_url": "https://civitai.com/models/1232765?modelVersionId=1389133",
+      "model_id": "1232765",
+      "version_id": "1389133",
+      "civitai_file_id": "1291776",
+      "base_model": "Illustrious",
+      "model_family": "sdxl",
+      "sha256": "735cf3fefcbdc4f7817f53247e38b836ffd27c7641af6d8daa21d245242cb4bd",
+      "sha256_verified": true,
+      "declared_size_bytes": 6938040736,
+      "measured_size_bytes": 6938040736,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/Illustrious-XL-v1.0.safetensors",
+      "trigger_words": [],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": false,
+          "allowCommercialUse": [
+            "Image",
+            "RentCivit"
+          ],
+          "allowDerivatives": false,
+          "allowDifferentLicense": false
+        },
+        "missing_fields": []
+      },
+      "download_job_id": "dl_d0805aec96bc407695a060dc257ed747",
+      "download_started_at": "2026-12-04T09:43:36.427690Z",
+      "download_finished_at": "2026-12-04T09:44:50.304742Z",
+      "download_result": {
+        "code": "download_verified",
+        "byte_size": 6938040736,
+        "sha256": "735cf3fefcbdc4f7817f53247e38b836ffd27c7641af6d8daa21d245242cb4bd",
+        "resume_used": false
+      },
+      "downloaded_bytes": 6938040736,
+      "pre_run_resource_or_filename_matches": []
+    },
+    {
+      "resource_id": 90,
+      "resource_name": "Louise Francoise - [The Familiar of Zero] - illustriousXL v1.safetensors",
+      "resource_type": "lora",
+      "source_url": "https://civitai.com/models/160527?modelVersionId=1347977",
+      "model_id": "160527",
+      "version_id": "1347977",
+      "civitai_file_id": "1251367",
+      "base_model": "Illustrious",
+      "model_family": "sdxl",
+      "sha256": "3513c0de369b0836dd621a0a3e43cc40591a51a75ffb9846ac059c6ceba1ca10",
+      "sha256_verified": true,
+      "declared_size_bytes": 170537980,
+      "measured_size_bytes": 170537980,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/Louise Francoise - [The Familiar of Zero] - illustriousXL v1.safetensors",
+      "trigger_words": [
+        "sysdeep_louise"
+      ],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": false,
+          "allowCommercialUse": [
+            "RentCivit"
+          ],
+          "allowDerivatives": false,
+          "allowDifferentLicense": true
+        },
+        "missing_fields": []
+      },
+      "download_job_id": "dl_c004980f925f4607b94e8b04d7f5605f",
+      "download_started_at": "2026-12-04T09:43:36.821149Z",
+      "download_finished_at": "2026-12-04T09:43:42.829863Z",
+      "download_result": {
+        "code": "download_verified",
+        "byte_size": 170537980,
+        "sha256": "3513c0de369b0836dd621a0a3e43cc40591a51a75ffb9846ac059c6ceba1ca10",
+        "resume_used": false
+      },
+      "downloaded_bytes": 170537980,
+      "pre_run_resource_or_filename_matches": []
+    }
+  ],
+  "generation": {
+    "job_id": "9495fee6-bf29-4968-93bd-d240df3f0062",
+    "comfyui_prompt_id": "5d985863-ee61-4c8e-927e-e1cc498c3add",
+    "execution_target": "local",
+    "workflow": "default_lora",
+    "model_family": "sdxl",
+    "submitted_prompt": "masterpiece, best quality, anime illustration, 1girl, solo, Louise Francoise Le Blanc de La Valliere from Zero no Tsukaima, long pink hair, pink eyes, black cape, white long-sleeved blouse, black pleated skirt, fully clothed, holding a wand, standing in a magical academy courtyard, gentle daylight, three-quarter view",
+    "effective_prompt": "sysdeep_louise, masterpiece, best quality, anime illustration, 1girl, solo, Louise Francoise Le Blanc de La Valliere from Zero no Tsukaima, long pink hair, pink eyes, black cape, white long-sleeved blouse, black pleated skirt, fully clothed, holding a wand, standing in a magical academy courtyard, gentle daylight, three-quarter view",
+    "negative_prompt": "nsfw, nude, underwear, low quality, blurry, bad anatomy, extra fingers, extra limbs, text, watermark",
+    "parameters": {
+      "cfg": 6.0,
+      "denoise": 1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "seed": 2541501,
+      "steps": 24,
+      "batch_size": 1,
+      "height": 1024,
+      "width": 768
+    },
+    "resource_binding": {
+      "schema_version": 1,
+      "template": "default_lora",
+      "model_family": "sdxl",
+      "checkpoint": {
+        "resource_id": 89,
+        "locator": "Illustrious-XL-v1.0.safetensors",
+        "sha256": "735cf3fefcbdc4f7817f53247e38b836ffd27c7641af6d8daa21d245242cb4bd",
+        "sha256_verified": true
+      },
+      "loras": [
+        {
+          "resource_id": 90,
+          "locator": "Louise Francoise - [The Familiar of Zero] - illustriousXL v1.safetensors",
+          "sha256": "3513c0de369b0836dd621a0a3e43cc40591a51a75ffb9846ac059c6ceba1ca10",
+          "sha256_verified": true,
+          "strength_model": 0.8,
+          "strength_clip": 0.8
+        }
+      ],
+      "application": {
+        "apply_trigger_words": true,
+        "apply_recommended_parameters": true,
+        "trigger_words": [
+          {
+            "resource_id": 90,
+            "word": "sysdeep_louise"
+          }
+        ],
+        "parameters": [],
+        "skipped": []
+      }
+    },
+    "compiled_loaders": {
+      "4": {
+        "class_type": "CheckpointLoaderSimple",
+        "inputs": {
+          "ckpt_name": "Illustrious-XL-v1.0.safetensors"
+        }
+      },
+      "10": {
+        "class_type": "LoraLoader",
+        "inputs": {
+          "clip": [
+            "4",
+            1
+          ],
+          "lora_name": "Louise Francoise - [The Familiar of Zero] - illustriousXL v1.safetensors",
+          "model": [
+            "4",
+            0
+          ],
+          "strength_clip": 0.8,
+          "strength_model": 0.8
+        }
+      }
+    },
+    "loader_edges": {
+      "sampler_model": [
+        "10",
+        0
+      ],
+      "positive_clip": [
+        "10",
+        1
+      ],
+      "negative_clip": [
+        "10",
+        1
+      ]
+    },
+    "revision_context": {
+      "schema_version": "1.0",
+      "request_ref": "AID-279-p2-15-s1",
+      "brief_revision": "23df4090fa42c22404e6dcb095a4fe27f22bf11f",
+      "parent_artifact_id": null,
+      "feedback_ref": null,
+      "feedback_summary": null,
+      "parent_job_id": null,
+      "parent_request_ref": null,
+      "parent_brief_revision": null,
+      "parent_context_status": "root"
+    }
+  },
+  "artifact": {
+    "image_id": 4470,
+    "artifact_id": 3885,
+    "gallery_path": "2026-12-04/ComfyUI_00272_9495fee6_0.png",
+    "artifact_url": "/gallery/2026-12-04/ComfyUI_00272_9495fee6_0.png",
+    "absolute_image_url": "http://127.0.0.1:8001/gallery/2026-12-04/ComfyUI_00272_9495fee6_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00272_9495fee6_0.png",
+    "file_size": 972149,
+    "sha256": "19a4b86bc416058c133b857bfa2cf0d87b96234f4df5c134e54b7637e4fbb3f1",
+    "width": 768,
+    "height": 1024,
+    "retrieved_via": "registered gallery_get(artifact_id=3885, include_content=true)",
+    "decoded_and_embedded_workflow_matched": true,
+    "attachment_id": "858050c5-b27d-4383-9fa5-6304c430e0c4",
+    "attachment_url": "http://127.0.0.1:3100/api/attachments/858050c5-b27d-4383-9fa5-6304c430e0c4/content",
+    "work_product_id": "838c5c2d-ed42-4027-8c22-d52e19092c29"
+  },
+  "calls": [
+    {
+      "call": 1,
+      "tool": "civitai_search",
+      "ok": true,
+      "code": null,
+      "status": null
+    },
+    {
+      "call": 2,
+      "tool": "civitai_search",
+      "ok": true,
+      "code": null,
+      "status": null
+    },
+    {
+      "call": 3,
+      "tool": "civitai_inspect",
+      "ok": true,
+      "code": null,
+      "status": null
+    },
+    {
+      "call": 4,
+      "tool": "civitai_search",
+      "ok": true,
+      "code": null,
+      "status": null
+    },
+    {
+      "call": 5,
+      "tool": "civitai_inspect",
+      "ok": true,
+      "code": null,
+      "status": null
+    },
+    {
+      "call": 6,
+      "tool": "civitai_resource_acquire",
+      "ok": true,
+      "code": null,
+      "status": "downloading"
+    },
+    {
+      "call": 7,
+      "tool": "civitai_resource_acquire",
+      "ok": true,
+      "code": null,
+      "status": "downloading"
+    },
+    {
+      "call": 8,
+      "tool": "wait_for_job",
+      "ok": true,
+      "code": null,
+      "status": "completed"
+    },
+    {
+      "call": 9,
+      "tool": "wait_for_job",
+      "ok": true,
+      "code": null,
+      "status": "completed"
+    },
+    {
+      "call": 10,
+      "tool": "resource_records",
+      "ok": true,
+      "code": null,
+      "status": "installed"
+    },
+    {
+      "call": 11,
+      "tool": "resource_records",
+      "ok": true,
+      "code": null,
+      "status": "installed"
+    },
+    {
+      "call": 12,
+      "tool": "generate",
+      "ok": true,
+      "code": null,
+      "status": "queued"
+    },
+    {
+      "call": 13,
+      "tool": "wait_for_job",
+      "ok": false,
+      "code": "timeout",
+      "status": "running"
+    },
+    {
+      "call": 14,
+      "tool": "wait_for_job",
+      "ok": true,
+      "code": null,
+      "status": "completed"
+    },
+    {
+      "call": 15,
+      "tool": "gallery_get",
+      "ok": true,
+      "code": null,
+      "status": null
+    },
+    {
+      "call": 16,
+      "tool": "gallery_get",
+      "ok": true,
+      "code": null,
+      "status": null
+    }
+  ],
+  "errors_and_retries": {
+    "counted_errors": [
+      {
+        "call": 13,
+        "code": "timeout",
+        "last_status": "running",
+        "continuation": "call 14 waited on same job; no resubmission"
+      }
+    ],
+    "manual_fixes": [],
+    "post_boundary_observer": "One notification orchestration tool source failed JavaScript parsing before executing; corrected invocation did not change product or repeat generation"
+  },
+  "raw_evidence": {
+    "attachment_id": "523f7bbf-eeeb-4605-8bb2-bba5ac6f802c",
+    "url": "http://127.0.0.1:3100/api/attachments/523f7bbf-eeeb-4605-8bb2-bba5ac6f802c/content",
+    "work_product_id": "c188b6ce-2792-42b8-8638-58bb7b414c53",
+    "bytes": 5089466,
+    "sha256": "0aa3d142a3403b7045fdbb2a1167496e5d77ec0b28e5133eb2adf07cf6f77156"
+  },
+  "verification": {
+    "offline_tests": "not run on sentence-1 card; sentence-3 card owns one final full-suite run",
+    "running_service": "real MCP Backend/ComfyUI reached; retained launch and current persisted contract checked",
+    "real_generation": true,
+    "artifact_retrieval": true,
+    "product_edits": 0,
+    "runtime_lock_preserved": true,
+    "later_sentences_executed": false
+  },
+  "phase_exit": {
+    "D1": "partial: sentence 1 of required 3 passed; independent QA later",
+    "D2": "pending: no CTY receipt or aesthetic acknowledgement claimed"
+  },
+  "notification": {
+    "state": "handed_to_hermes_no_independent_discord_receipt",
+    "channel": "discord:1562710701280202813",
+    "hermes_session_id": "20261204_163800_cd2d0ffe",
+    "hermes_reported": "Retrieved existing PNG; byte count and SHA-256 matched; returned MEDIA path without regenerating",
+    "media_path": "/Users/tf00185088/.hermes/cache/scratch/ai-drawing-delivery/p2-15-sentence-1-louise-gallery-4470.png",
+    "transport_error": "not_found: [\"send_message\"]",
+    "discord_message_id": null,
+    "cty_receipt": null,
+    "aesthetics": null,
+    "receipt_url": "http://127.0.0.1:3100/api/attachments/ea45d4b4-3273-4bf8-8b99-7cc9a49c7b6d/content",
+    "receipt_work_product_id": "c9d7216d-bba9-464c-aabc-eaea0fa122ea",
+    "owner": "Producer final direct delivery/acknowledgement"
+  }
+}
