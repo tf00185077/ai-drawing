@@ -76,3 +76,10 @@ Series 1: [sentence 1 AID-279](/AID/issues/AID-279) →
 [sentence 3 AID-281](/AID/issues/AID-281) →
 [QA AID-282](/AID/issues/AID-282) →
 [Producer AID-283](/AID/issues/AID-283).
+
+The separately [accepted client correction](../p2-15a-client-transport/acceptance.md)
+now precedes the complete [series-2 restart](series-2/task.md):
+[AID-286](/AID/issues/AID-286) → [AID-287](/AID/issues/AID-287) →
+[AID-288](/AID/issues/AID-288) → [QA AID-289](/AID/issues/AID-289) →
+this same [Producer AID-283](/AID/issues/AID-283). Dispatch does not tick either
+original checklist item. Series-1 evidence and stop counts remain unchanged.

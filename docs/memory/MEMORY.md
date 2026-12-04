@@ -14,6 +14,7 @@
 - [Gallery seed precision](gallery-seed-precision.md) — when reading or showing seeds.
 - [Gallery routing](gallery-document-asset-routing.md) — before changing the Vite proxy.
 - [Runtime source contract](runtime-source-contract-verification.md) — before claiming the running Backend implements the current checkout.
+- [MCP client request ingestion](mcp-client-request-ingestion.md) — before recovering the reviewed scratch client or passing long JSON tool requests.
 - [Backend startup schema](backend-startup-additive-schema.md) — before relaunching current Backend source against an older database.
 - [Worker PowerShell control](worker-powershell-control.md) — before running, updating or redeploying the Windows worker.
 - [Worker tests off Windows](windows-worker-offline-test-limits.md) — before exercising worker process creation on macOS or Linux.

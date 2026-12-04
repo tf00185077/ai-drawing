@@ -101,11 +101,21 @@
    `generate`; sentence 3 was NOT RUN. Product inputs remain accepted-p2-14-equal.
    Carry **1 task rejection, 1 aborted execution, 0 product fix attempts /
    0 failed blocker fixes**; no p2-15 final suites/build or owner receipt claimed.
-   Next: bounded [client correction AID-284](/AID/issues/AID-284) →
-   [independent QA AID-285](/AID/issues/AID-285) → this same Producer card.
-   After reviewed correction, dispatch ALL THREE sentences again, in new sessions
-   and order, with genuinely new checkpoint/LoRA downloads in sentence 1. Preserve
-   series-1 evidence and counts; do not generate in the correction task.
+   The bounded [client correction AID-284](/AID/issues/AID-284) `c330f915`
+   now has [independent QA PASS](tasks/p2-15a-client-transport/review.md) `613ecb0f`
+   and separate [Producer acceptance](tasks/p2-15a-client-transport/acceptance.md).
+   Exact recovered client/file/pipe/wire bytes agree; one retained non-saving
+   Unicode composition is verified, with no generation, suites or product edit.
+   Correction attempt 1 passes; all stop counts above remain unchanged.
+   [Series 2](tasks/p2-15-phase-exit/series-2/task.md) restarts ALL THREE sentences:
+   [sentence 1 AID-286](/AID/issues/AID-286) →
+   [sentence 2 AID-287](/AID/issues/AID-287) →
+   [sentence 3 AID-288](/AID/issues/AID-288) →
+   [independent QA AID-289](/AID/issues/AID-289) → this same Producer card.
+   Each sentence uses a new execution session and the exact reviewed client,
+   with genuinely new checkpoint/LoRA downloads again in sentence 1.
+   Dispatch is not run evidence; no series-2 result or owner receipt is claimed.
+   Preserve series-1 evidence and counts; no earlier image/preflight counts.
    AID-264 still waits on AID-283. Both original checklist items remain open.
    Deliver the successful series' actual images through the authorized Hermes
    direct media route and record CTY receipt/aesthetics separately. No kickoff,

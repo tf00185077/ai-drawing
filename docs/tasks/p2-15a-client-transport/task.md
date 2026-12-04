@@ -40,12 +40,16 @@ Canonical checkout only, `main`; no worktrees. Accepted product
 
 ## Done when
 
-- [ ] A complete long Unicode request crosses the corrected client ingestion
+- [x] A complete long Unicode request crosses the corrected client ingestion
   path unchanged, and a real read-only registered-MCP call returns its complete
   response without terminal-input repair. Check: manual byte/hash comparison
   plus real MCP read (P1); the original intended generation remains unsent.
   Evidence: exact client attachment/hash, input/wire/output records and concise
   manifest with limits; independent QA checks this item only.
+
+Accepted: Coding `c330f915`, independent [QA PASS](review.md) `613ecb0f`,
+and separate [Producer acceptance](acceptance.md). This does not satisfy the
+original p2-15 exit checklist or establish a new image/owner receipt.
 
 ## Delivery and continuation
 
