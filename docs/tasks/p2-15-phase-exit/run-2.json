@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "issue": "AID-280",
+  "series": 1,
+  "sentence_number": 2,
+  "sentence": "畫 涼宮春日的憂鬱的涼宮春日。",
+  "outcome": "not_run_client_transport_failure_invalid_series",
+  "series_valid_so_far": false,
+  "technical_sentence_pass": false,
+  "manual_product_fixes": 0,
+  "client_transport_corrections": 0,
+  "generation_submissions": 0,
+  "attempted_client_generation_commands": 1,
+  "source": {
+    "workspace": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing",
+    "branch": "main",
+    "head": "f29c7b49a7eca9991a5e3b7868702cc7de0c0c41",
+    "published_baseline": "f64c820c39fc6644d0fbaa0e2b43f117378e6d93",
+    "accepted_product": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "product_equal_accepted_and_predecessor_before_and_after": true,
+    "retained_launch_pid": 3225,
+    "launch_source": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "live_contract_operations": 97,
+    "live_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+    "runtime_evidence": "Same retained p2-14 launch PID/start/cwd; read-only live contract matches predecessor; registered MCP persisted artifact 3885 read before boundary. No current generation round trip exists.",
+    "runtime_lock_unchanged": true
+  },
+  "session": {
+    "issue_id": "a4e65903-0bb2-46c8-8cf2-5bf393d15865",
+    "run_id": "907b6f67-52b4-4900-9f40-7a227fa97c03",
+    "session_id": "01a24078-12bd-7812-b13f-6994ad6253cf",
+    "thread_id": "01a24078-12bd-7812-b13f-6994ad6253cf",
+    "identity_source": "injected native CODEX_SESSION_ID/CODEX_THREAD_ID/PAPERCLIP_RUN_ID; distinct from sentence 1"
+  },
+  "prerequisite": {
+    "issue": "AID-279",
+    "status": "done",
+    "actual_result": "technical_sentence_pass",
+    "manual_fixes": 0,
+    "both_new_downloads": true,
+    "raw_zip_sha256": "0aa3d142a3403b7045fdbb2a1167496e5d77ec0b28e5133eb2adf07cf6f77156",
+    "resource_ids": [
+      89,
+      90
+    ],
+    "download_jobs": [
+      "dl_d0805aec96bc407695a060dc257ed747",
+      "dl_c004980f925f4607b94e8b04d7f5605f"
+    ],
+    "run_1_commit": "f29c7b49a7eca9991a5e3b7868702cc7de0c0c41",
+    "source_equal": true,
+    "checked_raw_completed_download_calls": [
+      12,
+      13
+    ]
+  },
+  "boundary": {
+    "start_utc": "2026-12-04T09:54:09.944933+00:00",
+    "end_utc": "2026-12-04T09:56:53.333516+00:00",
+    "last_completed_mcp_call_utc": "2026-12-04T09:55:02.443215+00:00",
+    "verification_utc": "2026-12-04T09:57:22.191030+00:00",
+    "definition": "first sentence-specific resource_records request through explicit abort after client input failure; no correction or generation submitted"
+  },
+  "preflight": {
+    "registered_tools": 33,
+    "calls": [
+      "health",
+      "list_resources",
+      "gallery_get(artifact_id=3885)"
+    ],
+    "health_worker_observation": "not_observed/backend_unavailable; Backend and local ComfyUI reachable; no worker operation requested"
+  },
+  "resources": [
+    {
+      "resource_id": 89,
+      "resource_name": "Illustrious-XL-v1.0.safetensors",
+      "resource_type": "checkpoint",
+      "provider": "civitai",
+      "source_url": "https://civitai.com/models/1232765?modelVersionId=1389133",
+      "model_id": "1232765",
+      "version_id": "1389133",
+      "civitai_file_id": "1291776",
+      "base_model": "Illustrious",
+      "model_family": "sdxl",
+      "sha256": "735cf3fefcbdc4f7817f53247e38b836ffd27c7641af6d8daa21d245242cb4bd",
+      "sha256_verified": true,
+      "declared_size_bytes": 6938040736,
+      "measured_size_bytes": 6938040736,
+      "status": "installed",
+      "installed": true,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/Illustrious-XL-v1.0.safetensors",
+      "path_available": true,
+      "trigger_words": [],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": false,
+          "allowCommercialUse": [
+            "Image",
+            "RentCivit"
+          ],
+          "allowDerivatives": false,
+          "allowDifferentLicense": false
+        },
+        "missing_fields": []
+      },
+      "metadata_origin": "civitai_provider",
+      "metadata_version": 1,
+      "diagnostics": [],
+      "reuse_note": "Downloaded in sentence 1, unchanged verified row reused here; no new checkpoint acquisition in sentence 2."
+    },
+    {
+      "resource_id": 91,
+      "resource_name": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+      "resource_type": "lora",
+      "provider": "civitai",
+      "source_url": "https://civitai.com/models/676890?modelVersionId=1867631",
+      "model_id": "676890",
+      "version_id": "1867631",
+      "civitai_file_id": "1767384",
+      "base_model": "Illustrious",
+      "model_family": "sdxl",
+      "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+      "sha256_verified": true,
+      "declared_size_bytes": 228471388,
+      "measured_size_bytes": 228471388,
+      "status": "installed",
+      "installed": true,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+      "path_available": true,
+      "trigger_words": [
+        "Haruhi Suzumiya"
+      ],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": false,
+          "allowCommercialUse": [
+            "Image",
+            "RentCivit"
+          ],
+          "allowDerivatives": true,
+          "allowDifferentLicense": true
+        },
+        "missing_fields": []
+      },
+      "metadata_origin": "civitai_provider",
+      "metadata_version": 1,
+      "diagnostics": [],
+      "acquisition": {
+        "job_id": "dl_3109bfd1186a46a6988519484521183b",
+        "job_domain": "download",
+        "status": "completed",
+        "resource_ids": [
+          91
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T09:54:44.044910Z",
+        "started_at": "2026-12-04T09:54:44.048175Z",
+        "updated_at": "2026-12-04T09:54:49.787711Z",
+        "finished_at": "2026-12-04T09:54:49.787711Z",
+        "error": null,
+        "components": [
+          {
+            "resource_id": 91,
+            "status": "completed",
+            "selected_size": 228471388,
+            "downloaded_bytes": 228471388,
+            "updated_at": "2026-12-04T09:54:49.787359Z",
+            "result": {
+              "code": "download_verified",
+              "byte_size": 228471388,
+              "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+              "resume_used": false
+            },
+            "error": null
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      }
+    },
+    {
+      "resource_id": 80,
+      "resource_name": "WatercolorMJ7Illustrious.safetensors",
+      "resource_type": "lora",
+      "provider": "civitai",
+      "source_url": "https://civitai.com/models/551903?modelVersionId=1843039",
+      "model_id": "551903",
+      "version_id": "1843039",
+      "civitai_file_id": "1743033",
+      "base_model": "Illustrious",
+      "model_family": "sdxl",
+      "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+      "sha256_verified": null,
+      "declared_size_bytes": 228518900,
+      "measured_size_bytes": null,
+      "status": "installed",
+      "installed": true,
+      "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/WatercolorMJ7Illustrious.safetensors",
+      "path_available": true,
+      "trigger_words": [
+        "ArsMJStyle, Watercolor"
+      ],
+      "recommended_parameters": {},
+      "license": {
+        "values": {
+          "allowNoCredit": true,
+          "allowCommercialUse": [
+            "RentCivit",
+            "Image"
+          ],
+          "allowDerivatives": false,
+          "allowDifferentLicense": true
+        },
+        "missing_fields": []
+      },
+      "metadata_origin": "civitai_provider",
+      "metadata_version": 1,
+      "diagnostics": [
+        {
+          "code": "verification_unknown",
+          "field": "sha256"
+        }
+      ],
+      "acquisition": {
+        "job_id": "dl_d492a6ff197f4949bfea8d666a1e7e0b",
+        "job_domain": "download",
+        "status": "completed",
+        "resource_ids": [
+          80
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T09:54:45.511649Z",
+        "started_at": null,
+        "updated_at": "2026-12-04T09:54:45.512383Z",
+        "finished_at": "2026-12-04T09:54:45.512383Z",
+        "error": null,
+        "components": [
+          {
+            "resource_id": 80,
+            "status": "completed",
+            "selected_size": 228518900,
+            "downloaded_bytes": 228518900,
+            "updated_at": "2026-12-04T09:54:45.511649Z",
+            "result": {
+              "code": "verified_existing",
+              "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+              "byte_size": 228518900
+            },
+            "error": null
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      },
+      "verification_note": "Resource row still reports sha256_verified=null and verification_unknown; durable acquisition result independently reports verified_existing with matching hash/bytes. No row patched."
+    }
+  ],
+  "mcp_calls": [
+    {
+      "n": 1,
+      "sdk_n": 4,
+      "tool": "resource_records",
+      "arguments": {
+        "limit": 100
+      },
+      "start_utc": "2026-12-04T09:54:09.944933+00:00",
+      "end_utc": "2026-12-04T09:54:09.996150+00:00",
+      "ok": true
+    },
+    {
+      "n": 2,
+      "sdk_n": 5,
+      "tool": "civitai_search",
+      "arguments": {
+        "query": "Haruhi Suzumiya",
+        "resource_type": "lora",
+        "base_model": "Illustrious",
+        "limit": 6
+      },
+      "start_utc": "2026-12-04T09:54:28.971856+00:00",
+      "end_utc": "2026-12-04T09:54:29.235879+00:00",
+      "ok": true
+    },
+    {
+      "n": 3,
+      "sdk_n": 6,
+      "tool": "civitai_inspect",
+      "arguments": {
+        "version_id": 1843039
+      },
+      "start_utc": "2026-12-04T09:54:29.236656+00:00",
+      "end_utc": "2026-12-04T09:54:29.680710+00:00",
+      "ok": true
+    },
+    {
+      "n": 4,
+      "sdk_n": 7,
+      "tool": "civitai_inspect",
+      "arguments": {
+        "version_id": 1867631
+      },
+      "start_utc": "2026-12-04T09:54:35.366845+00:00",
+      "end_utc": "2026-12-04T09:54:35.745783+00:00",
+      "ok": true
+    },
+    {
+      "n": 5,
+      "sdk_n": 8,
+      "tool": "resource_records",
+      "arguments": {
+        "resource_id": 89
+      },
+      "start_utc": "2026-12-04T09:54:35.746288+00:00",
+      "end_utc": "2026-12-04T09:54:35.758164+00:00",
+      "ok": true
+    },
+    {
+      "n": 6,
+      "sdk_n": 9,
+      "tool": "civitai_resource_acquire",
+      "arguments": {
+        "source": "https://civitai.com/models/676890?modelVersionId=1867631",
+        "idempotency_key": "p2-15-s1-sentence2-haruhi-907b6f67"
+      },
+      "start_utc": "2026-12-04T09:54:43.708612+00:00",
+      "end_utc": "2026-12-04T09:54:44.053279+00:00",
+      "ok": true
+    },
+    {
+      "n": 7,
+      "sdk_n": 10,
+      "tool": "civitai_resource_acquire",
+      "arguments": {
+        "source": "https://civitai.com/models/551903?modelVersionId=1843039",
+        "idempotency_key": "p2-15-s1-sentence2-watercolor-907b6f67"
+      },
+      "start_utc": "2026-12-04T09:54:44.053612+00:00",
+      "end_utc": "2026-12-04T09:54:45.518234+00:00",
+      "ok": true
+    },
+    {
+      "n": 8,
+      "sdk_n": 11,
+      "tool": "wait_for_job",
+      "arguments": {
+        "job_id": "dl_3109bfd1186a46a6988519484521183b",
+        "timeout_seconds": 50
+      },
+      "start_utc": "2026-12-04T09:54:57.136603+00:00",
+      "end_utc": "2026-12-04T09:54:57.157445+00:00",
+      "ok": true
+    },
+    {
+      "n": 9,
+      "sdk_n": 12,
+      "tool": "wait_for_job",
+      "arguments": {
+        "job_id": "dl_d492a6ff197f4949bfea8d666a1e7e0b",
+        "timeout_seconds": 50
+      },
+      "start_utc": "2026-12-04T09:55:02.411662+00:00",
+      "end_utc": "2026-12-04T09:55:02.427544+00:00",
+      "ok": true
+    },
+    {
+      "n": 10,
+      "sdk_n": 13,
+      "tool": "resource_records",
+      "arguments": {
+        "resource_id": 91
+      },
+      "start_utc": "2026-12-04T09:55:02.427781+00:00",
+      "end_utc": "2026-12-04T09:55:02.435647+00:00",
+      "ok": true
+    },
+    {
+      "n": 11,
+      "sdk_n": 14,
+      "tool": "resource_records",
+      "arguments": {
+        "resource_id": 80
+      },
+      "start_utc": "2026-12-04T09:55:02.435951+00:00",
+      "end_utc": "2026-12-04T09:55:02.443215+00:00",
+      "ok": true
+    }
+  ],
+  "planned_generation": {
+    "tool": "generate",
+    "args": {
+      "mode": "template",
+      "prompt": "masterpiece, best quality, anime illustration, 1girl, solo, cheerful energetic club leader, shoulder-length brown hair, brown eyes, yellow hair ribbon headband, white sailor uniform blouse with blue collar and red neck ribbon, blue pleated skirt, fully clothed, standing in a sunlit school clubroom beside a window, confident smile, hand on hip, soft colors, three-quarter view",
+      "negative_prompt": "nsfw, nude, underwear, low quality, blurry, bad anatomy, extra fingers, extra limbs, text, watermark",
+      "resource_selection": {
+        "checkpoint_id": 89,
+        "loras": [
+          {
+            "resource_id": 91,
+            "strength_model": 0.85,
+            "strength_clip": 0.85
+          },
+          {
+            "resource_id": 80,
+            "strength_model": 0.5,
+            "strength_clip": 0.5
+          }
+        ],
+        "apply_trigger_words": true,
+        "apply_recommended_parameters": true
+      },
+      "seed": 2541502,
+      "seed_mode": "fixed",
+      "steps": 24,
+      "cfg": 6,
+      "width": 768,
+      "height": 1024,
+      "batch_size": 1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "use_workflow_defaults": false,
+      "execution_target": "local",
+      "revision_context": {
+        "request_ref": "AID-280-p2-15-s2",
+        "brief_revision": "f29c7b49"
+      }
+    },
+    "print_limit": 5500,
+    "evidence_status": "Intended client input reconstructed from actual tool invocation; NOT SENT as MCP request; no Backend acknowledgment."
+  },
+  "generation": {
+    "job_id": null,
+    "comfyui_prompt_id": null,
+    "selected_workflow": null,
+    "compiled_workflow": null,
+    "resource_binding": null,
+    "applied_trigger_words": null,
+    "effective_parameters": null,
+    "image_id": null,
+    "artifact_id": null,
+    "gallery_path": null,
+    "artifact_url": null,
+    "local_path": null,
+    "png_sha256": null,
+    "png_bytes": null,
+    "reason": "Generation command was not delivered to SDK; no product generation result exists."
+  },
+  "failure": {
+    "observed_utc": "2026-12-04T09:56:53.333516+00:00",
+    "failure": "Long generation-command input to PTY was not accepted; echo stopped at request_ref key, a subsequent newline produced an audible-bell control character and no SDK call. Apparent canonical terminal line-capacity failure; exact OS mechanism not separately probed.",
+    "attempted_command_tool": "generate",
+    "attempted_command_count": 1,
+    "actual_mcp_generate_requests": 0,
+    "actual_generation_submissions": 0,
+    "generation_job_id": null,
+    "product_manual_fixes": 0,
+    "correction_attempts": 0,
+    "action": "Aborted counted execution; terminated only scratch SDK driver PID 78629 after Ctrl-C did not end it; no transport repair or generation retry.",
+    "terminal_observations": [
+      {
+        "chunk": "564dcf",
+        "output_suffix": "revision_context request_ref key; no newline/result"
+      },
+      {
+        "chunk": "b1d00f",
+        "output": "U+0007 (bell)"
+      },
+      {
+        "chunk": "2a64bb",
+        "output": "^C, driver remained alive"
+      }
+    ],
+    "verdict": "invalid_series_sentence_2_not_run",
+    "downstream": "Sentence 3 must record NOT RUN; Producer owns separate client-preflight correction and complete three-sentence restart. No product bug proven."
+  },
+  "verification": {
+    "utc": "2026-12-04T09:57:22.191030+00:00",
+    "head_after": "f29c7b49a7eca9991a5e3b7868702cc7de0c0c41",
+    "product_equal_accepted_and_start_after": true,
+    "lock_unchanged": true,
+    "all_sent_tool_requests": 14,
+    "preflight_calls": 3,
+    "completed_counted_calls": 11,
+    "generate_requests": 0,
+    "generation_job_id": null,
+    "actual_png_retrieved": false,
+    "outcome": "invalid_series_sentence_2_not_run",
+    "manual_product_fixes": 0,
+    "transport_correction_attempts": 0,
+    "source_unchanged": true,
+    "last_completed_call_utc": "2026-12-04T09:55:02.443215+00:00"
+  },
+  "exit_items": {
+    "D1": "not_met; sentence 1 remains an actual valid run, sentence 2 aborted and series cannot continue",
+    "D2": "pending; no sentence-2 image and no owner receipt"
+  },
+  "stop_counts": {
+    "prior_product_fix_attempts": 0,
+    "current_product_fix_attempts": 0,
+    "prior_task_rejections": 0,
+    "current_task_rejections": 0,
+    "current_aborted_execution_attempts": 1,
+    "note": "Counts not reset; client transport failure is not evidence of a product bug."
+  },
+  "attachments": {
+    "raw": {
+      "attachment_id": "57601e13-ec5e-4af9-ad41-e6a028a757a0",
+      "work_product_id": "f8a9dbd0-5570-4666-8c5b-3a01f7e59ec7",
+      "url": "http://127.0.0.1:3100/api/attachments/57601e13-ec5e-4af9-ad41-e6a028a757a0/content",
+      "byte_size": 142944,
+      "sha256": "6b2087a3004f439c56c22bf188f9399208a70e21aa443419e8f90f76eb1f81a4"
+    },
+    "png": null
+  },
+  "owner_handoff": {
+    "skill": "paperclip-hermes-notify",
+    "session_id": "20261204_163800_cd2d0ffe",
+    "chat_id": "1562710701280202813",
+    "platform": "discord",
+    "result": "Hermes reports raw ZIP size/hash matched and returns actual adverse result; independent send_message tool not_found.",
+    "transport_error": "not_found: [\"send_message\"]",
+    "message_id": null,
+    "owner_receipt": false,
+    "attachment_id": "c9c575c9-e85e-41df-a315-1e9029901b84",
+    "work_product_id": "bf6e9853-a13d-4c9c-8c82-9edf268943c3",
+    "url": "http://127.0.0.1:3100/api/attachments/c9c575c9-e85e-41df-a315-1e9029901b84/content",
+    "byte_size": 1985,
+    "sha256": "9c970626a5d366d8a5f2cfdad15430772dfc24478867a6ea5080a40e55d60e84"
+  },
+  "limits": [
+    "No offline suites on this card, as directed.",
+    "No current generation, selected Backend workflow, compiled two-LoRA binding, applied triggers or retrieved PNG can be claimed.",
+    "No product edit, database patch, host-service restart, transport correction or generation retry.",
+    "Sentence 3 was neither selected nor submitted; downstream AID-281 must read this actual invalid-series result.",
+    "Producer AID-283 owns separate client-preflight correction and a complete three-sentence restart."
+  ]
+}
