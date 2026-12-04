@@ -1,4 +1,4 @@
-"""Read-only exact-ID binding for the existing local SDXL generation path."""
+"""Read-only exact-ID binding and manifest selection for local generation."""
 from copy import deepcopy
 import json
 import os
@@ -12,7 +12,7 @@ from app.core.resources import MODEL_EXTENSIONS, _split_dirs
 from app.core.workflow_manifest import CapabilityRequest, manifest_covers, parse_manifest, validate_manifest
 from app.db.models import DownloadedResource
 from app.schemas.resource_selection import ResourceBinding, ResourceSelection
-from app.services.resource_records import project_resource
+from app.services.resource_records import WORKFLOW_FAMILIES, project_resource
 from app.services.resource_defaults import apply_resource_defaults
 
 ERRORS = {
@@ -22,14 +22,16 @@ ERRORS = {
     'resource_unavailable': (409, 'A selected resource is unavailable for its required local loader role.',
         'Choose an installed resource with one unambiguous regular file under the configured role roots.'),
     'no_matching_workflow': (409, 'No supported workflow matches the selected resources.',
-        'Choose supported SDXL-family resources and the matching default or default_lora template.'),
+        'Choose resources from a supported family with a matching txt2img template and LoRA capacity.'),
 }
 
 
 class ResourceSelectionError(ValueError):
-    def __init__(self, code):
+    def __init__(self, code, supported_families=None):
         self.status, message, hint = ERRORS[code]
         self.detail = {'code': code, 'message': message, 'hint': hint}
+        if supported_families is not None:
+            self.detail['details'] = {'supported_families': supported_families}
         super().__init__(code)
 
 
@@ -99,13 +101,15 @@ def _locator(stored, configured):
         raise ResourceSelectionError('resource_unavailable') from None
 
 
-def _selected_graph(template, lora_count):
+def _selected_graph(template, lora_count, family):
     has_lora = bool(lora_count)
     try:
         raw = json.loads((workflow.WORKFLOWS_DIR / f'{template}.meta.json').read_text(encoding='utf-8'))
         manifest = parse_manifest(template, raw)
         if (validate_manifest(manifest, expected_id=template) or manifest.deprecated
-                or not manifest_covers(manifest, CapabilityRequest('txt2img','sdxl',io=('text',)))):
+                or not manifest_covers(manifest, CapabilityRequest('txt2img',family,io=('text',)))
+                or set(manifest.io) != {'text'}
+                or set(manifest.conditioning) - {'lora_model_only', 'multi_lora'}):
             raise ValueError()
         graph = workflow.load_template(template)
         # These existing graphs have one complete model/CLIP path. Labels alone
@@ -115,52 +119,84 @@ def _selected_graph(template, lora_count):
             if not isinstance(node, dict) or not isinstance(node.get('inputs'), dict):
                 raise ValueError()
             classes.setdefault(node.get('class_type'), []).append(node_id)
-        expected = {'CheckpointLoaderSimple':1,'KSampler':1,'CLIPTextEncode':2,
-                    'EmptyLatentImage':1,'VAEDecode':1,'SaveImage':1}
-        if has_lora: expected['LoraLoader'] = 1
+        split = 'UNETLoader' in classes
+        loader_kind = 'LoraLoaderModelOnly' if split else 'LoraLoader'
+        latent_kind = 'EmptySD3LatentImage' if split else 'EmptyLatentImage'
+        loaders = classes.get(loader_kind, [])
+        if bool(loaders) != has_lora or len(loaders) > lora_count: raise ValueError()
+        expected = {'KSampler':1,'CLIPTextEncode':2,latent_kind:1,'VAEDecode':1,'SaveImage':1}
+        expected.update({'UNETLoader':1,'CLIPLoader':1,'VAELoader':1} if split else {'CheckpointLoaderSimple':1})
+        if has_lora: expected[loader_kind] = len(loaders)
+        if 'PreviewImage' in classes: expected['PreviewImage'] = 1
         if {key:len(value) for key,value in classes.items()} != expected:
             raise ValueError()
         def node(kind): return classes[kind][0]
-        ck = node('CheckpointLoaderSimple')
-        model = node('LoraLoader') if has_lora else ck
-        clip = [model, 1]
-        if has_lora:
-            inputs=graph[model]['inputs']
-            if inputs.get('model') != [ck,0] or inputs.get('clip') != [ck,1]: raise ValueError()
-            if not {'lora_name','strength_model','strength_clip'} <= inputs.keys(): raise ValueError()
-        if 'ckpt_name' not in graph[ck]['inputs']: raise ValueError()
+        ck = node('UNETLoader' if split else 'CheckpointLoaderSimple')
+        if ('unet_name' if split else 'ckpt_name') not in graph[ck]['inputs']: raise ValueError()
+        clip = [node('CLIPLoader'), 0] if split else [ck, 1]
+        vae = [node('VAELoader'), 0] if split else [ck, 2]
+        model = ck
+        for loader in loaders:
+            inputs=graph[loader]['inputs']
+            if inputs.get('model') != [model,0]: raise ValueError()
+            if not {'lora_name','strength_model'} <= inputs.keys(): raise ValueError()
+            if not split:
+                if inputs.get('clip') != clip or 'strength_clip' not in inputs: raise ValueError()
+                clip = [loader, 1]
+            model = loader
         sampler=graph[node('KSampler')]['inputs']
-        if sampler.get('model') != [model,0] or sampler.get('latent_image') != [node('EmptyLatentImage'),0]: raise ValueError()
+        if sampler.get('model') != [model,0] or sampler.get('latent_image') != [node(latent_kind),0]: raise ValueError()
         texts=classes['CLIPTextEncode']
         if {tuple(sampler.get(key,[])) for key in ('positive','negative')} != {(key,0) for key in texts}: raise ValueError()
         if any(graph[key]['inputs'].get('clip') != clip for key in texts): raise ValueError()
         decode=graph[node('VAEDecode')]['inputs']
-        if decode.get('samples') != [node('KSampler'),0] or decode.get('vae') != [ck,2]: raise ValueError()
+        if decode.get('samples') != [node('KSampler'),0] or decode.get('vae') != vae: raise ValueError()
         if graph[node('SaveImage')]['inputs'].get('images') != [node('VAEDecode'),0]: raise ValueError()
+        if 'PreviewImage' in classes and graph[node('PreviewImage')]['inputs'].get('images') != [node('VAEDecode'),0]: raise ValueError()
         graph = deepcopy(graph)
         if has_lora:
             # Validate the supported template above, then grow its model/CLIP
             # chain to the selected list. apply_params fills loaders in order.
             loader = graph[model]
             next_id = max(int(key) for key in graph) + 1
-            for offset in range(lora_count - 1):
+            for offset in range(lora_count - len(loaders)):
                 new_id = str(next_id + offset)
                 graph[new_id] = deepcopy(loader)
-                graph[new_id]['inputs'].update(model=[model, 0], clip=[model, 1])
+                graph[new_id]['inputs']['model'] = [model, 0]
+                if not split: graph[new_id]['inputs']['clip'] = [model, 1]
                 model = new_id
             graph[node('KSampler')]['inputs']['model'] = [model, 0]
-            for text in texts:
-                graph[text]['inputs']['clip'] = [model, 1]
+            if not split:
+                for text in texts:
+                    graph[text]['inputs']['clip'] = [model, 1]
         return graph
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         raise ResourceSelectionError('no_matching_workflow') from None
 
 
+def _templates(lora_count):
+    """Only mapped families and executable text-only graphs are offered."""
+    choices = []
+    for path in sorted(workflow.WORKFLOWS_DIR.glob('*.meta.json')):
+        template = path.name.removesuffix('.meta.json')
+        try:
+            raw = json.loads(path.read_text(encoding='utf-8'))
+            family = raw.get('model_family')
+            if family not in WORKFLOW_FAMILIES.values(): continue
+            graph = _selected_graph(template, lora_count, family)
+            choices.append((template, family, graph))
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+    return choices
+
+
 def resolve_selection(selection: ResourceSelection, template, db: Session, settings, *, params):
     """No writes, acquisition, inventory scan, provider calls or model-byte reads."""
-    chosen = 'default_lora' if selection.loras else 'default'
+    choices = _templates(len(selection.loras))
+    supported = sorted({family for _, family, _ in choices})
+    def no_match(): return ResourceSelectionError('no_matching_workflow', supported)
     records = []
-    def bind(resource_id, role):
+    def bind(resource_id, role, roots=None):
         # SQLite integer primary keys cannot represent a larger positive ID.
         if resource_id > 2**63 - 1:
             raise ResourceSelectionError('resource_not_found')
@@ -168,27 +204,44 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
         if row is None: raise ResourceSelectionError('resource_not_found')
         if row.resource_type != role or row.status not in {'installed','available'} or not row.local_path:
             raise ResourceSelectionError('resource_unavailable')
-        locator = _locator(row.local_path, getattr(settings, f'comfyui_{"checkpoints" if role == "checkpoint" else "loras"}_dir'))
         try: projected = project_resource(row)
         except (ValidationError, ValueError, TypeError):
-            raise ResourceSelectionError('no_matching_workflow') from None
+            raise no_match() from None
         # A masked public path cannot be published as an executable locator,
         # and using its raw held value would leak it. Refuse without substitution.
         if projected.path_available is not True or projected.local_path != row.local_path:
             raise ResourceSelectionError('resource_unavailable')
-        if projected.model_family != 'sdxl': raise ResourceSelectionError('no_matching_workflow')
+        if projected.model_family is None or (records and projected.model_family != records[0].model_family): raise no_match()
         records.append(projected)
+        locator = _locator(row.local_path, roots) if roots is not None else None
         return {'resource_id':row.id,'locator':locator,'sha256':projected.sha256,'sha256_verified':projected.sha256_verified}
     checkpoint = bind(selection.checkpoint_id,'checkpoint')
+    family = records[0].model_family
+    matching = [item for item in choices if item[1] == family and (template is None or item[0] == template)]
+    if not matching: raise no_match()
+    chosen, _, graph = matching[0]
+    split = any(node['class_type'] == 'UNETLoader' for node in graph.values())
+    checkpoint['locator'] = _locator(records[0].local_path, getattr(settings,
+        'comfyui_diffusion_models_dir' if split else 'comfyui_checkpoints_dir'))
+    # Fixed split components use the template's exact locator in their own roots.
+    # Do not inventory/hash unrelated models or infer readiness from a filename.
+    for node in graph.values():
+        component = {'CLIPLoader': ('clip_name', 'comfyui_text_encoders_dir'),
+                     'VAELoader': ('vae_name', 'comfyui_vae_dir')}.get(node['class_type'])
+        if component:
+            key, setting = component
+            roots = getattr(settings, setting)
+            locator = node['inputs'][key]
+            paths = [root / locator for root in _split_dirs(roots)]
+            path = next((path for path in paths if path.exists() or path.is_symlink()), None)
+            if path is None or _locator(path, roots) != locator: raise ResourceSelectionError('resource_unavailable')
     loras=[]
     for entry in selection.loras:
-        item=bind(entry.resource_id,'lora')
+        item=bind(entry.resource_id,'lora',settings.comfyui_loras_dir)
         loras.append({**item,'strength_model':entry.strength_model,
                       'strength_clip':entry.strength_clip if entry.strength_clip is not None else entry.strength_model})
-    if template is not None and template != chosen: raise ResourceSelectionError('no_matching_workflow')
-    graph = _selected_graph(chosen,len(loras))
     defaults, application = apply_resource_defaults(selection, records, params)
-    binding = binding_snapshot({'schema_version':1,'template':chosen,'model_family':'sdxl',
+    binding = binding_snapshot({'schema_version':1,'template':chosen,'model_family':family,
                                 'checkpoint':checkpoint,'loras':loras,'application':application})
     return {**defaults,'template':chosen,'checkpoint':checkpoint['locator'],
             'loras':[{'name':item['locator'],'strength_model':item['strength_model'],'strength_clip':item['strength_clip']} for item in loras],

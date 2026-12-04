@@ -116,8 +116,8 @@ class BoundLora(BoundResource):
 
 class ResourceBinding(ClosedResourceValue):
     schema_version: Literal[1] = 1
-    template: Literal['default', 'default_lora']
-    model_family: Literal['sdxl']
+    template: PublicName
+    model_family: PublicName
     checkpoint: BoundResource
     loras: list[BoundLora]
     application: ResourceApplication | None = None

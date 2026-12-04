@@ -5,6 +5,7 @@ Corresponds to: POST /api/generate/, GET /api/generate/job/{job_id}
 Supports character and style semantic mapping (character_style).
 """
 import json
+import re
 from typing import Literal
 from urllib.parse import quote
 
@@ -28,7 +29,7 @@ _RESOURCE_ERRORS = {
     "invalid_resource_selection": (422, "Resource selection requires closed selectors and local single-image template mode.", "Use checkpoint_id and an explicit ordered loras list; remove raw selectors and aliases."),
     "resource_not_found": (404, "A selected resource record does not exist.", "Choose an existing ID from resource_records."),
     "resource_unavailable": (409, "A selected resource is unavailable for its required local loader role.", "Choose an installed resource with one unambiguous regular file under the configured role roots."),
-    "no_matching_workflow": (409, "No supported workflow matches the selected resources.", "Choose supported SDXL-family resources and the matching default or default_lora template."),
+    "no_matching_workflow": (409, "No supported workflow matches the selected resources.", "Choose resources from a supported family with a matching txt2img template and LoRA capacity."),
 }
 
 
@@ -50,7 +51,12 @@ def _generate_image_error_json(exc: Exception) -> str:
         if isinstance(resource_code, str) and resource_code in _RESOURCE_ERRORS:
             status, message, hint = _RESOURCE_ERRORS[resource_code]
             if exc.response.status_code == status:
-                return error_json("generate_image", resource_code, message, details={"where":"backend", "hint":hint})
+                details = {"where":"backend", "hint":hint}
+                if resource_code == "no_matching_workflow":
+                    families = (detail.get("details") or {}).get("supported_families") if isinstance(detail.get("details"), dict) else None
+                    if isinstance(families, list) and all(isinstance(f, str) and re.fullmatch(r"[a-z0-9_]{1,64}", f) for f in families):
+                        details["supported_families"] = sorted(set(families))
+                return error_json("generate_image", resource_code, message, details=details)
         code = detail.get("error") if isinstance(detail, dict) else None
         if isinstance(code, str):
             hint = _REVISION_PARENT_HINTS.get((exc.response.status_code, code))

@@ -93,7 +93,7 @@ class ResourceRecord(TypedMetadata):
     civitai_file_id: str | None
     air: PublicName | None
     base_model: PublicName | None
-    model_family: Literal['sdxl'] | None
+    model_family: PublicName | None
     sha256: str | None
     sha256_verified: bool | None
     declared_size_bytes: int | None

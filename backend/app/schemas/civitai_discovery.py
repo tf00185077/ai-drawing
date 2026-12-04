@@ -63,7 +63,7 @@ class VersionSummary(TypedMetadata):
     version_id: PositiveID
     name: PublicName | None
     base_model: PublicName | None
-    model_family: Literal['sdxl'] | None
+    model_family: PublicName | None
     workflow_support: Literal['supported', 'unsupported']
     metrics: DiscoveryMetrics
     file_size_bytes: int | None = Field(ge=1)
@@ -106,7 +106,7 @@ class InspectResult(TypedMetadata):
     resource_type: PublicName | None
     source_url: str = Field(pattern=r'^https://civitai\.com/models/[1-9][0-9]*\?modelVersionId=[1-9][0-9]*$')
     base_model: PublicName | None
-    model_family: Literal['sdxl'] | None
+    model_family: PublicName | None
     workflow_support: Literal['supported', 'unsupported']
     availability: Literal['Public', 'EarlyAccess', 'Private', 'Archived', 'Unavailable', 'unknown']
     nsfw: bool | None

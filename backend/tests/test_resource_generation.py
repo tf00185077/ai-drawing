@@ -310,6 +310,26 @@ async def test_manifest_and_actual_loader_wiring_fail_before_admission(rig,monke
     assert not queue._pending and not rig.writes and not any(rig.effects.values())
 
 
+async def test_unsupported_family_returns_supported_workflows_before_admission(rig, monkeypatch):
+    # Catch dropping the supported list, or admitting an unmapped/template-less family.
+    folder = rig.tmp / 'supported-workflows'; folder.mkdir()
+    for name in ('default', 'default_lora'):
+        for suffix in ('.json', '.meta.json'):
+            (folder / (name + suffix)).write_bytes((workflow.WORKFLOWS_DIR / (name + suffix)).read_bytes())
+    monkeypatch.setattr(workflow, 'WORKFLOWS_DIR', folder)
+    monkeypatch.setitem(resource_records.WORKFLOW_FAMILIES, 'sd 1.5', 'sd15')
+    for base in ('Flux', 'SD 1.5'):
+        with rig.factory() as db:
+            db.get(DownloadedResource, rig.checkpoint).metadata_json = ResourceMetadata(
+                origin='civitai_provider', base_model=base).model_dump_json()
+            db.commit()
+        rig.writes.clear()
+        result = await call(rig, 'generate', {'prompt': 'cup', 'resource_selection': selection(rig)})
+        assert not result['ok'] and result['error']['code'] == 'no_matching_workflow', result
+        assert result['error']['details']['supported_families'] == ['sdxl']
+        assert not queue._pending and not rig.writes and not any(rig.effects.values())
+
+
 def test_queue_admission_detaches_selection_binding_and_graph(rig):
     response=rig.client.post('/api/generate/',json={'prompt':'cup','resource_selection':selection(rig,True)})
     assert response.status_code==201

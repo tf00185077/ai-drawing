@@ -87,11 +87,16 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
 
 - `generate(mode="template", resource_selection={checkpoint_id, loras:[...]})`
   resolves exact rows before queueing; it never downloads or repairs a resource.
-- Resource-ID selections accept any number of LoRAs. The SDXL `default_lora`
-  graph grows one model/CLIP loader per entry in selection order, with each
-  entry's own strengths; an empty list uses `default` without a LoRA loader.
-  Aggregate trigger and recommendation provenance records every selected entry
-  without a LoRA-count cap. Other families remain a separate task.
+- Resource-ID selections accept any number of LoRAs. Selection uses the mapped
+  resource family and valid txt2img/text-only manifests, checks actual loader
+  wiring and LoRA capacity, then chooses the first matching template by ID.
+  An explicit template must match those same requirements. Missing mapping or
+  template returns `no_matching_workflow` with `details.supported_families`.
+- LoRA chains grow in selection order with each entry's own strengths. An empty
+  list selects a graph without LoRAs. Checkpoint graphs patch model and CLIP;
+  split-loader graphs use model-only LoRAs and leave CLIP unchanged, even when
+  the binding records a requested CLIP strength. Aggregate trigger and
+  recommendation provenance records every selected entry without a count cap.
 - Defaults applied from the record (each can be turned off with
   `apply_trigger_words=false` / `apply_recommended_parameters=false`):
   trigger words (checkpoint first, then LoRAs, duplicates removed) go before the
@@ -102,5 +107,10 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
 - Exact-ID resolution uses the row's stored path against configured roots and
   refuses missing, escaping or ambiguous paths; see
   [resource-ID loader resolution](memory/resource-id-loader-resolution.md).
+  The graph's loader determines checkpoint vs diffusion-model roots. Fixed
+  text encoder/VAE locators are checked in their configured roots as well.
+  Future families need a `WORKFLOW_FAMILIES` mapping row and a manifest/graph
+  using the supported checkpoint or split-loader topology, without a new
+  generation branch. Availability does not prove artistic compatibility.
 
 Code: `backend/app/services/resource_generation.py`, `resource_defaults.py`.
