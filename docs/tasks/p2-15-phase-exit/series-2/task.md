@@ -49,6 +49,14 @@ return to Producer for a separate bounded correction and complete restart.
 - [ ] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
 - [ ] CTY has seen the three images (aesthetic judgment is CTY's).
 
+Actual series-2 [QA FAIL](review.md) `b0172cd9` and separate
+[Producer disposition](disposition.md): zero successful runs, no generation
+or images. Checkpoint 92 failed `civitai_redirect_blocked` at zero bytes;
+sentences 2–3 NOT RUN. Latest shared totals are 2 rejections/2 aborts/0 product
+fix attempts/0 failed blocker fixes. Client correction attempt 1 stays PASSED.
+The [separate download correction](../../p2-15b-checkpoint-redirect/task.md)
+precedes any new complete series; this invalid series never resumes.
+
 ## Delivery and exclusions
 
 Keep `run-1.md/json`, `run-2.md/json`, `run-3.md/json`, combined `manifest.md` and
@@ -68,8 +76,8 @@ all three actual PNG attachment links/hashes and canonical locators for CTY's
 authorized direct media route, and records actual receipt separately from aesthetics.
 Missing `send_message` remains a transport observation, never a repair gate.
 
-Preserve original series-1 files, verdict and counts. Carry **1 task rejection,
-1 aborted execution, 0 product fix attempts / 0 failed blocker fixes**; client
+Preserve original series-1 files, verdict and counts. At series-2 entry, carried
+**1 task rejection, 1 aborted execution, 0 product fix attempts / 0 failed blocker fixes**; client
 correction attempt 1 passed. Two unsuccessful fixes of the same blocker or three
 total task rejections stop for CTY options/recommendation. No p2-11…p2-14 repetition,
 p2-09, Windows/workers, video, training, dashboard or Phase 3 work. Canonical `main`

@@ -83,3 +83,10 @@ now precedes the complete [series-2 restart](series-2/task.md):
 [AID-288](/AID/issues/AID-288) → [QA AID-289](/AID/issues/AID-289) →
 this same [Producer AID-283](/AID/issues/AID-283). Dispatch does not tick either
 original checklist item. Series-1 evidence and stop counts remain unchanged.
+
+Series 2 [QA](series-2/review.md) and [Producer disposition](series-2/disposition.md):
+**D1 NOT MET / D2 PENDING**, zero successful runs. Required checkpoint download
+failed at zero bytes; no generation, sentences 2–3 NOT RUN. Latest totals are
+**2 rejections / 2 aborts / 0 product fix attempts / 0 failed blocker fixes**.
+The [bounded checkpoint correction](../p2-15b-checkpoint-redirect/task.md) and
+independent QA now precede any full restart; a third rejection requires CTY.

@@ -99,23 +99,34 @@
    Sentence 1 reached Gallery **4470** / artifact **3885**, with both new verified
    downloads and zero fixes. Sentence 2's client input failed before any
    `generate`; sentence 3 was NOT RUN. Product inputs remain accepted-p2-14-equal.
-   Carry **1 task rejection, 1 aborted execution, 0 product fix attempts /
-   0 failed blocker fixes**; no p2-15 final suites/build or owner receipt claimed.
+   Series 1 ended with one rejection/one abort; its original evidence and counts
+   remain intact. No p2-15 final suites/build or owner receipt claimed.
    The bounded [client correction AID-284](/AID/issues/AID-284) `c330f915`
    now has [independent QA PASS](tasks/p2-15a-client-transport/review.md) `613ecb0f`
    and separate [Producer acceptance](tasks/p2-15a-client-transport/acceptance.md).
    Exact recovered client/file/pipe/wire bytes agree; one retained non-saving
    Unicode composition is verified, with no generation, suites or product edit.
-   Correction attempt 1 passes; all stop counts above remain unchanged.
-   [Series 2](tasks/p2-15-phase-exit/series-2/task.md) restarts ALL THREE sentences:
+   Client correction attempt 1 passed without adding a rejection.
+   [Series 2](tasks/p2-15-phase-exit/series-2/task.md) used three new native sessions:
    [sentence 1 AID-286](/AID/issues/AID-286) →
    [sentence 2 AID-287](/AID/issues/AID-287) →
    [sentence 3 AID-288](/AID/issues/AID-288) →
    [independent QA AID-289](/AID/issues/AID-289) → this same Producer card.
-   Each sentence uses a new execution session and the exact reviewed client,
-   with genuinely new checkpoint/LoRA downloads again in sentence 1.
-   Dispatch is not run evidence; no series-2 result or owner receipt is claimed.
-   Preserve series-1 evidence and counts; no earlier image/preflight counts.
+   It is now independently [QA FAIL](tasks/p2-15-phase-exit/series-2/review.md)
+   at `b0172cd9` and separately [dispositioned](tasks/p2-15-phase-exit/series-2/disposition.md):
+   **zero successful runs**. Required checkpoint **92** failed
+   `civitai_redirect_blocked` at **0 bytes**; LoRA **93** completed. No generation
+   was submitted; sentences 2–3 correctly NOT RUN. Exact destination/rule is unproved.
+   Latest totals: **2 task rejections, 2 aborted executions, 0 product fix attempts /
+   0 failed blocker fixes**. Client correction attempt 1 remains PASSED.
+   Next: bounded [checkpoint correction AID-290](/AID/issues/AID-290) →
+   [independent QA AID-291](/AID/issues/AID-291) → this same Producer card.
+   Diagnose this same file's failure before a minimal correction, preserving
+   existing download rules; no alternate model or generation as a workaround.
+   After reviewed correction, accept/publish its exact source as the next baseline,
+   then restart ALL THREE sentences in new sessions/order. Any next rejection
+   reaches three and requires CTY's decision before more correction/restart.
+   Preserve both earlier series and all counts; no old image/preflight counts.
    AID-264 still waits on AID-283. Both original checklist items remain open.
    Deliver the successful series' actual images through the authorized Hermes
    direct media route and record CTY receipt/aesthetics separately. No kickoff,

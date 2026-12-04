@@ -67,7 +67,7 @@ Remaining tasks (replanned 2026-12-03, run in this order; finish first, then cor
 | [p2-12](../tasks/p2-12-multi-lora/task.md) Any number of LoRAs | No fixed LoRA limit; prove with two | Real run with two LoRAs, both triggers applied |
 | [p2-13](../tasks/p2-13-any-base-model/task.md) Any base model | Family/template chosen from data; add one non-SDXL family | Real run on a non-SDXL family; new family needs no code change |
 | [p2-14](../tasks/p2-14-remove-unused-civitai/task.md) Remove — accepted | Delete Civitai code the real runs do not use | Accepted: services 23 → 8, removal inventory, no new failures, one real MCP rerun zero fixes; [closeout](../tasks/p2-14-remove-unused-civitai/acceptance.md) |
-| [p2-15](../tasks/p2-15-phase-exit/task.md) Phase exit | Three fixed sentences, three consecutive real runs | Series 1 rejected: D1 NOT MET / D2 PENDING. Client correction [accepted](../tasks/p2-15a-client-transport/acceptance.md); [series 2](../tasks/p2-15-phase-exit/series-2/task.md) restarts all three. Exit/CTY receipt remain open; CTY judges images |
+| [p2-15](../tasks/p2-15-phase-exit/task.md) Phase exit | Three fixed sentences, three consecutive real runs | Series 1–2 rejected: D1 NOT MET / D2 PENDING. Client correction accepted; [bounded checkpoint correction](../tasks/p2-15b-checkpoint-redirect/task.md) precedes another complete restart. Counts 2 rejections/2 aborts; exit/CTY receipt remain open |
 
 Execution rules for these tasks (owner-confirmed 2026-12-03):
 - **Only what the task card lists.** Any other need found during a task becomes one line in the [backlog](../tasks/BACKLOG.md) and is not implemented.
