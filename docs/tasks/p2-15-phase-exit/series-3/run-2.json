@@ -1,0 +1,1027 @@
+{
+  "schema_version": 1,
+  "sentence_number": 2,
+  "original_sentence": "畫 涼宮春日的憂鬱的涼宮春日。",
+  "coding_verdict": "VALID sentence2 contribution; independent QA and Producer acceptance pending",
+  "qualification": "Zero product/client/runtime repairs or interventions. Bounded same-job wait and local evidence-reader/source-lookup errors fully disclosed; QA assesses original D1. D1 remains 2/3 contributions, D2 pending.",
+  "issue": {
+    "id": "e35abba4-da22-43d1-94e1-14e045a8fbaa",
+    "identifier": "AID-293",
+    "status": "in_progress",
+    "executionRunId": "a48d17c9-eeb5-4c19-b109-45d23e7f0229",
+    "executionLockedAt": "2026-12-04T12:57:01.099Z",
+    "checkoutRunId": "a48d17c9-eeb5-4c19-b109-45d23e7f0229",
+    "startedAt": "2026-12-04T12:57:01.109Z"
+  },
+  "session": {
+    "PAPERCLIP_TASK_ID": "e35abba4-da22-43d1-94e1-14e045a8fbaa",
+    "PAPERCLIP_RUN_ID": "a48d17c9-eeb5-4c19-b109-45d23e7f0229",
+    "PAPERCLIP_AGENT_ID": "d5b0a59f-7642-4691-ae18-dc4ef8d27e38",
+    "CODEX_SESSION_ID": "01a24121-28e2-7510-afdb-7e8c5f677184",
+    "CODEX_THREAD_ID": "01a24121-28e2-7510-afdb-7e8c5f677184",
+    "exact_original_sentence": "畫 涼宮春日的憂鬱的涼宮春日。",
+    "preflight_utc": "2026-12-04T12:59:15.280039+00:00",
+    "published_baseline": "ca638f3ad1c426669248f0935190d434537611ee",
+    "accepted_product": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+    "source_before_count": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+    "counted_start_utc": "2026-12-04T12:59:49.592041+00:00",
+    "source_at_counted_start": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+    "counted_end_utc": "2026-12-04T13:03:40.533443+00:00",
+    "source_at_counted_end": "f99b123d894329206bf2cf6f7a70ee85b7646c1b"
+  },
+  "evidence_finalized_utc": "2026-12-04T13:08:07.532084+00:00",
+  "source": {
+    "published_baseline": "ca638f3ad1c426669248f0935190d434537611ee",
+    "release_comment_id": "e006aa34-b14d-4e5f-9fba-1c716dc7f7af",
+    "accepted_product_test_launch": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+    "counted_start": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+    "counted_end": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+    "canonical_branch": "main",
+    "worktree_used": false,
+    "all_non_documentation_inputs_equal_accepted_at_both_boundaries": true,
+    "runtime_pid": 67063,
+    "runtime_ready_utc": "2026-12-04T12:05:58.264582+00:00",
+    "live_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+    "preflight_evidence": [
+      "preflight-local.json",
+      "pre-live-openapi.json",
+      "retained/runtime-deployment.json",
+      "retained/openapi-after.json",
+      "pre-01-persisted-download/response.json",
+      "pre-02-predecessor-artifact/response.json"
+    ],
+    "predecessor_evidence_preserved": {
+      "candidate": "f99b123d894329206bf2cf6f7a70ee85b7646c1b",
+      "run-1.md_sha256": "12a6f8ebe9c2bfe1b7c51d05ef77af172f496717a45ccdd17d4605ec7476c189",
+      "run-1.json_sha256": "278c2525419c47934ac47298bb1b2ace7c487724682b24dfedee791d87d77e08"
+    }
+  },
+  "predecessor": {
+    "issue": "AID-292",
+    "actual_result": "VALID contribution, pending independent review",
+    "raw_index_verified_members": 414,
+    "candidate_files_equal": true,
+    "full_wire_call_correlation_count": 23,
+    "new_resource_ids": [
+      94,
+      95
+    ],
+    "start_inventory": {
+      "records": 93,
+      "physical_files": 790,
+      "both_selected_absent": true
+    },
+    "new_download_jobs": [
+      "dl_88b06e55965f4e26a9843cca0079e8a3",
+      "dl_40db7956600542deb81b268e9ba54843"
+    ],
+    "original_png_sha256": "1be763dd4a86578289c9e4b1420eea3339480e35ed9ab2e4c11b7c60e23284ba",
+    "gallery_image_id": 4471,
+    "canonical_artifact_id": 3886
+  },
+  "client": {
+    "accepted_client": {
+      "attachment_id": "bb614124-1d32-43e6-8c2b-aed7680ca884",
+      "sha256": "2894eb22f491610dee8e7ca25118067fd7115b937642a2bcf12248546ad7abf0",
+      "bytes": 9398,
+      "five_members_verified": true
+    },
+    "predecessor_raw": {
+      "attachment_id": "7d0cecec-81a3-4ff5-8d53-7cd1fd2beb18",
+      "bytes": 6367296,
+      "sha256": "5685bbcd8a39f4899e33a253fe1cc0a8ddfff66a954af2fba8f4232541b4709c",
+      "members_verified": 414
+    },
+    "predecessor_candidate": {
+      "attachment_id": "fe9d07ba-5069-454d-8423-bbbaadd935fb",
+      "bytes": 17788,
+      "sha256": "2d513b7d92ae56bf25ec0f734747408ed5f808290da6fb7a9cc946b770403bea",
+      "source": "f99b123d894329206bf2cf6f7a70ee85b7646c1b"
+    },
+    "correction_coding": {
+      "attachment_id": "f92f1ae9-ea54-46d1-baed-de62e2470e34",
+      "bytes": 836101,
+      "sha256": "569b3545437ba3be61a9ed56a67e55ed9dcdd0275dd8ddb418077418d3de092f",
+      "members_verified": 285
+    },
+    "correction_qa": {
+      "attachment_id": "8ddea2f3-9ad8-4390-abfd-4931f30517ff",
+      "bytes": 1203462,
+      "sha256": "067d5979c8548960fc4bd9c492e10f6c6b9389571738a2e99d132e5ee4300e46",
+      "members_verified": 95
+    }
+  },
+  "resources": {
+    "utc": "2026-12-04T13:00:44.050229+00:00",
+    "selection": {
+      "checkpoint_id": 94,
+      "loras": [
+        {
+          "resource_id": 91,
+          "strength_model": 0.8,
+          "strength_clip": 0.8
+        },
+        {
+          "resource_id": 80,
+          "strength_model": 0.6,
+          "strength_clip": 0.6
+        }
+      ],
+      "apply_trigger_words": true,
+      "apply_recommended_parameters": true
+    },
+    "resources": [
+      {
+        "resource_id": 94,
+        "resource_name": "Illustrious-XL-v1.1.safetensors",
+        "resource_type": "checkpoint",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/1252206?modelVersionId=1411690",
+        "model_id": "1252206",
+        "version_id": "1411690",
+        "civitai_file_id": "1313664",
+        "air": "urn:air:sdxl:checkpoint:civitai:1252206@1411690",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+        "sha256_verified": true,
+        "declared_size_bytes": 6938040728,
+        "measured_size_bytes": 6938040728,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/Illustrious-XL-v1.1.safetensors",
+        "path_available": true,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": false,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit"
+            ],
+            "allowDerivatives": false,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      },
+      {
+        "resource_id": 91,
+        "resource_name": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+        "resource_type": "lora",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/676890?modelVersionId=1867631",
+        "model_id": "676890",
+        "version_id": "1867631",
+        "civitai_file_id": "1767384",
+        "air": "urn:air:sdxl:lora:civitai:676890@1867631",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+        "sha256_verified": true,
+        "declared_size_bytes": 228471388,
+        "measured_size_bytes": 228471388,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+        "path_available": true,
+        "trigger_words": [
+          "Haruhi Suzumiya"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": false,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": true
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      },
+      {
+        "resource_id": 80,
+        "resource_name": "WatercolorMJ7Illustrious.safetensors",
+        "resource_type": "lora",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/551903?modelVersionId=1843039",
+        "model_id": "551903",
+        "version_id": "1843039",
+        "civitai_file_id": "1743033",
+        "air": "urn:air:sdxl:lora:civitai:551903@1843039",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+        "sha256_verified": null,
+        "declared_size_bytes": 228518900,
+        "measured_size_bytes": null,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/WatercolorMJ7Illustrious.safetensors",
+        "path_available": true,
+        "trigger_words": [
+          "ArsMJStyle, Watercolor"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "RentCivit",
+              "Image"
+            ],
+            "allowDerivatives": false,
+            "allowDifferentLicense": true
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": [
+          {
+            "code": "verification_unknown",
+            "field": "sha256"
+          }
+        ]
+      }
+    ],
+    "physical_hash_proof": [
+      {
+        "resource_id": 94,
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/Illustrious-XL-v1.1.safetensors",
+        "bytes": 6938040728,
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+        "matches_record": true,
+        "record_sha256_verified": true
+      },
+      {
+        "resource_id": 91,
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+        "bytes": 228471388,
+        "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+        "matches_record": true,
+        "record_sha256_verified": true
+      },
+      {
+        "resource_id": 80,
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/WatercolorMJ7Illustrious.safetensors",
+        "bytes": 228518900,
+        "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+        "matches_record": true,
+        "record_sha256_verified": null
+      }
+    ],
+    "license_policy": "Personal non-commercial output only; attribution to the Haruhi and checkpoint creators retained via their public source links. No modified model distribution. All selected license fields complete.",
+    "rationale": "Reuse installed hash-matching Illustrious checkpoint94, character LoRA91 and watercolor style LoRA80, selected only for this sentence. Both trigger sets requested automatically. No acquisition needed.",
+    "new_download_jobs": []
+  },
+  "downloads": {
+    "current_session_acquisitions": 0,
+    "all_selected_resources_reused": true,
+    "current_session_download_jobs": [],
+    "checkpoint94_predecessor_job": "dl_88b06e55965f4e26a9843cca0079e8a3",
+    "lora91_and_style80": "Previously installed records/files reused; no new download job created or claimed."
+  },
+  "mcp": {
+    "sdk": "1.26.0",
+    "read_timeout_seconds": 75,
+    "wait_timeout_seconds_max": 50,
+    "discovered_tools": 33,
+    "preflight_calls": 2,
+    "counted_calls": 9,
+    "full_calls": [
+      {
+        "directory": "pre-01-persisted-download",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_26d7971b2afc4900982f0a38a8202d62",
+          "timeout_seconds": 10
+        },
+        "start_utc": "2026-12-04T12:59:34.218720+00:00",
+        "end_utc": "2026-12-04T12:59:34.240772+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "f0dfd604b2f1c14026f75aecf3a48d07e3ca036c558df9fae4cfe1e6ad24418f",
+        "wire_correlated": true
+      },
+      {
+        "directory": "pre-02-predecessor-artifact",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3886,
+          "include_content": false
+        },
+        "start_utc": "2026-12-04T12:59:34.800821+00:00",
+        "end_utc": "2026-12-04T12:59:34.819761+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "cbf0aa7edf66929ff068e2e2228c178ed9e5691716c69c556ae24382abdadbcb",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-01-resource-records",
+        "tool": "resource_records",
+        "args": {
+          "limit": 100,
+          "offset": 0
+        },
+        "start_utc": "2026-12-04T12:59:50.080599+00:00",
+        "end_utc": "2026-12-04T12:59:50.176728+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "3a1abbf98b379c29124f576b137d2985f92ad5a6411f3b35948c4c79453417a9",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-02-files-workflows",
+        "tool": "list_resources",
+        "args": {},
+        "start_utc": "2026-12-04T12:59:50.715165+00:00",
+        "end_utc": "2026-12-04T12:59:51.037784+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "f9c9a08aac7e7e100088bb96516d8a9b2beab843ea06da15e801495976925641",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-03-haruhi-inspect",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 1867631
+        },
+        "start_utc": "2026-12-04T13:00:12.107897+00:00",
+        "end_utc": "2026-12-04T13:00:12.503730+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "ac884e54df8c026a0e9c009f298d22f8777a9fb89d79bf8b2f3a3404572d9e97",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-04-style-inspect",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 1843039
+        },
+        "start_utc": "2026-12-04T13:00:13.045095+00:00",
+        "end_utc": "2026-12-04T13:00:13.468002+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "034ceb20ff0b94b8196b09e64e08ba54f94eba45147bac6a665fa69367db4c7f",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-05-generate",
+        "tool": "generate",
+        "args": {
+          "mode": "template",
+          "prompt": "1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality",
+          "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+          "seed": 293002,
+          "batch_size": 1,
+          "execution_target": "local",
+          "resource_selection": {
+            "checkpoint_id": 94,
+            "loras": [
+              {
+                "resource_id": 91,
+                "strength_model": 0.8,
+                "strength_clip": 0.8
+              },
+              {
+                "resource_id": 80,
+                "strength_model": 0.6,
+                "strength_clip": 0.6
+              }
+            ],
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true
+          }
+        },
+        "start_utc": "2026-12-04T13:00:53.732029+00:00",
+        "end_utc": "2026-12-04T13:00:53.752695+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "fca82b79e6c293610db3cc8a8f80e9ad4cc083446da02c004e971b6b2c43983e",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-06-generation-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T13:00:58.459412+00:00",
+        "end_utc": "2026-12-04T13:01:48.470404+00:00",
+        "ok": false,
+        "error_code": "timeout",
+        "response_sha256": "a64144e31dc28a88eef748489ed5edf943c0ab9bde239e723cb5d6a27bac674e",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-07-generation-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T13:02:12.527806+00:00",
+        "end_utc": "2026-12-04T13:02:12.557283+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "6a4840018ce71161bc2f51fc650967f9dcbd81daec4c4cf494db4d87881360d4",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-08-artifact-png",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3887,
+          "include_content": true
+        },
+        "start_utc": "2026-12-04T13:02:34.636788+00:00",
+        "end_utc": "2026-12-04T13:02:34.738164+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "4a4e6635e2123213edc7070b574fb688dd9f73d70f09dd6bd5ddd56a098ddda9",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-09-gallery-image",
+        "tool": "gallery_get",
+        "args": {
+          "image_id": 4472,
+          "include_content": false
+        },
+        "start_utc": "2026-12-04T13:02:35.334581+00:00",
+        "end_utc": "2026-12-04T13:02:35.353089+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "7b081ccbfc594f830c4970dadeadbb96a30f650fd086e567f24665c9e7e535c6",
+        "wire_correlated": true
+      }
+    ],
+    "exact_accepted_client_unchanged": true,
+    "historical_fixture_sent": false
+  },
+  "generation": {
+    "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+    "comfyui_prompt_id": "e0fed336-eac3-490e-a701-129c051038dc",
+    "ack": {
+      "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+      "status": "queued",
+      "submitted": {
+        "prompt": "1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality",
+        "execution_target": "local",
+        "resource_selection": {
+          "checkpoint_id": 94,
+          "loras": [
+            {
+              "resource_id": 91,
+              "strength_model": 0.8,
+              "strength_clip": 0.8
+            },
+            {
+              "resource_id": 80,
+              "strength_model": 0.6,
+              "strength_clip": 0.6
+            }
+          ],
+          "apply_trigger_words": true,
+          "apply_recommended_parameters": true
+        },
+        "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+        "seed": 293002,
+        "batch_size": 1
+      },
+      "revision_context": null,
+      "resource_binding": {
+        "schema_version": 1,
+        "template": "default_lora",
+        "model_family": "sdxl",
+        "checkpoint": {
+          "resource_id": 94,
+          "locator": "Illustrious-XL-v1.1.safetensors",
+          "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+          "sha256_verified": true
+        },
+        "loras": [
+          {
+            "resource_id": 91,
+            "locator": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+            "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+            "sha256_verified": true,
+            "strength_model": 0.8,
+            "strength_clip": 0.8
+          },
+          {
+            "resource_id": 80,
+            "locator": "WatercolorMJ7Illustrious.safetensors",
+            "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+            "sha256_verified": null,
+            "strength_model": 0.6,
+            "strength_clip": 0.6
+          }
+        ],
+        "application": {
+          "apply_trigger_words": true,
+          "apply_recommended_parameters": true,
+          "trigger_words": [
+            {
+              "resource_id": 91,
+              "word": "Haruhi Suzumiya"
+            },
+            {
+              "resource_id": 80,
+              "word": "ArsMJStyle, Watercolor"
+            }
+          ],
+          "parameters": [],
+          "skipped": []
+        }
+      },
+      "revision_context_error": null,
+      "next": "call job_status with this job_id"
+    },
+    "terminal": {
+      "status": "completed",
+      "revision_context": null,
+      "revision_context_error": null,
+      "resource_binding": {
+        "schema_version": 1,
+        "template": "default_lora",
+        "model_family": "sdxl",
+        "checkpoint": {
+          "resource_id": 94,
+          "locator": "Illustrious-XL-v1.1.safetensors",
+          "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+          "sha256_verified": true
+        },
+        "loras": [
+          {
+            "resource_id": 91,
+            "locator": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+            "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+            "sha256_verified": true,
+            "strength_model": 0.8,
+            "strength_clip": 0.8
+          },
+          {
+            "resource_id": 80,
+            "locator": "WatercolorMJ7Illustrious.safetensors",
+            "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+            "sha256_verified": null,
+            "strength_model": 0.6,
+            "strength_clip": 0.6
+          }
+        ],
+        "application": {
+          "apply_trigger_words": true,
+          "apply_recommended_parameters": true,
+          "trigger_words": [
+            {
+              "resource_id": 91,
+              "word": "Haruhi Suzumiya"
+            },
+            {
+              "resource_id": 80,
+              "word": "ArsMJStyle, Watercolor"
+            }
+          ],
+          "parameters": [],
+          "skipped": []
+        }
+      },
+      "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+      "job_domain": "generation",
+      "artifacts": [
+        {
+          "id": 3887,
+          "revision_context": null,
+          "revision_context_error": null,
+          "resource_binding": {
+            "schema_version": 1,
+            "template": "default_lora",
+            "model_family": "sdxl",
+            "checkpoint": {
+              "resource_id": 94,
+              "locator": "Illustrious-XL-v1.1.safetensors",
+              "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+              "sha256_verified": true
+            },
+            "loras": [
+              {
+                "resource_id": 91,
+                "locator": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+                "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+                "sha256_verified": true,
+                "strength_model": 0.8,
+                "strength_clip": 0.8
+              },
+              {
+                "resource_id": 80,
+                "locator": "WatercolorMJ7Illustrious.safetensors",
+                "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+                "sha256_verified": null,
+                "strength_model": 0.6,
+                "strength_clip": 0.6
+              }
+            ],
+            "application": {
+              "apply_trigger_words": true,
+              "apply_recommended_parameters": true,
+              "trigger_words": [
+                {
+                  "resource_id": 91,
+                  "word": "Haruhi Suzumiya"
+                },
+                {
+                  "resource_id": 80,
+                  "word": "ArsMJStyle, Watercolor"
+                }
+              ],
+              "parameters": [],
+              "skipped": []
+            }
+          },
+          "artifact_type": "image",
+          "mime_type": "image/png",
+          "gallery_path": "2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+          "file_size": 1539063,
+          "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+          "source_node_id": "9",
+          "source_node_type": "SaveImage",
+          "artifact_id": 3887,
+          "kind": "image",
+          "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+          "artifact_url": "http://127.0.0.1:8001/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png"
+        }
+      ],
+      "images": [
+        {
+          "image_id": 4472,
+          "artifact_id": null,
+          "kind": "image",
+          "image_path": "2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+          "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+          "image_url": "http://127.0.0.1:8001/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png"
+        }
+      ]
+    },
+    "effective_prompt": "Haruhi Suzumiya, ArsMJStyle, Watercolor, 1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality",
+    "effective_negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+    "workflow": {
+      "3": {
+        "class_type": "KSampler",
+        "inputs": {
+          "cfg": 7.0,
+          "denoise": 1,
+          "latent_image": [
+            "5",
+            0
+          ],
+          "model": [
+            "11",
+            0
+          ],
+          "negative": [
+            "7",
+            0
+          ],
+          "positive": [
+            "6",
+            0
+          ],
+          "sampler_name": "dpmpp_2m",
+          "scheduler": "normal",
+          "seed": 293002,
+          "steps": 20
+        }
+      },
+      "4": {
+        "class_type": "CheckpointLoaderSimple",
+        "inputs": {
+          "ckpt_name": "Illustrious-XL-v1.1.safetensors"
+        }
+      },
+      "5": {
+        "class_type": "EmptyLatentImage",
+        "inputs": {
+          "batch_size": 1,
+          "height": 1024,
+          "width": 1024
+        }
+      },
+      "6": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "11",
+            1
+          ],
+          "text": "Haruhi Suzumiya, ArsMJStyle, Watercolor, 1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality"
+        }
+      },
+      "7": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "11",
+            1
+          ],
+          "text": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw"
+        }
+      },
+      "8": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "3",
+            0
+          ],
+          "vae": [
+            "4",
+            2
+          ]
+        }
+      },
+      "9": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "filename_prefix": "ComfyUI",
+          "images": [
+            "8",
+            0
+          ]
+        }
+      },
+      "10": {
+        "class_type": "LoraLoader",
+        "inputs": {
+          "clip": [
+            "4",
+            1
+          ],
+          "lora_name": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+          "model": [
+            "4",
+            0
+          ],
+          "strength_clip": 0.8,
+          "strength_model": 0.8
+        }
+      },
+      "11": {
+        "class_type": "LoraLoader",
+        "inputs": {
+          "clip": [
+            "10",
+            1
+          ],
+          "lora_name": "WatercolorMJ7Illustrious.safetensors",
+          "model": [
+            "10",
+            0
+          ],
+          "strength_clip": 0.6,
+          "strength_model": 0.6
+        }
+      }
+    },
+    "resource_binding": {
+      "schema_version": 1,
+      "template": "default_lora",
+      "model_family": "sdxl",
+      "checkpoint": {
+        "resource_id": 94,
+        "locator": "Illustrious-XL-v1.1.safetensors",
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+        "sha256_verified": true
+      },
+      "loras": [
+        {
+          "resource_id": 91,
+          "locator": "suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors",
+          "sha256": "abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c",
+          "sha256_verified": true,
+          "strength_model": 0.8,
+          "strength_clip": 0.8
+        },
+        {
+          "resource_id": 80,
+          "locator": "WatercolorMJ7Illustrious.safetensors",
+          "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+          "sha256_verified": null,
+          "strength_model": 0.6,
+          "strength_clip": 0.6
+        }
+      ],
+      "application": {
+        "apply_trigger_words": true,
+        "apply_recommended_parameters": true,
+        "trigger_words": [
+          {
+            "resource_id": 91,
+            "word": "Haruhi Suzumiya"
+          },
+          {
+            "resource_id": 80,
+            "word": "ArsMJStyle, Watercolor"
+          }
+        ],
+        "parameters": [],
+        "skipped": []
+      }
+    },
+    "effective_settings": {
+      "seed": 293002,
+      "steps": 20,
+      "cfg": 7.0,
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "normal",
+      "denoise": 1.0
+    },
+    "actual_loader_chain": [
+      "checkpoint94 / node4",
+      "LoRA91 / node10, model0.8 CLIP0.8",
+      "LoRA80 / node11, model0.6 CLIP0.6",
+      "sampler3 model11:0; positive6 and negative7 CLIP11:1"
+    ],
+    "png_embedded_graph_equals_recorded_workflow": true
+  },
+  "artifact": {
+    "content": {
+      "encoding": "base64",
+      "mime_type": "image/png",
+      "byte_length": 1539063,
+      "sha256": "05159a18b26c8b201b5c52487d99a263f51e6c0331c5cd6211b7f99d9a23d179",
+      "width": 1024,
+      "height": 1024
+    },
+    "artifact_id": 3887,
+    "artifact_type": "image",
+    "mime_type": "image/png",
+    "gallery_path": "2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+    "artifact_url": "/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+    "file_size": 1539063,
+    "job_id": "bc9526cf-cb43-49f5-859c-8dece7fbd559",
+    "revision_context": null,
+    "revision_context_error": null,
+    "source_node_id": "9",
+    "source_node_type": "SaveImage",
+    "workflow_metadata": {
+      "workflow_json": "{\"3\": {\"class_type\": \"KSampler\", \"inputs\": {\"cfg\": 7.0, \"denoise\": 1, \"latent_image\": [\"5\", 0], \"model\": [\"11\", 0], \"negative\": [\"7\", 0], \"positive\": [\"6\", 0], \"sampler_name\": \"dpmpp_2m\", \"scheduler\": \"normal\", \"seed\": 293002, \"steps\": 20}}, \"4\": {\"class_type\": \"CheckpointLoaderSimple\", \"inputs\": {\"ckpt_name\": \"Illustrious-XL-v1.1.safetensors\"}}, \"5\": {\"class_type\": \"EmptyLatentImage\", \"inputs\": {\"batch_size\": 1, \"height\": 1024, \"width\": 1024}}, \"6\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"clip\": [\"11\", 1], \"text\": \"Haruhi Suzumiya, ArsMJStyle, Watercolor, 1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality\"}}, \"7\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"clip\": [\"11\", 1], \"text\": \"lowres, bad anatomy, bad hands, text, watermark, nude, nsfw\"}}, \"8\": {\"class_type\": \"VAEDecode\", \"inputs\": {\"samples\": [\"3\", 0], \"vae\": [\"4\", 2]}}, \"9\": {\"class_type\": \"SaveImage\", \"inputs\": {\"filename_prefix\": \"ComfyUI\", \"images\": [\"8\", 0]}}, \"10\": {\"class_type\": \"LoraLoader\", \"inputs\": {\"clip\": [\"4\", 1], \"lora_name\": \"suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors\", \"model\": [\"4\", 0], \"strength_clip\": 0.8, \"strength_model\": 0.8}}, \"11\": {\"class_type\": \"LoraLoader\", \"inputs\": {\"clip\": [\"10\", 1], \"lora_name\": \"WatercolorMJ7Illustrious.safetensors\", \"model\": [\"10\", 0], \"strength_clip\": 0.6, \"strength_model\": 0.6}}}",
+      "prompt": "Haruhi Suzumiya, ArsMJStyle, Watercolor, 1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality",
+      "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+      "metadata_json": "{\"resource_binding\": {\"schema_version\": 1, \"template\": \"default_lora\", \"model_family\": \"sdxl\", \"checkpoint\": {\"resource_id\": 94, \"locator\": \"Illustrious-XL-v1.1.safetensors\", \"sha256\": \"536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c\", \"sha256_verified\": true}, \"loras\": [{\"resource_id\": 91, \"locator\": \"suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors\", \"sha256\": \"abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c\", \"sha256_verified\": true, \"strength_model\": 0.8, \"strength_clip\": 0.8}, {\"resource_id\": 80, \"locator\": \"WatercolorMJ7Illustrious.safetensors\", \"sha256\": \"77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b\", \"sha256_verified\": null, \"strength_model\": 0.6, \"strength_clip\": 0.6}], \"application\": {\"apply_trigger_words\": true, \"apply_recommended_parameters\": true, \"trigger_words\": [{\"resource_id\": 91, \"word\": \"Haruhi Suzumiya\"}, {\"resource_id\": 80, \"word\": \"ArsMJStyle, Watercolor\"}], \"parameters\": [], \"skipped\": []}}}",
+      "fps": null,
+      "frame_count": null,
+      "duration": null,
+      "width": null,
+      "height": null,
+      "created_at": "2026-12-04T13:02:04.466154"
+    },
+    "next": "deliver artifact to user"
+  },
+  "gallery_image": {
+    "image_id": 4472,
+    "image_path": "2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+    "image_url": "/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00274_bc9526cf_0.png",
+    "revision_context": null,
+    "revision_context_error": null,
+    "metadata": {
+      "checkpoint": "Illustrious-XL-v1.1.safetensors",
+      "lora": "WatercolorMJ7Illustrious.safetensors",
+      "template": "default_lora",
+      "diffusion_model": null,
+      "text_encoder": null,
+      "vae": null,
+      "seed": 293002,
+      "steps": 20,
+      "cfg": 7.0,
+      "prompt": "Haruhi Suzumiya, ArsMJStyle, Watercolor, 1girl, solo, Haruhi Suzumiya from The Melancholy of Haruhi Suzumiya, brown eyes, short brown hair, yellow hair ribbons, North High school sailor uniform, fully clothed, standing in a sunlit school courtyard, confident cheerful smile, watercolor illustration, detailed face, best quality",
+      "negative_prompt": "lowres, bad anatomy, bad hands, text, watermark, nude, nsfw",
+      "created_at": "2026-12-04T13:02:04.465741"
+    },
+    "next": "deliver image to user; iterate with gallery_rerun or a new generate call"
+  },
+  "retrieved_png": {
+    "file": "sentence-2-original.png",
+    "bytes": 1539063,
+    "sha256": "05159a18b26c8b201b5c52487d99a263f51e6c0331c5cd6211b7f99d9a23d179",
+    "width": 1024,
+    "height": 1024,
+    "physical_gallery_bytes_equal": true,
+    "embedded_workflow_equals_artifact": true,
+    "crc_all_chunks_valid": true
+  },
+  "attachments": [
+    {
+      "kind": "png",
+      "attachment_id": "242dc657-0045-4681-bc40-1288fde2bada",
+      "work_product_id": "423d5523-d543-4e47-8e91-e56897c14842",
+      "bytes": 1539063,
+      "sha256": "05159a18b26c8b201b5c52487d99a263f51e6c0331c5cd6211b7f99d9a23d179",
+      "content_readback_matches": true
+    },
+    {
+      "kind": "raw",
+      "attachment_id": "0cc41fb7-1d4a-480a-a71f-37f51cf08564",
+      "work_product_id": "4ca0f53d-80d9-4ea5-b1ab-33e870a760b5",
+      "bytes": 6626745,
+      "sha256": "ab12ce404cda5e9168bafdc44973e620171135e331c0b7eed9e2b26c25baab4f",
+      "content_readback_matches": true,
+      "indexed_members_verified": 218
+    }
+  ],
+  "verification": {
+    "offline_tests": "NOT RUN; only valid sentence3 owns final suites/build",
+    "running_service": "Retained accepted launch/source, actual process/start/cwd/listener, live contract equality and persisted MCP readbacks checked before counting. No relaunch.",
+    "real_generation": "Exactly one local registered MCP generate completed with both selected LoRAs",
+    "artifact_retrieval": "Actual original PNG through registered gallery_get, decoded/opened, full CRC and embedded graph checked, hash and byte equality with canonical Gallery file",
+    "attachment_readback": "PNG/raw contents downloaded and verified; all 218 raw indexed members match",
+    "new_tests_added": false,
+    "product_changes": false
+  },
+  "adverse_observations": {
+    "recorded_utc": "2026-12-04T13:05:10.831068+00:00",
+    "exact_occurrence_times": "Not separately logged; sequence below and MCP call boundaries retained.",
+    "observations": [
+      {
+        "boundary": "preflight",
+        "kind": "local_read_error",
+        "actual": "FileNotFoundError for recovered/predecessor-raw/recovered/coding/runtime-deployment.json; predecessor archive contained recovered/coding.zip, which was then extracted. No service call resulted."
+      },
+      {
+        "boundary": "preflight",
+        "kind": "local_read_error",
+        "actual": "FileNotFoundError for lora-terminal.json in preliminary audit; completed LoRA download was read from actual retained run-09-lora-wait response. No service call resulted."
+      },
+      {
+        "boundary": "counted",
+        "kind": "timeout",
+        "call": "run-06-generation-wait",
+        "actual": "Bounded 50-second timeout envelope; same acknowledged job ID continued at run-07, completed. No resubmission."
+      },
+      {
+        "boundary": "counted after terminal, before PNG retrieval",
+        "kind": "local_read_error",
+        "actual": "KeyError id at images[0][id] in local JSON reader; actual image_id=4472 was present. Reader stopped before calling MCP. Subsequent run-08/run-09 are the first artifact/image retrieval calls."
+      },
+      {
+        "boundary": "counted after both retrieval calls",
+        "kind": "local_read_error",
+        "actual": "KeyError job_id in local audit of Gallery image response. That response does not expose job_id; correlation uses canonical artifact job_id, exact common Gallery path/local path and terminal image_id. No additional MCP calls resulted."
+      },
+      {
+        "boundary": "counted",
+        "kind": "recorded_metadata_limit",
+        "actual": "Style80 sha256_verified remains null in Backend binding. Full physical file hash matches current Civitai inspect and resource record; no row mutation or registration was performed."
+      },
+      {
+        "boundary": "counted",
+        "kind": "metadata_projection_limit",
+        "actual": "wait images[0].artifact_id=null and Gallery legacy scalar lora shows last loader only. Canonical artifact3887 retains complete ordered resource binding and workflow."
+      },
+      {
+        "boundary": "counted source inspection, before generation",
+        "kind": "local_source_read_error",
+        "actual": "A shell source read guessed backend/workflows/default_multi_lora.json and .meta.json, which do not exist. Accepted resource_generation._selected_graph grows the existing default_lora chain; actual existing graph/metadata/resolver were then read. No file, client or service was changed."
+      }
+    ],
+    "classification": "Evidence readers were corrected to read actual returned fields, outside the unchanged accepted SDK client. No failed or repeated MCP submission, product/client/runtime repair, host intervention, or manual generation workaround. Independent QA judges D1 against full evidence."
+  },
+  "counts": {
+    "task_rejections": 2,
+    "aborted_executions": 2,
+    "historical_product_fix_attempts": 1,
+    "failed_blocker_fixes": 0,
+    "client_correction_attempt1": "PASSED",
+    "redirect_correction_attempt1": "PASSED",
+    "this_sentence_generation_submissions": 1,
+    "this_sentence_acquisitions": 0,
+    "this_sentence_manual_fixes": 0,
+    "this_sentence_product_client_runtime_interventions": 0,
+    "new_independent_qa_verdict": false
+  },
+  "remaining": [
+    "AID-294 must inspect actual sentence2 evidence and execute only sentence3 in a new native session.",
+    "AID-295 independent series QA and AID-283 Producer acceptance/publication.",
+    "D2 actual CTY all-three-image receipt/aesthetics remain pending; Coding does not claim delivery or push."
+  ]
+}
