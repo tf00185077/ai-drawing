@@ -40,7 +40,8 @@ Code: `backend/app/services/civitai_discovery.py`.
 
 ## Downloads
 
-- Provider requests allow only `civitai.com`, `www.civitai.com`, `b2.civitai.com`
+- Provider requests allow only `civitai.com`, `www.civitai.com`, `b2.civitai.com`,
+  the observed large-checkpoint host `b2-large.civitai.com`,
   and the observed delivery host
   `civitai-delivery-worker-prod.5ac0637cfd0766c97916cefa3764fbdf.r2.cloudflarestorage.com`.
   HTTPS, default port, no userinfo and at most five redirects still apply; other

@@ -105,7 +105,7 @@ def validate_url(url: str) -> tuple[str, str, int]:
         if (any(ord(c) <= 32 or ord(c) == 127 for c in url)
                 or parsed.scheme != 'https'
                 or parsed.hostname not in {
-                    'civitai.com', 'www.civitai.com', 'b2.civitai.com',
+                    'civitai.com', 'www.civitai.com', 'b2.civitai.com', 'b2-large.civitai.com',
                     'civitai-delivery-worker-prod.5ac0637cfd0766c97916cefa3764fbdf.r2.cloudflarestorage.com',
                 }
                 or parsed.port not in (None, 443) or parsed.username is not None

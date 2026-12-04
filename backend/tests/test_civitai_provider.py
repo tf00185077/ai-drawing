@@ -116,6 +116,35 @@ def test_redirect_origin_headers_bytes_and_unconsumed_close(wire, tmp_path, monk
     assert streams[-1].closed
 
 
+def test_large_checkpoint_redirect_downloads_verified_body_without_credentials(wire, tmp_path, monkeypatch):
+    from app.services.civitai_provider import ProviderOperation, ProviderDownloadTransport
+    from app.services.civitai_safe_download import CivitaiFileMetadata, safe_download
+    configure(monkeypatch, legacy='large-checkpoint-sentinel')
+    seen = []
+
+    def handle(request):
+        seen.append(request)
+        if request.url.host == 'civitai.com':
+            return httpx.Response(307, headers={
+                'location': 'https://b2-large.civitai.com/model.safetensors?X-Amz-Signature=SIGNED_SENTINEL',
+                'set-cookie': 'session=cookie-sentinel; Domain=.civitai.com; Path=/',
+            })
+        return httpx.Response(200, stream=Stream())
+
+    wire(handle)
+    metadata = CivitaiFileMetadata('https://civitai.com/api/download/models/1716055',
+        'bef57ec7f53a6d40beb640a780a639c83bc29ac8a9816f1fc6c5c6dcd93c4721', 6, scan_status='clean')
+    target = tmp_path / 'model.safetensors'
+    with ProviderOperation('download') as op:
+        result = safe_download(metadata, target, transport=ProviderDownloadTransport(op), operation=op)
+    assert result.status == 'completed'
+    assert target.read_bytes() == b'abcdef'
+    assert result.actual_sha256 == metadata.sha256
+    assert [r.url.host for r in seen] == ['civitai.com', 'b2-large.civitai.com']
+    assert [r.headers.get('authorization') for r in seen] == ['Bearer large-checkpoint-sentinel', None]
+    assert all('cookie' not in r.headers and 'proxy-authorization' not in r.headers for r in seen)
+
+
 def test_observed_delivery_redirect_streams_without_cross_origin_credentials(wire, monkeypatch):
     from app.services.civitai_provider import ProviderOperation, ProviderDownloadTransport
     configure(monkeypatch, legacy='delivery-sentinel')
