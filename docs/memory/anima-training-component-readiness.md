@@ -3,7 +3,7 @@ name: anima-training-component-readiness
 description: "Anima LoRA training needs a VAE although the schema marks it optional."
 metadata:
   type: project
-  curated_on: "2026-11-25"
+  curated_on: "2026-12-04"
 ---
 
 ## Context
@@ -22,4 +22,4 @@ Before an Anima run, confirm the VAE, text encoder, tokenizer and diffusion mode
 
 - [Recipe resolver](../../backend/app/services/lora_training_recipe.py) — optional Anima VAE resolution.
 - [Training runner](../../backend/app/services/lora_trainer.py) — conditional `--vae` argument.
-- [Supported training models](../lora-training.md#supported-models) — Anima requires a VAE.
+- [Training component rules](../lora-training.md#rules) — Anima requires a VAE.

@@ -3,7 +3,7 @@ name: ordinary-generation-revision-lineage
 description: "Reruns preserve stored revision context; use a new generation to record a revision based on feedback."
 metadata:
   type: project
-  curated_on: "2026-11-26"
+  curated_on: "2026-12-04"
 ---
 
 ## Context
@@ -16,7 +16,7 @@ A rerun may retain an earlier parent link; that link cannot establish a new revi
 
 ## How to apply
 
-Follow the [MCP revision flow](../mcp.md#common-flows): submit a new `generate(mode=template)` request with the canonical `parent_artifact_id`, the same `request_ref` and a new `brief_revision`; include feedback annotations when needed.
+Follow the [MCP revision rule](../mcp.md#rules-agents-get-wrong): submit a new `generate(mode=template)` request with the canonical `parent_artifact_id`, the same `request_ref` and a new `brief_revision`; include feedback annotations when needed.
 
 ## Evidence
 

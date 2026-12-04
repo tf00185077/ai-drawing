@@ -4,7 +4,7 @@ description: "Keep canonical artifact IDs separate from image IDs and preserve u
 metadata:
   type: project
   captured_on: "2026-11-24"
-  curated_on: "2026-12-03"
+  curated_on: "2026-12-04"
 ---
 
 ## Context
@@ -30,15 +30,14 @@ images separate from canonical artifacts. Construct host paths/URLs only from
 supported Gallery mappings; keep missing/unsafe mappings explicit. A completed
 Backend job does not establish retrievability, host-filesystem access or decoded
 bytes. Training model output is not Gallery image/video media. For
-wait results, follow the [delivered MCP result/error contract](../mcp.md#bounded-wait-and-results)
-([rules](../mcp.md#rules-agents-get-wrong)).
+wait results, follow the [MCP result/error implementation](../../mcp-server/mcp_server/tools/wait_for_job.py)
+and [agent rules](../mcp.md#rules-agents-get-wrong).
 An unavailable-locator error can retain completed Backend status; inspect the
 same job and supported Gallery mapping before another read.
 
 ## Evidence
 
-- `backend/app/api/generate.py`: completed artifact/image read paths.
-- `backend/app/api/gallery.py`: `_to_image_url`, `_artifact_local_path`.
-- `backend/app/schemas/gallery.py`: nullable artifact locators.
-- `backend/app/services/lora_smoke.py`: `reference` legacy-image fallback.
-- Independent source/fixture review.
+- [Generation status](../../backend/app/api/generate.py): completed artifact/image read paths.
+- [Gallery mappings](../../backend/app/api/gallery.py): `_to_image_url`, `_artifact_local_path`.
+- [Gallery schemas](../../backend/app/schemas/gallery.py): nullable artifact locators.
+- [Training smoke references](../../backend/app/services/lora_smoke.py): `reference` legacy-image fallback.

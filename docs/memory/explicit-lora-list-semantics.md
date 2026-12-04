@@ -3,7 +3,7 @@ name: explicit-lora-list-semantics
 description: "How the `loras` list in a generation request behaves: omitted vs empty, loader bypass, late capacity check, legacy `lora` field."
 metadata:
   type: project
-  curated_on: "2026-11-27"
+  curated_on: "2026-12-04"
 ---
 
 ## Context
@@ -22,4 +22,4 @@ Preserve the omitted/empty distinction in every caller (MCP, UI, presets) and ne
 
 - [Workflow parameter application](../../backend/app/core/workflow.py) — legacy overrides, explicit-list injection and loader-count validation.
 - [Queued generation](../../backend/app/core/queue.py) — applies graph parameters before ComfyUI submission.
-- [MCP → Common flows](../mcp.md#common-flows)
+- [MCP → Explicit LoRA rule](../mcp.md#rules-agents-get-wrong)
