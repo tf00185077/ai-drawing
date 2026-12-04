@@ -11,14 +11,22 @@ and the client's discovered schemas; this page keeps how to use them.
 cd mcp-server && uv sync        # Python 3.10+; or: python -m pip install -e .
 ```
 
-Point the client at `scripts/run-mcp-server.sh` (Windows: `scripts\run-mcp-server.bat`);
-`uv` must be on the client's `PATH`. Reload the client after changes.
+Set the client's stdio `command` to the absolute path to
+`scripts/run-mcp-server.sh`, with an empty `args` list (Windows:
+`scripts\run-mcp-server.bat`). The Unix script is tracked as executable and
+selects `mcp-server` relative to itself, so the client can start it directly
+from any working directory. `uv` must be on the client's `PATH`. Reload the
+client after changes.
 
 Configuration comes only from the process environment (not `.env`), in
 `mcp_server/config.py`: `MCP_BACKEND_API_URL` (default `http://127.0.0.1:8001`;
 use `8000` without Docker), `MCP_COMFYUI_API_URL` (direct admin only),
 `MCP_GALLERY_DIR` (host Gallery path; always set it), `MCP_DISCORD_OPERATOR_URL`,
 `MCP_DISCORD_OPERATOR_TOKEN`.
+
+For the configured Mac deployment, set `MCP_BACKEND_API_URL=http://127.0.0.1:8001`
+and `MCP_GALLERY_DIR=/Volumes/AI-Drawing-16T/ai-drawing/gallery` in the client's
+server environment. Use the Backend's effective Gallery root for other deployments.
 
 ## Response envelope
 
