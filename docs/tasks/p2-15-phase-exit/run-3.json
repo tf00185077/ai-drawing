@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "task": "p2-15-phase-exit",
+  "series": 1,
+  "sentence_number": 3,
+  "exact_input_sentence": "畫LOVELIVE的穗乃果。",
+  "outcome": "NOT_RUN_predecessor_invalid",
+  "series_valid": false,
+  "reason": "Sentence 2 aborted before any generate request; both valid consecutive predecessor results are required.",
+  "identity": {
+    "issue": "AID-281",
+    "issue_id": "6b95a1cd-d754-4a0b-b48e-7183869ae8f8",
+    "paperclip_run_id": "aa7bc69c-e0f3-4866-b640-1831b0654f6a",
+    "native_session_id": "01a24081-8ed6-7af0-8dca-162a5f2d0126",
+    "native_thread_id": "01a24081-8ed6-7af0-8dca-162a5f2d0126",
+    "identity_source": "Injected environment; fresh native issue execution distinct from both predecessors"
+  },
+  "source": {
+    "branch": "main",
+    "head_before_evidence": "1540ccf97ed5666b6e18558796906d7471dbc932",
+    "pre_series_main": "f64c820c39fc6644d0fbaa0e2b43f117378e6d93",
+    "accepted_product": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "comparison_command": "git diff --exit-code <ref> -- . ':(exclude)docs/**'",
+    "comparisons": [
+      {
+        "ref": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+        "command": [
+          "git",
+          "diff",
+          "--exit-code",
+          "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+          "--",
+          ".",
+          ":(exclude)docs/**"
+        ],
+        "exit_code": 0,
+        "output": ""
+      },
+      {
+        "ref": "f64c820c39fc6644d0fbaa0e2b43f117378e6d93",
+        "command": [
+          "git",
+          "diff",
+          "--exit-code",
+          "f64c820c39fc6644d0fbaa0e2b43f117378e6d93",
+          "--",
+          ".",
+          ":(exclude)docs/**"
+        ],
+        "exit_code": 0,
+        "output": ""
+      },
+      {
+        "ref": "23df4090fa42c22404e6dcb095a4fe27f22bf11f",
+        "command": [
+          "git",
+          "diff",
+          "--exit-code",
+          "23df4090fa42c22404e6dcb095a4fe27f22bf11f",
+          "--",
+          ".",
+          ":(exclude)docs/**"
+        ],
+        "exit_code": 0,
+        "output": ""
+      },
+      {
+        "ref": "f29c7b49a7eca9991a5e3b7868702cc7de0c0c41",
+        "command": [
+          "git",
+          "diff",
+          "--exit-code",
+          "f29c7b49a7eca9991a5e3b7868702cc7de0c0c41",
+          "--",
+          ".",
+          ":(exclude)docs/**"
+        ],
+        "exit_code": 0,
+        "output": ""
+      },
+      {
+        "ref": "HEAD",
+        "command": [
+          "git",
+          "diff",
+          "--exit-code",
+          "HEAD",
+          "--",
+          ".",
+          ":(exclude)docs/**"
+        ],
+        "exit_code": 0,
+        "output": ""
+      }
+    ],
+    "only_documentation_differences_since_pre_series": true,
+    "worktree_created": false,
+    "pushed": false,
+    "existing_lock_before": {
+      "size": 0,
+      "mtime_ns": 1796291243385799227,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "delivery_commit_locator": "AID-281 final comment records the exact local evidence-only commit",
+    "existing_lock_after": {
+      "size": 0,
+      "mtime_ns": 1796291243385799227,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lock_unchanged": true,
+    "final_precommit_comparison_utc": "2026-12-04T10:12:54.396390+00:00"
+  },
+  "timing": {
+    "counted_start_utc": null,
+    "counted_end_utc": null,
+    "reason": "No sentence-3 execution boundary was opened",
+    "attachment_audit_utc": "2026-12-04T10:04:32.897655+00:00",
+    "protocol_audit_completed_utc": "2026-12-04T10:07:16.787445+00:00",
+    "evidence_prepared_utc": "2026-12-04T10:12:12.766652+00:00"
+  },
+  "predecessors": [
+    {
+      "sentence_number": 1,
+      "issue": "AID-279",
+      "issue_id": "e69bf039-161d-4e99-8dc2-8071c3c199fe",
+      "run_id": "9262d3f4-8d14-43e5-9f7b-bd24da390fcc",
+      "session_id": "01a2406d-1e27-7bd3-bb39-20d7847eae9b",
+      "source": "23df4090fa42c22404e6dcb095a4fe27f22bf11f",
+      "outcome": "technical_sentence_pass_zero_manual_fixes_subject_to_QA",
+      "counted_start_utc": "2026-12-04T09:43:08.620714Z",
+      "counted_end_utc": "2026-12-04T09:46:35.709741Z",
+      "evidence_md": "run-1.md",
+      "evidence_json": "run-1.json",
+      "raw_attachment_id": "523f7bbf-eeeb-4605-8bb2-bba5ac6f802c",
+      "raw_sha256": "0aa3d142a3403b7045fdbb2a1167496e5d77ec0b28e5133eb2adf07cf6f77156",
+      "actual_mcp_generate_requests": 1,
+      "new_downloads_verified": [
+        {
+          "job_id": "dl_c004980f925f4607b94e8b04d7f5605f",
+          "resource_id": 90,
+          "version_id": "1347977",
+          "file_id": "1251367",
+          "result": {
+            "code": "download_verified",
+            "byte_size": 170537980,
+            "sha256": "3513c0de369b0836dd621a0a3e43cc40591a51a75ffb9846ac059c6ceba1ca10",
+            "resume_used": false
+          },
+          "absent_in_baseline_resources": true
+        },
+        {
+          "job_id": "dl_d0805aec96bc407695a060dc257ed747",
+          "resource_id": 89,
+          "version_id": "1389133",
+          "file_id": "1291776",
+          "result": {
+            "code": "download_verified",
+            "byte_size": 6938040736,
+            "sha256": "735cf3fefcbdc4f7817f53247e38b836ffd27c7641af6d8daa21d245242cb4bd",
+            "resume_used": false
+          },
+          "absent_in_baseline_resources": true
+        }
+      ],
+      "artifact": {
+        "image_id": 4470,
+        "artifact_id": 3885,
+        "gallery_path": "2026-12-04/ComfyUI_00272_9495fee6_0.png",
+        "artifact_url": "/gallery/2026-12-04/ComfyUI_00272_9495fee6_0.png",
+        "absolute_image_url": "http://127.0.0.1:8001/gallery/2026-12-04/ComfyUI_00272_9495fee6_0.png",
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00272_9495fee6_0.png",
+        "file_size": 972149,
+        "sha256": "19a4b86bc416058c133b857bfa2cf0d87b96234f4df5c134e54b7637e4fbb3f1",
+        "width": 768,
+        "height": 1024,
+        "retrieved_via": "registered gallery_get(artifact_id=3885, include_content=true)",
+        "decoded_and_embedded_workflow_matched": true,
+        "attachment_id": "858050c5-b27d-4383-9fa5-6304c430e0c4",
+        "attachment_url": "http://127.0.0.1:3100/api/attachments/858050c5-b27d-4383-9fa5-6304c430e0c4/content",
+        "work_product_id": "838c5c2d-ed42-4027-8c22-d52e19092c29"
+      }
+    },
+    {
+      "sentence_number": 2,
+      "issue": "AID-280",
+      "issue_id": "a4e65903-0bb2-46c8-8cf2-5bf393d15865",
+      "run_id": "907b6f67-52b4-4900-9f40-7a227fa97c03",
+      "session_id": "01a24078-12bd-7812-b13f-6994ad6253cf",
+      "source": "f29c7b49a7eca9991a5e3b7868702cc7de0c0c41",
+      "outcome": "NOT_RUN_invalid_series",
+      "counted_start_utc": "2026-12-04T09:54:09.944933Z",
+      "counted_end_utc": "2026-12-04T09:56:53.333516Z",
+      "evidence_md": "run-2.md",
+      "evidence_json": "run-2.json",
+      "raw_attachment_id": "57601e13-ec5e-4af9-ad41-e6a028a757a0",
+      "raw_sha256": "6b2087a3004f439c56c22bf188f9399208a70e21aa443419e8f90f76eb1f81a4",
+      "actual_mcp_generate_requests": 0,
+      "no_generation_post_in_retained_stderr": true,
+      "generation_job_id": null,
+      "image_id": null,
+      "artifact_id": null,
+      "png": null
+    }
+  ],
+  "evidence_checks": {
+    "inspected_attachment_count": 5,
+    "all_byte_counts_and_hashes_match": true,
+    "both_uploaded_json_files_match_committed_bytes": true,
+    "run_1_actual_sdk_png_equals_uploaded_png": true,
+    "run_1_png_crc_and_decompressed_scanline_checks": true,
+    "run_1_embedded_and_persisted_workflow_match": true,
+    "run_1_resource_binding_loader_edges_and_selected_trigger_match": true,
+    "run_2_sent_sdk_generate_count": 0,
+    "raw_audit_attachment_id": "1a44a082-77b6-4617-a567-272b90a6b8a4",
+    "raw_audit_work_product_id": "4614d0ef-1ac5-4696-8c02-47658d07d6cd",
+    "raw_audit_bytes": 14985,
+    "raw_audit_sha256": "a762e74e60b6492d606ebcd01a778830e4635549e6d1b1f7376a759f9b8ab17c",
+    "audit_parser_corrections": [
+      "An initial scratch inspection expected envelope in a per-call file; calls.jsonl contains that envelope.",
+      "An initial stderr check matched a GET /api/generate/available-resources read; final audit distinguishes POST submissions. Both were read-only audit parser corrections; no project MCP or generation was attempted."
+    ]
+  },
+  "execution": {
+    "project_mcp_calls": [],
+    "project_mcp_client_started": false,
+    "resource_selection": null,
+    "downloads": [],
+    "generated_prompt": null,
+    "selected_trigger_words": null,
+    "effective_parameters": null,
+    "selected_workflow": null,
+    "model_family": null,
+    "compiled_graph": null,
+    "resource_binding": null,
+    "generation_job_id": null,
+    "comfyui_prompt_id": null,
+    "image_id": null,
+    "artifact_id": null,
+    "gallery_path": null,
+    "gallery_url": null,
+    "local_path": null,
+    "png": null,
+    "generation_submissions": 0,
+    "manual_fixes": 0,
+    "host_interventions": 0,
+    "product_edits": 0,
+    "transport_corrections": 0,
+    "retries": 0,
+    "new_tests": 0
+  },
+  "verification_scope": {
+    "offline_suites": "NOT_RUN: explicitly forbidden for a predecessor-invalid closeout",
+    "frontend_build": "NOT_RUN for the same reason",
+    "baseline_test_failures": "Not reassessed or repaired; no current test result claimed",
+    "running_service": "Not rechecked; prior observations remain attributed to predecessor sessions",
+    "real_generation": "NOT_RUN",
+    "new_product_artifact_retrieval": "NOT_RUN",
+    "prior_png_attachment": "Read through Paperclip and matched with retained MCP bytes; no direct product-service request"
+  },
+  "exit_checklist": {
+    "D1": {
+      "result": "NOT_MET_invalid_series",
+      "check": "manual",
+      "level": "P1"
+    },
+    "D2": {
+      "result": "PENDING",
+      "check": "owner-demo",
+      "level": "P1",
+      "actual_series_images": 1,
+      "missing_sentence_images": [
+        2,
+        3
+      ],
+      "cty_receipt": null,
+      "aesthetic_acceptance": null
+    }
+  },
+  "carried_counts": {
+    "product_fix_attempts": 0,
+    "task_rejections": 0,
+    "aborted_executions": 1
+  },
+  "next_ownership": {
+    "independent_verdict": "AID-282 QA",
+    "disposition_publication_direct_media_delivery_and_separate_client_preflight_correction_or_complete_restart": "AID-283 Producer",
+    "coordinator": "AID-264"
+  },
+  "owner_media_handoff": {
+    "skill": "paperclip-hermes-notify",
+    "skill_path": "/Users/tf00185088/Desktop/tim-project/my-skills/roles/platforms/paperclip/paperclip-hermes-notify/SKILL.md",
+    "mapped_hermes_session_id": "20261204_163800_cd2d0ffe",
+    "platform": "discord",
+    "chat_id": "1562710701280202813",
+    "result": "Hermes retained combined adverse findings and only existing PNG locators; reports not_found: [\"send_message\"]",
+    "discord_message_id": null,
+    "cty_receipt": null,
+    "delivery_proven": false,
+    "notification_repair_attempted": false,
+    "attachment_id": "ff3afc5a-d7d0-4a24-81d3-ddd056680156",
+    "work_product_id": "72d611b9-e35c-4c12-a9c0-996b9b0a7fa7",
+    "output_bytes": 2176,
+    "output_sha256": "e5509127e8ebfa644c2471af549b732c1a6188e0b13466d2c3cc6b282adc4071"
+  }
+}
