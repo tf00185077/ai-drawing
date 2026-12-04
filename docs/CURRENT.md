@@ -51,12 +51,11 @@
 
 ## Next work
 
-1. [p2-12](tasks/p2-12-multi-lora/task.md) remains accepted. CTY cancelled the
-   current test round on [AID-270](http://127.0.0.1:3100/AID/issues/AID-270).
-   [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) resumes normal coordination:
-   reconcile the existing publication/report receipts, then dispatch p2-13.
-   Acceptance commit `c6188a37` is already on fetched `origin/main`; completed
-   implementation, QA and acceptance are retained.
+1. [p2-12](tasks/p2-12-multi-lora/task.md) is accepted and published at `c6188a37`.
+   The temporary test/report
+   card [AID-271](http://127.0.0.1:3100/AID/issues/AID-271) is already cancelled.
+   Normal closeout on [AID-270](http://127.0.0.1:3100/AID/issues/AID-270) releases
+   [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) to dispatch p2-13.
 2. [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
