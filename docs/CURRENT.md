@@ -70,13 +70,9 @@
 
 ## Next work
 
-1. [p2-12](tasks/p2-12-multi-lora/task.md) is accepted and published at `c6188a37`.
-   Normal closeout [AID-270](http://127.0.0.1:3100/AID/issues/AID-270) is done;
-   temporary test/report [AID-271](http://127.0.0.1:3100/AID/issues/AID-271) remains cancelled.
-2. [p2-13](tasks/p2-13-any-base-model/task.md) is accepted and published at
-   `71efd4e0`; [Producer AID-274](http://127.0.0.1:3100/AID/issues/AID-274) is done,
-   with source/readback and channel receipt recorded there.
-3. [p2-14](tasks/p2-14-remove-unused-civitai/task.md) is accepted under CTY's
+1. [p2-11 through p2-14](PROGRESS.md) are independently reviewed and accepted;
+   retain their completed evidence. Temporary report cards AID-271 and AID-278
+   remain cancelled. [p2-14](tasks/p2-14-remove-unused-civitai/task.md) is accepted under CTY's
    [deletion-only size exception](requests/2026-12-04-p2-14-removal-size-exception.md):
    10,202 pure source deletions; 18 added glue lines (82 counting both sides),
    within one day. All three original Done-when items are accepted.
@@ -85,15 +81,25 @@
    CTY has now received the existing result/PNG by the explicitly requested
    direct conversation route and accepted the image. That owner acknowledgement
    satisfies this delivery; no automated Discord API receipt is invented.
-   The helper lookup was repaired, but the separate `send_message` capability
-   remains unavailable in the AID-278 smoke test. Keep that failure historical;
-   it is not a p2-15 product gate. Complete AID-277's native closeout, then start
-   [p2-15](tasks/p2-15-phase-exit/task.md) with a fresh Producer session after
-   this round's changes are committed and pushed, as
-   [CTY authorized](requests/2026-12-04-p2-14-delivery-and-p2-15-start.md).
+   [AID-277](/AID/issues/AID-277) is now done. The helper lookup was repaired,
+   but `send_message` remains unavailable in the cancelled AID-278 smoke test;
+   that historical transport failure is not a p2-15 product gate.
    Preserve the [retained tools/services](tasks/p2-14-remove-unused-civitai/used.md),
    including current acquisition. Anything else goes to the [backlog](tasks/BACKLOG.md).
-4. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
+2. [CTY authorized](requests/2026-12-04-p2-14-delivery-and-p2-15-start.md) the fresh
+   [p2-15](tasks/p2-15-phase-exit/task.md) round after publication. Verified
+   pre-series main `f64c820c` equals accepted p2-14 product/test inputs. Native
+   sequence: [sentence 1 AID-279](/AID/issues/AID-279) →
+   [sentence 2 AID-280](/AID/issues/AID-280) →
+   [sentence 3 AID-281](/AID/issues/AID-281) →
+   [independent QA AID-282](/AID/issues/AID-282) →
+   [Producer disposition AID-283](/AID/issues/AID-283). Each sentence has its own
+   new execution session. AID-264 waits on the disposition; actual findings,
+   bounded corrections and delivery are owned there. No kickoff/start vote.
+   Dispatch is not run evidence: the two original Done-when items remain open.
+   Deliver all three actual images and canonical locators to Hermes for CTY's
+   requested direct media route; record owner receipt and aesthetics separately.
+   Earlier demonstrations do not count. Phase 2 remains active.
 
 ## Working rules in force
 
