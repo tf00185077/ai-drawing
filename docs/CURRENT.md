@@ -26,8 +26,9 @@
 - 2026-12-04 [test cut](requests/2026-12-04-test-cut.md): tests now cover only
   Phase 1–2 business logic and key functions; acceptance is "no new failures"
   compared with `main`. Known failures are in the [backlog](tasks/BACKLOG.md).
-  The p2-11 gate proposal is superseded. Its recorded evidence awaits fresh
-  independent checklist confirmation and a separate Producer acceptance.
+  The p2-11 gate proposal is superseded. Fresh [QA PASS](tasks/p2-11-fix-blockers/review.md)
+  at `b2041ca7` and separate [Producer acceptance](tasks/p2-11-fix-blockers/acceptance.md)
+  accept its recorded evidence without a rerun. No reduced-suite result is claimed.
 
 ## Goals at a glance
 
@@ -42,10 +43,9 @@
 
 ## Next work
 
-1. QA confirms [p2-11](tasks/p2-11-fix-blockers/task.md) from recorded evidence
-   on [AID-265](http://127.0.0.1:3100/AID/issues/AID-265) (no rerun); Producer
-   records acceptance on AID-264 before dispatching p2-12.
-2. [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
+1. [p2-11](tasks/p2-11-fix-blockers/task.md) is accepted; implement
+   [p2-12](tasks/p2-12-multi-lora/task.md) with separate Coding, QA and Producer cards.
+2. p2-12 → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
 3. The p2-10 baseline does not count toward p2-15's three zero-fix runs.

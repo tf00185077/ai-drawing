@@ -23,11 +23,13 @@ Remove each manual fix recorded in [p2-10](../p2-10-real-run-baseline/task.md) `
 Run p2-11a then p2-11b, each with independent checklist delivery QA. Do not
 rewrite the historical eight rows or count existing-file adoption as a new download.
 
-Status 2026-12-04: both fixes have real reruns with zero manual fixes (p2-11a
-resource `84`; p2-11b Gallery `4465`). Triage showed all nine suite failures already
-failed before the fixes, so under the [no-new-failures rule](../../requests/2026-12-04-test-cut.md)
-the recorded evidence meets the Done-when list. QA confirms the checklist from that
-evidence (no rerun), then p2-12 starts. The [gate proposal](gate-proposal.md) is superseded.
+Status 2026-12-04: **accepted** after fresh independent [QA PASS](review.md)
+at `b2041ca7` and separate [Producer acceptance](acceptance.md), using recorded
+evidence without a rerun. Both fixes have zero-fix real MCP evidence (p2-11a
+resource `84`; p2-11b Gallery `4465`). The historical nine failures predate the
+fixes; no result is asserted for today's reduced suite. The owner's
+[no-new-failures rule](../../requests/2026-12-04-test-cut.md) supersedes the
+[gate proposal](gate-proposal.md). Continue to p2-12.
 
 ## Do not
 
@@ -36,8 +38,8 @@ evidence (no rerun), then p2-12 starts. The [gate proposal](gate-proposal.md) is
 
 ## Done when
 
-- [ ] For each row: a real rerun of that step through MCP with zero manual fixes (job/Gallery ID or tool output as evidence).
-- [ ] One test per fix; no new test failures compared with `main` before the fix.
+- [x] For each row: a real rerun of that step through MCP with zero manual fixes (job/Gallery ID or tool output as evidence). [QA D1](review.md#checklist).
+- [x] One test per fix; no new test failures compared with `main` before the fix. [QA D2](review.md#checklist).
 
 ## Limit
 

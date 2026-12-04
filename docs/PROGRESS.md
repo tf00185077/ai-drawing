@@ -39,7 +39,7 @@ Baseline before Phase 1: 23 manual interventions per flow.
 | p2-11a: Civitai delivery redirect allowed; first real MCP download, resource `84` | `96a81cea` | Yes, download only |
 | p2-11b: MCP launcher directly executable; seven-call flow, zero fixes, Gallery `4465` | `127bc724` | Yes |
 | Test cut: tests kept only for Phase 1–2 business logic and key functions (≈60,000 lines removed); acceptance becomes "no new failures" | 2026-12-04 | No |
-| Fresh round from test-cut `718b1c73`: [AID-264](http://127.0.0.1:3100/AID/issues/AID-264); p2-11 evidence confirmation pending, then p2-12…p2-15 | [Owner request](requests/2026-12-04-fresh-phase-2-completion.md) | No new run |
+| Fresh round from test-cut `718b1c73`: [AID-264](http://127.0.0.1:3100/AID/issues/AID-264); p2-11 current checklist independently confirmed and accepted; p2-12 next | `b2041ca7` ([QA](tasks/p2-11-fix-blockers/review.md)); [Producer acceptance](tasks/p2-11-fix-blockers/acceptance.md) | Retained evidence; no rerun |
 
 Lesson: ten tasks produced well-tested parts but no second real run; review rounds
 reached nine rejections on one task. On 2026-12-03 CTY replanned the rest as
