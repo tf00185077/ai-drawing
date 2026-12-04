@@ -93,13 +93,23 @@
    [sentence 2 AID-280](/AID/issues/AID-280) →
    [sentence 3 AID-281](/AID/issues/AID-281) →
    [independent QA AID-282](/AID/issues/AID-282) →
-   [Producer disposition AID-283](/AID/issues/AID-283). Each sentence has its own
-   new execution session. AID-264 waits on the disposition; actual findings,
-   bounded corrections and delivery are owned there. No kickoff/start vote.
-   Dispatch is not run evidence: the two original Done-when items remain open.
-   Deliver all three actual images and canonical locators to Hermes for CTY's
-   requested direct media route; record owner receipt and aesthetics separately.
-   Earlier demonstrations do not count. Phase 2 remains active.
+   [Producer disposition AID-283](/AID/issues/AID-283). Series 1 is now
+   **D1 NOT MET / D2 PENDING**, independently [reviewed](tasks/p2-15-phase-exit/review.md)
+   at `eda9087e` and separately [dispositioned](tasks/p2-15-phase-exit/disposition.md).
+   Sentence 1 reached Gallery **4470** / artifact **3885**, with both new verified
+   downloads and zero fixes. Sentence 2's client input failed before any
+   `generate`; sentence 3 was NOT RUN. Product inputs remain accepted-p2-14-equal.
+   Carry **1 task rejection, 1 aborted execution, 0 product fix attempts /
+   0 failed blocker fixes**; no p2-15 final suites/build or owner receipt claimed.
+   Next: bounded [client correction AID-284](/AID/issues/AID-284) →
+   [independent QA AID-285](/AID/issues/AID-285) → this same Producer card.
+   After reviewed correction, dispatch ALL THREE sentences again, in new sessions
+   and order, with genuinely new checkpoint/LoRA downloads in sentence 1. Preserve
+   series-1 evidence and counts; do not generate in the correction task.
+   AID-264 still waits on AID-283. Both original checklist items remain open.
+   Deliver the successful series' actual images through the authorized Hermes
+   direct media route and record CTY receipt/aesthetics separately. No kickoff,
+   start vote, notification repair or Phase 3 work. Phase 2 remains active.
 
 ## Working rules in force
 

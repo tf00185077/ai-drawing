@@ -56,6 +56,13 @@ Read first: [MCP](../../mcp.md), [verification](../../decisions/verification.md)
 - [ ] Three consecutive runs, zero manual fixes. Each run records: sentence, MCP call list, resource IDs, selected workflow, applied trigger words and parameters, job ID, image, Gallery ID.
 - [ ] CTY has seen the three images (aesthetic judgment is CTY's).
 
+Series 1 [QA](review.md) and separate [Producer disposition](disposition.md):
+**D1 NOT MET / D2 PENDING**. One valid image; sentence 2 aborted before any
+generation request; sentence 3 NOT RUN. Carry one task rejection and one aborted
+execution, with zero product fix attempts/failed blocker fixes. The bounded
+[client correction](../p2-15a-client-transport/task.md) and independent review
+precede a complete three-sentence restart; no prior result counts toward it.
+
 ## Delivery
 
 Keep a small manifest and per-run evidence under this task (10 MB phase-exit
