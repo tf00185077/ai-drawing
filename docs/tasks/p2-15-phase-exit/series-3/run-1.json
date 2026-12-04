@@ -1,0 +1,1171 @@
+{
+  "schema_version": 1,
+  "sentence_number": 1,
+  "original_sentence": "畫零之使魔的路易斯。",
+  "coding_verdict": "VALID",
+  "qualification": "Sentence-1 contribution only, pending independent QA AID-295 and separate Producer acceptance. Original D1 is 1/3, D2 pending actual CTY receipt/aesthetics.",
+  "issue": "AID-292",
+  "session": {
+    "PAPERCLIP_TASK_ID": "35e3ada0-e320-4fb2-9cde-8cd30744b9dc",
+    "PAPERCLIP_RUN_ID": "3c5fdf18-251f-4cfa-bd15-0c35a6d9f171",
+    "PAPERCLIP_AGENT_ID": "d5b0a59f-7642-4691-ae18-dc4ef8d27e38",
+    "CODEX_SESSION_ID": "01a24110-c64b-7321-952f-d91d76ee0589",
+    "CODEX_THREAD_ID": "01a24110-c64b-7321-952f-d91d76ee0589",
+    "preflight_recorded_utc": "2026-12-04T12:40:26.340192+00:00",
+    "exact_original_sentence": "畫零之使魔的路易斯。",
+    "published_baseline": "ca638f3ad1c426669248f0935190d434537611ee",
+    "accepted_product": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+    "counted_start_utc": "2026-12-04T12:42:23.604698+00:00",
+    "source_at_counted_start": "ca638f3ad1c426669248f0935190d434537611ee",
+    "native_run_scratch_metadata": {
+      "version": 1,
+      "companyId": "a508cdf0-b69c-41b1-8a16-77fd73e154b4",
+      "agentId": "d5b0a59f-7642-4691-ae18-dc4ef8d27e38",
+      "runId": "3c5fdf18-251f-4cfa-bd15-0c35a6d9f171",
+      "issueId": "35e3ada0-e320-4fb2-9cde-8cd30744b9dc",
+      "issueIdentifier": "AID-292",
+      "createdAt": "2026-12-04T12:39:07.934Z"
+    },
+    "counted_end_utc": "2026-12-04T12:49:06.136732+00:00",
+    "source_at_counted_end": "ca638f3ad1c426669248f0935190d434537611ee"
+  },
+  "evidence_finalized_utc": "2026-12-04T12:54:45.934837+00:00",
+  "source": {
+    "published_start": "ca638f3ad1c426669248f0935190d434537611ee",
+    "accepted_product_test_launch": "bfc8c0c14de09616d146ee158304573f22fb4e1d",
+    "counted_start": "ca638f3ad1c426669248f0935190d434537611ee",
+    "counted_end": "ca638f3ad1c426669248f0935190d434537611ee",
+    "all_non_documentation_inputs_equal_accepted_at_both_boundaries": true,
+    "canonical_branch": "main",
+    "worktree_used": false,
+    "runtime_pid": 67063,
+    "runtime_process_start_local": "2026-12-04 20:05:57 Asia/Taipei",
+    "retained_ready_utc": "2026-12-04T12:05:58.264582+00:00",
+    "live_contract_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+    "retained_and_live_evidence": [
+      "recovered/coding/runtime-deployment.json",
+      "recovered/coding/source-after-deployment.json",
+      "recovered/coding/openapi-after.json",
+      "source-runtime-preflight.json",
+      "pre-live-openapi.json",
+      "pre-04-persisted-download/response.json",
+      "pre-05-persisted-artifact/response.json"
+    ]
+  },
+  "preflight": {
+    "record_count": 93,
+    "physical_model_root_file_count": 790,
+    "record_inventory_response_sha256": "bd864949c9818ccd92423bafd9230dec90ecd341af02e4524f4c44a384779909",
+    "physical_inventory_sha256": "6afd4390964452d5581c0968e0cb4ce7908c29776a7c87610b263ef5ffe84b6c",
+    "all_previous_downloads_existing": true,
+    "resources_92_93_existing": true,
+    "live_openapi_read_only_before_count": true,
+    "health_observation": "ok=true, Backend reachable; ComfyUI/worker dependency probes not observed because Backend status connections failed. Retained without fix or retry. Does not establish failed dependencies. Other preflight reads, live contract and persisted acquisition/artifact succeeded."
+  },
+  "client": {
+    "zip": {
+      "bytes": 9398,
+      "sha256": "2894eb22f491610dee8e7ca25118067fd7115b937642a2bcf12248546ad7abf0"
+    },
+    "client_py_sha256": "a617b4a9aac70e18c0f34eca35311ae76e0d54b4558b6a417e89af9f61dcfdc3",
+    "wire_tap_py_sha256": "431b7fb61ed9cabd50f36066d58f9988c4d1648e88ce7f0cb391d1be6535da5b",
+    "all_five_SHA256SUMS_members_verified": true,
+    "unchanged_at_end": true,
+    "python_spelling": "mcp-server/.venv/bin/python",
+    "launcher": "scripts/run-mcp-server.sh",
+    "sdk_version": "1.26.0",
+    "sdk_timeout_seconds": 75,
+    "wait_timeout_seconds_max": 50,
+    "historical_original_intended_fixture_sent": false,
+    "complete_requests_and_envelopes_wire_correlated": true
+  },
+  "resources": [
+    {
+      "type": "checkpoint",
+      "selection_metadata": {
+        "model_id": 1252206,
+        "version_id": 1411690,
+        "model_name": "Illustrious XL 1.1",
+        "name": "v1.1",
+        "resource_type": "Checkpoint",
+        "source_url": "https://civitai.com/models/1252206?modelVersionId=1411690",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "workflow_support": "supported",
+        "availability": "unknown",
+        "nsfw": false,
+        "nsfw_level": 1,
+        "safety": {
+          "state": "safe",
+          "nsfw_level": 1,
+          "inspect_required": false
+        },
+        "metrics": {
+          "scope": "version",
+          "download_count": 4230,
+          "rating": null,
+          "rating_count": null
+        },
+        "files": [
+          {
+            "file_id": 1313664,
+            "name": "Illustrious-XL-v1.1.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 6938040728,
+            "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+            "primary": true,
+            "recommended_parameters": {}
+          }
+        ],
+        "files_truncated": false,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": false,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit"
+            ],
+            "allowDerivatives": false,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "diagnostics": []
+      },
+      "selected_file": {
+        "file_id": 1313664,
+        "name": "Illustrious-XL-v1.1.safetensors",
+        "format": "SafeTensor",
+        "size_bytes": 6938040728,
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+        "primary": true,
+        "recommended_parameters": {}
+      },
+      "start_newness": {
+        "matching_records": [],
+        "matching_filenames": [],
+        "equal_size_existing_file_hashes": [],
+        "absent_at_series_start": true
+      },
+      "persisted_record": {
+        "resource_id": 94,
+        "resource_name": "Illustrious-XL-v1.1.safetensors",
+        "resource_type": "checkpoint",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/1252206?modelVersionId=1411690",
+        "model_id": "1252206",
+        "version_id": "1411690",
+        "civitai_file_id": "1313664",
+        "air": "urn:air:sdxl:checkpoint:civitai:1252206@1411690",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+        "sha256_verified": true,
+        "declared_size_bytes": 6938040728,
+        "measured_size_bytes": 6938040728,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/Illustrious-XL-v1.1.safetensors",
+        "path_available": true,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": false,
+            "allowCommercialUse": [
+              "Image",
+              "RentCivit"
+            ],
+            "allowDerivatives": false,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      },
+      "physical_file_proof": {
+        "start_utc": "2026-12-04T12:46:20.997070+00:00",
+        "end_utc": "2026-12-04T12:46:23.761686+00:00",
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/Illustrious-XL-v1.1.safetensors",
+        "bytes": 6938040728,
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c"
+      }
+    },
+    {
+      "type": "lora",
+      "selection_metadata": {
+        "model_id": 1186829,
+        "version_id": 1335916,
+        "model_name": "Louise Francoise le Blanc de la Valliere (Zero no Tsukaima)",
+        "name": "v1.0 IL",
+        "resource_type": "LORA",
+        "source_url": "https://civitai.com/models/1186829?modelVersionId=1335916",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "workflow_support": "supported",
+        "availability": "unknown",
+        "nsfw": false,
+        "nsfw_level": 3,
+        "safety": {
+          "state": "safe",
+          "nsfw_level": 3,
+          "inspect_required": false
+        },
+        "metrics": {
+          "scope": "version",
+          "download_count": 859,
+          "rating": null,
+          "rating_count": null
+        },
+        "files": [
+          {
+            "file_id": 1239733,
+            "name": "DX888Louise.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 114436052,
+            "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+            "primary": true,
+            "recommended_parameters": {}
+          }
+        ],
+        "files_truncated": false,
+        "trigger_words": [
+          "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair",
+          "white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes",
+          "maid, maid headdress, white dress, elbow gloves",
+          "nightgown, bare shoulders"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": false,
+            "allowCommercialUse": [
+              "RentCivit"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "diagnostics": []
+      },
+      "selected_file": {
+        "file_id": 1239733,
+        "name": "DX888Louise.safetensors",
+        "format": "SafeTensor",
+        "size_bytes": 114436052,
+        "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+        "primary": true,
+        "recommended_parameters": {}
+      },
+      "start_newness": {
+        "matching_records": [],
+        "matching_filenames": [],
+        "equal_size_existing_file_hashes": [],
+        "absent_at_series_start": true
+      },
+      "persisted_record": {
+        "resource_id": 95,
+        "resource_name": "DX888Louise.safetensors",
+        "resource_type": "lora",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/1186829?modelVersionId=1335916",
+        "model_id": "1186829",
+        "version_id": "1335916",
+        "civitai_file_id": "1239733",
+        "air": "urn:air:sdxl:lora:civitai:1186829@1335916",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+        "sha256_verified": true,
+        "declared_size_bytes": 114436052,
+        "measured_size_bytes": 114436052,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/DX888Louise.safetensors",
+        "path_available": true,
+        "trigger_words": [
+          "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair",
+          "white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes",
+          "maid, maid headdress, white dress, elbow gloves",
+          "nightgown, bare shoulders"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": false,
+            "allowCommercialUse": [
+              "RentCivit"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": false
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      },
+      "physical_file_proof": {
+        "utc": "2026-12-04T12:44:53.062271+00:00",
+        "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/DX888Louise.safetensors",
+        "bytes": 114436052,
+        "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b"
+      }
+    }
+  ],
+  "downloads": {
+    "checkpoint": {
+      "ok": true,
+      "data": {
+        "job_id": "dl_88b06e55965f4e26a9843cca0079e8a3",
+        "job_domain": "download",
+        "status": "completed",
+        "resource_ids": [
+          94
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T12:43:47.687575Z",
+        "started_at": "2026-12-04T12:43:47.693962Z",
+        "updated_at": "2026-12-04T12:46:09.249073Z",
+        "finished_at": "2026-12-04T12:46:09.249073Z",
+        "error": null,
+        "components": [
+          {
+            "resource_id": 94,
+            "status": "completed",
+            "selected_size": 6938040728,
+            "downloaded_bytes": 6938040728,
+            "updated_at": "2026-12-04T12:46:09.248699Z",
+            "result": {
+              "code": "download_verified",
+              "byte_size": 6938040728,
+              "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+              "resume_used": false
+            },
+            "error": null
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      }
+    },
+    "lora": {
+      "ok": true,
+      "data": {
+        "job_id": "dl_40db7956600542deb81b268e9ba54843",
+        "job_domain": "download",
+        "status": "completed",
+        "resource_ids": [
+          95
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T12:43:48.614333Z",
+        "started_at": "2026-12-04T12:43:48.622662Z",
+        "updated_at": "2026-12-04T12:43:53.650322Z",
+        "finished_at": "2026-12-04T12:43:53.650322Z",
+        "error": null,
+        "components": [
+          {
+            "resource_id": 95,
+            "status": "completed",
+            "selected_size": 114436052,
+            "downloaded_bytes": 114436052,
+            "updated_at": "2026-12-04T12:43:53.649938Z",
+            "result": {
+              "code": "download_verified",
+              "byte_size": 114436052,
+              "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+              "resume_used": false
+            },
+            "error": null
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      }
+    },
+    "acquire_call_count": 2,
+    "non_resumed_full_downloads": true
+  },
+  "mcp": {
+    "preflight_call_count": 5,
+    "counted_call_count": 18,
+    "calls": [
+      {
+        "directory": "pre-01-health",
+        "tool": "health",
+        "args": {},
+        "start_utc": "2026-12-04T12:41:21.730464+00:00",
+        "end_utc": "2026-12-04T12:41:31.776645+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "8381458cababce2435f26e66276e96c180cfa14b86525606b5b6429c2a44104f",
+        "wire_correlated": true
+      },
+      {
+        "directory": "pre-02-files",
+        "tool": "list_resources",
+        "args": {},
+        "start_utc": "2026-12-04T12:41:32.305474+00:00",
+        "end_utc": "2026-12-04T12:41:40.886015+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "899778df1c3c9249bd175f2ea7a798a4d1c4261ed9e57b834c7ee44394d80926",
+        "wire_correlated": true
+      },
+      {
+        "directory": "pre-03-records",
+        "tool": "resource_records",
+        "args": {
+          "limit": 100,
+          "offset": 0
+        },
+        "start_utc": "2026-12-04T12:41:41.394990+00:00",
+        "end_utc": "2026-12-04T12:41:41.563674+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "bd864949c9818ccd92423bafd9230dec90ecd341af02e4524f4c44a384779909",
+        "wire_correlated": true
+      },
+      {
+        "directory": "pre-04-persisted-download",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_26d7971b2afc4900982f0a38a8202d62",
+          "timeout_seconds": 1
+        },
+        "start_utc": "2026-12-04T12:41:42.066783+00:00",
+        "end_utc": "2026-12-04T12:41:42.084238+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "f0dfd604b2f1c14026f75aecf3a48d07e3ca036c558df9fae4cfe1e6ad24418f",
+        "wire_correlated": true
+      },
+      {
+        "directory": "pre-05-persisted-artifact",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3885
+        },
+        "start_utc": "2026-12-04T12:41:42.581315+00:00",
+        "end_utc": "2026-12-04T12:41:42.599658+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "3d0112e83b545e5a2906b326582e42e78814f9a6358b2a8eb9a20bbb5ca737ab",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-01-louise-search",
+        "tool": "civitai_search",
+        "args": {
+          "query": "Louise",
+          "resource_type": "lora",
+          "limit": 30
+        },
+        "start_utc": "2026-12-04T12:42:24.077014+00:00",
+        "end_utc": "2026-12-04T12:42:24.428067+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "b8c8a1116fcd1a0b77d1d13dd3a6100446c9124879467bcf7c288237b62c7c89",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-02-checkpoint-search",
+        "tool": "civitai_search",
+        "args": {
+          "query": "Illustrious",
+          "resource_type": "checkpoint",
+          "base_model": "Illustrious",
+          "limit": 20
+        },
+        "start_utc": "2026-12-04T12:42:24.922307+00:00",
+        "end_utc": "2026-12-04T12:42:25.269907+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "284144010c38881da01faf89a245bdc946df934ba82ab171e30a6af993e007f2",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-03-lora-inspect",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 1397483
+        },
+        "start_utc": "2026-12-04T12:42:57.785585+00:00",
+        "end_utc": "2026-12-04T12:42:58.189027+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "ad83c33178c699595826042a8754050ab03ed415d02a5277fa5d559f78156248",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-04-checkpoint-inspect",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 1411690
+        },
+        "start_utc": "2026-12-04T12:42:58.716923+00:00",
+        "end_utc": "2026-12-04T12:42:59.104607+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "c3243bdaf2d522bf2eee315067f95cb2186600552718dafb200f202a4b531feb",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-05-lora-inspect",
+        "tool": "civitai_inspect",
+        "args": {
+          "version_id": 1335916
+        },
+        "start_utc": "2026-12-04T12:43:13.831887+00:00",
+        "end_utc": "2026-12-04T12:43:14.215698+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "cbc90fad789e20dfd15634f1586b8640c02c068c513c8a5d657b54fc63476df0",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-06-checkpoint-acquire",
+        "tool": "civitai_resource_acquire",
+        "args": {
+          "source": "https://civitai.com/models/1252206?modelVersionId=1411690",
+          "idempotency_key": "series3-sentence1-3c5fdf18-251f-4cfa-bd15-0c35a6d9f171-checkpoint"
+        },
+        "start_utc": "2026-12-04T12:43:47.310387+00:00",
+        "end_utc": "2026-12-04T12:43:47.713158+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "b6ef77d9bb9e66e5d2dc5bb499f3fc884527cbc3577d236a042e99ff7a23ef9e",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-07-lora-acquire",
+        "tool": "civitai_resource_acquire",
+        "args": {
+          "source": "https://civitai.com/models/1186829?modelVersionId=1335916",
+          "idempotency_key": "series3-sentence1-3c5fdf18-251f-4cfa-bd15-0c35a6d9f171-lora"
+        },
+        "start_utc": "2026-12-04T12:43:48.221273+00:00",
+        "end_utc": "2026-12-04T12:43:48.630452+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "0134f2c9a0dec043b6a0f02641e36f0b0815abf3b3e3ae45301f27f47ce6cdf5",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-08-checkpoint-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_88b06e55965f4e26a9843cca0079e8a3",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T12:44:02.881242+00:00",
+        "end_utc": "2026-12-04T12:44:52.889358+00:00",
+        "ok": false,
+        "error_code": "timeout",
+        "response_sha256": "202d9be9eb18b7929a2aad5392b4dce2aa42f62618316c2783461be508507830",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-09-lora-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_40db7956600542deb81b268e9ba54843",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T12:44:02.882579+00:00",
+        "end_utc": "2026-12-04T12:44:02.904719+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "ed47043afb1d88d2ed0763e1ba7824dc79fc69cb8b374498bf713f5a134fc1c1",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-10-lora-record",
+        "tool": "resource_records",
+        "args": {
+          "resource_id": 95
+        },
+        "start_utc": "2026-12-04T12:44:16.566375+00:00",
+        "end_utc": "2026-12-04T12:44:16.585594+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "73451cb4d569b544a1d522f811980b13441f60e69820c24bacb09b46774b6524",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-11-checkpoint-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_88b06e55965f4e26a9843cca0079e8a3",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T12:45:14.943957+00:00",
+        "end_utc": "2026-12-04T12:46:04.956861+00:00",
+        "ok": false,
+        "error_code": "timeout",
+        "response_sha256": "ec7b9ac79a7aa80550c5502734d439f45948a64313060f78c9bd2580339d13ee",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-12-checkpoint-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "dl_88b06e55965f4e26a9843cca0079e8a3",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T12:46:05.522983+00:00",
+        "end_utc": "2026-12-04T12:46:09.656155+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "cecbe528b95c4699532812be25da551de765a6c7fec17dc87ef8aa6ac888277b",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-13-checkpoint-record",
+        "tool": "resource_records",
+        "args": {
+          "resource_id": 94
+        },
+        "start_utc": "2026-12-04T12:46:21.462870+00:00",
+        "end_utc": "2026-12-04T12:46:21.482671+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "5ff23a901bdf05b500d405fddbcd8c9db01f306b3c30a70eae4a2ec97c322a9b",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-14-generate",
+        "tool": "generate",
+        "args": {
+          "mode": "template",
+          "prompt": "1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration",
+          "negative_prompt": "nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark",
+          "seed": 292001,
+          "batch_size": 1,
+          "execution_target": "local",
+          "resource_selection": {
+            "checkpoint_id": 94,
+            "loras": [
+              {
+                "resource_id": 95,
+                "strength_model": 1.0,
+                "strength_clip": 1.0
+              }
+            ],
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true
+          }
+        },
+        "start_utc": "2026-12-04T12:46:46.845928+00:00",
+        "end_utc": "2026-12-04T12:46:46.866312+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "46311860abbb85ee3b61b3c73bc5b473336634241da2ea15be1987086584788f",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-15-generation-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "90ecdd19-6141-435f-8246-cf67565d8e16",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T12:47:00.520985+00:00",
+        "end_utc": "2026-12-04T12:47:50.531358+00:00",
+        "ok": false,
+        "error_code": "timeout",
+        "response_sha256": "e06260f3aab83552c1f7f2a7d66ac392a02d6c5f6c462f96c3f6d1adbc71e1a2",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-16-generation-wait",
+        "tool": "wait_for_job",
+        "args": {
+          "job_id": "90ecdd19-6141-435f-8246-cf67565d8e16",
+          "timeout_seconds": 50
+        },
+        "start_utc": "2026-12-04T12:47:51.164340+00:00",
+        "end_utc": "2026-12-04T12:48:02.155013+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "d25c7a513304554566c620f62ebd7d3ac2a44eeb9387011564f0b4cd2fb10056",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-17-artifact-png",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3886,
+          "include_content": true
+        },
+        "start_utc": "2026-12-04T12:48:10.528141+00:00",
+        "end_utc": "2026-12-04T12:48:10.623139+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "f679617ca193ab67acbf092689442e40c2d0be5cf65a58158658e1775e2a8a3f",
+        "wire_correlated": true
+      },
+      {
+        "directory": "run-18-gallery-image",
+        "tool": "gallery_get",
+        "args": {
+          "image_id": 4471
+        },
+        "start_utc": "2026-12-04T12:48:10.527128+00:00",
+        "end_utc": "2026-12-04T12:48:10.548016+00:00",
+        "ok": true,
+        "error_code": null,
+        "response_sha256": "d823f02ec5c99daab88b37e32c1926a74017fce5fe7a1139cd3269723ee961d7",
+        "wire_correlated": true
+      }
+    ],
+    "timeout_count": 3,
+    "timeout_disposition": "Two checkpoint waits and one generation wait timed out; each continued same acknowledged job ID. No resubmission."
+  },
+  "generation": {
+    "acknowledged_job_id": "90ecdd19-6141-435f-8246-cf67565d8e16",
+    "submission": {
+      "tool": "generate",
+      "args": {
+        "mode": "template",
+        "prompt": "1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration",
+        "negative_prompt": "nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark",
+        "seed": 292001,
+        "batch_size": 1,
+        "execution_target": "local",
+        "resource_selection": {
+          "checkpoint_id": 94,
+          "loras": [
+            {
+              "resource_id": 95,
+              "strength_model": 1.0,
+              "strength_clip": 1.0
+            }
+          ],
+          "apply_trigger_words": true,
+          "apply_recommended_parameters": true
+        }
+      }
+    },
+    "terminal_result": {
+      "ok": true,
+      "data": {
+        "status": "completed",
+        "revision_context": null,
+        "revision_context_error": null,
+        "resource_binding": {
+          "schema_version": 1,
+          "template": "default_lora",
+          "model_family": "sdxl",
+          "checkpoint": {
+            "resource_id": 94,
+            "locator": "Illustrious-XL-v1.1.safetensors",
+            "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+            "sha256_verified": true
+          },
+          "loras": [
+            {
+              "resource_id": 95,
+              "locator": "DX888Louise.safetensors",
+              "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+              "sha256_verified": true,
+              "strength_model": 1.0,
+              "strength_clip": 1.0
+            }
+          ],
+          "application": {
+            "apply_trigger_words": true,
+            "apply_recommended_parameters": true,
+            "trigger_words": [
+              {
+                "resource_id": 95,
+                "word": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair"
+              },
+              {
+                "resource_id": 95,
+                "word": "white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes"
+              },
+              {
+                "resource_id": 95,
+                "word": "maid, maid headdress, white dress, elbow gloves"
+              },
+              {
+                "resource_id": 95,
+                "word": "nightgown, bare shoulders"
+              }
+            ],
+            "parameters": [],
+            "skipped": []
+          }
+        },
+        "job_id": "90ecdd19-6141-435f-8246-cf67565d8e16",
+        "job_domain": "generation",
+        "artifacts": [
+          {
+            "id": 3886,
+            "revision_context": null,
+            "revision_context_error": null,
+            "resource_binding": {
+              "schema_version": 1,
+              "template": "default_lora",
+              "model_family": "sdxl",
+              "checkpoint": {
+                "resource_id": 94,
+                "locator": "Illustrious-XL-v1.1.safetensors",
+                "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+                "sha256_verified": true
+              },
+              "loras": [
+                {
+                  "resource_id": 95,
+                  "locator": "DX888Louise.safetensors",
+                  "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+                  "sha256_verified": true,
+                  "strength_model": 1.0,
+                  "strength_clip": 1.0
+                }
+              ],
+              "application": {
+                "apply_trigger_words": true,
+                "apply_recommended_parameters": true,
+                "trigger_words": [
+                  {
+                    "resource_id": 95,
+                    "word": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair"
+                  },
+                  {
+                    "resource_id": 95,
+                    "word": "white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes"
+                  },
+                  {
+                    "resource_id": 95,
+                    "word": "maid, maid headdress, white dress, elbow gloves"
+                  },
+                  {
+                    "resource_id": 95,
+                    "word": "nightgown, bare shoulders"
+                  }
+                ],
+                "parameters": [],
+                "skipped": []
+              }
+            },
+            "artifact_type": "image",
+            "mime_type": "image/png",
+            "gallery_path": "2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+            "file_size": 1386516,
+            "job_id": "90ecdd19-6141-435f-8246-cf67565d8e16",
+            "source_node_id": "9",
+            "source_node_type": "SaveImage",
+            "artifact_id": 3886,
+            "kind": "image",
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+            "artifact_url": "http://127.0.0.1:8001/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png"
+          }
+        ],
+        "images": [
+          {
+            "image_id": 4471,
+            "artifact_id": null,
+            "kind": "image",
+            "image_path": "2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+            "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+            "image_url": "http://127.0.0.1:8001/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png"
+          }
+        ]
+      }
+    },
+    "generated_prompt_before_automatic_triggers": "1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration",
+    "compiled_positive_prompt": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair, white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes, maid, maid headdress, white dress, elbow gloves, nightgown, bare shoulders, 1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration",
+    "compiled_negative_prompt": "nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark",
+    "effective_parameters": {
+      "seed": 292001,
+      "steps": 20,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "normal",
+      "denoise": 1,
+      "batch_size": 1,
+      "height": 1024,
+      "width": 1024,
+      "strength_model": 1.0,
+      "strength_clip": 1.0
+    },
+    "selected_workflow": "default_lora",
+    "model_family": "sdxl",
+    "canonical_resource_binding": {
+      "schema_version": 1,
+      "template": "default_lora",
+      "model_family": "sdxl",
+      "checkpoint": {
+        "resource_id": 94,
+        "locator": "Illustrious-XL-v1.1.safetensors",
+        "sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c",
+        "sha256_verified": true
+      },
+      "loras": [
+        {
+          "resource_id": 95,
+          "locator": "DX888Louise.safetensors",
+          "sha256": "57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b",
+          "sha256_verified": true,
+          "strength_model": 1.0,
+          "strength_clip": 1.0
+        }
+      ],
+      "application": {
+        "apply_trigger_words": true,
+        "apply_recommended_parameters": true,
+        "trigger_words": [
+          {
+            "resource_id": 95,
+            "word": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair"
+          },
+          {
+            "resource_id": 95,
+            "word": "white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes"
+          },
+          {
+            "resource_id": 95,
+            "word": "maid, maid headdress, white dress, elbow gloves"
+          },
+          {
+            "resource_id": 95,
+            "word": "nightgown, bare shoulders"
+          }
+        ],
+        "parameters": [],
+        "skipped": []
+      }
+    },
+    "compiled_workflow": {
+      "3": {
+        "class_type": "KSampler",
+        "inputs": {
+          "cfg": 7.0,
+          "denoise": 1,
+          "latent_image": [
+            "5",
+            0
+          ],
+          "model": [
+            "10",
+            0
+          ],
+          "negative": [
+            "7",
+            0
+          ],
+          "positive": [
+            "6",
+            0
+          ],
+          "sampler_name": "dpmpp_2m",
+          "scheduler": "normal",
+          "seed": 292001,
+          "steps": 20
+        }
+      },
+      "4": {
+        "class_type": "CheckpointLoaderSimple",
+        "inputs": {
+          "ckpt_name": "Illustrious-XL-v1.1.safetensors"
+        }
+      },
+      "5": {
+        "class_type": "EmptyLatentImage",
+        "inputs": {
+          "batch_size": 1,
+          "height": 1024,
+          "width": 1024
+        }
+      },
+      "6": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "10",
+            1
+          ],
+          "text": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair, white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes, maid, maid headdress, white dress, elbow gloves, nightgown, bare shoulders, 1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration"
+        }
+      },
+      "7": {
+        "class_type": "CLIPTextEncode",
+        "inputs": {
+          "clip": [
+            "10",
+            1
+          ],
+          "text": "nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark"
+        }
+      },
+      "8": {
+        "class_type": "VAEDecode",
+        "inputs": {
+          "samples": [
+            "3",
+            0
+          ],
+          "vae": [
+            "4",
+            2
+          ]
+        }
+      },
+      "9": {
+        "class_type": "SaveImage",
+        "inputs": {
+          "filename_prefix": "ComfyUI",
+          "images": [
+            "8",
+            0
+          ]
+        }
+      },
+      "10": {
+        "class_type": "LoraLoader",
+        "inputs": {
+          "clip": [
+            "4",
+            1
+          ],
+          "lora_name": "DX888Louise.safetensors",
+          "model": [
+            "4",
+            0
+          ],
+          "strength_clip": 1.0,
+          "strength_model": 1.0
+        }
+      }
+    },
+    "binding_verified": "CheckpointLoaderSimple node4 → LoraLoader node10 model/CLIP (1.0/1.0) → KSampler node3 and CLIPTextEncode nodes6/7. All four record trigger entries in node6.",
+    "recommended_parameter_observation": "Both records recommend {}; application.parameters=[] and skipped=[]. Workflow defaults supply steps/CFG/size/sampler/scheduler; explicit seed292001,batch1 and negative prompt retained.",
+    "generation_calls": 1,
+    "interventions": 0,
+    "manual_fixes": 0
+  },
+  "artifact": {
+    "artifact_id": 3886,
+    "artifact_type": "image",
+    "mime_type": "image/png",
+    "gallery_path": "2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+    "artifact_url": "/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+    "file_size": 1386516,
+    "job_id": "90ecdd19-6141-435f-8246-cf67565d8e16",
+    "revision_context": null,
+    "revision_context_error": null,
+    "source_node_id": "9",
+    "source_node_type": "SaveImage",
+    "workflow_metadata": {
+      "workflow_json": "{\"3\": {\"class_type\": \"KSampler\", \"inputs\": {\"cfg\": 7.0, \"denoise\": 1, \"latent_image\": [\"5\", 0], \"model\": [\"10\", 0], \"negative\": [\"7\", 0], \"positive\": [\"6\", 0], \"sampler_name\": \"dpmpp_2m\", \"scheduler\": \"normal\", \"seed\": 292001, \"steps\": 20}}, \"4\": {\"class_type\": \"CheckpointLoaderSimple\", \"inputs\": {\"ckpt_name\": \"Illustrious-XL-v1.1.safetensors\"}}, \"5\": {\"class_type\": \"EmptyLatentImage\", \"inputs\": {\"batch_size\": 1, \"height\": 1024, \"width\": 1024}}, \"6\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"clip\": [\"10\", 1], \"text\": \"louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair, white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes, maid, maid headdress, white dress, elbow gloves, nightgown, bare shoulders, 1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration\"}}, \"7\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"clip\": [\"10\", 1], \"text\": \"nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark\"}}, \"8\": {\"class_type\": \"VAEDecode\", \"inputs\": {\"samples\": [\"3\", 0], \"vae\": [\"4\", 2]}}, \"9\": {\"class_type\": \"SaveImage\", \"inputs\": {\"filename_prefix\": \"ComfyUI\", \"images\": [\"8\", 0]}}, \"10\": {\"class_type\": \"LoraLoader\", \"inputs\": {\"clip\": [\"4\", 1], \"lora_name\": \"DX888Louise.safetensors\", \"model\": [\"4\", 0], \"strength_clip\": 1.0, \"strength_model\": 1.0}}}",
+      "prompt": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair, white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes, maid, maid headdress, white dress, elbow gloves, nightgown, bare shoulders, 1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration",
+      "negative_prompt": "nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark",
+      "metadata_json": "{\"resource_binding\": {\"schema_version\": 1, \"template\": \"default_lora\", \"model_family\": \"sdxl\", \"checkpoint\": {\"resource_id\": 94, \"locator\": \"Illustrious-XL-v1.1.safetensors\", \"sha256\": \"536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c\", \"sha256_verified\": true}, \"loras\": [{\"resource_id\": 95, \"locator\": \"DX888Louise.safetensors\", \"sha256\": \"57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b\", \"sha256_verified\": true, \"strength_model\": 1.0, \"strength_clip\": 1.0}], \"application\": {\"apply_trigger_words\": true, \"apply_recommended_parameters\": true, \"trigger_words\": [{\"resource_id\": 95, \"word\": \"louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair\"}, {\"resource_id\": 95, \"word\": \"white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes\"}, {\"resource_id\": 95, \"word\": \"maid, maid headdress, white dress, elbow gloves\"}, {\"resource_id\": 95, \"word\": \"nightgown, bare shoulders\"}], \"parameters\": [], \"skipped\": []}}}",
+      "fps": null,
+      "frame_count": null,
+      "duration": null,
+      "width": null,
+      "height": null,
+      "created_at": "2026-12-04T12:48:01.699602"
+    },
+    "next": "deliver artifact to user"
+  },
+  "gallery_image": {
+    "image_id": 4471,
+    "image_path": "2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+    "image_url": "/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+    "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/gallery/2026-12-04/ComfyUI_00273_90ecdd19_0.png",
+    "revision_context": null,
+    "revision_context_error": null,
+    "metadata": {
+      "checkpoint": "Illustrious-XL-v1.1.safetensors",
+      "lora": "DX888Louise.safetensors",
+      "template": "default_lora",
+      "diffusion_model": null,
+      "text_encoder": null,
+      "vae": null,
+      "seed": 292001,
+      "steps": 20,
+      "cfg": 7.0,
+      "prompt": "louise francoise le blanc de la valliere, pink eyes, pink hair, very long hair, wavy hair, white shirt, long sleeves, pentacle brooch, cape, skirt, thighhighs, mary janes, maid, maid headdress, white dress, elbow gloves, nightgown, bare shoulders, 1girl, solo, Louise Francoise le Blanc de la Valliere from The Familiar of Zero, fully clothed, Tristain Academy uniform, black cape, white shirt, black pleated skirt, holding a magic wand, standing in a sunlit academy courtyard, magic sparkles, calm expression, anime illustration",
+      "negative_prompt": "nsfw, nudity, underwear, lowres, bad anatomy, bad hands, extra fingers, text, watermark",
+      "created_at": "2026-12-04T12:48:01.696423"
+    },
+    "next": "deliver image to user; iterate with gallery_rerun or a new generate call"
+  },
+  "retrieved_png": {
+    "retrieval": "registered gallery_get(artifact_id=3886,include_content=true), decoded original bytes",
+    "file": "sentence-1-original.png",
+    "bytes": 1386516,
+    "sha256": "1be763dd4a86578289c9e4b1420eea3339480e35ed9ab2e4c11b7c60e23284ba",
+    "width": 1024,
+    "height": 1024,
+    "physical_gallery_bytes_equal": true,
+    "opened_successfully": true
+  },
+  "attachments": {
+    "png": {
+      "attachment_id": "d0129efb-d6ff-414b-a18a-6dc8c20aa7f0",
+      "work_product_id": "01773d52-a589-4fca-ba5e-d59c52b63030",
+      "url": "/api/attachments/d0129efb-d6ff-414b-a18a-6dc8c20aa7f0/content",
+      "bytes": 1386516,
+      "sha256": "1be763dd4a86578289c9e4b1420eea3339480e35ed9ab2e4c11b7c60e23284ba",
+      "uploaded_content_readback_verified": true
+    },
+    "raw": {
+      "attachment_id": "7d0cecec-81a3-4ff5-8d53-7cd1fd2beb18",
+      "work_product_id": "2c827926-65e3-42d4-b0b6-4731f5716578",
+      "url": "/api/attachments/7d0cecec-81a3-4ff5-8d53-7cd1fd2beb18/content",
+      "bytes": 6367296,
+      "sha256": "5685bbcd8a39f4899e33a253fe1cc0a8ddfff66a954af2fba8f4232541b4709c",
+      "compression": "ZIP LZMA",
+      "indexed_members": 414,
+      "uploaded_content_readback_verified": true
+    }
+  },
+  "verification": {
+    "offline_tests": "NOT RUN in sentence1; valid sentence3 alone owns final Mac suites/build.",
+    "running_service": "Retained accepted launch, unchanged actual PID/start/cwd, live matching pre-count OpenAPI, persisted MCP acquisition/artifact; subsequent real download/generation confirm operation.",
+    "real_downloads": "Both genuinely new resources completed full non-resumed downloads; Civitai/Backend/physical hashes and sizes match.",
+    "real_generation": "One local generation completed.",
+    "artifact_retrieval": "Original PNG retrieved through MCP, decoded, opened, hash/bytes equal canonical Gallery file.",
+    "aesthetics": "No CTY aesthetic acceptance claimed."
+  },
+  "observations_after_count": [
+    {
+      "event": "Secret URL scanner initially matched SIGNED_SENTINEL in three retained committed regression fixture URLs; source-verified literal dummy allowed, original evidence unchanged."
+    },
+    {
+      "event": "First DEFLATE raw archive rejected HTTP422 for exceeding Paperclip 10MB; lossless LZMA repack retained all complete raw records."
+    },
+    {
+      "event": "First uploaded LZMA archive 3ca79789-2d06-4a95-a794-c2accada2dee had self-index mismatch only; all raw members matched. Retained, superseded by final verified 7d0cecec-81a3-4ff5-8d53-7cd1fd2beb18. No product/client/runtime change.",
+      "superseded_attachment": "/api/attachments/3ca79789-2d06-4a95-a794-c2accada2dee/content"
+    }
+  ],
+  "counts": {
+    "task_rejections": 2,
+    "aborted_executions": 2,
+    "historical_product_fix_attempts": 1,
+    "failed_blocker_fixes": 0,
+    "this_counted_run_interventions": 0,
+    "client_correction_attempt1": "PASS",
+    "redirect_correction_attempt1": "PASS"
+  },
+  "remaining": "AID-293 must inspect actual sentence1 evidence and run only sentence2 in a new native session. No later-sentence resource selection here. Independent QA/Producer owns final series disposition; D2 actual owner receipt/aesthetics remain pending."
+}
