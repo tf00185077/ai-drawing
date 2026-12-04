@@ -31,9 +31,11 @@ route in `api/civitai_easy.py`; the unused generate-like service has the same ba
 
 ## Done when
 
-- [ ] A list of deleted files, routes and tools; Civitai service count below today's 23.
-- [ ] Frontend build passes; no new test failures compared with `main` before the task (deleted tests do not count).
-- [ ] One real rerun of sentence 1 through MCP with zero manual fixes.
+- [x] A list of deleted files, routes and tools; Civitai service count below today's 23.
+- [x] Frontend build passes; no new test failures compared with `main` before the task (deleted tests do not count).
+- [x] One real rerun of sentence 1 through MCP with zero manual fixes.
+
+Accepted: [Producer disposition](acceptance.md), following [independent QA PASS](review.md).
 
 ## Limit
 
