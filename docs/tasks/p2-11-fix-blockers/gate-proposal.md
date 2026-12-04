@@ -2,6 +2,8 @@
 
 2026-12-04 · **PENDING CTY decision; no gate change is in force.**
 Producer [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owns this proposal.
+CTY separately [authorized a WIP main snapshot](../../requests/2026-12-04-publish-current-main-snapshot.md).
+Hermes owns that push/readback; it grants no acceptance or gate change.
 
 ## Observed result
 
@@ -55,14 +57,15 @@ already-demonstrated fixes to complete independent acceptance. Risk accepted by
 this choice: the full suites remain red and the known interruption defect stays
 unfixed. This exception covers no later product change, task or phase-exit gate.
 
-**Alternative: reject this exception and keep p2-11 acceptance/publication held.**
+**Alternative: reject this exception and keep p2-11 product acceptance held.**
 The nine repairs remain deferred. Give the desired alternative gate disposition;
 rejection does not authorize repairs or p2-12. No duplicate repair vote is sought.
+The separately authorized WIP snapshot does not depend on this answer.
 
 ## Execution after the decision
 
 - Until acceptance, retain original task checklists and QA's FAIL; start no repair,
-  review reassignment, publication or p2-12. AID-256 stays blocked on AID-259;
+  review reassignment, product acceptance or p2-12. AID-256 stays blocked on AID-259;
   original redirect QA AID-257 remains downstream.
 - On acceptance, record CTY's exact native decision and its revision, apply only
   this explicit gate adjustment to p2-11a/b, and preserve the failed suite results
@@ -73,7 +76,8 @@ rejection does not authorize repairs or p2-12. No duplicate repair vote is sough
   this confirmation. Both require their own passing independent checklist verdict.
 - Record the authorized gate resolution and reviewer paths before closing AID-259.
   AID-253 may continue to p2-12 only after p2-11's required reviews and acceptance.
-  Publication follows those reviews, never this pending proposal alone.
+  Product acceptance follows those reviews. WIP snapshot publication is separately
+  authorized and owned by Hermes; it implies neither acceptance nor deployment.
 - On rejection or changed direction, revise the plan from CTY's response and
   retain the hold; do not reopen the rejected nine-repair package automatically.
 
