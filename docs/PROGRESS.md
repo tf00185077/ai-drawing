@@ -45,6 +45,10 @@ CTY then requested a [fresh Producer continuation](requests/2026-12-03-fresh-pha
 from updated `main` and supplied the [three fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md).
 The [accepted baseline](tasks/p2-10-real-run-baseline/task.md) now identifies the
 observed blockers; [p2-11](tasks/p2-11-fix-blockers/task.md) fixes only those.
+CTY [accepted the p2-11b sequencing exception](requests/2026-12-04-p2-11b-sequencing.md):
+planned implementation and real MCP verification may proceed while p2-11a's
+suite gate, acceptance and publication remain held. The nine repairs remain
+deferred. This decision adds no test or live-run evidence.
 
 ## Phases 3–6 — existing code, no real run yet
 

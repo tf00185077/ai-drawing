@@ -33,6 +33,9 @@ The p2-11a full-suite gate remains unmet: Backend 3 failed, MCP 6 failed. Keep
 [AID-256](http://127.0.0.1:3100/AID/issues/AID-256) and existing delivery QA
 [AID-257](http://127.0.0.1:3100/AID/issues/AID-257) blocked through gate coordinator
 [AID-259](http://127.0.0.1:3100/AID/issues/AID-259). The revised
-[plan](http://127.0.0.1:3100/AID/issues/AID-260#document-plan) concerns whether the
-already-planned p2-11b work may proceed while acceptance/publication stays held;
-it does not request approval of the rejected repair package again.
+[plan revision 2](http://127.0.0.1:3100/AID/issues/AID-260#document-plan) was
+[accepted](../../requests/2026-12-04-p2-11b-sequencing.md): already-planned p2-11b
+implementation and real MCP verification may proceed while p2-11a acceptance
+and publication stay held.
+[AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owns that planned handoff. This does not
+approve any repair in the rejected package or satisfy D3.

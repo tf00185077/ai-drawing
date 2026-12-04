@@ -1,6 +1,6 @@
 # Current
 
-2026-12-03 · `main` · Phase 2 active · **fresh Producer continuation authorized**
+2026-12-04 · `main` · Phase 2 active · **fresh Producer continuation authorized**
 ([request](requests/2026-12-03-fresh-phase-2-continuation.md)).
 
 ## State
@@ -43,15 +43,15 @@
 
 ## Next work
 
-1. [p2-11](tasks/p2-11-fix-blockers/task.md): first
-   resolve p2-11a's suite gate: diagnosis on
-   [AID-258](http://127.0.0.1:3100/AID/issues/AID-258) is complete. The rejected repair
-   package is deferred. The revised [AID-260 plan](http://127.0.0.1:3100/AID/issues/AID-260#document-plan)
-   asks only whether already-planned p2-11b may proceed while p2-11a acceptance and
-   publication stay held; it does not ask for the nine repairs again.
-   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) retains gate coordination.
-   The executor and existing redirect QA remain blocked; no repair cards are opened.
-   p2-11b's scope remains direct MCP startup and existing deployment confirmation.
+1. [p2-11](tasks/p2-11-fix-blockers/task.md): CTY accepted
+   [plan revision 2's sequencing](requests/2026-12-04-p2-11b-sequencing.md).
+   Already-planned p2-11b may proceed while p2-11a's D3, acceptance and publication
+   remain held. The nine repairs remain deferred; no suite gate is waived.
+   [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) retains gate coordination
+   and owns the p2-11b task spec and separate Coding/independent QA cards, with QA
+   waiting natively for Coding. The p2-11a executor and existing redirect QA
+   remain blocked; no repair cards are opened. p2-11b covers direct MCP startup
+   and existing deployment confirmation only, reusing installed resources.
    After accepted p2-11 work, continue with
    [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).

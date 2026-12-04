@@ -23,6 +23,14 @@ Remove each manual fix recorded in [p2-10](../p2-10-real-run-baseline/task.md) `
 Run p2-11a then p2-11b, each with independent checklist delivery QA. Do not
 rewrite the historical eight rows or count existing-file adoption as a new download.
 
+CTY's [accepted sequencing exception](../../requests/2026-12-04-p2-11b-sequencing.md)
+allows p2-11b implementation and real MCP verification now that a's product rerun
+is recorded, while a's D3, acceptance and publication remain held. The full-suite
+criterion below is unchanged. The nine unplanned repairs remain deferred; reuse
+installed resources and start no p2-12 work under this exception.
+[AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owns
+the p2-11b spec and separate Coding/independent QA handoff.
+
 ## Do not
 
 - Fix anything not in `manual-fixes.md`. Put other findings in the [backlog](../BACKLOG.md).
