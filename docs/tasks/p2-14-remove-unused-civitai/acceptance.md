@@ -68,4 +68,18 @@ the mapped-channel delivery outcome are recorded on [AID-277](/AID/issues/AID-27
 That card completes only after acceptance, publication and reporting; its native
 completion releases [AID-264](/AID/issues/AID-264) for
 [p2-15](../p2-15-phase-exit/task.md). This is technical removal proof, **not a
-p2-15 run**. CTY's aesthetic judgment remains pending; Phase 2 remains active.
+p2-15 run**. Phase 2 remains active.
+
+## Owner delivery and image acceptance
+
+CTY requested direct delivery in the project conversation. Hermes attached the
+existing accepted PNG (Gallery 4469 / artifact 3884), with the SHA-256 above
+verified against the retained Paperclip attachment. CTY saw it and replied:
+
+> 這可以，p2-15驗收範圍方法是什麼?
+
+This confirms receipt and acceptance of this p2-14 image through the
+owner-authorized direct route. It does not claim that the automated
+`send_message` route was repaired or that a p2-15 run occurred. CTY subsequently
+authorized publishing local changes and starting a fresh p2-15 round; see the
+[owner direction](../../requests/2026-12-04-p2-14-delivery-and-p2-15-start.md).

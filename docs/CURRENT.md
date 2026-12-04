@@ -53,7 +53,9 @@
   frontend 27 passed/build passed. One sentence-1 MCP generation, ten calls,
   zero product/host fixes, Gallery **4469** / artifact **3884**; PNG retrieved
   and matched independently. Database declarations and existing data preserved.
-  This is removal proof, not p2-15 or aesthetic acceptance.
+  CTY subsequently received and accepted this image by direct conversation
+  delivery ([owner direction](requests/2026-12-04-p2-14-delivery-and-p2-15-start.md)).
+  This is removal proof, not a p2-15 run.
 
 ## Goals at a glance
 
@@ -80,12 +82,15 @@
    within one day. All three original Done-when items are accepted.
    [Producer closeout AID-277](http://127.0.0.1:3100/AID/issues/AID-277) records
    publication/readback at **`f0050322dd5b01e642898eac8305a908a318ca85`**.
-   Mapped-channel reporting is blocked before chat/send: prescribed Hermes
-   `conversations_list` returns `Error executing tool conversations_list: 'str' object has no attribute 'get'`.
-   No Discord receipt exists for this result. Hermes runtime/operator owns
-   restoring that lookup; Producer then delivers the existing result/image and
-   verifies receipts. AID-264 waits natively for AID-277's truthful completion
-   before dispatching [p2-15](tasks/p2-15-phase-exit/task.md).
+   CTY has now received the existing result/PNG by the explicitly requested
+   direct conversation route and accepted the image. That owner acknowledgement
+   satisfies this delivery; no automated Discord API receipt is invented.
+   The helper lookup was repaired, but the separate `send_message` capability
+   remains unavailable in the AID-278 smoke test. Keep that failure historical;
+   it is not a p2-15 product gate. Complete AID-277's native closeout, then start
+   [p2-15](tasks/p2-15-phase-exit/task.md) with a fresh Producer session after
+   this round's changes are committed and pushed, as
+   [CTY authorized](requests/2026-12-04-p2-14-delivery-and-p2-15-start.md).
    Preserve the [retained tools/services](tasks/p2-14-remove-unused-civitai/used.md),
    including current acquisition. Anything else goes to the [backlog](tasks/BACKLOG.md).
 4. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
