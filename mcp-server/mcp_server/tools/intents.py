@@ -57,7 +57,7 @@ def generate(
     """Submit an image once using a template or custom_workflow JSON string.
 
     Template mode supports revision_context and workflow-default/seed controls.
-    resource_selection binds existing Backend checkpoint_id and explicit zero/one
+    resource_selection binds existing Backend checkpoint_id and ordered lists of
     loras resource_id entries to local single-image default/default_lora. Raw
     model selectors and character/style aliases cannot be mixed with it. Binding
     and application are Backend-owned. Public triggers and compatible supported
