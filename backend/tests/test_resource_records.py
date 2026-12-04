@@ -28,8 +28,8 @@ def snapshot(base=' Illustrious ', **kw):
     return provider_snapshot(version, {'allowNoCredit':True}, {'id':32, 'sizeKB':99/1024, 'metadata':{'format':'SafeTensor'}})
 
 
-@pytest.mark.parametrize('label,expected',[(x,'sdxl') for x in ['SDXL 1.0',' illustrious ','PONY','NoobAI']]+[
-    (x,None) for x in [None,{},7,'sdxl','SDXL 1.0 extra','Ponyish','foo Illustrious','anima','urn:air:sdxl','NoobAI.safetensors','']])
+@pytest.mark.parametrize('label,expected',[(x,'sdxl') for x in ['SDXL 1.0',' illustrious ','PONY','NoobAI']]+[('anima','anima')]+[
+    (x,None) for x in [None,{},7,'sdxl','SDXL 1.0 extra','Ponyish','foo Illustrious','urn:air:sdxl','NoobAI.safetensors','']])
 def test_exact_phase2_mapping_orm(label,expected):
     from app.services.resource_records import publish_metadata, project_resource
     with database.SessionLocal() as db:
