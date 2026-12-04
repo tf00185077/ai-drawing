@@ -10,6 +10,7 @@
 - [Video frames and FILM](video-frame-and-film-rules.md) — before touching image-to-video or interpolation.
 - [Anima training components](anima-training-component-readiness.md) — before an Anima LoRA run.
 - [Media identities and locators](gallery-artifact-identity-and-locators.md) — before assuming a completed image has an artifact ID or usable path/URL.
+- [Gallery resource provenance](gallery-resource-provenance.md) — before checking all selected LoRAs in a Gallery result.
 - [Gallery seed precision](gallery-seed-precision.md) — when reading or showing seeds.
 - [Gallery routing](gallery-document-asset-routing.md) — before changing the Vite proxy.
 - [Runtime source contract](runtime-source-contract-verification.md) — before claiming the running Backend implements the current checkout.

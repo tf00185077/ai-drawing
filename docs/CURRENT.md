@@ -29,13 +29,20 @@
   The p2-11 gate proposal is superseded. Fresh [QA PASS](tasks/p2-11-fix-blockers/review.md)
   at `b2041ca7` and separate [Producer acceptance](tasks/p2-11-fix-blockers/acceptance.md)
   accept its recorded evidence without a rerun. No reduced-suite result is claimed.
+- p2-12 is independently [QA PASS](tasks/p2-12-multi-lora/review.md) and separately
+  [accepted](tasks/p2-12-multi-lora/acceptance.md): product `4fabe470`, checkpoint
+  `83` + LoRAs `82`/`80`, both trigger sets, Gallery `4466` / artifact `3881`,
+  eight real MCP calls and zero manual fixes. Current suites introduced no failures:
+  Backend 671 passed; MCP 345 passed, 1 skipped, 3 reproduced baseline failures;
+  frontend 27 passed and build passed. This is technical proof, not a p2-15 run
+  or aesthetic acceptance.
 
 ## Goals at a glance
 
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Mostly | Baseline; initial download; direct-start configured flow | Multi-LoRA, other families, removals |
+| 2. One-sentence image flow | Mostly | Baseline; download; direct start; two LoRAs with zero fixes | Other families, removals, three-run exit |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -43,13 +50,10 @@
 
 ## Next work
 
-1. [p2-11](tasks/p2-11-fix-blockers/task.md) is accepted; implement
-   [p2-12](tasks/p2-12-multi-lora/task.md):
-   [Coding AID-267](http://127.0.0.1:3100/AID/issues/AID-267) →
-   [QA AID-269](http://127.0.0.1:3100/AID/issues/AID-269) →
-   [Producer acceptance AID-270](http://127.0.0.1:3100/AID/issues/AID-270).
-   AID-264 continues natively after that acceptance.
-2. p2-12 → [p2-13](tasks/p2-13-any-base-model/task.md)
+1. [p2-12](tasks/p2-12-multi-lora/task.md) is accepted. Publication/readback belongs
+   to [AID-270](http://127.0.0.1:3100/AID/issues/AID-270); its completion releases
+   [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) to dispatch p2-13.
+2. [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
 3. The p2-10 baseline does not count toward p2-15's three zero-fix runs.

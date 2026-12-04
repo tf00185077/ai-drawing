@@ -33,10 +33,12 @@ compatibility from names. Keep family expansion for p2-13.
 
 ## Done when
 
-- [ ] Real run: one checkpoint + two LoRAs through MCP; the image's Gallery record shows both LoRAs and both sets of trigger words; zero manual fixes.
-- [ ] One offline test with two LoRAs checks the wired graph and the record.
-- [ ] No constant or schema limit caps the LoRA count (code check in the review).
-- [ ] No new test failures compared with `main` before the task.
+- [x] Real run: one checkpoint + two LoRAs through MCP; the image's Gallery record shows both LoRAs and both sets of trigger words; zero manual fixes. [Evidence](evidence.json), [QA D1](review.md#checklist).
+- [x] One offline test with two LoRAs checks the wired graph and the record. [Test and QA run](review.md#verification-and-boundaries).
+- [x] No constant or schema limit caps the LoRA count (code check in the review). [QA D3](review.md#checklist).
+- [x] No new test failures compared with `main` before the task. [Current comparison](manifest.md#verification-commands-and-results), [QA D4](review.md#checklist).
+
+Separate [Producer acceptance](acceptance.md): accepted product `4fabe470`.
 
 Delivery: exact candidate SHA, `manifest.md` with the checklist and real
 job/resource/workflow/trigger/parameter/image/Gallery evidence, and `used.md`
