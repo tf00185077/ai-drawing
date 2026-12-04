@@ -22,6 +22,15 @@ Baseline before Phase 1: 23 manual interventions per flow.
 
 ## Phase 2 — One-sentence image flow (complete 2026-12-04)
 
+The fresh [completion mandate AID-264](/AID/issues/AID-264) is satisfied after
+the completed [Producer closeout AID-283](/AID/issues/AID-283): independent QA
+and separate acceptance cover p2-11 through p2-15, and CTY explicitly confirmed
+all three exit originals, **“三張都看見了 而且可行”**. Product `bfc8c0c1`, reviewed
+series-3 evidence `afe74809`, QA `9d8d4f3d`, technical publication `8d303bac` and
+owner-receipt publication `4f3ab5d2` remain the accepted lineage. Overall closeout
+adds documentation only; original failed series, counters and applicable checks
+below remain unchanged. Phase order is unchanged; no Phase 3 work is dispatched.
+
 | Result | Commit | Real run |
 |---|---|---|
 | First check by hand: search → key download → register → `default_lora` image; 20 manual interventions | `a9de233` | Yes, once |

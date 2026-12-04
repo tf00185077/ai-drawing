@@ -19,7 +19,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | [PROGRESS](PROGRESS.md) | what each phase delivered, with commits |
 | [decisions/](decisions/) | settled owner decisions: [roadmap](decisions/roadmap.md), [MCP](decisions/mcp.md), [Civitai](decisions/civitai.md), [verification](decisions/verification.md) |
 | [requests/](requests/) | CTY's directions still in force, verbatim |
-| [tasks/](tasks/) | open task cards (p2-10…p2-15) and the [backlog](tasks/BACKLOG.md) |
+| [tasks/](tasks/) | Phase 2 task evidence (p2-10…p2-15) and the [backlog](tasks/BACKLOG.md) |
 
 ## System
 
