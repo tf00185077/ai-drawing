@@ -44,7 +44,11 @@
 ## Next work
 
 1. [p2-11](tasks/p2-11-fix-blockers/task.md) is accepted; implement
-   [p2-12](tasks/p2-12-multi-lora/task.md) with separate Coding, QA and Producer cards.
+   [p2-12](tasks/p2-12-multi-lora/task.md):
+   [Coding AID-267](http://127.0.0.1:3100/AID/issues/AID-267) →
+   [QA AID-269](http://127.0.0.1:3100/AID/issues/AID-269) →
+   [Producer acceptance AID-270](http://127.0.0.1:3100/AID/issues/AID-270).
+   AID-264 continues natively after that acceptance.
 2. p2-12 → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).

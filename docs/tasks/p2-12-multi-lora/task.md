@@ -5,6 +5,10 @@ Phase 2 · [roadmap](../../roadmap/ROADMAP.md#phase-2--one-sentence-flow-resourc
 Purpose: remove the remaining LoRA-count restriction in the one-sentence flow,
 after [p2-11 acceptance](../p2-11-fix-blockers/acceptance.md).
 
+Delivery chain: [Coding AID-267](http://127.0.0.1:3100/AID/issues/AID-267)
+→ [QA AID-269](http://127.0.0.1:3100/AID/issues/AID-269)
+→ [Producer AID-270](http://127.0.0.1:3100/AID/issues/AID-270), with native prerequisites.
+
 ## Task
 
 Let resource-ID `generate` take any number of LoRAs. Today it accepts 0 or 1 and wires one `LoraLoader` into `default_lora` (`backend/app/services/resource_generation.py`). Prove it with two.
