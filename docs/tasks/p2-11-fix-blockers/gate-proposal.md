@@ -1,7 +1,10 @@
 # Proposed p2-11 acceptance exception
 
 2026-12-04 · **Superseded** by the [no-new-failures rule](../../requests/2026-12-04-test-cut.md); kept as the record of the nine failures.
-Producer [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owns this proposal.
+Producer [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owned this historical
+proposal and is now cancelled. Current checklist confirmation and Producer
+disposition belong to [AID-264](http://127.0.0.1:3100/AID/issues/AID-264)
+under the [fresh-round request](../../requests/2026-12-04-fresh-phase-2-completion.md).
 CTY separately [authorized a WIP main snapshot](../../requests/2026-12-04-publish-current-main-snapshot.md).
 Hermes owns that push/readback; it grants no acceptance or gate change.
 

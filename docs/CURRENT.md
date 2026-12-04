@@ -1,7 +1,7 @@
 # Current
 
-2026-12-04 · `main` · Phase 2 active · **fresh Producer continuation authorized**
-([request](requests/2026-12-03-fresh-phase-2-continuation.md)).
+2026-12-04 · `main` · Phase 2 active · **fresh test-cut round authorized**
+([request](requests/2026-12-04-fresh-phase-2-completion.md)).
 
 ## State
 
@@ -14,8 +14,9 @@
   exit ([ROADMAP](roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26)).
 - p2-09 (explicit local registration) is frozen, unreviewed WIP on `main` (`9460a62`);
   its `resource_register` tool is registered but not accepted.
-- [AID-253](http://127.0.0.1:3100/AID/issues/AID-253) coordinates the fresh
-  continuation. CTY supplied all three [fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md);
+- [AID-264](http://127.0.0.1:3100/AID/issues/AID-264) coordinates this round from
+  test-cut `main` (`718b1c73`); unfinished previous-round cards are cancelled.
+  CTY supplied all three [fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md);
   they are recorded verbatim in p2-15. p2-10 is accepted at `9d6293e8`, with
   QA at `2fb83801`; its image was retrieved through MCP and independently checked.
 - p2-11a `96a81cea` fixed the blocked download redirect: first real MCP download,
@@ -25,7 +26,8 @@
 - 2026-12-04 [test cut](requests/2026-12-04-test-cut.md): tests now cover only
   Phase 1–2 business logic and key functions; acceptance is "no new failures"
   compared with `main`. Known failures are in the [backlog](tasks/BACKLOG.md).
-  p2-11's recorded evidence meets its Done-when list; the gate proposal is superseded.
+  The p2-11 gate proposal is superseded. Its recorded evidence awaits fresh
+  independent checklist confirmation and a separate Producer acceptance.
 
 ## Goals at a glance
 
@@ -40,7 +42,9 @@
 
 ## Next work
 
-1. QA confirms [p2-11](tasks/p2-11-fix-blockers/task.md) from recorded evidence (no rerun).
+1. QA confirms [p2-11](tasks/p2-11-fix-blockers/task.md) from recorded evidence
+   on [AID-265](http://127.0.0.1:3100/AID/issues/AID-265) (no rerun); Producer
+   records acceptance on AID-264 before dispatching p2-12.
 2. [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
