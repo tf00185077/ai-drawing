@@ -37,13 +37,22 @@
   Backend 671 passed; MCP 345 passed, 1 skipped, 3 reproduced baseline failures;
   frontend 27 passed and build passed. This is technical proof, not a p2-15 run
   or aesthetic acceptance.
+- p2-13 is independently [QA PASS](tasks/p2-13-any-base-model/review.md) and
+  separately [accepted](tasks/p2-13-any-base-model/acceptance.md): product
+  `8562b4f3`, mapping-only Anima addition `cd8bca92`, QA `709ad7ee`.
+  Anima base `86` + LoRA `88` reached Gallery `4467` / artifact `3882` in eight
+  measured MCP calls with zero fixes; the PNG was retrieved and matched by QA
+  and Producer. QA passed 135 affected tests; applicable full-suite evidence and
+  targeted corrections show no new failures (three existing MCP failures remain).
+  No full final-Backend rerun is claimed. Technical proof only; CTY aesthetics
+  remain pending and this does not count toward p2-15.
 
 ## Goals at a glance
 
 | Goal | Built | Real run | Biggest gap |
 |---|---|---|---|
 | 1. MCP for agents | Yes | 3 Mac flows, zero fixes | Client call limit unverified |
-| 2. One-sentence image flow | Mostly | Baseline; download; direct start; two LoRAs with zero fixes | Other families, removals, three-run exit |
+| 2. One-sentence image flow | Mostly | Baseline; download; direct start; two LoRAs; Anima with zero fixes | Removals, three-run exit |
 | 3. LAN Windows workers | Partly | No | Never installed; registry, auth, durable queue |
 | 4. Image-to-video clip | Partly (frozen code) | No | One fixed tool on the NVIDIA worker |
 | 5. LoRA training | Mostly | No | First real training run |
@@ -54,12 +63,13 @@
 1. [p2-12](tasks/p2-12-multi-lora/task.md) is accepted and published at `c6188a37`.
    Normal closeout [AID-270](http://127.0.0.1:3100/AID/issues/AID-270) is done;
    temporary test/report [AID-271](http://127.0.0.1:3100/AID/issues/AID-271) remains cancelled.
-2. Implement [p2-13](tasks/p2-13-any-base-model/task.md):
-   [Coding AID-272](http://127.0.0.1:3100/AID/issues/AID-272) →
-   [QA AID-273](http://127.0.0.1:3100/AID/issues/AID-273) →
-   [Producer acceptance AID-274](http://127.0.0.1:3100/AID/issues/AID-274).
-   AID-264 continues natively after acceptance to
-   [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
+2. [p2-13](tasks/p2-13-any-base-model/task.md) is technically accepted;
+   publication/readback and channel receipt belong to
+   [Producer AID-274](http://127.0.0.1:3100/AID/issues/AID-274).
+   Its completion releases AID-264 to dispatch
+   [p2-14](tasks/p2-14-remove-unused-civitai/task.md), using the actual
+   [p2-13 tool/service record](tasks/p2-13-any-base-model/used.md), then
+   [p2-15](tasks/p2-15-phase-exit/task.md).
    Anything else goes to the [backlog](tasks/BACKLOG.md).
 3. The p2-10 baseline does not count toward p2-15's three zero-fix runs.
 

@@ -35,10 +35,10 @@ and [MCP](../../mcp.md). Existing Anima templates include `anima` and
 
 ## Done when
 
-- [ ] Real run: a non-SDXL checkpoint + LoRA from Civitai through MCP to a Gallery image; zero manual fixes.
-- [ ] The commit that adds the family touches only the mapping table and workflow files.
-- [ ] Unsupported base model returns "no matching workflow" with the supported list (one test).
-- [ ] SDXL generation still works (existing tests); no new test failures compared with `main` before the task.
+- [x] Real run: a non-SDXL checkpoint + LoRA from Civitai through MCP to a Gallery image; zero manual fixes. [Anima proof: Gallery 4467 / artifact 3882](acceptance.md).
+- [x] The commit that adds the family touches only the mapping table and workflow files. [Mapping-only `cd8bca92`](review.md#checklist).
+- [x] Unsupported base model returns "no matching workflow" with the supported list (one test). [Test and mutation evidence](review.md#verification-and-boundaries).
+- [x] SDXL generation still works (existing tests); no new test failures compared with `main` before the task. [Actual results and baseline limits](acceptance.md).
 
 Delivery: exact candidate and separate family-addition SHAs, `manifest.md` with
 the checklist and actual MCP/resource/workflow/trigger/parameter/job/image/Gallery
