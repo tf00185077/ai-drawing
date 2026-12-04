@@ -36,7 +36,7 @@ Baseline before Phase 1: 23 manual interventions per flow.
 | Automatic trigger words and recommended parameters | `246c7f37` | No |
 | Explicit local registration (p2-09) — stopped, unreviewed WIP | `9460a62` | No |
 | p2-10: sentence 1 through real MCP to Gallery `4464` / artifact `3879`; 19 calls, eight explicit manual interventions; independent checklist QA passed | `9d6293e8` (delivery), `2fb83801` (QA) | Yes, once; not exit |
-| p2-11a candidate, unaccepted: first MCP acquisition verified resource `84`; focused regression passed; Backend/MCP gate remains unmet (3/6 failures). [Triage](tasks/p2-11a-suite-gate-triage/manifest.md) reproduced all nine on pre-fix source; CTY [deferred the repair package](requests/2026-12-03-defer-unplanned-repairs.md). Findings are backlogged; [workflow impact](tasks/p2-11a-suite-gate-repair/impact.md) does not establish whole-flow blockage | `96a81cea` (product), `3a51db88` (download evidence), `321d920c` (offline triage), local and unpushed | Initial download only; no new image |
+| p2-11a candidate, unaccepted: first MCP acquisition verified resource `84`; focused regression passed; Backend/MCP gate remains unmet (3/6 failures). [Triage](tasks/p2-11a-suite-gate-triage/manifest.md) reproduced all nine on pre-fix source; CTY [deferred the repair package](requests/2026-12-03-defer-unplanned-repairs.md). Findings are backlogged; [workflow impact](tasks/p2-11a-suite-gate-repair/impact.md) does not establish whole-flow blockage | `96a81cea` (product), `3a51db88` (download evidence), `321d920c` (offline triage); snapshot publication separately authorized below | Initial download only; no new image |
 
 Lesson: ten tasks produced well-tested parts but no second real run; review rounds
 reached nine rejections on one task. On 2026-12-03 CTY replanned the rest as
@@ -57,9 +57,16 @@ at `c97115dd` confirms D1/D2 MET and returns **FAIL — D3 NOT MET**: final Back
 2640 passed / 3 failed; MCP 714 passed / 6 failed. QA independently reran the
 focused regression and retrieved the same job's bytes, without a new generation.
 No passing baseline or gate is inferred. Producer's [bounded gate proposal](tasks/p2-11-fix-blockers/gate-proposal.md)
-is pending CTY's explicit decision; it leaves both candidates unaccepted/unpushed,
+is pending CTY's explicit decision; it leaves both candidates unaccepted,
 the original redirect QA downstream, and all nine repairs deferred. This Producer
 round inspected recorded evidence and source; it added no new test or live run.
+
+CTY then [authorized organizing, committing and pushing the current main snapshot](requests/2026-12-04-publish-current-main-snapshot.md),
+including the existing unaccepted candidates and failure records. This changes
+publication permission only: the independent FAIL, unmet D3, deferred repairs,
+frozen p2-09 and p2-12 hold remain unchanged. The publication check reran only the
+two changed-behavior regressions (one Backend pass and one MCP pass); it did not
+rerun or relabel the recorded full suites, generate an image or deploy a service.
 
 ## Phases 3–6 — existing code, no real run yet
 

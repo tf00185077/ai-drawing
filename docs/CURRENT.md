@@ -20,7 +20,8 @@
   QA at `2fb83801`; its image was retrieved through MCP and independently checked.
 - p2-11a candidate `96a81cea` completed its first real MCP download: resource `84`,
   11,860,808 bytes, verified hash ([delivery](tasks/p2-11a-civitai-delivery-host/manifest.md)).
-  It is unaccepted and unpushed: final Backend/MCP suites have three/six failures.
+  It is unaccepted: final Backend/MCP suites have three/six failures. Snapshot
+  publication is separately authorized below; it does not satisfy acceptance.
   [Bounded triage](tasks/p2-11a-suite-gate-triage/task.md) compares those failures
   with pre-fix source: all nine reproduce there. No passing full-suite baseline
   is certified. The smoke failures include post-SIGINT audit traffic, not merely
@@ -34,7 +35,12 @@
   Gallery `4465`, artifact `3880` ([delivery](tasks/p2-11b-mcp-entrypoint/manifest.md)).
   Independent [QA](tasks/p2-11b-mcp-entrypoint/review.md) at `c97115dd` confirms
   D1/D2 MET and **FAIL — D3 NOT MET**: Backend 3 / MCP 6 failures remain. Both
-  candidates are local, unaccepted and unpushed; the rerun is not exit evidence.
+  candidates remain unaccepted; the rerun is not exit evidence.
+- CTY [authorized committing and pushing the current main snapshot](requests/2026-12-04-publish-current-main-snapshot.md).
+  This publication-only request includes the existing candidates, failed QA
+  evidence, deferred findings and memory cleanup. It does not approve the pending
+  gate exception, accept the product, dispatch repairs or start p2-12. Historical
+  delivery documents describe their earlier unpushed state.
 
 ## Goals at a glance
 
@@ -59,7 +65,8 @@
    retaining actual failed results and independent checklist reviews. **Pending;
    no gate adjustment is authorized yet.** The alternative is to keep p2-11 held.
    The p2-11a executor and existing redirect QA remain blocked; no repair or new
-   implementation card is opened and publication remains held.
+   implementation card is opened. The later owner request authorizes snapshot
+   publication only; acceptance and continuation remain held.
    After accepted p2-11 work, continue with
    [p2-12](tasks/p2-12-multi-lora/task.md) → [p2-13](tasks/p2-13-any-base-model/task.md)
    → [p2-14](tasks/p2-14-remove-unused-civitai/task.md) → [p2-15](tasks/p2-15-phase-exit/task.md).
