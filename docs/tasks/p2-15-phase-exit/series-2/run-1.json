@@ -1,0 +1,820 @@
+{
+  "schema_version": 1,
+  "issue": "AID-286",
+  "series": 2,
+  "sentence_number": 1,
+  "sentence": "畫零之使魔的路易斯。",
+  "outcome": "invalid_aborted_before_generation_checkpoint_download_failed",
+  "technical_sentence_pass": false,
+  "series_valid_so_far": false,
+  "counted_successful_runs": 0,
+  "generation_submissions": 0,
+  "manual_product_fixes": 0,
+  "client_corrections": 0,
+  "source": {
+    "workspace": "/Users/tf00185088/Desktop/tim-project/tim-paperclip/projects/ai-drawing",
+    "branch": "main",
+    "published_baseline": "48f64457b75ed0b21ac9a98d172ded09b1c44d2b",
+    "head_before": "48f64457b75ed0b21ac9a98d172ded09b1c44d2b",
+    "head_after_counted_boundary": "48f64457b75ed0b21ac9a98d172ded09b1c44d2b",
+    "accepted_product": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "outside_docs_equal_accepted_before_and_after": true,
+    "untracked_lock": "auto_draw.db.download-owner.lock; preserved, no agent write/delete",
+    "retained_launch_pid": 3225,
+    "launch_source": "5f2d9efbc6e21f0e26f7b09096339ba8675996c8",
+    "observed_process_start": "2026-12-04 15:41:21 Asia/Taipei",
+    "launch_evidence": "docs/tasks/p2-14-remove-unused-civitai/manifest.md#running-source-and-preservation",
+    "live_openapi_operations": 97,
+    "live_openapi_sha256": "9ba0d5e0c9b02cff1d7904b67797ae0ff5fbc77919f22feb0af440d37a20393d",
+    "persisted_flow_preflight_artifact": 3885,
+    "runtime_evidence": "Retained accepted launch, same PID/start/cwd, current public OpenAPI and historical canonical graph/resource binding; current durable download 92 failure and 93 completion persisted. No current image-generation round trip is claimed."
+  },
+  "session": {
+    "issue_id": "f3773059-2fb7-4fd6-b6c3-bcc4e00c7957",
+    "run_id": "d252bcbd-5542-4a34-95bd-30e1c2044787",
+    "session_id": "01a240be-ba32-7c21-80d5-baa03584c82f",
+    "thread_id": "01a240be-ba32-7c21-80d5-baa03584c82f",
+    "identity_source": "Native injected PAPERCLIP_TASK_ID/PAPERCLIP_RUN_ID/CODEX_SESSION_ID/CODEX_THREAD_ID; this fresh AID-286 execution, not a resumed series-1 session."
+  },
+  "boundary": {
+    "preflight_start_utc": "2026-12-04T11:10:28.275758+00:00",
+    "start_utc": "2026-12-04T11:12:05.167613+00:00",
+    "end_utc": "2026-12-04T11:14:33.405876+00:00",
+    "first_call_start_utc": "2026-12-04T11:12:05.644949+00:00",
+    "last_call_end_utc": "2026-12-04T11:14:33.325456+00:00",
+    "definition": "Before first sentence-specific search through final resource detail evidence read after download failure. No generation request was authored or sent.",
+    "verification_utc": "2026-12-04T11:15:35.605792+00:00"
+  },
+  "client": {
+    "attachment_id": "bb614124-1d32-43e6-8c2b-aed7680ca884",
+    "zip_bytes": 9398,
+    "zip_sha256": "2894eb22f491610dee8e7ca25118067fd7115b937642a2bcf12248546ad7abf0",
+    "client_sha256": "a617b4a9aac70e18c0f34eca35311ae76e0d54b4558b6a417e89af9f61dcfdc3",
+    "wire_tap_sha256": "431b7fb61ed9cabd50f36066d58f9988c4d1648e88ce7f0cb391d1be6535da5b",
+    "all_SHA256SUMS_verified": true,
+    "client_source_unchanged": true,
+    "python": "mcp-server/.venv/bin/python",
+    "registered_launcher": "scripts/run-mcp-server.sh",
+    "sdk_version": "1.26.0",
+    "complete_utf8_request_files": true,
+    "historical_original_intended_sent": false,
+    "send_calls_once_each_no_retries": true,
+    "full_envelopes_and_wire_matched": true,
+    "stdio_initializations_and_discoveries": 16,
+    "identical_discovered_tools": 33
+  },
+  "preflight": {
+    "calls": [
+      {
+        "dir": "pre-01-health",
+        "start": "2026-12-04T11:11:22.929147+00:00",
+        "end": "2026-12-04T11:11:28.070531+00:00",
+        "tool": "health",
+        "args": {},
+        "ok": true,
+        "error_code": null
+      },
+      {
+        "dir": "pre-02-files",
+        "start": "2026-12-04T11:11:28.635431+00:00",
+        "end": "2026-12-04T11:11:28.862012+00:00",
+        "tool": "list_resources",
+        "args": {},
+        "ok": true,
+        "error_code": null
+      },
+      {
+        "dir": "pre-03-records",
+        "start": "2026-12-04T11:11:29.407560+00:00",
+        "end": "2026-12-04T11:11:29.463197+00:00",
+        "tool": "resource_records",
+        "args": {
+          "limit": 100,
+          "offset": 0
+        },
+        "ok": true,
+        "error_code": null
+      },
+      {
+        "dir": "pre-04-persisted",
+        "start": "2026-12-04T11:11:30.024500+00:00",
+        "end": "2026-12-04T11:11:30.042295+00:00",
+        "tool": "gallery_get",
+        "args": {
+          "artifact_id": 3885
+        },
+        "ok": true,
+        "error_code": null
+      }
+    ],
+    "inventory_utc": "2026-12-04T11:11:56.122109+00:00",
+    "resources": 91,
+    "files": 289,
+    "file_bytes": 506289812516,
+    "recorded_hashes_on_files": 77,
+    "inventory_scope": "/Volumes/AI-Drawing-16T/ai-drawing/models",
+    "hash_limit": "Resource hashes are recorded provider/registry hashes, not a fresh hash of all 506 GB. Exact-size comparison covers every inventoried model file; both same-size candidates for the chosen checkpoint were freshly hashed before acquisition and differ. No same-size LoRA file existed.",
+    "direct_read_before_boundary": [
+      "GET http://127.0.0.1:8001/openapi.json",
+      "ps/lsof for retained PID 3225",
+      "private configuration path keys only; values not retained",
+      "filesystem stat inventory; no writes",
+      "repository docs and accepted source/launch evidence"
+    ],
+    "health_observation": "Backend and local ComfyUI reachable. Worker not_observed/backend_unavailable diagnostic; no worker operation or readiness claim."
+  },
+  "newness": [
+    {
+      "selection": "run-04-lora-inspect",
+      "model_id": 1365147,
+      "version_id": 1542308,
+      "file": {
+        "file_id": 1443600,
+        "name": "louise-francoise-le-blanc-de-la-valliere-s3-illustriousxl-lora-nochekaiser.safetensors",
+        "format": "SafeTensor",
+        "size_bytes": 228474988,
+        "sha256": "bc24e51a4a5c5a3252f4f3bb6be6ea29fea3b3f5f1f3be7b2a5d457de950aac3",
+        "primary": true,
+        "recommended_parameters": {}
+      },
+      "pre_run_resource_matches": [],
+      "pre_run_filename_matches": [],
+      "pre_run_same_size_fresh_hash_checks": [],
+      "no_same_size_file": true,
+      "eligible_new": true,
+      "utc": "2026-12-04T11:12:42.812913+00:00"
+    },
+    {
+      "selection": "run-05-checkpoint-inspect",
+      "model_id": 1214846,
+      "version_id": 1716055,
+      "file": {
+        "file_id": 1617984,
+        "name": "ILGEHENNA_V40.safetensors",
+        "format": "SafeTensor",
+        "size_bytes": 6938040682,
+        "sha256": "10a207c7cc89cd354a544044c13f7f0b218c75609623ff54534a24c75c1b9af2",
+        "primary": true,
+        "recommended_parameters": {}
+      },
+      "pre_run_resource_matches": [],
+      "pre_run_filename_matches": [],
+      "pre_run_same_size_fresh_hash_checks": [
+        {
+          "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/oneObsession_v23.safetensors",
+          "sha256": "71b1a14c2e4dbf3d43d5a8226a6bfe6a8a6f6a2bce97920b2e15a5f0203f06f2"
+        },
+        {
+          "path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/waiIllustriousSDXL_v170.safetensors",
+          "sha256": "f116b0c78ff441467b0cdc8f1936e1ed18ea31e9997c7b132b1b8db533f0bd04"
+        }
+      ],
+      "no_same_size_file": false,
+      "eligible_new": true,
+      "utc": "2026-12-04T11:13:45.837632+00:00"
+    }
+  ],
+  "selected_resources": [
+    {
+      "role": "checkpoint",
+      "resource": {
+        "resource_id": 92,
+        "resource_name": "ILGEHENNA_V40.safetensors",
+        "resource_type": "checkpoint",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/1214846?modelVersionId=1716055",
+        "model_id": "1214846",
+        "version_id": "1716055",
+        "civitai_file_id": "1617984",
+        "air": "urn:air:sdxl:checkpoint:civitai:1214846@1716055",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "10a207c7cc89cd354a544044c13f7f0b218c75609623ff54534a24c75c1b9af2",
+        "sha256_verified": null,
+        "declared_size_bytes": 6938040682,
+        "measured_size_bytes": null,
+        "status": "failed",
+        "installed": false,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/checkpoints/ILGEHENNA_V40.safetensors",
+        "path_available": false,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "RentCivit",
+              "Rent"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": true
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": [
+          {
+            "code": "path_unavailable",
+            "field": "local_path"
+          },
+          {
+            "code": "verification_unknown",
+            "field": "sha256"
+          }
+        ]
+      },
+      "download": {
+        "job_id": "dl_e31dc9abe74d4f808c007e0d0e3e8a96",
+        "job_domain": "download",
+        "status": "failed",
+        "resource_ids": [
+          92
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T11:13:46.731691Z",
+        "started_at": "2026-12-04T11:13:46.739027Z",
+        "updated_at": "2026-12-04T11:13:46.934533Z",
+        "finished_at": "2026-12-04T11:13:46.934533Z",
+        "error": {
+          "code": "civitai_redirect_blocked",
+          "message": "Civitai request URL or redirect is blocked",
+          "hint": "Use HTTPS on an explicitly allowed Civitai host with the default port and no userinfo; at most five redirects are allowed."
+        },
+        "components": [
+          {
+            "resource_id": 92,
+            "status": "failed",
+            "selected_size": 6938040682,
+            "downloaded_bytes": 0,
+            "updated_at": "2026-12-04T11:13:46.933236Z",
+            "result": null,
+            "error": {
+              "code": "civitai_redirect_blocked",
+              "message": "Civitai request URL or redirect is blocked",
+              "hint": "Use HTTPS on an explicitly allowed Civitai host with the default port and no userinfo; at most five redirects are allowed."
+            }
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      }
+    },
+    {
+      "role": "lora",
+      "resource": {
+        "resource_id": 93,
+        "resource_name": "louise-francoise-le-blanc-de-la-valliere-s3-illustriousxl-lora-nochekaiser.safetensors",
+        "resource_type": "lora",
+        "provider": "civitai",
+        "source_url": "https://civitai.com/models/1365147?modelVersionId=1542308",
+        "model_id": "1365147",
+        "version_id": "1542308",
+        "civitai_file_id": "1443600",
+        "air": "urn:air:sdxl:lora:civitai:1365147@1542308",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "sha256": "bc24e51a4a5c5a3252f4f3bb6be6ea29fea3b3f5f1f3be7b2a5d457de950aac3",
+        "sha256_verified": true,
+        "declared_size_bytes": 228474988,
+        "measured_size_bytes": 228474988,
+        "status": "installed",
+        "installed": true,
+        "local_path": "/Volumes/AI-Drawing-16T/ai-drawing/models/loras/louise-francoise-le-blanc-de-la-valliere-s3-illustriousxl-lora-nochekaiser.safetensors",
+        "path_available": true,
+        "trigger_words": [
+          "louise francoise le blanc de la valliere, long hair, pink hair, pink eyes, sidelocks, anime screencap",
+          "skirt, thighhighs, cape, zettai ryouiki, long sleeves, shirt, white shirt, collared shirt, black skirt, pleated skirt,"
+        ],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "RentCivit"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": true
+          },
+          "missing_fields": []
+        },
+        "metadata_origin": "civitai_provider",
+        "metadata_version": 1,
+        "diagnostics": []
+      },
+      "download": {
+        "job_id": "dl_14b8990b1a4a495db39b50914a7e7d52",
+        "job_domain": "download",
+        "status": "completed",
+        "resource_ids": [
+          93
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T11:13:47.675720Z",
+        "started_at": "2026-12-04T11:13:47.681910Z",
+        "updated_at": "2026-12-04T11:13:52.273635Z",
+        "finished_at": "2026-12-04T11:13:52.273635Z",
+        "error": null,
+        "components": [
+          {
+            "resource_id": 93,
+            "status": "completed",
+            "selected_size": 228474988,
+            "downloaded_bytes": 228474988,
+            "updated_at": "2026-12-04T11:13:52.273213Z",
+            "result": {
+              "code": "download_verified",
+              "byte_size": 228474988,
+              "sha256": "bc24e51a4a5c5a3252f4f3bb6be6ea29fea3b3f5f1f3be7b2a5d457de950aac3",
+              "resume_used": false
+            },
+            "error": null
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      }
+    }
+  ],
+  "considered_not_selected": [
+    {
+      "inspection": {
+        "model_id": 602872,
+        "version_id": 1397483,
+        "model_name": "Louise - Zero no Tsukaima - Pony + Illustrious",
+        "name": "Illustrious - 1.0",
+        "resource_type": "LORA",
+        "source_url": "https://civitai.com/models/602872?modelVersionId=1397483",
+        "base_model": "Illustrious",
+        "model_family": "sdxl",
+        "workflow_support": "supported",
+        "availability": "unknown",
+        "nsfw": false,
+        "nsfw_level": 1,
+        "safety": {
+          "state": "safe",
+          "nsfw_level": 1,
+          "inspect_required": false
+        },
+        "metrics": {
+          "scope": "version",
+          "download_count": 624,
+          "rating": null,
+          "rating_count": null
+        },
+        "files": [
+          {
+            "file_id": 1299869,
+            "name": "Louise_Zero_ILL.safetensors",
+            "format": "SafeTensor",
+            "size_bytes": 228459308,
+            "sha256": "4c724a133bab4022b4c5498d5a128af5875a6f2a1e80e9e0edf22f7b493ccbd9",
+            "primary": true,
+            "recommended_parameters": {}
+          }
+        ],
+        "files_truncated": false,
+        "trigger_words": [],
+        "recommended_parameters": {},
+        "license": {
+          "values": {
+            "allowNoCredit": true,
+            "allowCommercialUse": [
+              "RentCivit",
+              "Rent"
+            ],
+            "allowDerivatives": true,
+            "allowDifferentLicense": true
+          },
+          "missing_fields": []
+        },
+        "diagnostics": []
+      },
+      "reason": "No published trigger words; chose a new Louise LoRA with explicit trigger strings to make later application observable. No acquire or generation for this candidate."
+    }
+  ],
+  "mcp_calls": [
+    {
+      "dir": "run-01-louise-search",
+      "start": "2026-12-04T11:12:05.644949+00:00",
+      "end": "2026-12-04T11:12:06.002200+00:00",
+      "tool": "civitai_search",
+      "args": {
+        "query": "Louise",
+        "resource_type": "lora",
+        "limit": 20
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-02-lora-inspect",
+      "start": "2026-12-04T11:12:13.069464+00:00",
+      "end": "2026-12-04T11:12:13.438036+00:00",
+      "tool": "civitai_inspect",
+      "args": {
+        "version_id": 1397483
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-03-checkpoint-search",
+      "start": "2026-12-04T11:12:13.957226+00:00",
+      "end": "2026-12-04T11:12:14.297694+00:00",
+      "tool": "civitai_search",
+      "args": {
+        "query": "Illustrious",
+        "resource_type": "checkpoint",
+        "base_model": "Illustrious",
+        "limit": 10
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-04-lora-inspect",
+      "start": "2026-12-04T11:12:22.934008+00:00",
+      "end": "2026-12-04T11:12:23.345853+00:00",
+      "tool": "civitai_inspect",
+      "args": {
+        "version_id": 1542308
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-05-checkpoint-inspect",
+      "start": "2026-12-04T11:12:23.880151+00:00",
+      "end": "2026-12-04T11:12:24.271510+00:00",
+      "tool": "civitai_inspect",
+      "args": {
+        "version_id": 1716055
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-06-checkpoint-acquire",
+      "start": "2026-12-04T11:13:46.352022+00:00",
+      "end": "2026-12-04T11:13:46.749693+00:00",
+      "tool": "civitai_resource_acquire",
+      "args": {
+        "source": "https://civitai.com/models/1214846?modelVersionId=1716055",
+        "idempotency_key": "AID-286-s2-s1-checkpoint-d252bcbd"
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-07-lora-acquire",
+      "start": "2026-12-04T11:13:47.277485+00:00",
+      "end": "2026-12-04T11:13:47.693458+00:00",
+      "tool": "civitai_resource_acquire",
+      "args": {
+        "source": "https://civitai.com/models/1365147?modelVersionId=1542308",
+        "idempotency_key": "AID-286-s2-s1-lora-d252bcbd"
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-08-lora-wait",
+      "start": "2026-12-04T11:13:55.888169+00:00",
+      "end": "2026-12-04T11:13:55.905944+00:00",
+      "tool": "wait_for_job",
+      "args": {
+        "job_id": "dl_14b8990b1a4a495db39b50914a7e7d52",
+        "timeout_seconds": 50
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-09-checkpoint-wait",
+      "start": "2026-12-04T11:14:00.432104+00:00",
+      "end": "2026-12-04T11:14:00.449539+00:00",
+      "tool": "wait_for_job",
+      "args": {
+        "job_id": "dl_e31dc9abe74d4f808c007e0d0e3e8a96",
+        "timeout_seconds": 50
+      },
+      "ok": false,
+      "error_code": "civitai_redirect_blocked"
+    },
+    {
+      "dir": "run-10-checkpoint-record",
+      "start": "2026-12-04T11:14:32.773555+00:00",
+      "end": "2026-12-04T11:14:32.791300+00:00",
+      "tool": "resource_records",
+      "args": {
+        "resource_id": 92
+      },
+      "ok": true,
+      "error_code": null
+    },
+    {
+      "dir": "run-11-lora-record",
+      "start": "2026-12-04T11:14:33.307812+00:00",
+      "end": "2026-12-04T11:14:33.325456+00:00",
+      "tool": "resource_records",
+      "args": {
+        "resource_id": 93
+      },
+      "ok": true,
+      "error_code": null
+    }
+  ],
+  "mcp_call_totals": {
+    "preflight": 4,
+    "counted": 11,
+    "all_tools": 15,
+    "generation": 0,
+    "acquisition": 2,
+    "initialization": 16,
+    "discovery": 16
+  },
+  "generation": {
+    "submitted_prompt": null,
+    "negative_prompt": null,
+    "job_id": null,
+    "comfyui_prompt_id": null,
+    "selected_template": null,
+    "considered_compatible_family": "Illustrious normalized to sdxl; resource-based default_lora form was available, never selected/compiled by a generation.",
+    "compiled_workflow": null,
+    "resource_binding": null,
+    "selected_trigger_words": [
+      "louise francoise le blanc de la valliere, long hair, pink hair, pink eyes, sidelocks, anime screencap",
+      "skirt, thighhighs, cape, zettai ryouiki, long sleeves, shirt, white shirt, collared shirt, black skirt, pleated skirt,"
+    ],
+    "applied_trigger_words": [],
+    "effective_parameters": null,
+    "image_id": null,
+    "artifact_id": null,
+    "gallery_id": null,
+    "gallery_path": null,
+    "artifact_url": null,
+    "host_path": null,
+    "png_bytes": null,
+    "png_dimensions": null,
+    "png_sha256": null,
+    "reason": "Required new checkpoint download failed before any complete generation request was authored or sent."
+  },
+  "failure": {
+    "code": "civitai_redirect_blocked",
+    "details": {
+      "code": "civitai_redirect_blocked",
+      "message": "Civitai request URL or redirect is blocked",
+      "hint": "Use HTTPS on an explicitly allowed Civitai host with the default port and no userinfo; at most five redirects are allowed.",
+      "details": {
+        "job_id": "dl_e31dc9abe74d4f808c007e0d0e3e8a96",
+        "job_domain": "download",
+        "status": "failed",
+        "resource_ids": [
+          92
+        ],
+        "policy": {
+          "max_bytes": 8589934592,
+          "free_space_floor_bytes": 21474836480
+        },
+        "created_at": "2026-12-04T11:13:46.731691Z",
+        "started_at": "2026-12-04T11:13:46.739027Z",
+        "updated_at": "2026-12-04T11:13:46.934533Z",
+        "finished_at": "2026-12-04T11:13:46.934533Z",
+        "error": {
+          "code": "civitai_redirect_blocked",
+          "message": "Civitai request URL or redirect is blocked",
+          "hint": "Use HTTPS on an explicitly allowed Civitai host with the default port and no userinfo; at most five redirects are allowed."
+        },
+        "components": [
+          {
+            "resource_id": 92,
+            "status": "failed",
+            "selected_size": 6938040682,
+            "downloaded_bytes": 0,
+            "updated_at": "2026-12-04T11:13:46.933236Z",
+            "result": null,
+            "error": {
+              "code": "civitai_redirect_blocked",
+              "message": "Civitai request URL or redirect is blocked",
+              "hint": "Use HTTPS on an explicitly allowed Civitai host with the default port and no userinfo; at most five redirects are allowed."
+            }
+          }
+        ],
+        "artifacts": [],
+        "images": []
+      }
+    },
+    "download_job_id": "dl_e31dc9abe74d4f808c007e0d0e3e8a96",
+    "resource_id": 92,
+    "downloaded_bytes": 0,
+    "observed_at": "2026-12-04T11:14:00.449539+00:00",
+    "action": "Stop without repair, resubmission, alternate checkpoint workaround or generation. Only final resource-record reads followed.",
+    "root_cause_limit": "Registered envelope does not expose the blocked target URL or which redirect rule fired. No direct provider request/log diagnosis or policy change attempted."
+  },
+  "interventions_and_retries": {
+    "product_edits": 0,
+    "client_source_edits": 0,
+    "service_restarts": 0,
+    "host_fixes": 0,
+    "direct_service_calls_in_counted_boundary": 0,
+    "shell_downloads": 0,
+    "database_patches": 0,
+    "acquire_retries": 0,
+    "generation_retries": 0,
+    "bounded_wait_timeouts": 0,
+    "read_only_outside_mcp_inside_boundary": [
+      "Read retained inventory/inspection JSON and SHA-256 the two original same-size checkpoint files before acquire. No selected file existed beforehand.",
+      "No additional product source read after boundary start; post-boundary retained launch paragraph read only to cite evidence."
+    ],
+    "evidence_wrapper": "Scratch invoke.py only writes complete requests and launches the unchanged reviewed client; its console summarization changed before boundary. A slow hash command yielded before output; it completed once, and no acquisition was duplicated."
+  },
+  "verification": {
+    "utc": "2026-12-04T11:15:35.605792+00:00",
+    "checks": [
+      {
+        "directory": "discovery",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 0,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "pre-01-health",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "pre-02-files",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "pre-03-records",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "pre-04-persisted",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-01-louise-search",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-02-lora-inspect",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-03-checkpoint-search",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-04-lora-inspect",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-05-checkpoint-inspect",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-06-checkpoint-acquire",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-07-lora-acquire",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-08-lora-wait",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-09-checkpoint-wait",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-10-checkpoint-record",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      },
+      {
+        "directory": "run-11-lora-record",
+        "initializations": 1,
+        "discoveries": 1,
+        "tool_calls": 1,
+        "argument_and_response_equal": true
+      }
+    ],
+    "registered_tools": 33,
+    "stdio_sessions": 16,
+    "total_tool_calls": 15,
+    "preflight_calls": 4,
+    "counted_calls": 11,
+    "generate_requests": 0,
+    "acquire_requests": 2,
+    "reviewed_client_unchanged": true,
+    "checkpoint_installed": false,
+    "lora_installed_verified": true,
+    "actual_png_retrieved": false
+  },
+  "offline_tests": "Not run as directed; no new tests, suites or build on this card.",
+  "real_generation": "NOT RUN",
+  "artifact_retrieval": "No current PNG or canonical artifact exists; historical artifact 3885 metadata only was preflight evidence.",
+  "attachments": {
+    "raw": {
+      "attachment_id": "85e2c583-e8ec-46e1-85f7-ffb562d6ec2f",
+      "work_product_id": "bcbff0bf-5900-4f46-9f01-decf842dc047",
+      "url": "/api/attachments/85e2c583-e8ec-46e1-85f7-ffb562d6ec2f/content",
+      "bytes": 495269,
+      "sha256": "333f2e0bfaee77645bfee471a841ed74ac1ac3d57f43716d53fe18830e5c9f17"
+    },
+    "png": null
+  },
+  "secret_audit": {
+    "utc": "2026-12-04T11:16:04.479495+00:00",
+    "files_scanned": 247,
+    "secret_value_sources_compared": 3,
+    "actual_secret_value_matches": 0,
+    "signed_url_matches": 0,
+    "redaction": "No actual secret values or signed URLs found; public metadata retained."
+  },
+  "exit_items": {
+    "D1": "NOT MET: series 2 sentence 1 failed before generation; zero successful runs. Sentences 2/3 must be NOT RUN.",
+    "D2": "PENDING: no series-2 image, no CTY receipt or aesthetics evidence."
+  },
+  "stop_counts": {
+    "carried_from_series_1": {
+      "task_rejections": 1,
+      "aborted_executions": 1,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "this_execution": {
+      "task_rejections_added": 0,
+      "aborted_executions_added": 1,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "observed_total": {
+      "task_rejections": 1,
+      "aborted_executions": 2,
+      "product_fix_attempts": 0,
+      "failed_blocker_fixes": 0
+    },
+    "client_correction_attempt_1": "PASSED; unchanged. A failed download is not a failed fix; QA has not added a rejection for this result."
+  },
+  "handoff": {
+    "sentence_2": "AID-287 must read INVALID result and deliver NOT RUN without selections or generation.",
+    "sentence_3": "AID-288 must read actual predecessor and deliver NOT RUN without suites/build.",
+    "review": "Independent QA AID-289 remains the native next review after sentence-card deliverables.",
+    "producer": "Existing AID-283 owns disposition, separate bounded correction/review and any complete restart. No new start vote.",
+    "owner_delivery": "No new PNG to deliver; no Hermes send or notification repair attempted."
+  },
+  "preservation": "Series-1 files, models, datasets, outputs, Gallery and database records preserved; failed 92 and installed 93 retained. No later-sentence selection. No push."
+}
