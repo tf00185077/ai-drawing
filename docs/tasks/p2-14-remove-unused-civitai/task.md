@@ -20,7 +20,7 @@ Delete the Civitai code that the real runs of p2-10…p2-13 did not use, with it
 ## Done when
 
 - [ ] A list of deleted files, routes and tools; Civitai service count below today's 23.
-- [ ] Full Backend, MCP and frontend suites and build pass.
+- [ ] Frontend build passes; no new test failures compared with `main` before the task (deleted tests do not count).
 - [ ] One real rerun of sentence 1 through MCP with zero manual fixes.
 
 ## Limit

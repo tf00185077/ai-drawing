@@ -22,7 +22,7 @@ Read this file, then [project memory](docs/memory/MEMORY.md) and the [document m
 
 - Backend: Python 3.11, FastAPI, Pydantic, SQLAlchemy. ComfyUI is called over REST/WebSocket.
 - Frontend: React + Vite + Tailwind, functional `.tsx` components.
-- MCP: intent-level tools. Keep `tool_catalog.py` and registration aligned (enforced by `test_tool_catalog.py`).
+- MCP: intent-level tools. Keep `tool_catalog.py`, server registration and the catalog block in [docs/mcp.md](docs/mcp.md) aligned.
 - Job state, artifacts and provenance live in the Backend. Return stable error codes and recovery hints so agents never reconstruct state.
 - Keep the current stack. Do not add workflow engines (n8n, Zapier-style) as an incidental change.
 - Documentation is English only. When behavior changes, update the matching topic doc.
@@ -41,7 +41,17 @@ cd frontend && npm test && npm run build
 
 On Windows, also set `TMPDIR` (the test root must be below it) and `MCP_TEST_PYTHON` (the MCP venv's `python.exe`). Run long suites with a per-test timeout (`pytest-timeout`, `--timeout=60`) so a hang fails fast.
 
-All suites are expected to pass on `main` on macOS and Windows; a change must not add failures. Keep only tests that check a feature. Never leave a test failing or hanging: a test that does not check a feature is removed; a feature test blocked by a known bug is skipped with a reason that links its task.
+The suites are checked on the macOS host. On Windows about 120 Backend download/resource tests and a few MCP Gallery tests fail for platform reasons (symlinks, FIFOs, file locking, signals); treat Windows results as not representative.
+
+A change must not add failures compared with `main` before the change. Existing failures are a known baseline, not a reason to repair unrelated code.
+
+### What tests to keep
+
+Tests cover only business logic and key functions of the active phases (Phase 1 MCP, Phase 2 one-sentence image flow): MCP tools and envelope, generation, queue, ComfyUI, recording, Gallery, revisions, Civitai search/download, the resource record, key secrecy and download bounds.
+
+- Do not write tests for later phases (workers, video, LoRA training, prompt dashboard, Discord, launcher) until that phase is redefined.
+- Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
+- Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.
 
 When reporting, separate what you verified: offline tests, a running service, a real generation, artifact retrieval.
 

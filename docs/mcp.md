@@ -116,8 +116,7 @@ To reuse a registered model, find it with `resource_records` and pass its ID to
 ## Changing the tool list
 
 Add the intent and risk to `tool_catalog.py`; `server.py` registers it. Update this
-catalog block (checked by `test_tool_catalog.py`) and the smoke driver's expected
-tool list ([memory](memory/mcp-discovery-runtime-consumers.md)). Tests call the real
+catalog block and the smoke driver's expected tool list ([memory](memory/mcp-discovery-runtime-consumers.md)). Tests call the real
 registered wrappers and mock only transport or services below them.
 
 ```bash

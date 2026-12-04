@@ -32,12 +32,6 @@ python -m bot.main
 
 With `DISCORD_OPERATOR_TOKEN` and `DISCORD_DESTINATION_ALIASES` set, the bot serves an authenticated endpoint on `127.0.0.1:8765` that posts a completed `job_id` to an allowlisted alias. MCP calls it through `deliver_generation_result_to_discord` with the same token in `MCP_DISCORD_OPERATOR_TOKEN`. Deliveries are de-duplicated per job and channel.
 
-## Tests
-
-```bash
-cd discord-bot && python -m pytest -v
-```
-
 ## Known limits
 
 - The Backend queue is in memory; a restart loses queued and running jobs. Finished results stay available to `/result`.

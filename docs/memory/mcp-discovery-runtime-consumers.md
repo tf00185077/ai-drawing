@@ -1,13 +1,13 @@
 ---
-curated_on: "2026-12-03"
+curated_on: "2026-12-04"
 ---
 
 # Which callers need updating when MCP discovery changes?
 
 ## Context
 
-When adding, replacing or removing an MCP intent, inspect the retained SDK smoke
-driver as well as `tool_catalog.py`, server registration and catalog tests.
+When adding, replacing or removing an MCP intent, inspect the SDK smoke driver as
+well as `tool_catalog.py`, server registration and the catalog block in `docs/mcp.md`.
 `scripts/mcp_smoke_mac.py` independently checks the discovered tool count and
 required names before yielding its initialized client. It also checks the Gallery
 content contract from discovery.
@@ -24,15 +24,11 @@ Passing only catalog and new-feature tests does not establish client compatibili
 Update the driver's expectation for the authorized catalog change and preserve
 its required-tool, content, envelope, lineage and interruption checks. Keep an
 independent expected contract; do not derive the expected count from the response
-being checked or remove discovery validation. Include the retained smoke-driver
-and interruption feature regressions in affected checks. Follow the settled
-verification scope for full qualification and correction rounds.
+being checked or remove discovery validation. Check the change with one real
+driver run.
 
 ## Evidence
 
 - [SDK session discovery](../../scripts/mcp_smoke_mac.py) before `yield client`.
-- [Retained driver checks](../../mcp-server/tests/test_smoke_driver.py), especially
-  `test_three_pairs_exact_eight_calls_and_new_session_content_roundtrip`.
-- [Interruption checks](../../mcp-server/tests/test_smoke_interruption.py).
-- [Catalog contract](../../mcp-server/tests/test_tool_catalog.py) and
-  [verification decision](../decisions/verification.md).
+- [Tool catalog](../../mcp-server/mcp_server/tool_catalog.py) and the catalog block
+  in [mcp.md](../mcp.md).

@@ -66,19 +66,20 @@ Remaining tasks (replanned 2026-12-03, run in this order; finish first, then cor
 | [p2-11](../tasks/p2-11-fix-blockers/task.md) Fix blockers | Smallest fix for each manual fix p2-10 recorded, nothing else | Each fixed step reruns for real with zero manual fixes |
 | [p2-12](../tasks/p2-12-multi-lora/task.md) Any number of LoRAs | No fixed LoRA limit; prove with two | Real run with two LoRAs, both triggers applied |
 | [p2-13](../tasks/p2-13-any-base-model/task.md) Any base model | Family/template chosen from data; add one non-SDXL family | Real run on a non-SDXL family; new family needs no code change |
-| [p2-14](../tasks/p2-14-remove-unused-civitai/task.md) Remove | Delete Civitai code the real runs do not use | Files/endpoints deleted list, suites pass, one real rerun zero fixes |
+| [p2-14](../tasks/p2-14-remove-unused-civitai/task.md) Remove | Delete Civitai code the real runs do not use | Files/endpoints deleted list, no new test failures, one real rerun zero fixes |
 | [p2-15](../tasks/p2-15-phase-exit/task.md) Phase exit | Three fixed sentences, three consecutive real runs | Exit below met; CTY judges images |
 
 Execution rules for these tasks (owner-confirmed 2026-12-03):
 - **Only what the task card lists.** Any other need found during a task becomes one line in the [backlog](../tasks/BACKLOG.md) and is not implemented.
 - **Size limit.** At most one working day and about 300 changed lines of non-test code per task; larger work is split and reported to CTY before continuing.
-- **Tests cover only changed behavior.** One test per fixed behavior; no speculative edge cases; one full suite run at the end of the task.
+- **Tests: no new failures** ([request](../requests/2026-12-04-test-cut.md)). Run the Backend, MCP and frontend suites once at the end of the task on the macOS host. A task passes when no test fails that did not already fail on `main` before it; known failures are listed in the [backlog](../tasks/BACKLOG.md) and are not repaired inside the task.
+- **Tests cover only business logic and key functions** of Phase 1–2. One test per fixed behavior or new business rule; no speculative edge cases; no tests for schemas, docs, cross-layer parity or test harnesses; delete tests together with the code they check. Later phases get tests when they are redefined ([AGENTS](../../AGENTS.md#what-tests-to-keep)).
 - **Light review.** No kickoff review. QA checks the task's Done-when list only; findings outside it go to the backlog and cannot reject the delivery. A rejection fixes only the rejected item.
 - **Light documents.** `task.md` fits on one page; acceptance is the ticked Done-when list with evidence links; no running logs.
 - **Real runs first.** When a changed step can be rerun for real, the real rerun is the acceptance; offline tests support it.
 - **Stop rule.** The same blocker fixed twice without success stops the task for a CTY decision.
 
-Not in Phase 2: download cancellation, automatic resume and multi-process concurrency; total disk budget accounting; p2-09's general local registration design; Windows (Phase 3); performance tuning; perfect safe-search, Early Access or rate-limit handling beyond a clear error; refactoring or adding tests to code that already works.
+Not in Phase 2: download cancellation, automatic resume and multi-process concurrency; total disk budget accounting; p2-09's general local registration design; Windows (Phase 3); performance tuning; perfect safe-search, Early Access or rate-limit handling beyond a clear error; refactoring or adding tests to code that already works; tests for Phases 3–6.
 
 Exit: from one sentence, an agent finds a checkpoint and LoRAs on Civitai, registers them and gets back an image that used every selected LoRA's trigger words, in 3 consecutive real runs with zero manual fixes. The three runs use three different sentences fixed in [p2-15](../tasks/p2-15-phase-exit/task.md) before the first run: at least one downloads both a new checkpoint and a new LoRA, at least one uses two LoRAs, and at least one uses a non-SDXL family; the others may reuse resources the agent finds in the resource record. Any manual fix resets the count.
 Demo: give an agent one sentence; show the Civitai search, the download job, the resource records, the selected workflow, the applied trigger words and parameters, the image and its Gallery record. CTY judges the image.

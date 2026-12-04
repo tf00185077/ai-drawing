@@ -6,7 +6,7 @@ Removing durable admission, replay or DB-only reads breaks public assertions.
 import json
 import pytest
 from app.db import database
-from tests.test_resource_record_writers import boundary
+from tests.civitai_support import boundary
 
 
 def submit(b, key=None):
@@ -106,7 +106,7 @@ def test_status_uses_stored_measurements_without_model_stat(boundary, monkeypatc
 
 
 def test_retained_install_creates_and_finishes_the_same_durable_domain(boundary):
-    from tests.test_civitai_download_callers import descriptor
+    from tests.civitai_support import descriptor
     b = boundary
     response = b.client.post('/api/civitai-recipes/resource-install', json={
         'selected': descriptor(b), 'storage_root': 'loras'})
@@ -273,7 +273,7 @@ def test_admitted_operation_terminal_measurements_through_real_downloader(bounda
     import httpx
     import shutil
     from types import SimpleNamespace
-    from tests.test_civitai_download_callers import descriptor
+    from tests.civitai_support import descriptor
     b = boundary
     selected = descriptor(b)
     streams = []
@@ -322,7 +322,7 @@ def test_admitted_operation_terminal_measurements_through_real_downloader(bounda
 
 
 def test_install_refuses_acquire_owner_with_same_job_and_no_second_body(boundary):
-    from tests.test_civitai_download_callers import descriptor
+    from tests.civitai_support import descriptor
     b = boundary
     first = submit(b).json()
     response = b.client.post('/api/civitai-recipes/resource-install', json={'selected': descriptor(b), 'storage_root': 'loras'})
@@ -349,7 +349,7 @@ def test_registered_status_unknown_and_malformed_ids_are_stable(boundary, identi
 
 @pytest.mark.parametrize('old_size', [None, 123])
 def test_verified_legacy_installed_resource_records_measured_job_size(boundary, old_size):
-    from tests.test_civitai_download_correction import seed
+    from tests.civitai_support import seed
     from app.db.models import DownloadedResource
     b = boundary
     rid, target = seed(b, final=True)
@@ -376,7 +376,7 @@ def test_verified_legacy_installed_resource_records_measured_job_size(boundary, 
 def test_installed_adoption_cannot_complete_after_verified_file_is_replaced(boundary, monkeypatch):
     from app.db.models import DownloadedResource, DownloadJob
     from app.services import civitai_resource_acquire as acquire
-    from tests.test_civitai_download_correction import seed
+    from tests.civitai_support import seed
     b = boundary
     rid, target = seed(b, final=True)
     with database.SessionLocal() as db:

@@ -1,6 +1,6 @@
 # Proposed p2-11 acceptance exception
 
-2026-12-04 · **PENDING CTY decision; no gate change is in force.**
+2026-12-04 · **Superseded** by the [no-new-failures rule](../../requests/2026-12-04-test-cut.md); kept as the record of the nine failures.
 Producer [AID-259](http://127.0.0.1:3100/AID/issues/AID-259) owns this proposal.
 CTY separately [authorized a WIP main snapshot](../../requests/2026-12-04-publish-current-main-snapshot.md).
 Hermes owns that push/readback; it grants no acceptance or gate change.

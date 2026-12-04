@@ -16,7 +16,7 @@ from app.main import app
 from app.services import download_jobs
 from mcp_server.config import get_mcp_settings
 from mcp_server.server import mcp
-from tests.test_resource_record_writers import boundary
+from tests.civitai_support import boundary
 
 
 @pytest.fixture

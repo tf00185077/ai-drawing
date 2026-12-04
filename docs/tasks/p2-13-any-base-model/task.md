@@ -24,7 +24,7 @@ Today the mapping table is `WORKFLOW_FAMILIES` in `backend/app/services/resource
 - [ ] Real run: a non-SDXL checkpoint + LoRA from Civitai through MCP to a Gallery image; zero manual fixes.
 - [ ] The commit that adds the family touches only the mapping table and workflow files.
 - [ ] Unsupported base model returns "no matching workflow" with the supported list (one test).
-- [ ] SDXL generation still works (existing tests); full Backend and MCP suites pass once.
+- [ ] SDXL generation still works (existing tests); no new test failures compared with `main` before the task.
 
 ## Limit
 

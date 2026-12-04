@@ -22,7 +22,7 @@ Let resource-ID `generate` take any number of LoRAs. Today it accepts 0 or 1 and
 - [ ] Real run: one checkpoint + two LoRAs through MCP; the image's Gallery record shows both LoRAs and both sets of trigger words; zero manual fixes.
 - [ ] One offline test with two LoRAs checks the wired graph and the record.
 - [ ] No constant or schema limit caps the LoRA count (code check in the review).
-- [ ] Full Backend and MCP suites pass once.
+- [ ] No new test failures compared with `main` before the task.
 
 ## Limit
 

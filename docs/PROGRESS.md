@@ -36,37 +36,16 @@ Baseline before Phase 1: 23 manual interventions per flow.
 | Automatic trigger words and recommended parameters | `246c7f37` | No |
 | Explicit local registration (p2-09) — stopped, unreviewed WIP | `9460a62` | No |
 | p2-10: sentence 1 through real MCP to Gallery `4464` / artifact `3879`; 19 calls, eight explicit manual interventions; independent checklist QA passed | `9d6293e8` (delivery), `2fb83801` (QA) | Yes, once; not exit |
-| p2-11a candidate, unaccepted: first MCP acquisition verified resource `84`; focused regression passed; Backend/MCP gate remains unmet (3/6 failures). [Triage](tasks/p2-11a-suite-gate-triage/manifest.md) reproduced all nine on pre-fix source; CTY [deferred the repair package](requests/2026-12-03-defer-unplanned-repairs.md). Findings are backlogged; [workflow impact](tasks/p2-11a-suite-gate-repair/impact.md) does not establish whole-flow blockage | `96a81cea` (product), `3a51db88` (download evidence), `321d920c` (offline triage); snapshot publication separately authorized below | Initial download only; no new image |
+| p2-11a: Civitai delivery redirect allowed; first real MCP download, resource `84` | `96a81cea` | Yes, download only |
+| p2-11b: MCP launcher directly executable; seven-call flow, zero fixes, Gallery `4465` | `127bc724` | Yes |
+| Test cut: tests kept only for Phase 1–2 business logic and key functions (≈60,000 lines removed); acceptance becomes "no new failures" | 2026-12-04 | No |
 
 Lesson: ten tasks produced well-tested parts but no second real run; review rounds
 reached nine rejections on one task. On 2026-12-03 CTY replanned the rest as
 p2-10…p2-15 with real runs first ([ROADMAP](roadmap/ROADMAP.md#phase-2--one-sentence-flow-resources--workflow--image-active-2026-11-26)).
-CTY then requested a [fresh Producer continuation](requests/2026-12-03-fresh-phase-2-continuation.md)
-from updated `main` and supplied the [three fixed sentences](requests/2026-12-03-phase-2-fixed-sentences.md).
-The [accepted baseline](tasks/p2-10-real-run-baseline/task.md) now identifies the
-observed blockers; [p2-11](tasks/p2-11-fix-blockers/task.md) fixes only those.
-CTY [accepted the p2-11b sequencing exception](requests/2026-12-04-p2-11b-sequencing.md):
-planned implementation and real MCP verification may proceed while p2-11a's
-suite gate, acceptance and publication remain held. The nine repairs remain
-deferred. This decision adds no test or live-run evidence.
-The [p2-11b delivery](tasks/p2-11b-mcp-entrypoint/manifest.md) at product
-`127bc724` / evidence `60609052` fixes direct script execution and completes a
-seven-call configured MCP flow using installed resources: new Gallery `4465` /
-artifact `3880`, zero host/product fixes. Independent [QA](tasks/p2-11b-mcp-entrypoint/review.md)
-at `c97115dd` confirms D1/D2 MET and returns **FAIL — D3 NOT MET**: final Backend
-2640 passed / 3 failed; MCP 714 passed / 6 failed. QA independently reran the
-focused regression and retrieved the same job's bytes, without a new generation.
-No passing baseline or gate is inferred. Producer's [bounded gate proposal](tasks/p2-11-fix-blockers/gate-proposal.md)
-is pending CTY's explicit decision; it leaves both candidates unaccepted,
-the original redirect QA downstream, and all nine repairs deferred. This Producer
-round inspected recorded evidence and source; it added no new test or live run.
-
-CTY then [authorized organizing, committing and pushing the current main snapshot](requests/2026-12-04-publish-current-main-snapshot.md),
-including the existing unaccepted candidates and failure records. This changes
-publication permission only: the independent FAIL, unmet D3, deferred repairs,
-frozen p2-09 and p2-12 hold remain unchanged. The publication check reran only the
-two changed-behavior regressions (one Backend pass and one MCP pass); it did not
-rerun or relabel the recorded full suites, generate an image or deploy a service.
+p2-11 then stalled on a "full suites pass" gate that `main` already failed (frozen
+p2-09 and old tests); on 2026-12-04 CTY [cut the tests](requests/2026-12-04-test-cut.md)
+and changed acceptance to "no new failures".
 
 ## Phases 3–6 — existing code, no real run yet
 

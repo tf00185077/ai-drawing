@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 from app.db import database
 from app.db.models import DownloadedResource
-from tests.test_resource_record_writers import boundary, acquire_http
+from tests.civitai_support import boundary, acquire_http
 
 
 @pytest.mark.parametrize('download_query', [

@@ -23,15 +23,11 @@ Remove each manual fix recorded in [p2-10](../p2-10-real-run-baseline/task.md) `
 Run p2-11a then p2-11b, each with independent checklist delivery QA. Do not
 rewrite the historical eight rows or count existing-file adoption as a new download.
 
-CTY's [accepted sequencing exception](../../requests/2026-12-04-p2-11b-sequencing.md)
-allows p2-11b implementation and real MCP verification now that a's product rerun
-is recorded, while a's D3, acceptance and publication remain held. The full-suite
-criterion below is unchanged. The nine unplanned repairs remain deferred; reuse
-installed resources and start no p2-12 work under this exception.
-[AID-259](http://127.0.0.1:3100/AID/issues/AID-259) coordinates the gate;
-[AID-262](http://127.0.0.1:3100/AID/issues/AID-262) owns p2-11b Coding and
-[AID-263](http://127.0.0.1:3100/AID/issues/AID-263) its independent checklist QA.
-QA waits natively for Coding; the coordinator waits for the actual verdict.
+Status 2026-12-04: both fixes have real reruns with zero manual fixes (p2-11a
+resource `84`; p2-11b Gallery `4465`). Triage showed all nine suite failures already
+failed before the fixes, so under the [no-new-failures rule](../../requests/2026-12-04-test-cut.md)
+the recorded evidence meets the Done-when list. QA confirms the checklist from that
+evidence (no rerun), then p2-12 starts. The [gate proposal](gate-proposal.md) is superseded.
 
 ## Do not
 
@@ -41,7 +37,7 @@ QA waits natively for Coding; the coordinator waits for the actual verdict.
 ## Done when
 
 - [ ] For each row: a real rerun of that step through MCP with zero manual fixes (job/Gallery ID or tool output as evidence).
-- [ ] One test per fix; full Backend and MCP suites pass once.
+- [ ] One test per fix; no new test failures compared with `main` before the fix.
 
 ## Limit
 

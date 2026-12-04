@@ -21,4 +21,3 @@ Stub the constant only for off-Windows tests that need the process-creation path
 ## Evidence
 
 - [PowerShell command manager](../../worker/windows/powershell_control.py) — constant evaluated in `_run_command`.
-- [Worker control tests](../../backend/tests/test_worker_powershell_control.py) — fake process factory and Windows-only real PowerShell check.
