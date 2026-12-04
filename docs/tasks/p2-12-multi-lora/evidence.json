@@ -1,0 +1,119 @@
+{
+  "candidate": "4fabe4703c15a4396494dcf5e04da8a81e1e4864",
+  "job_id": "b4d35d3d-197d-4cf0-9a0a-dee178c61a9e",
+  "prompt_id": null,
+  "image_id": 4466,
+  "artifact_id": 3881,
+  "workflow": "default_lora",
+  "loader_nodes": [
+    [
+      "10",
+      {
+        "clip": [
+          "4",
+          1
+        ],
+        "lora_name": "Zero_no_Tsukaima_-_louise_-_illustrious.safetensors",
+        "model": [
+          "4",
+          0
+        ],
+        "strength_clip": 0.4,
+        "strength_model": 0.6
+      }
+    ],
+    [
+      "11",
+      {
+        "clip": [
+          "10",
+          1
+        ],
+        "lora_name": "WatercolorMJ7Illustrious.safetensors",
+        "model": [
+          "10",
+          0
+        ],
+        "strength_clip": 0.5,
+        "strength_model": 0.7
+      }
+    ]
+  ],
+  "resource_binding": {
+    "schema_version": 1,
+    "template": "default_lora",
+    "model_family": "sdxl",
+    "checkpoint": {
+      "resource_id": 83,
+      "locator": "Illustrious-XL-v0.1.safetensors",
+      "sha256": "3e15ba00387db678ab4a099f75771c4f5ac67fda9e7100a01d263eaf30145aa9",
+      "sha256_verified": true
+    },
+    "loras": [
+      {
+        "resource_id": 82,
+        "locator": "Zero_no_Tsukaima_-_louise_-_illustrious.safetensors",
+        "sha256": "d28e607bac76e6c152b21c9101c9e481a929e18b9a39478b847cf5e94a190fa9",
+        "sha256_verified": true,
+        "strength_model": 0.6,
+        "strength_clip": 0.4
+      },
+      {
+        "resource_id": 80,
+        "locator": "WatercolorMJ7Illustrious.safetensors",
+        "sha256": "77d71396e29a26225a6dce2544930e58983fc12a754f8fb602df11ee383ee34b",
+        "sha256_verified": null,
+        "strength_model": 0.7,
+        "strength_clip": 0.5
+      }
+    ],
+    "application": {
+      "apply_trigger_words": true,
+      "apply_recommended_parameters": true,
+      "trigger_words": [
+        {
+          "resource_id": 82,
+          "word": "louise"
+        },
+        {
+          "resource_id": 82,
+          "word": "black cape, white shirt, black skirt, black_thighhighs, pentacle"
+        },
+        {
+          "resource_id": 80,
+          "word": "ArsMJStyle, Watercolor"
+        }
+      ],
+      "parameters": [],
+      "skipped": []
+    }
+  },
+  "prompt": "louise, black cape, white shirt, black skirt, black_thighhighs, pentacle, ArsMJStyle, Watercolor, a fully clothed adult fantasy mage holding a red ceramic cup beside a window, waist-up portrait, soft daylight",
+  "parameters": {
+    "seed": 20261204,
+    "steps": 4,
+    "cfg": 7,
+    "width": 512,
+    "height": 512,
+    "sampler_name": "euler",
+    "scheduler": "normal"
+  },
+  "image": {
+    "encoding": "base64",
+    "mime_type": "image/png",
+    "byte_length": 439066,
+    "sha256": "66b63b0ae474c10010920e183eb06a44406483ff7fa143f16a663b2982205c10",
+    "width": 512,
+    "height": 512
+  },
+  "call_count": 8,
+  "wait_timeouts": 0,
+  "generation_submissions": 1,
+  "manual_fixes": 0,
+  "failed_blocker_fixes": 0,
+  "task_rejections": 0,
+  "elapsed_seconds": 8.17,
+  "visual_observation": "The 4-step output is visibly distorted. This is technical generation/provenance proof; no image-quality or aesthetic acceptance is claimed.",
+  "acquisition_job_id": "dl_d5e984a0f4424813be5034e42e6e9fd6",
+  "resource_80_verification": "MCP acquire verified and reused the existing file; the public resource record still reports sha256_verified=null. No stronger canonical verification flag is claimed."
+}
