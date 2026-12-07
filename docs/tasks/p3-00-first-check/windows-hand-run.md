@@ -68,7 +68,9 @@ never return binary model bytes through PowerShell stdout.
 ## Send Louise's models from the Mac
 
 Use resource 94 and LoRA 95 from the manifest inventory (7,052,476,780 bytes in
-total). This avoids Anima's uncovered dependencies in the first sentence.
+total). This avoids Anima's additional encoder/VAE dependencies in the first
+sentence; they have existing rows/hashes, with the verification-stamp and
+workflow-binding limits described in the manifest.
 Worker inventory is initially unknown: inspect these exact destination files
 with `Get-FileHash -Algorithm SHA256`, not the Backend resource listing.
 

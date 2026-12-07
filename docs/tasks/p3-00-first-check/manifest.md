@@ -28,7 +28,7 @@
 |---|---|---|
 | D1 — source and readiness | manual / P1 | Workspace runtime inspection returned `currentExecutionWorkspace=null`. Real canonical Backend `127.0.0.1:8001/health` returned 200/healthy; PID 67063 remains the Dec 4 process. Real Mac ComfyUI `:8188` returned an empty queue and Darwin/MPS system stats, PID 99952. Local worker started from intake; no mocks. Windows status was **not** established. |
 | D2 — one resource-ID worker flow and original | manual / P1 | **Blocked at admission:** one real HTTP request returned 422 `invalid_resource_selection`. No job, Comfy prompt, Gallery image, artifact or original image/hash exists. No resubmission, direct-Comfy substitute or fix. Details below. |
-| D3 — model/resource/hash inventory | manual / P1 | All eight required Mac physical files exist and were freshly hashed; six record hashes match. Anima encoder/VAE have no resource IDs; LoRA 80 has no persisted verification stamp. This proves no Windows inventory. Table below. |
+| D3 — model/resource/hash inventory | manual / P1 | Original receipts show all eight required Mac physical files with matching persisted hashes, including Anima encoder 29 and VAE 9/65/72/78. Their verification stamps do not validate current stats; LoRA 80 has no persisted verification stamp. Encoder/VAE workflow dependency bindings are absent. This proves no Windows inventory. Table below. |
 | D4 — Windows hand-run preparation | manual / P1 | [Prepared procedure](windows-hand-run.md) uses today's PowerShell routes, a restricted Mac sender, remote SHA-256 verification, explicit worker/ID submission and original retrieval. **Unexecuted.** Availability, actual remote paths/CUDA/nodes/space and the admission conflict remain blockers. |
 | D5 — preservation and handoff | manual / P1 | Private `.env`, runtime lock and retained stash unchanged; canonical model/data/output/Gallery files not modified by this run. Both temporary listeners stopped. Candidate remains local/unreviewed; no push. No suites run. |
 
@@ -73,12 +73,17 @@ artifact retrieval occurred. Original image SHA-256 is **not applicable**.
 
 ## Physical Mac inventory
 
-Root: `/Volumes/AI-Drawing-16T/ai-drawing/models/`. Every SHA below was freshly
-read from the file; file size/mtime/inode remained stable during hashing. For
-IDs 86/88/91/94/95 the stored verification stamp also matches current file stat.
-ID 80's record hash matches fresh bytes, but its `metadata.verification` is null;
-no record was changed. Encoder/VAE hashes below are observations, **not** newly
-registered coverage.
+Root: `/Volumes/AI-Drawing-16T/ai-drawing/models/`. Every SHA below was read in
+the original preparation; file size/mtime/inode remained stable during hashing.
+For IDs 86/88/91/94/95 the stored verification stamp also matched observed file
+stat. ID 80's record hash matched the bytes, but its `metadata.verification` was
+null. Existing encoder 29 and VAE 9/65/72/78 also have persisted hashes matching
+those physical observations; their stamps do not validate current stats, as
+recorded in [original QA R1](review.md#finding-r1--correct-existing-anima-coverage-p1-d3).
+The original inventory's top-level null `id`/`sha256` fields for these two files
+are observer placeholders: `files[*].resource_records` names the existing rows
+and hashes. No record or stamp was changed; R1 reuses these receipts without
+new physical reads or registrations.
 
 | Resource ID | Root-relative physical path | Bytes | Observed SHA-256 / record coverage |
 |---|---|---:|---|
@@ -88,8 +93,8 @@ registered coverage.
 | 91 | `loras/suzumiya_haruhi_no_yuuutsu_-_Haruhi_Suzumiya_-_illustrious.safetensors` | 228,471,388 | `abbdda3c6ece10dc2bc6763a3f983f9c19b9bd57a67a878250e4457688018f2c`; record matches |
 | 94 | `checkpoints/Illustrious-XL-v1.1.safetensors` | 6,938,040,728 | `536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c`; record matches |
 | 95 | `loras/DX888Louise.safetensors` | 114,436,052 | `57314ee510418e5e169ef06dd2e63a3db7688bcbb469a5be5a365b1f0317bf2b`; record matches |
-| none | `text_encoders/qwen_3_06b_base.safetensors` | 1,192,135,096 | `cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba`; no resource row |
-| none | `vae/qwen_image_vae.safetensors` | 253,806,246 | `a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f`; no resource row |
+| 29 | `text_encoders/qwen_3_06b_base.safetensors` | 1,192,135,096 | `cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba`; existing row matches; verification stamp does not validate current stats |
+| 9/65/72/78 | `vae/qwen_image_vae.safetensors` | 253,806,246 | `a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f`; all four existing rows match; verification stamps do not validate current stats |
 
 - **Louise:** checkpoint 94 + LoRA 95; `default_lora`. CLIP and VAE are in the
   checkpoint (`CheckpointLoaderSimple`); no additional encoder/VAE file.
@@ -98,8 +103,12 @@ registered coverage.
 - **Honoka:** diffusion-model 86 + model-only LoRA 88 at 0.7;
   `gen_txt2img_anima_lora_model_only`, `UNETLoader`, `CLIPLoader` with
   `qwen_3_06b_base.safetensors`, `VAELoader` with `qwen_image_vae.safetensors`.
-  Those last two files lack resource-ID/SHA coverage in the record, despite
-  existing physically. SDXL loaders cannot replace this split graph.
+  The fixed encoder/VAE have existing resource-ID/SHA coverage as listed above.
+  The resolver checks their fixed locators directly; the recorded resource
+  binding includes checkpoint/LoRAs only, leaving these workflow dependencies
+  unbound. That binding gap and their verification-stamp limits remain; neither
+  means missing rows/hashes or requires duplicate registration. SDXL loaders
+  cannot replace this split graph.
 
 Selections/dependencies were cross-checked against current workflow graphs and
 historical accepted artifact bindings 3886/3887/3888; those IDs are historical,
