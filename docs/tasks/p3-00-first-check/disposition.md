@@ -1,5 +1,9 @@
 # Preparation disposition
 
+This original rejection is preserved. The R1 correction now has independent QA
+PASS and [separate Producer acceptance](correction-1/acceptance.md); its bounded
+Windows continuation and pending human decisions are recorded there.
+
 2026-12-07 · Producer [AID-302](/AID/issues/AID-302).
 **Preparation rejected at D3; a bounded evidence correction is dispatched.**
 This disposition accepts individual observations within their limits, not Mac

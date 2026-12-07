@@ -113,6 +113,27 @@ No window is confirmed or scheduled. Producer verified original ZIP/member
 digests and source/evidence consistency, without repeating services, generation,
 model hashing or suites. All Phase 3 Windows exit items remain outstanding.
 
+R1 evidence correction `752b0b65` subsequently passed independent
+[QA AID-304](tasks/p3-00-first-check/correction-1/review.md) `ad0bbe24` and
+[separate Producer acceptance](tasks/p3-00-first-check/correction-1/acceptance.md).
+Producer matched the original ZIP/nested hashes and four uploaded Markdown
+documents to exact committed bytes. All five preparation observations are now
+accepted within their limits; the historical D3 rejection remains. Counts are
+**1 QA rejection / 1 accepted evidence-correction attempt / 0 failed blocker
+fixes**. No generation/readiness/Windows success, suites or live checks are added.
+
+The concrete Windows continuation is [Coding AID-305](/AID/issues/AID-305) →
+[QA AID-306](/AID/issues/AID-306) → existing Producer acceptance on
+[AID-302](/AID/issues/AID-302), with a [run-only brief](tasks/p3-00-first-check/windows/task.md).
+The API refused a new Producer child with `409 delegation_cycle`; acceptance
+continues on its existing card instead. AID-305 is natively blocked by AID-302
+until the two existing human-only sequencing/window questions are answered.
+AID-302 waits in review with the saved interaction; no duplicate cards, invented
+window or schedule. At authorized release, remove that hold before setting
+AID-302 to depend on AID-306. Accepted publication covers documentation only in
+public origin/main; the exact pushed/read-back SHA is recorded on AID-302.
+Full Phase 3 exit remains outstanding and Phase 3.5 stays deferred.
+
 ## Phases 3.5–6 — deferred
 
 - **Phase 3.5 worker maintenance:** Mac-driven project/ComfyUI/node updates,
