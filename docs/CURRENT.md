@@ -1,11 +1,46 @@
 # Current
 
-2026-12-04 · `main` · **Phase 2 complete; CTY received and accepted all three images.**
-The [fresh completion mandate](requests/2026-12-04-fresh-phase-2-completion.md)
-is satisfied. [AID-264](/AID/issues/AID-264) records overall closeout after the
-completed [Producer acceptance AID-283](/AID/issues/AID-283).
+2026-12-07 · `main` · **Phase 3 active: Mac preparation before the real Windows First check.**
+CTY's [new completion mandate](requests/2026-12-07-complete-phase-3.md) is
+[AID-299](/AID/issues/AID-299), with the execution sequence in its
+[plan](/AID/issues/AID-299#document-plan). The owner-synchronized starting
+commit is `be867a1b1adbdb571807a46492971c5dc6057e5d`.
 
-## Accepted exit
+## Current action and blocker
+
+- [AID-300](/AID/issues/AID-300): Coding executes today's worker locally on the
+  Mac and inventories model/hash/transfer readiness, following the
+  [preflight brief](tasks/p3-00-first-check/preflight.md). No product change.
+- [AID-301](/AID/issues/AID-301): independent evidence QA after preparation;
+  [AID-302](/AID/issues/AID-302): separate Producer preparation acceptance and
+  dispatch of the real Windows First check. Native dependencies order the cards;
+  the mandate waits on acceptance. No kickoff review gate.
+- At 10:27 Taipei, Mac Backend health was healthy and Mac ComfyUI's queue was
+  empty. The configured Windows worker `192.168.1.108:8791` timed out on a
+  four-second direct status read. Its availability is unverified. A saved
+  human-only question on the mandate asks for tonight's approximately
+  19:00–20:00 window or another explicit time, via the Hermes channel flow.
+  The relay invocation reached the mapped Hermes conversation, but its tool
+  lookup returned `{"not_found":["send_message"]}`. There is no Discord message
+  ID or successful delivery receipt. The card remains pending; no window is
+  confirmed. Producer owns recovering delivery through the existing route.
+- Next after usable preparation: one real Phase 2 sentence through today's
+  explicit `execution_target=worker`, with models sent from Mac through
+  PowerShell and every manual fix recorded. Implementation specifications
+  follow that First check. Mac preparation never substitutes for Windows.
+
+No Phase 3 Windows generation, one-click startup, exit series or rejection
+checks are accepted yet. The published [Phase 3 scope](requests/2026-12-07-phase-3-scope.md)
+and exit remain intact; Phase 3.5 and later phases stay deferred. The canonical
+main checkout, private configuration, data/models/outputs/Gallery, runtime lock
+and retained stash `4d5b5f13c8d012d5e08d30b009920aac7fbff0c7` are preserved.
+
+## Accepted Phase 2 baseline
+
+Phase 2 remains complete; CTY received and accepted all three images. The
+[fresh Phase 2 mandate](requests/2026-12-04-fresh-phase-2-completion.md) is
+satisfied. [AID-264](/AID/issues/AID-264) records overall closeout after the
+completed [Producer acceptance AID-283](/AID/issues/AID-283).
 
 [Series 3](tasks/p2-15-phase-exit/series-3/manifest.md) met both original
 [p2-15 criteria](tasks/p2-15-phase-exit/task.md): three consecutive fresh sessions,
@@ -44,14 +79,14 @@ delivery through the authorized direct conversation route.
   product fix attempt / 0 failed blocker fixes**. Both bounded corrections passed;
   series 3 adds none. Historical findings and stop counts are not reset.
 
-## Next roadmap work and boundaries
+## Retained boundaries
 
 Phase 0 and Phase 1 are complete. The next approved [roadmap](roadmap/ROADMAP.md)
-phase is **Phase 3: the RTX 4090 Windows worker**, redefined on 2026-12-07 as
+phase, now active above, is **Phase 3: the RTX 4090 Windows worker**, redefined on 2026-12-07 as
 Phase 3 (image on the 4090) and Phase 3.5 (the Mac maintains the worker)
 ([request](requests/2026-12-07-phase-3-scope.md)). Its first check is one real
-generation on the 4090, not an install test. No Phase 3 implementation is
-dispatched yet. Phases 4–6 remain later work.
+generation on the 4090, not an install test. No Phase 3 product implementation
+is dispatched before it. Phases 4–6 remain later work.
 
 Frozen p2-09 `resource_register` WIP (`9460a62`) remains unreviewed/unaccepted;
 its three known MCP failures stay in the [backlog](tasks/BACKLOG.md). Keep the

@@ -29,7 +29,8 @@ all three exit originals, **“三張都看見了 而且可行”**. Product `bf
 series-3 evidence `afe74809`, QA `9d8d4f3d`, technical publication `8d303bac` and
 owner-receipt publication `4f3ab5d2` remain the accepted lineage. Overall closeout
 adds documentation only; original failed series, counters and applicable checks
-below remain unchanged. Phase order is unchanged; no Phase 3 work is dispatched.
+below remain unchanged. Phase order is unchanged. Phase 3 starts in the new
+2026-12-07 round below, separately from this closeout.
 
 | Result | Commit | Real run |
 |---|---|---|
@@ -65,11 +66,37 @@ p2-11 then stalled on a "full suites pass" gate that `main` already failed (froz
 p2-09 and old tests); on 2026-12-04 CTY [cut the tests](requests/2026-12-04-test-cut.md)
 and changed acceptance to "no new failures".
 
-## Phases 3–6 — existing code, no real run yet
+## Phase 3 — RTX 4090 worker (active 2026-12-07)
 
-- **Phase 3 workers:** worker proxy, `execution_target=worker`, LAN discovery exist;
-  never installed successfully. Missing: authentication, same-project check, durable
-  concurrent queue, registry/heartbeat/`auto`, updater replacement.
+[CTY's new mandate](requests/2026-12-07-complete-phase-3.md),
+[AID-299](/AID/issues/AID-299), opens execution from owner-synchronized main
+`be867a1b1adbdb571807a46492971c5dc6057e5d`, under the redefined
+[Phase 3 scope](requests/2026-12-07-phase-3-scope.md). Today's worker proxy and
+explicit worker target are the hand-run starting point. CTY reports worker
+installation works; no real worker generation is recorded yet.
+
+The first dispatched work is run-only [Mac preparation AID-300](/AID/issues/AID-300),
+then [independent QA AID-301](/AID/issues/AID-301) and
+[Producer preparation acceptance AID-302](/AID/issues/AID-302).
+The [preflight brief](tasks/p3-00-first-check/preflight.md) preserves the
+roadmap's real Windows First check before implementation specifications.
+At intake, Mac Backend health and an idle Mac ComfyUI were observed, while the
+configured Windows worker's direct status probe timed out. The evening window
+is requested in a saved native question. The mapped Hermes relay was attempted
+but returned `{"not_found":["send_message"]}` with no Discord delivery receipt;
+the question is pending and no Windows window is confirmed.
+
+No new offline suites, real generation, original artifact retrieval or Windows
+acceptance is claimed by intake. Phase 3's authentication, transfers/resource
+coverage, target rules, machine provenance, one-click startup and full real exit
+remain to deliver. Phase 2's evidence and rejection/repair counts are unchanged.
+
+## Phases 3.5–6 — deferred
+
+- **Phase 3.5 worker maintenance:** Mac-driven project/ComfyUI/node updates,
+  fresh ComfyUI installation, same-project checks and legacy updater removal.
+  Multi-worker registry/heartbeat, automatic target selection and durable
+  concurrent queues are outside Phase 3; see the roadmap/backlog.
 - **Phase 4 clip:** Wan image-to-video workflows and FILM interpolation exist (frozen).
   Missing: the one fixed MCP tool and a real run.
 - **Phase 5 LoRA:** datasets, captioning, preflight, recipe compiler, sd-scripts runner,
