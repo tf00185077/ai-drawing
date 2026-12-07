@@ -28,6 +28,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Operating policy | [OPERATING-POLICY.md](OPERATING-POLICY.md) |
 | Setup and launcher | [setup.md](setup.md) |
+| Windows-local ComfyUI migration | [windows-local-migration.md](windows-local-migration.md) |
 | MCP tools and agent rules | [mcp.md](mcp.md) |
 | Civitai, downloads, resource records | [civitai.md](civitai.md) |
 | API contract | [api-contract.md](api-contract.md) (points to `/openapi.json`) |

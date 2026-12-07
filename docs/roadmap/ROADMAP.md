@@ -93,12 +93,15 @@ the overall mandate closeout after AID-283; this receipt does not start Phase 3.
 
 ### Phase 3 and 3.5 — The RTX 4090 Windows worker
 
+CTY paused worker work on 2026-12-07 while preparing a
+[Windows-local deployment](../requests/2026-12-07-windows-local-inventory.md).
+
 Redefined 2026-12-07 ([request](../requests/2026-12-07-phase-3-scope.md)). Shared facts and rules for both parts:
 
 - **One worker.** The owner has one Windows machine with an RTX 4090. Installing the worker already works; its PowerShell control is fully open (restricted shell execution failed). Multi-worker registry, heartbeat, load balancing and concurrent jobs are out of Phase 3 ([backlog](../tasks/BACKLOG.md)).
 - **The owner chooses the target.** Image `generate` (the MCP tool and its Backend endpoint) runs on the 4090 worker unless the agent or owner names the Mac; other entry points (Gallery revision, style presets, video, LoRA training) keep their current default until their own phase. A Backend with no worker configured (Mac-only development, tests, the Discord bot) keeps running on the Mac. No automatic selection and no fallback: when a worker is configured but unreachable, stopped or its GPU is busy, the request fails with a clear error naming the Mac as the explicit alternative. A job interrupted on the worker fails with that reason and is not retried. One job runs at a time across both machines. The owner stops the worker when the 4090 must not be used (for example while gaming).
 - **Owner's steps on Windows.** Before a run the owner only updates the project and double-clicks one start script in the repo; it sets up whatever is missing and starts the worker (and, once installed, ComfyUI). Everything after that is driven from the Mac. Models are never copied to Windows by hand. Until Phase 3.5 delivers Mac-driven updates, the owner pulls the latest project on Windows before a series; that is deployment, not a manual fix, and is not allowed during a series.
-- **Windows time is short.** The 4090 is available for testing about 19:00–20:00. Every task is built and checked on the Mac first by running the same worker program locally against the Mac ComfyUI (a local worker); Windows time is used for real acceptance runs, not debugging.
+- **Attended Windows testing.** CTY can be beside the 4090 about 19:00–20:00 ([clarification](../requests/2026-12-07-phase-3-attended-testing-window.md)); this does not restrict all Windows access to those hours, confirm an appointment or establish unattended availability. Every task is built and checked on the Mac first by running the same worker program locally against the Mac ComfyUI (a local worker); attended Windows time is used for real acceptance runs, not debugging. Worker work is currently paused as stated above.
 - **Execution rules.** Phase 2's execution rules continue: only what the task card lists, other needs to the backlog, one day / about 300 lines of non-test code per task, tests only for new business rules, checklist-only QA, real runs first, the stop rule.
 
 #### Phase 3 — One sentence, image on the 4090

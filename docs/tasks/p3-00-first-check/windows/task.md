@@ -1,5 +1,12 @@
 # Run the real Windows First check
 
+**Paused by CTY on 2026-12-07.** This brief records the previous execution plan.
+The board cancelled its sequencing and availability questions without answering
+them. [Producer's pause disposition](../pause-disposition.md) and the
+[Windows-local direction](../../../requests/2026-12-07-windows-local-inventory.md)
+govern the current hold. Resume only after explicit owner direction; this brief
+does not authorize execution, implementation or a scheduled appointment.
+
 ## Task
 
 Run one Phase 2 sentence on the actual RTX 4090 through the explicit worker

@@ -1,56 +1,41 @@
 # Current
 
-2026-12-07 · `main` · **Phase 3 active: preparation accepted; Windows First check held for CTY's answers.**
-CTY's [new completion mandate](requests/2026-12-07-complete-phase-3.md) is
-[AID-299](/AID/issues/AID-299), with the execution sequence in its
-[plan](/AID/issues/AID-299#document-plan). The owner-synchronized starting
-commit is `be867a1b1adbdb571807a46492971c5dc6057e5d`.
+2026-12-07 · **Phase 3 worker work paused by CTY.** The priority is to
+inventory ComfyUI resources and the project's Mac host bindings so the AI can
+operate the project and ComfyUI directly on Windows. See the
+[Windows-local direction](requests/2026-12-07-windows-local-inventory.md).
+The [migration checklist](windows-local-migration.md) records the Mac inventory,
+data transfer steps and Windows-local acceptance. Codex operates the Windows
+stack directly. Paperclip and Hermes are outside the new deployment.
 
-## Current action and blocker
+## Worker work on hold
 
-- Corrected preparation `752b0b65` from [AID-303](/AID/issues/AID-303) has
-  independent [QA PASS AID-304](/AID/issues/AID-304) `ad0bbe24` and separate
+- Corrected preparation `752b0b65` from [AID-303](/AID/issues/AID-303) passed
+  [independent QA](/AID/issues/AID-304) and received
   [Producer acceptance](tasks/p3-00-first-check/correction-1/acceptance.md).
-  The inventory now correctly names encoder 29 and VAE 9/65/72/78 with matching
-  hashes; stamp/binding gaps remain. The original D3 rejection is preserved.
-  All five observations are accepted within their stated limits, including
-  the admission blocker, not generation readiness or Windows success.
-- Native Windows path: [Coding AID-305](/AID/issues/AID-305) →
-  [independent QA AID-306](/AID/issues/AID-306) → separate acceptance on existing
-  [Producer AID-302](/AID/issues/AID-302), following the
-  [run-only brief](tasks/p3-00-first-check/windows/task.md).
-  Execution is blocked on AID-302; AID-302 waits in review on its saved human
-  question. A new Producer child was refused as a delegation cycle. At release,
-  remove execution's hold first, then make AID-302 depend on QA. The mandate
-  still waits on AID-302. Counts: 1 QA rejection / 1 accepted evidence repair /
-  0 failed blocker fixes. No product implementation is dispatched.
-- The single Mac resource-ID/worker attempt returned HTTP 422
-  `invalid_resource_selection` before job admission. No generation or original
-  exists. A human-only [sequencing decision](/AID/issues/AID-302#interaction-696aa465-e8b7-40ed-a532-bb27ed9a0cb9)
-  asks CTY to resolve the conflict with First-check-before-implementation; no
-  alternate selector or enabling code is authorized while pending.
-- At 10:27 Taipei, Mac Backend health was healthy and Mac ComfyUI's queue was
-  empty. The configured Windows worker `192.168.1.108:8791` timed out on a
-  four-second direct status read. Its availability is unverified. A saved
-  human-only question on the mandate asks for tonight's approximately
-  19:00–20:00 window or another explicit time, via the Hermes channel flow.
-  Recorded relay invocations reached the mapped Hermes conversation, but its tool
-  lookup returned `{"not_found":["send_message"]}`. There is no Discord message
-  ID or successful delivery receipt. The card remains pending; no window is
-  confirmed. Producer owns recovering delivery through the existing route.
-  The latest relay included both native cards and again had no delivery receipt.
-- Next after explicit sequencing/window answers: record the actual agreed
-  commit/path/window on AID-305, schedule a real continuation if needed, and
-  release the existing path for one Phase 2 sentence through explicit
-  `execution_target=worker`, with models sent from Mac through
-  PowerShell and every manual fix recorded. Implementation specifications
-  follow that First check. Mac preparation never substitutes for Windows.
+  The Mac resource-ID request with an explicit worker target returned HTTP 422
+  `invalid_resource_selection` before job admission. No job or image exists.
+- The [worker mandate AID-299](/AID/issues/AID-299),
+  [Producer handoff AID-302](/AID/issues/AID-302),
+  [First check AID-305](/AID/issues/AID-305), and
+  [QA AID-306](/AID/issues/AID-306) are covered by one native Paperclip pause
+  hold rooted at AID-299 with manual release. The original
+  [Windows run brief](tasks/p3-00-first-check/windows/task.md) and its evidence
+  record the previous plan. Explicit owner direction is required to resume
+  worker work.
+- Both former human-only questions were cancelled by `local-board` at
+  04:12:55 UTC on 2026-12-07 because of this pause; neither contains an answer.
+  [AID-302's pause disposition](tasks/p3-00-first-check/pause-disposition.md)
+  preserves the native execution hold and the owner-controlled resume path.
+  No appointment or scheduled continuation exists. The earlier
+  [19:00–20:00 clarification](requests/2026-12-07-phase-3-attended-testing-window.md)
+  describes attended testing, not exclusive Windows access hours.
+- Preparation counts remain **1 QA rejection / 1 accepted evidence correction /
+  0 failed blocker fixes**. Accepted preparation is published at `0e681639`;
+  the worker phase remains incomplete.
 
-No Phase 3 Windows generation, one-click startup, exit series or rejection
-checks are accepted yet. The published [Phase 3 scope](requests/2026-12-07-phase-3-scope.md)
-and exit remain intact; Phase 3.5 and later phases stay deferred. The canonical
-main checkout, private configuration, data/models/outputs/Gallery, runtime lock
-and retained stash `4d5b5f13c8d012d5e08d30b009920aac7fbff0c7` are preserved.
+No Phase 3 worker acceptance run took place. Phase 3.5 and later phases remain
+deferred.
 
 ## Accepted Phase 2 baseline
 
@@ -98,12 +83,9 @@ delivery through the authorized direct conversation route.
 
 ## Retained boundaries
 
-Phase 0 and Phase 1 are complete. The next approved [roadmap](roadmap/ROADMAP.md)
-phase, now active above, is **Phase 3: the RTX 4090 Windows worker**, redefined on 2026-12-07 as
-Phase 3 (image on the 4090) and Phase 3.5 (the Mac maintains the worker)
-([request](requests/2026-12-07-phase-3-scope.md)). Its first check is one real
-generation on the 4090, not an install test. No Phase 3 product implementation
-is dispatched before it. Phases 4–6 remain later work.
+Phases 0–2 are complete. The [roadmap](roadmap/ROADMAP.md) retains the worker
+scope and exit criteria for reference. The Windows-local inventory takes
+priority while worker work is paused.
 
 Frozen p2-09 `resource_register` WIP (`9460a62`) remains unreviewed/unaccepted;
 its three known MCP failures stay in the [backlog](tasks/BACKLOG.md). Keep the

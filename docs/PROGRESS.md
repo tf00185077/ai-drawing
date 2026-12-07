@@ -66,7 +66,7 @@ p2-11 then stalled on a "full suites pass" gate that `main` already failed (froz
 p2-09 and old tests); on 2026-12-04 CTY [cut the tests](requests/2026-12-04-test-cut.md)
 and changed acceptance to "no new failures".
 
-## Phase 3 — RTX 4090 worker (active 2026-12-07)
+## Phase 3 — RTX 4090 worker (started and paused 2026-12-07)
 
 [CTY's new mandate](requests/2026-12-07-complete-phase-3.md),
 [AID-299](/AID/issues/AID-299), opens execution from owner-synchronized main
@@ -133,6 +133,20 @@ window or schedule. At authorized release, remove that hold before setting
 AID-302 to depend on AID-306. Accepted publication covers documentation only in
 public origin/main; the exact pushed/read-back SHA is recorded on AID-302.
 Full Phase 3 exit remains outstanding and Phase 3.5 stays deferred.
+
+CTY subsequently [paused worker work](requests/2026-12-07-windows-local-inventory.md)
+to prioritize resource and Mac-binding inventory for operating directly on
+Windows. The board cancelled both former human-only questions at 04:12:55 UTC;
+their answer arrays are empty. The [pause disposition](tasks/p3-00-first-check/pause-disposition.md)
+supersedes the pending-question continuation above without changing accepted
+preparation `0e681639` or its verdicts. AID-302 retains the execution hold;
+AID-305 remains blocked on AID-302 and AID-306 on AID-305. Explicit CTY direction
+is required to resume; no timer, replacement question or worker work is opened.
+The attendance clarification is captured separately and does not establish
+unattended access. Counts remain 1 QA rejection / 1 accepted evidence correction /
+0 failed blocker fixes. This state reconciliation adds no service check,
+generation, original-image retrieval or Windows acceptance. Phase 2 history
+and counts remain unchanged; no new memory topic is needed for current state.
 
 ## Phases 3.5–6 — deferred
 
