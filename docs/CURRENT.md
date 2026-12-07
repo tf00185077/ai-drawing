@@ -47,9 +47,11 @@ delivery through the authorized direct conversation route.
 ## Next roadmap work and boundaries
 
 Phase 0 and Phase 1 are complete. The next approved [roadmap](roadmap/ROADMAP.md)
-phase is **Phase 3: same-LAN Windows workers**; its riskiest first check remains
-installation on the second Windows machine. No Phase 3 implementation is
-dispatched by this Phase 2 closeout. Phases 4–6 remain later work.
+phase is **Phase 3: the RTX 4090 Windows worker**, redefined on 2026-12-07 as
+Phase 3 (image on the 4090) and Phase 3.5 (the Mac maintains the worker)
+([request](requests/2026-12-07-phase-3-scope.md)). Its first check is one real
+generation on the 4090, not an install test. No Phase 3 implementation is
+dispatched yet. Phases 4–6 remain later work.
 
 Frozen p2-09 `resource_register` WIP (`9460a62`) remains unreviewed/unaccepted;
 its three known MCP failures stay in the [backlog](tasks/BACKLOG.md). Keep the

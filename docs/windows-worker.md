@@ -11,8 +11,9 @@ Backend ──HTTP :8791──► worker.py ──loopback──► ComfyUI :818
 
 - **Built:** ComfyUI proxy, Backend client with optional `/24` LAN discovery and
   hostname/protocol check, `execution_target=worker`, read-only worker status.
-- **Verified for real:** nothing. The worker has never been installed successfully on
-  the owner's machine.
+- **Verified for real:** the owner reports (2026-12-07) that installing the worker
+  on the RTX 4090 machine works; restricted shell execution did not, so PowerShell
+  control was opened fully. No generation through the worker has been recorded yet.
 - **Gaps:** one worker URL only (no registry, heartbeat or scheduling); no check that
   the worker runs the same commit, nodes and models; unauthenticated PowerShell
   routes; in-memory single-job queue (see [Architecture](ARCHITECTURE.md#known-limitations-to-optimize));

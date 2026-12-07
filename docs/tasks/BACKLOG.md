@@ -12,3 +12,5 @@ Needs found during a task but outside its card. One line each: date, source task
 - 2026-12-04 · p2-13 · Resource list `model_family` filters still accept only `sdxl`; Anima can be read by exact ID or `base_model=Anima`. Generalize filters when that query behavior is in scope.
 - 2026-12-04 · p2-13 · Existing Anima acquisition routes `qwen_3_06b_base.safetensors` to diffusion-model storage because its name lacks `_txt`; generation uses the already installed encoder in the configured text-encoder root. Review package routing separately.
 - 2026-12-04 · p2-14 QA · Remove stale generate-like endpoint guidance from the unregistered `generate_image` helper and unused retired-route timeout specialization in `mcp_server/client.py`; retired HTTP operations and registered MCP tools are already absent.
+- 2026-12-07 · Phase 3 redefinition · Durable job queue that survives Backend restarts (one job at a time today; reassess for Phase 4 long video jobs).
+- 2026-12-07 · Phase 3 redefinition · Multi-worker registry, heartbeat, load and automatic target selection; concurrent jobs across machines (only one worker exists).
