@@ -20,7 +20,7 @@ Delete the Civitai code that the real runs of p2-10…p2-13 did not use, with it
 - Database tables of deleted features stay in place (no migration in this task).
 
 Inputs: p2-10, p2-11a, p2-12 and p2-13 `used.md`, p2-11b's manifest, and
-[MCP discovery consumers](../../memory/mcp-discovery-runtime-consumers.md).
+[MCP discovery consumers](../../mcp.md#changing-the-tool-list).
 Keep the currently used `civitai_resource_acquire` intent and its acquisition
 route in `api/civitai_easy.py`; the unused generate-like service has the same basename.
 

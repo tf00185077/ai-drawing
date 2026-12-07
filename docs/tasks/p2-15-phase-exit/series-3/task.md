@@ -74,6 +74,6 @@ fixes of the same blocker also stop. No new start vote, historical revalidation,
 p2-09, notification repair or later-phase work. Canonical `main`, no worktrees.
 
 Read [original task and topic links](../task.md), [explicit LoRA lists](../../../memory/explicit-lora-list-semantics.md),
-[runtime identity](../../../memory/runtime-source-contract-verification.md),
-[client invocation](../../../memory/mcp-client-request-ingestion.md) and the full
+[runtime identity](../../../setup.md#relaunching-an-existing-host-backend),
+[client invocation](../../../tasks/p2-15a-client-transport/acceptance.md) and the full
 creation-time native role plans. All original scope/verification limits apply.

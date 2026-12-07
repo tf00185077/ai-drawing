@@ -45,4 +45,4 @@ saved graphs per profile, under `style_presets/agent/`; human notes are in
 - Saving a successful result stores the raw graph unchanged; its prompt text holds
   only the keywords the caller supplied.
 - Compose vs replay, profile naming and reindexing:
-  [memory](memory/style-preset-saved-graph-replay.md).
+  [style presets](../style_presets/README.md).

@@ -1,25 +1,24 @@
 ---
 name: model-family-loader-compatibility
-description: "Which loader each model family needs; filenames do not prove compatibility or installation."
+description: "Filenames and generic checkpoint loaders do not prove a model is compatible with a graph or installed."
 metadata:
   type: project
-  curated_on: "2026-11-27"
+  curated_on: "2026-12-07"
 ---
 
 ## Context
 
-A checkpoint loader is not compatible with every family: split Anima, Qwen and Wan models need their own diffusion-model, encoder and VAE loaders. Anima graphs use `LoraLoaderModelOnly`, which consumes model strength only, and a `CLIPLoader` of type `qwen_image`; `LoraLoader` patches model and CLIP. Pose, subject, mask, first/last frame and audio inputs are not interchangeable between graphs. Ordinary template generation compiles the graph before submitting it to ComfyUI `/prompt`, with no model/node preflight. ComfyUI reports missing models or nodes; an [oversized explicit LoRA list](explicit-lora-list-semantics.md) fails during queued compilation.
+Split-model families (Anima, Qwen, Wan) need their own diffusion-model, encoder and VAE loaders; a checkpoint loader cannot run them. Ordinary generation has no model/node preflight: ComfyUI reports missing models or nodes only after submission.
 
 ## Why
 
-Phase 2 selects workflows from chosen resources; matching by filename or a generic checkpoint loader produces graphs that fail in ComfyUI.
+Matching by filename or forcing a generic checkpoint loader produces graphs that fail in ComfyUI.
 
 ## How to apply
 
-Read the loader inputs in the chosen graph and its `.meta.json` before matching resources. Confirm the files exist on the target host; a filename or a historical path is not proof of installation, version or license.
+Read the loader inputs of the chosen graph and its `.meta.json` before matching resources. Confirm the files exist on the target host; a filename or historical path does not prove installation, version or license.
 
 ## Evidence
 
 - [Workflow graphs and metadata](../../backend/workflows/).
 - [Workflow manifest loader](../../backend/app/core/workflow_manifest.py).
-- [Queued generation](../../backend/app/core/queue.py) — applies graph parameters before ComfyUI submission.

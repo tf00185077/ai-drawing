@@ -36,8 +36,8 @@ p2-11…p2-14 revalidation, p2-09, notification repair and later phases. Canonic
 
 Read first: [AGENTS](../../../AGENTS.md), [MCP](../../mcp.md),
 [verification](../../decisions/verification.md), [Civitai](../../civitai.md),
-[runtime identity](../../memory/runtime-source-contract-verification.md) and
-[accepted client invocation](../../memory/mcp-client-request-ingestion.md).
+[runtime identity](../../setup.md#relaunching-an-existing-host-backend) and
+[accepted client invocation](../../tasks/p2-15a-client-transport/acceptance.md).
 Pre-correction product is accepted `5f2d9efb`; reviewed series-2 evidence is
 `8e204a46`, QA `b0172cd9`. Record the actual published release baseline.
 

@@ -1,26 +1,24 @@
 ---
 name: compute-target-and-resource-scope
-description: "Which host runs generation, training and resource listing; do not read worker readiness from the Backend resource list."
+description: "The Backend resource list describes the Backend host only; a smoke image does not show where training ran."
 metadata:
   type: project
-  curated_on: "2026-11-25"
+  curated_on: "2026-12-07"
 ---
 
 ## Context
 
-Generation picks `execution_target` `local` or `worker` (default `local`). LoRA training always runs as a subprocess of the Backend's own environment and never goes to a worker today. Smoke generation after training picks its own target. `GET /api/generate/available-resources` takes no target and describes the Backend filesystem. Other model types list files directly under configured roots; LoRAs also include the controlled `AI-Drawing/<run>/` level. Ambiguous multi-root LoRA locators are excluded from `loras` and reported in `lora_conflicts`. Workflows come from the Backend filesystem.
+`GET /api/generate/available-resources` takes no target and lists the Backend host's files. Post-training smoke generation picks its own target, independent of where training ran.
 
 ## Why
 
-Agents have assumed a worker smoke image meant training ran on the worker, or that the Backend resource list described a worker's models.
+Agents have read worker readiness from the Backend list, and assumed a worker smoke image meant training ran on the worker.
 
 ## How to apply
 
-Do not infer worker readiness or missing worker models from the Backend resource list. Preserve managed LoRA relative paths rather than shortening them to basenames. Check where training ran from the training job, not from its smoke image.
+Do not infer worker models from the Backend list. Check where training ran from the training job. Keep managed LoRA relative paths (`AI-Drawing/<run>/…`) instead of shortening them to basenames.
 
 ## Evidence
 
-- [Generation API](../../backend/app/api/generate.py) — available-resources endpoint.
-- [Resource scanners](../../backend/app/core/resources.py) — root files, controlled LoRA run folders and conflicts.
-- [Training runner](../../backend/app/services/lora_trainer.py) — training subprocess.
-- [Architecture → LoRA training](../ARCHITECTURE.md#lora-training)
+- [Generation API](../../backend/app/api/generate.py) — available-resources.
+- [Resource scanners](../../backend/app/core/resources.py).

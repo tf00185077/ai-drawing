@@ -61,4 +61,4 @@ Paperclip role agents also follow the [team guide](docs/team/README.md) and thei
 
 ## Memory
 
-Any agent may add or fix entries in [docs/memory/](docs/memory/MEMORY.md) when it learns a fact without which a future agent would act wrongly. One topic per question, with Context, Why, How to apply and Evidence sections and a `curated_on` date; `MEMORY.md` has one line per topic saying when to open it. Never store logs, receipts or incident history.
+Any agent may add or fix entries in [docs/memory/](docs/memory/MEMORY.md) when it learns a fact without which a future agent would act wrongly. One topic per question, with Context, Why, How to apply and Evidence sections and a `curated_on` date; `MEMORY.md` has one line per topic saying when to open it. Keep only design, decisions, pitfalls and facts the code cannot show; do not restate what code or other docs already say. Never store logs, receipts or incident history.

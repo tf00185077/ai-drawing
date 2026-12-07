@@ -24,7 +24,7 @@ Today the mapping table is `WORKFLOW_FAMILIES` in `backend/app/services/resource
 Inputs: [family loaders](../../memory/model-family-loader-compatibility.md),
 [exact resource locators](../../memory/resource-id-loader-resolution.md),
 [Gallery provenance](../../memory/gallery-resource-provenance.md),
-[runtime source guidance](../../memory/runtime-source-contract-verification.md),
+[runtime source guidance](../../setup.md#relaunching-an-existing-host-backend),
 and [MCP](../../mcp.md). Existing Anima templates include `anima` and
 `gen_txt2img_anima_lora_model_only`; use their actual split loaders and manifests.
 

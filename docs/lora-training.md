@@ -33,8 +33,8 @@ duplicates get a serial number) → status/logs/cancel → registered LoRA →
   and stored; a semantic hash matches approvals and detects changes.
 - Text-encoder training is off unless requested.
 - The base checkpoint must exist before a job is created.
-- Anima needs a VAE although the schema marks it optional
-  ([memory](memory/anima-training-component-readiness.md)).
+- Anima needs a VAE although the schema marks it optional; before an Anima run,
+  confirm the VAE, text encoder, tokenizer and diffusion model resolve on the trainer host.
 - Training runs as a subprocess of the Backend's own environment, on the Backend host.
 - `setup`/`reconfigure` drop the `LORA_*`, `SD_SCRIPTS_*` and `WD_*` settings from
   `.env`; re-add them afterwards.

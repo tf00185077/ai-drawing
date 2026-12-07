@@ -87,9 +87,9 @@ relaunching: identify its command, interpreter and open database; check the
 generation, training and ComfyUI queues; keep the private configuration and every
 resolved data path (database, Gallery, outputs, models, training data). After
 relaunch, check the live `/openapi.json` and one persisted generation round trip.
-Startup adds tables/columns to an older database
-([memory](memory/backend-startup-additive-schema.md),
-[memory](memory/runtime-source-contract-verification.md)).
+Startup (`init_db`) adds tables/columns to an older database, so check the
+table/column delta as well as row values. Do not infer the loaded commit from
+health, process cwd or a later checkout.
 
 ## Data and backups
 

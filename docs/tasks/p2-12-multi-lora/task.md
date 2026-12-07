@@ -22,7 +22,7 @@ Let resource-ID `generate` take any number of LoRAs. Today it accepts 0 or 1 and
 Inputs: [MCP](../../mcp.md), [explicit-list semantics](../../memory/explicit-lora-list-semantics.md),
 [resource locators](../../memory/resource-id-loader-resolution.md),
 [validation boundary](../../memory/registered-mcp-validation-boundary.md),
-and [runtime source guidance](../../memory/runtime-source-contract-verification.md).
+and [runtime source guidance](../../setup.md#relaunching-an-existing-host-backend).
 Choose two compatible LoRAs with recorded trigger words through MCP; do not infer
 compatibility from names. Keep family expansion for p2-13.
 

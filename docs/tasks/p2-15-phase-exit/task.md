@@ -49,7 +49,7 @@ Read first: [MCP](../../mcp.md), [verification](../../decisions/verification.md)
 [resource provenance](../../memory/gallery-resource-provenance.md),
 [artifact identity](../../memory/gallery-artifact-identity-and-locators.md),
 [family loaders](../../memory/model-family-loader-compatibility.md) and
-[running source](../../memory/runtime-source-contract-verification.md).
+[running source](../../setup.md#relaunching-an-existing-host-backend).
 
 ## Done when
 

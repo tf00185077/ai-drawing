@@ -28,7 +28,7 @@ generates an image and retrieves its bytes through MCP without host repairs.
 - Excluded: new downloads (including resource 84), runtime-management features,
   deployment repair, frozen p2-09, the nine deferred suite repairs, weaker tests,
   new skips, refactoring, p2-12 and publication of the unreviewed commits.
-- Read first: [runtime source](../../memory/runtime-source-contract-verification.md),
+- Read first: [runtime source](../../setup.md#relaunching-an-existing-host-backend),
   [media identities](../../memory/gallery-artifact-identity-and-locators.md),
   [MCP](../../mcp.md), [verification](../../decisions/verification.md) and the
   [deferred findings](../p2-11a-suite-gate-triage/manifest.md).

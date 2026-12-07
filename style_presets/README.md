@@ -1,6 +1,6 @@
 # Style presets
 
-Recipes describe reusable style intent; saved ComfyUI graphs are exact replay inputs; human notes record each preset's purpose and exceptions. See [Prompt dashboard](../docs/prompt-dashboard.md), [MCP](../docs/mcp.md) and [style preset replay](../docs/memory/style-preset-saved-graph-replay.md).
+Recipes describe reusable style intent; saved ComfyUI graphs are exact replay inputs; human notes record each preset's purpose and exceptions. See [Prompt dashboard](../docs/prompt-dashboard.md), [MCP](../docs/mcp.md).
 
 ## Files and authority
 

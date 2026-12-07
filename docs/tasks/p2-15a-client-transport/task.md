@@ -34,7 +34,7 @@ lock. No full suites/build: executable product inputs remain unchanged.
 Read first: [agent guide](../../../AGENTS.md), [current state](../../CURRENT.md),
 [MCP rules](../../mcp.md), [verification](../../decisions/verification.md),
 [original review](../p2-15-phase-exit/review.md) and
-[runtime identity](../../memory/runtime-source-contract-verification.md).
+[runtime identity](../../setup.md#relaunching-an-existing-host-backend).
 Canonical checkout only, `main`; no worktrees. Accepted product
 `5f2d9efbc6e21f0e26f7b09096339ba8675996c8`; preserve all inputs outside docs.
 
