@@ -1,6 +1,6 @@
 # Current
 
-2026-12-07 · `main` · **Phase 3 active: Mac preparation before the real Windows First check.**
+2026-12-07 · `main` · **Phase 3 active: bounded preparation correction before the Windows First check.**
 CTY's [new completion mandate](requests/2026-12-07-complete-phase-3.md) is
 [AID-299](/AID/issues/AID-299), with the execution sequence in its
 [plan](/AID/issues/AID-299#document-plan). The owner-synchronized starting
@@ -8,24 +8,34 @@ commit is `be867a1b1adbdb571807a46492971c5dc6057e5d`.
 
 ## Current action and blocker
 
-- [AID-300](/AID/issues/AID-300): Coding executes today's worker locally on the
-  Mac and inventories model/hash/transfer readiness, following the
-  [preflight brief](tasks/p3-00-first-check/preflight.md). No product change.
-- [AID-301](/AID/issues/AID-301): independent evidence QA after preparation;
-  [AID-302](/AID/issues/AID-302): separate Producer preparation acceptance and
-  dispatch of the real Windows First check. Native dependencies order the cards;
-  the mandate waits on acceptance. No kickoff review gate.
+- Mac preparation [AID-300](/AID/issues/AID-300), candidate `f2202743`, received
+  independent [QA FAIL AID-301](/AID/issues/AID-301), review `8a0e638c`.
+  [Producer disposition](tasks/p3-00-first-check/disposition.md) accepts
+  D1/D2/D4/D5 only within their observation limits and rejects D3: the Anima
+  encoder/VAE already have rows 29 and 9/65/72/78 with matching hashes.
+- Notes-only [correction AID-303](/AID/issues/AID-303) → native
+  [QA AID-304](/AID/issues/AID-304) → separate Producer acceptance on
+  [AID-302](/AID/issues/AID-302). No product change or rejected-evidence push.
+  Counts: 1 QA rejection / 0 delivered repairs / 0 failed blocker fixes;
+  correction attempt 1 dispatched, pending. The mandate still waits on AID-302.
+- The single Mac resource-ID/worker attempt returned HTTP 422
+  `invalid_resource_selection` before job admission. No generation or original
+  exists. A human-only [sequencing decision](/AID/issues/AID-302#interaction-696aa465-e8b7-40ed-a532-bb27ed9a0cb9)
+  asks CTY to resolve the conflict with First-check-before-implementation; no
+  alternate selector or enabling code is authorized while pending.
 - At 10:27 Taipei, Mac Backend health was healthy and Mac ComfyUI's queue was
   empty. The configured Windows worker `192.168.1.108:8791` timed out on a
   four-second direct status read. Its availability is unverified. A saved
   human-only question on the mandate asks for tonight's approximately
   19:00–20:00 window or another explicit time, via the Hermes channel flow.
-  The relay invocation reached the mapped Hermes conversation, but its tool
+  Both relay invocations reached the mapped Hermes conversation, but its tool
   lookup returned `{"not_found":["send_message"]}`. There is no Discord message
   ID or successful delivery receipt. The card remains pending; no window is
   confirmed. Producer owns recovering delivery through the existing route.
-- Next after usable preparation: one real Phase 2 sentence through today's
-  explicit `execution_target=worker`, with models sent from Mac through
+  The latest relay included both native cards and again had no delivery receipt.
+- Next after usable preparation, an explicit sequencing decision and access:
+  create the execution/QA/acceptance path for one real Phase 2 sentence through
+  today's explicit `execution_target=worker`, with models sent from Mac through
   PowerShell and every manual fix recorded. Implementation specifications
   follow that First check. Mac preparation never substitutes for Windows.
 

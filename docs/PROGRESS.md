@@ -91,6 +91,28 @@ acceptance is claimed by intake. Phase 3's authentication, transfers/resource
 coverage, target rules, machine provenance, one-click startup and full real exit
 remain to deliver. Phase 2's evidence and rejection/repair counts are unchanged.
 
+Preparation candidate `f2202743` received independent [QA FAIL](tasks/p3-00-first-check/review.md)
+`8a0e638c`: D3 falsely reports missing Anima encoder/VAE resource/hash coverage.
+The original raw inventory already names encoder 29 and VAE 9/65/72/78 with
+matching hashes; current verification stamps and dependency bindings are
+separate gaps. [Producer disposition](tasks/p3-00-first-check/disposition.md)
+rejects D3 and retains D1/D2/D4/D5 only within their stated observation limits.
+One real Mac admission attempt returned HTTP 422 before a job; no image/original
+or Windows run. Notes-only [Coding AID-303](/AID/issues/AID-303) → native
+[QA AID-304](/AID/issues/AID-304) → separate acceptance on
+[AID-302](/AID/issues/AID-302) is the bounded correction path, with no product
+implementation or rejected-evidence push. Counts: 1 QA rejection / 0 delivered
+repair attempts / 0 failed blocker fixes; evidence-correction attempt 1 pending.
+
+A new human-only sequencing question on AID-302 asks CTY to resolve the existing
+resource-ID/worker rejection versus First-check-before-implementation; no
+exception is inferred. The original AID-299 availability question remains
+pending. Hermes recovery reused the mapped conversation and returned the same
+`{"not_found":["send_message"]}`; no Discord message ID or successful receipt.
+No window is confirmed or scheduled. Producer verified original ZIP/member
+digests and source/evidence consistency, without repeating services, generation,
+model hashing or suites. All Phase 3 Windows exit items remain outstanding.
+
 ## Phases 3.5–6 — deferred
 
 - **Phase 3.5 worker maintenance:** Mac-driven project/ComfyUI/node updates,
