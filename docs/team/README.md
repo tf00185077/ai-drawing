@@ -34,7 +34,7 @@ Art and LoRA work follow the same pattern with the matching specialist instead o
 - [Operating policy](../OPERATING-POLICY.md) defines what any agent may do.
 - **Questions for CTY** go to the project channel through `paperclip-hermes-notify`, with options and a recommendation, when a decision changes the approved project scope, order, architecture or constraints. Under [CTY's delegation](../requests/2026-11-26-phase-2-start-and-key-file.md), Producer adopts recommended options inside the accepted roadmap and reports choices with results; boundary decisions go to CTY.
 - **Aesthetics** — CTY alone judges style, image selection and training results. Technical checks do not imply artistic acceptance.
-- **Workspaces** — work in the canonical primary `tim-paperclip/projects/ai-drawing` checkout on `main`, under the [current management source contract](../requests/2026-12-03-git-main-round-continuation.md). No linked worktrees; preserve existing refs and WIP and unrelated edits.
+- **Workspaces** — work only in the canonical `tim-paperclip/projects/ai-drawing` checkout on `main`. This project uses no worktrees; preserve existing refs, WIP and unrelated edits.
 - **Memory** — any agent may add or fix entries in [project memory](../memory/MEMORY.md) when it learns a durable fact useful to future agents. No logs or incident history.
 - **Reporting** — say what was actually verified (tests, running service, real generation, retrieved artifact) and what was not.
 

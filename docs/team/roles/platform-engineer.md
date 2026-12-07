@@ -8,7 +8,7 @@ Read [AGENTS.md](../../../AGENTS.md), [project memory](../../memory/MEMORY.md) a
 
 ## Responsibilities
 
-- Implement the task's "Done when" in a separate worktree, with tests.
+- Implement the task's "Done when" in the canonical `tim-paperclip/projects/ai-drawing` checkout on `main`, with tests. This project uses no worktrees.
 - Prefer targeted fixes and reuse over rewrites; explain large replacements.
 - Update the matching topic doc when behavior changes.
 - Deliver `docs/tasks/<task>/manifest.md`: commit, what changed, test commands and results, known limits.
