@@ -227,6 +227,16 @@ class RecipeUpdate(StrictModel):
     rebind_resources: StrictBool = False
 
 
+class RecipeArtifactSave(StrictModel):
+    id: RecipeId
+    title: str = Field(min_length=1)
+    source_artifact_id: StrictInt = Field(gt=0, lt=2**63)
+
+
+class RecipeReplayRequest(StrictModel):
+    profile: str | None = None
+
+
 class DraftComposeRequest(StrictModel):
     variables: dict[str, StrictStr] = Field(default_factory=dict)
 

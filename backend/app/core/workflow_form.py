@@ -120,14 +120,22 @@ def _recipe_form(
     )
 
 
-def build_generation_forms(workflows_dir: Path, *, resources: dict[str, list[str]], object_info: dict[str, Any]) -> GenerationFormsResponse:
+def build_generation_forms(
+    workflows_dir: Path, *, resources: dict[str, list[str]], object_info: dict[str, Any],
+    template_id: str | None = None,
+) -> GenerationFormsResponse:
     items = []
     sampler_schema = object_info.get("KSampler", {}).get("input", {}).get("required", {})
-    for loaded in load_manifests(workflows_dir):
+    for loaded in load_manifests(workflows_dir, template_id=template_id):
         manifest = loaded.manifest
         if not (loaded.valid and not manifest.deprecated and manifest.modality == "txt2img" and "text" in manifest.io and not set(manifest.io) & EXTERNAL_IO and not set(manifest.conditioning) & EXTERNAL_CONDITIONING):
             continue
-        workflow = json.loads((workflows_dir / f"{manifest.id}.json").read_text(encoding="utf-8"))
+        try:
+            workflow = json.loads((workflows_dir / f"{manifest.id}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(workflow, dict) or not all(isinstance(node, dict) for node in workflow.values()):
+            continue
         specs = [
             ("checkpoint", "select", {"CheckpointLoaderSimple"}, "ckpt_name", "checkpoints"),
             ("diffusion_model", "select", {"UNETLoader"}, "unet_name", "diffusion_models"),

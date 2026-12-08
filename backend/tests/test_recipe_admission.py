@@ -6,6 +6,7 @@ import pytest
 
 from app.api import generate, prompt_recipes
 from app.config import get_settings
+from app.core import workflow
 from app.db import database
 from app.db.models import DownloadedResource
 from app.main import app
@@ -52,7 +53,7 @@ def recipe_generation(client, tmp_path, monkeypatch):
         "resource_selection": {"checkpoint_id": resource_id, "loras": []},
         "sampling": {
             "seed_policy": "fixed", "seed": "9223372036854775807", "width": 512, "height": 512,
-            "steps": 20, "cfg": 7, "denoise": 1, "sampler_name": "euler", "scheduler": "normal",
+            "steps": 20, "cfg": 7, "denoise": 1, "sampler_name": "dpmpp_2m", "scheduler": "normal",
         },
     }
     return document, resource_id, submitted
@@ -91,3 +92,42 @@ def test_recipe_rejects_missing_resource_before_admission(client, recipe_generat
     assert response.status_code == 409, response.text
     assert response.json()["detail"]["code"] == "recipe_resource_mismatch"
     assert submitted == []
+
+
+def test_ready_image_update_writes_the_backend_render(client, recipe_generation):
+    document, _, _ = recipe_generation
+    created = client.post("/api/recipes", json=document)
+    assert created.status_code == 201, created.text
+    edited = created.json()
+    edited["positive"][0]["snapshot"] = "an updated cup"
+    edited["positive_prompt"] = "stale editor rendering"
+    saved = client.put("/api/recipes/cup", headers={"If-Match": created.headers["ETag"]}, json={
+        "document": edited, "expected_revision": edited["revision"],
+    })
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["positive_prompt"] == "an updated cup"
+    assert client.get("/api/recipes/cup").json()["positive_prompt"] == "an updated cup"
+
+
+def test_recipe_rejects_a_sampler_outside_the_template_choices(client, recipe_generation):
+    document, _, submitted = recipe_generation
+    draft = {key: value for key, value in document.items() if key not in {"id", "kind", "title"}}
+    draft["sampling"]["sampler_name"] = "not_a_sampler"
+    response = client.post("/api/recipes/generate", json={"draft": draft})
+    assert response.status_code == 409, response.text
+    assert response.json()["detail"]["code"] == "recipe_incompatible_template"
+    assert submitted == []
+
+
+def test_ready_recipe_ignores_an_unrelated_invalid_template(client, recipe_generation, tmp_path, monkeypatch):
+    document, _, _ = recipe_generation
+    adjacent = tmp_path / "workflows"
+    adjacent.mkdir()
+    original = workflow.WORKFLOWS_DIR
+    for name in ("default.json", "default.meta.json", "anima.meta.json"):
+        (adjacent / name).write_bytes((original / name).read_bytes())
+    (adjacent / "anima.json").write_text("{ incomplete", encoding="utf-8")
+    monkeypatch.setattr(workflow, "WORKFLOWS_DIR", adjacent)
+
+    saved = client.post("/api/recipes", json=document)
+    assert saved.status_code == 201, saved.text

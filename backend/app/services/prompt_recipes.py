@@ -19,6 +19,7 @@ from app.core.prompt_library_store import (
     is_reparse_point,
 )
 from app.core.prompt_templates import apply_variables, extract_variables
+from app.core.style_presets import StylePreset, _parse_preset, is_valid_preset_id
 from app.schemas.prompt_recipes import (
     DraftComposition,
     ImageRecipe,
@@ -56,6 +57,16 @@ class RecipeError(ValueError):
 def render_recipe_lane(fragments: Iterable[PromptFragment]) -> str:
     """Render frozen text by order, keeping input order for ties."""
     return render_fragments(sorted(fragments, key=lambda fragment: fragment.order))
+
+
+def style_preset_for_recipe(document: MigratedPreset) -> StylePreset:
+    try:
+        preset = _parse_preset(document.preset)
+    except (ValueError, TypeError, AttributeError):
+        raise RecipeError("recipe_invalid") from None
+    if preset.id != document.legacy_source.id or not is_valid_preset_id(preset.id):
+        raise RecipeError("recipe_invalid")
+    return preset
 
 
 def compose_draft(document: PromptDraft, variables: dict[str, str]) -> DraftComposition:
@@ -222,7 +233,7 @@ class RecipeStore:
             ):
                 raise RecipeError("recipe_kind_unsupported")
             updated = document.model_copy(update={"revision": current.model.revision + 1})
-            if isinstance(updated, PromptDraft):
+            if ready or isinstance(updated, PromptDraft):
                 updated = _with_rendered_prompts(updated)
             return self._write(store, current.path, updated)
 

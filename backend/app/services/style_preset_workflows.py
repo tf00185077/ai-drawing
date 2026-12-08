@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.queue import get_job_status
 from app.core.style_presets import (
     DirStylePresetProvider,
+    StylePreset,
     is_valid_preset_id,
 )
 from app.db.models import GeneratedArtifact, GeneratedImage
@@ -687,19 +688,8 @@ def sanitize_workflow_prompts(
     return sanitized, positive_keywords, negative_keywords
 
 
-def _validated_target(
-    provider: DirStylePresetProvider,
-    preset_id: str,
-    profile: str | None,
-) -> tuple[str, str | None]:
-    preset = provider.get_preset(preset_id)
-    if preset is None:
-        raise StylePresetWorkflowError(
-            "preset_not_found",
-            f"Style preset {preset_id} was not found.",
-            "Choose an id returned by list_style_presets.",
-            status_code=404,
-        )
+def _validated_target(preset: StylePreset, profile: str | None) -> tuple[str, str | None]:
+    preset_id = preset.id
     if not is_valid_preset_id(preset.id):
         raise StylePresetWorkflowError(
             "preset_not_found",
@@ -731,21 +721,31 @@ def workflow_path_for(
     profile: str | None,
 ) -> Path:
     """Derive the conventional server-owned workflow path."""
-    canonical_preset, canonical_profile = _validated_target(
-        provider, preset_id, profile
-    )
+    preset = provider.get_preset(preset_id)
+    if preset is None:
+        raise StylePresetWorkflowError(
+            "preset_not_found",
+            f"Style preset {preset_id} was not found.",
+            "Choose an id returned by list_style_presets.",
+            status_code=404,
+        )
+    return _preset_workflow_path(provider.agent_dir, preset, profile)
+
+
+def _preset_workflow_path(agent_dir: Path, preset: StylePreset, profile: str | None) -> Path:
+    canonical_preset, canonical_profile = _validated_target(preset, profile)
     filename = (
         f"{canonical_profile}.api.json"
         if canonical_profile is not None
         else "__base__.api.json"
     )
     target = (
-        provider.agent_dir
+        agent_dir
         / "workflows"
         / canonical_preset
         / filename
     )
-    workflows_root = (provider.agent_dir / "workflows").resolve()
+    workflows_root = (agent_dir / "workflows").resolve()
     try:
         target.resolve().relative_to(workflows_root)
     except ValueError as exc:
@@ -846,7 +846,15 @@ def load_saved_workflow(
     profile: str | None,
 ) -> dict[str, Any]:
     """Read a conventional saved workflow as its raw graph object."""
-    target = workflow_path_for(provider, preset_id, profile)
+    return _read_workflow(workflow_path_for(provider, preset_id, profile), preset_id, profile)
+
+
+def load_recipe_preset_workflow(agent_dir: Path, preset: StylePreset, profile: str | None) -> dict[str, Any]:
+    """Read the graph referenced by a migrated preset without legacy detail lookup."""
+    return _read_workflow(_preset_workflow_path(agent_dir, preset, profile), preset.id, profile)
+
+
+def _read_workflow(target: Path, preset_id: str, profile: str | None) -> dict[str, Any]:
     if not target.is_file():
         raise StylePresetWorkflowError(
             "saved_workflow_not_found",

@@ -9,14 +9,18 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
+from pydantic import ConfigDict
 from sqlalchemy.orm import Session
 
 from app import config
 from app.api.generate import prepare_template_generation, submit_template_generation
+from app.api.workflow_catalog import generation_object_info
 from app.core import workflow
-from app.core.queue import GenerateParams, QueueFullError
+from app.core.queue import GenerateParams, QueueFullError, submit_saved_workflow
+from app.core.style_presets import DEFAULT_AGENT_DIR, ProfileNotFoundError, compose_preset
 from app.core.workflow_form import RECIPE_FIELDS, build_generation_forms
 from app.db.database import get_db
+from app.db.models import GeneratedArtifact
 from app.schemas.generate import GenerateRequest, GenerateResponse
 from app.core.prompt_library_store import StoredDocument
 from app.schemas.prompt_recipes import (
@@ -24,6 +28,9 @@ from app.schemas.prompt_recipes import (
     DraftComposition,
     ImageRecipe,
     ImageRecipeInputs,
+    MigratedPreset,
+    RecipeArtifactSave,
+    RecipeReplayRequest,
     PromptDraft,
     RecipeGenerateRequest,
     RecipeJobSource,
@@ -35,7 +42,10 @@ from app.schemas.prompt_recipes import (
     RecipeList,
     RecipeUpdate,
 )
-from app.services.prompt_recipes import RecipeError, RecipeStore, compose_draft, render_recipe_lane
+from app.schemas.style_presets import ComposeRequest, ComposeResponse
+from app.services.prompt_recipes import RecipeError, RecipeStore, compose_draft, render_recipe_lane, style_preset_for_recipe
+from app.services.recipe_capture import eligible_recipe_source
+from app.services.style_preset_workflows import StylePresetWorkflowError, load_recipe_preset_workflow
 from app.services.recipe_generation import RecipeResourceError, verify_resource_hash
 from app.services.resource_generation import ResourceSelectionError
 
@@ -102,10 +112,16 @@ def _prepare_image(
             raise RecipeResourceError("recipe_resource_mismatch")
     expected = {pin.resource_id: pin.sha256 for pin in pins}
 
-    forms = build_generation_forms(workflow.WORKFLOWS_DIR, resources={}, object_info={})
-    form = next((item.recipe for item in forms.items if item.id == image.template), None)
+    forms = build_generation_forms(
+        workflow.WORKFLOWS_DIR, resources={}, object_info=generation_object_info(),
+        template_id=image.template,
+    )
+    form = forms.items[0].recipe if forms.items else None
     if form is None or {field.name for field in form.fields} != RECIPE_FIELDS:
         raise RecipeError("recipe_incompatible_template")
+    for field in form.fields:
+        if field.kind == "select" and getattr(image.sampling, field.name) not in field.options:
+            raise RecipeError("recipe_incompatible_template", hint="Reload the workflow and choose a listed sampler and scheduler.")
     if "strength_clip" not in form.lora_strength_fields and any(
         lora.strength_clip is not None for lora in selection.loras
     ):
@@ -217,6 +233,22 @@ def generate_from_recipe(
     return submit_template_generation(params)
 
 
+@router.post("/from-artifact", response_model=ImageRecipe, status_code=201)
+def save_from_artifact(
+    body: RecipeArtifactSave, response: Response, store: RecipeRepository,
+    db: Session = Depends(get_db),
+) -> RecipeDocument:
+    row = db.get(GeneratedArtifact, body.source_artifact_id)
+    source = eligible_recipe_source(row) if row is not None else None
+    if source is None:
+        raise RecipeError("recipe_source_unavailable")
+    document = ImageRecipe(
+        **source.model_dump(exclude={"recipe_id", "recipe_revision"}),
+        kind="image", id=body.id, title=body.title, source_artifact_id=body.source_artifact_id,
+    )
+    return _with_etag(response, store.create(document))
+
+
 @router.put("/{recipe_id}", response_model=RecipeDocument)
 def update_recipe(
     recipe_id: RecipeId,
@@ -263,11 +295,28 @@ def update_recipe(
     return _with_etag(response, store.update(recipe_id, document, body.expected_revision, match[1]))
 
 
-@router.post("/{recipe_id}/compose", response_model=DraftComposition)
+class RecipePresetCompose(ComposeRequest):
+    model_config = ConfigDict(extra="forbid")
+
+
+@router.post("/{recipe_id}/compose", response_model=DraftComposition | ComposeResponse)
 def compose_recipe(
-    recipe_id: RecipeId, store: RecipeRepository, body: DraftComposeRequest | None = None
-) -> DraftComposition:
+    recipe_id: RecipeId, store: RecipeRepository,
+    body: DraftComposeRequest | RecipePresetCompose | None = None,
+) -> DraftComposition | ComposeResponse:
     document = store.read(recipe_id).model
+    if isinstance(document, MigratedPreset):
+        if not isinstance(body, RecipePresetCompose):
+            raise RecipeError("recipe_invalid", hint="Provide content_prompt and an optional preset profile.")
+        try:
+            result = compose_preset(
+                style_preset_for_recipe(document), body.content_prompt, body.profile, body.overrides
+            )
+        except ProfileNotFoundError:
+            raise RecipeError("recipe_invalid", hint="Choose a profile listed on the migrated preset.") from None
+        return ComposeResponse(preset_id=result.preset_id, profile=result.profile, generation=result.generation)
+    if isinstance(body, RecipePresetCompose):
+        raise RecipeError("recipe_invalid", hint="Use variables only on a migrated template draft.")
     if isinstance(document, ImageRecipe) and not (body and body.variables):
         return DraftComposition(
             positive_prompt=render_recipe_lane(document.positive),
@@ -276,3 +325,21 @@ def compose_recipe(
     if not isinstance(document, PromptDraft):
         raise RecipeError("recipe_kind_unsupported")
     return compose_draft(document, body.variables if body else {})
+
+
+@router.post("/{recipe_id}/replay", response_model=GenerateResponse, status_code=202)
+def replay_recipe(
+    recipe_id: RecipeId, store: RecipeRepository, body: RecipeReplayRequest | None = None
+) -> GenerateResponse:
+    document = store.read(recipe_id).model
+    if document.archived:
+        raise RecipeError("recipe_archived")
+    if not isinstance(document, MigratedPreset):
+        raise RecipeError("recipe_kind_unsupported")
+    try:
+        graph = load_recipe_preset_workflow(
+            DEFAULT_AGENT_DIR, style_preset_for_recipe(document), body.profile if body else None
+        )
+    except StylePresetWorkflowError as error:
+        raise HTTPException(status_code=error.status_code, detail=error.detail()) from None
+    return GenerateResponse(job_id=submit_saved_workflow(graph, execution_target="local"))
