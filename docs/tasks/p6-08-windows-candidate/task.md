@@ -8,9 +8,9 @@ the three-run exit series.
 
 ## Offline checks
 
-The integrated targeted Backend run passed 46 recipe, preset and Phase 4
+The integrated targeted Backend run passed 48 recipe, preset and Phase 4
 recording checks. Windows MCP reported 359 passed and two skipped. Frontend
-testing reported 29 passed, and Vite build and the TypeScript check passed.
+testing reported 32 passed, and Vite build and the TypeScript check passed.
 
 The initial full Windows Backend run reported 671 passed, one skipped and 83
 failed. Its failures shared the 82 unchanged-main failures and one
@@ -49,6 +49,9 @@ After the recipe changed from revision 1 to 2, saving that image produced
 Public Gallery metadata retained the resource binding and omitted the
 internal recipe source. The Workbench loaded that saved result and submitted
 its own job before saving its canonical output as a separate recipe.
+The candidate also refused a changed LoRA pin before queueing and enforced
+the archive gate. Follow-on offline checks covered malformed templates,
+preserved Workbench pins, edits made during a save, and preset compose options.
 
 ## Fixed video regression
 
