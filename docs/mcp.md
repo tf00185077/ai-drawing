@@ -54,6 +54,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `resource_records` | read | registered resources: filter and page, including exact `resource_name`, or read one `resource_id` |
 | `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
+| `generate_from_recipe` | mutate | submit one local image from a saved recipe ID |
 | `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
 | `job_status` | read | generation job status, no wait |
 | `wait_for_job` | read | bounded wait for generation, training or download jobs |
@@ -91,6 +92,15 @@ resource_selection={checkpoint_id, loras:[{resource_id, strength_model, strength
 To reuse a registered model, find it with `resource_records` and pass its ID to
 `generate`; do not download again. Rules for defaults and resource generation are in
 [Civitai](civitai.md#generating-from-resource-ids).
+
+## Generate from a saved recipe
+
+Call `generate_from_recipe(recipe_id=...)` with a saved image recipe ID from
+the Workbench. The Backend resolves the current revision and checks its pinned
+resources before queuing. On acceptance, follow the returned `job_id` with
+`wait_for_job(job_id=...)`. Retrieve the original with
+`gallery_get(artifact_id=..., include_content=true)` using the completed job's
+canonical PNG artifact ID. If admission fails, follow the returned recovery hint.
 
 ## Animate a Gallery still
 

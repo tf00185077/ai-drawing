@@ -145,6 +145,38 @@ async def test_prompt_compose_legacy_save_presence_rejected_before_http(monkeypa
     assert 'prompt_write(action=save)' in payload['error']['hint']
 
 
+async def test_generate_from_recipe_submits_one_job_by_recipe_id(monkeypatch):
+    accepted = {'job_id': 'recipe-job-1', 'status': 'queued'}
+    with transport(monkeypatch, status=202, body=accepted) as requests:
+        result = await call('generate_from_recipe', {'recipe_id': 'portrait-garden'})
+    request, = requests
+    assert request.method == 'POST'
+    assert request.url.path == '/api/recipes/generate'
+    assert json.loads(request.content) == {'recipe_id': 'portrait-garden'}
+    assert result['ok'] is True
+    assert result['data']['job_id'] == 'recipe-job-1'
+    assert result['data']['status'] == 'queued'
+    assert 'wait_for_job' in result['data']['next']
+    assert 'gallery_get' in result['data']['next']
+
+
+async def test_generate_from_recipe_preserves_resource_recovery_hint(monkeypatch):
+    detail = {
+        'code': 'recipe_resource_mismatch',
+        'message': 'The resource no longer matches the saved recipe.',
+        'hint': 'Restore the recorded file or rebind the recipe in the Workbench.',
+        'details': {'resource_id': 97},
+    }
+    with transport(monkeypatch, status=409, body={'detail': detail}) as requests:
+        result = await call('generate_from_recipe', {'recipe_id': 'portrait-garden'})
+    assert len(requests) == 1
+    assert result['ok'] is False
+    assert result['error']['code'] == 'recipe_resource_mismatch'
+    assert detail['message'] in result['error']['message']
+    assert result['error']['hint'] == detail['hint']
+    assert result['error']['details']['resource_id'] == 97
+
+
 async def test_image_to_video_submits_one_fixed_profile_job(monkeypatch):
     arguments = {'source_image_artifact_id': 9223372036854775807, 'motion_prompt': 'The camera pans slowly.'}
     accepted = {'job_id': 'video-job-1', 'status': 'queued'}
