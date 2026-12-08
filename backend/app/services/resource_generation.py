@@ -1,5 +1,7 @@
 """Read-only exact-ID binding and manifest selection for local generation."""
+from collections.abc import Callable
 from copy import deepcopy
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -12,6 +14,7 @@ from app.core.resources import MODEL_EXTENSIONS, _split_dirs, comfyui_lora_loade
 from app.core.workflow_manifest import CapabilityRequest, WorkflowManifest, manifest_covers, parse_manifest, validate_manifest
 from app.db.models import DownloadedResource
 from app.schemas.resource_selection import ResourceBinding, ResourceSelection
+from app.schemas.resources import ResourceRecord
 from app.services.lora_delivery import digest
 from app.services.resource_defaults import apply_resource_defaults
 from app.services.resource_records import LOCAL_TRAINING_PROVIDER, WORKFLOW_FAMILIES, project_resource
@@ -76,7 +79,10 @@ def artifact_binding(metadata_json):
         return None
 
 
-def _locator(stored, configured, *, expected_sha256=None):
+ResourceVerifier = Callable[[DownloadedResource, ResourceRecord, Path], str]
+
+
+def _locator(stored, configured, *, expected_sha256=None, verify=None):
     try:
         source = Path(stored).expanduser()
         target = source.resolve(strict=True)
@@ -107,11 +113,13 @@ def _locator(stored, configured, *, expected_sha256=None):
             raise ValueError()
         if expected_sha256 is not None and digest(target) != expected_sha256:
             raise ValueError()
-        return locator
     except (OSError, RuntimeError, ValueError, TypeError):
         raise ResourceSelectionError(
             'resource_unavailable', managed_publication=expected_sha256 is not None,
         ) from None
+    if verify is not None:
+        verify(target)
+    return locator
 
 
 def _supports_text_image_manifest(manifest: WorkflowManifest, template: str, family: str) -> bool:
@@ -248,13 +256,16 @@ def _templates(lora_count):
     return choices
 
 
-def resolve_selection(selection: ResourceSelection, template, db: Session, settings, *, params):
-    """Resolve exact loaders, reading bytes only for selected locally trained LoRAs."""
+def resolve_selection(
+    selection: ResourceSelection, template, db: Session, settings, *, params,
+    verify_resource: ResourceVerifier | None = None,
+):
+    """Resolve the exact chosen files using the caller's verification policy."""
     choices = _templates(len(selection.loras))
     supported = sorted({family for _, family, _ in choices})
     def no_match(): return ResourceSelectionError('no_matching_workflow', supported)
     records = []
-    def bind(resource_id, role, roots=None):
+    def lookup(resource_id, role):
         # SQLite integer primary keys cannot represent a larger positive ID.
         if resource_id > 2**63 - 1:
             raise ResourceSelectionError('resource_not_found')
@@ -271,24 +282,45 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
         # and using its raw held value would leak it. Refuse without substitution.
         if projected.path_available is not True or projected.local_path != row.local_path:
             raise ResourceSelectionError('resource_unavailable', managed_publication=trained)
-        if trained and (role != 'lora' or projected.sha256_verified is not True or not projected.sha256):
+        if trained and (
+            role != 'lora'
+            or not projected.sha256
+            or (
+                projected.sha256_verified is not True
+                if verify_resource is None
+                else not projected.training_job_id
+            )
+        ):
             raise ResourceSelectionError('resource_unavailable', managed_publication=True)
         if projected.model_family is None or (records and projected.model_family != records[0].model_family): raise no_match()
         records.append(projected)
-        locator = None
-        if roots is not None:
-            locator = _locator(row.local_path, roots, expected_sha256=projected.sha256 if trained else None)
-            if trained:
-                locator = comfyui_lora_loader_name(locator, settings.comfyui_base_url)
-        return {'resource_id':row.id,'locator':locator,'sha256':projected.sha256,'sha256_verified':projected.sha256_verified}
-    checkpoint = bind(selection.checkpoint_id,'checkpoint')
-    family = records[0].model_family
+        return row, projected
+
+    def bind(row, projected, roots):
+        trained = row.provider == LOCAL_TRAINING_PROVIDER
+        locator = _locator(
+            row.local_path,
+            roots,
+            expected_sha256=projected.sha256 if trained and verify_resource is None else None,
+            verify=partial(verify_resource, row, projected) if verify_resource is not None else None,
+        )
+        if trained:
+            locator = comfyui_lora_loader_name(locator, settings.comfyui_base_url)
+        return {
+            'resource_id': row.id,
+            'locator': locator,
+            'sha256': projected.sha256,
+            'sha256_verified': True if verify_resource is not None else projected.sha256_verified,
+        }
+
+    base, base_projection = lookup(selection.checkpoint_id, 'checkpoint')
+    family = base_projection.model_family
     matching = [item for item in choices if item[1] == family and (template is None or item[0] == template)]
     if not matching: raise no_match()
     chosen, _, graph = matching[0]
     split = any(node['class_type'] == 'UNETLoader' for node in graph.values())
-    if not split and records[0].resource_type != 'checkpoint': raise ResourceSelectionError('resource_unavailable')
-    checkpoint['locator'] = _locator(records[0].local_path, getattr(settings,
+    if not split and base_projection.resource_type != 'checkpoint': raise ResourceSelectionError('resource_unavailable')
+    checkpoint = bind(base, base_projection, getattr(settings,
         'comfyui_diffusion_models_dir' if split else 'comfyui_checkpoints_dir'))
     # Fixed split components use the template's exact locator in their own roots.
     # Do not inventory/hash unrelated models or infer readiness from a filename.
@@ -304,7 +336,8 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
             if path is None or _locator(path, roots) != locator: raise ResourceSelectionError('resource_unavailable')
     loras=[]
     for entry in selection.loras:
-        item=bind(entry.resource_id,'lora',settings.comfyui_loras_dir)
+        row, projected = lookup(entry.resource_id, 'lora')
+        item = bind(row, projected, settings.comfyui_loras_dir)
         loras.append({**item,'strength_model':entry.strength_model,
                       'strength_clip':entry.strength_clip if entry.strength_clip is not None else entry.strength_model})
     defaults, application = apply_resource_defaults(selection, records, params)

@@ -67,6 +67,28 @@ def _stream_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+class FileDigestChangedError(OSError):
+    """A previously observed model identity no longer matches the file."""
+
+
+def _matches_identity(entry: dict[str, Any], identity: dict[str, int]) -> bool:
+    return all(entry.get(field) == value for field, value in identity.items())
+
+
+def cached_sha256_for(path: Path | str, *, cache_file: Path | None = None) -> str | None:
+    """Read current digest evidence without opening the model file."""
+    resolved = Path(path).resolve(strict=True)
+    identity = _identity(resolved.stat())
+    with _LOCK:
+        _load_locked(cache_file or _cache_path())
+        entry = _MEMORY.get(str(resolved))
+        if entry is None:
+            return None
+        if not _matches_identity(entry, identity):
+            raise FileDigestChangedError("The cached model file identity has changed.")
+        return str(entry["sha256"])
+
+
 def sha256_for(path: Path | str, *, cache_file: Path | None = None) -> str:
     """Return the file's SHA-256, from cache when its stat identity is unchanged."""
     resolved = Path(path).resolve()
@@ -77,10 +99,12 @@ def sha256_for(path: Path | str, *, cache_file: Path | None = None) -> str:
     with _LOCK:
         _load_locked(cache)
         entry = _MEMORY.get(key)
-        if entry is not None and all(entry.get(field) == value for field, value in identity.items()):
+        if entry is not None and _matches_identity(entry, identity):
             return str(entry["sha256"])
     digest = _stream_sha256(resolved)
     with _LOCK:
+        if identity != _identity(resolved.stat()):
+            raise FileDigestChangedError("The model file changed during SHA-256 measurement.")
         _load_locked(cache)
         _MEMORY[key] = {**identity, "sha256": digest}
         _save_locked(cache)

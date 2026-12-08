@@ -75,3 +75,19 @@ saved graphs per profile, under `style_presets/agent/`; human notes are in
   only the keywords the caller supplied.
 - Compose vs replay, profile naming and reindexing:
   [style presets](../style_presets/README.md).
+
+### Image recipe saves and submission
+
+A ready image recipe uses a text-to-image template declared in generation
+forms, ordered prompt snapshots, explicit sampler and latent settings, and exact
+registered resource IDs. Image create and update verify the selected files
+against their registered SHA-256 and persist ordered pins. To change the
+bound IDs or accept a replacement digest, send the complete image with
+the current revision and ETag and set the PUT body's rebind_resources field
+to true. Fixed seeds are ASCII decimal strings up to 9223372036854775807.
+
+POST /api/recipes/generate accepts either a saved recipe_id or the draft image
+fields. It returns a job ID for the usual status route. Submission uses current
+verification or cached digest evidence and does not read model bytes. If a
+file is unmeasured, open and save the recipe in the Workbench. If a pinned file
+is missing or changed, restore the exact file or explicitly rebind it.

@@ -11,11 +11,14 @@ from pydantic import (
     Field,
     JsonValue,
     RootModel,
+    StrictBool,
     StrictInt,
     StrictStr,
     StringConstraints,
     model_validator,
 )
+
+from pydantic_core import PydanticCustomError
 
 from app.core.prompt_library_models import (
     CombinationId,
@@ -23,7 +26,7 @@ from app.core.prompt_library_models import (
     StrictModel,
     validate_combination_id,
 )
-from app.schemas.resource_selection import ResourceSelection
+from app.schemas.resource_selection import ResourceLoraSelection, ResourceSelection
 
 
 _RESERVED_WINDOWS_NAME = re.compile(r"(?i:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])")
@@ -91,7 +94,7 @@ class RecipeSampling(StrictModel):
     @model_validator(mode="after")
     def validate_seed_policy(self) -> RecipeSampling:
         if (self.seed_policy == "fixed") != (self.seed is not None):
-            raise ValueError("only the fixed seed policy requires a seed")
+            raise PydanticCustomError("recipe_invalid_seed", "only a fixed seed policy requires a seed")
         return self
 
 
@@ -108,7 +111,24 @@ class RecipeBase(StrictModel):
     archived: bool = False
 
 
-class RecipePrompts(RecipeBase):
+class RecipeLoraSelection(ResourceLoraSelection):
+    strength_clip: float | None = Field(default=None, ge=0, le=2)
+
+    @model_validator(mode="before")
+    @classmethod
+    def default_clip_to_model(cls, raw):
+        # Preserve absence for model-only templates. The ordinary binder
+        # applies the CLIP default when a template actually uses that input.
+        return raw
+
+
+class RecipeSelection(ResourceSelection):
+    loras: list[RecipeLoraSelection]
+    apply_trigger_words: Literal[False] = False
+    apply_recommended_parameters: Literal[False] = False
+
+
+class RecipePrompts(StrictModel):
     positive: list[PromptFragment] = Field(default_factory=list)
     negative: list[PromptFragment] = Field(default_factory=list)
     positive_prompt: str = ""
@@ -121,19 +141,53 @@ class RecipePrompts(RecipeBase):
         return self
 
 
-class PromptDraft(RecipePrompts):
+class PromptDraft(RecipeBase, RecipePrompts):
     kind: Literal["draft"]
     legacy_source: LegacyCombinationSource | None = None
     next_action: str = "Choose a workflow and bind resources and generation settings."
 
 
-class ImageRecipe(RecipePrompts):
-    kind: Literal["image"]
+class ImageRecipeInputs(RecipePrompts):
     template: str = Field(min_length=1)
-    resource_selection: ResourceSelection
-    resource_hashes: list[RecipeResourceHash]
+    resource_selection: RecipeSelection
+    resource_hashes: list[RecipeResourceHash] = Field(default_factory=list)
     sampling: RecipeSampling
+
+
+class ImageRecipe(RecipeBase, ImageRecipeInputs):
+    kind: Literal["image"]
+    legacy_source: LegacyCombinationSource | None = None
     source_artifact_id: StrictInt | None = Field(default=None, gt=0)
+
+
+class SavedRecipeSubmit(StrictModel):
+    recipe_id: RecipeId
+
+
+class DraftRecipeSubmit(StrictModel):
+    draft: ImageRecipeInputs
+
+
+RecipeGenerateRequest = SavedRecipeSubmit | DraftRecipeSubmit
+
+
+class RecipeJobSource(ImageRecipeInputs):
+    recipe_id: RecipeId | None = None
+    recipe_revision: StrictInt | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def validate_provenance(self) -> RecipeJobSource:
+        if (self.recipe_id is None) != (self.recipe_revision is None):
+            raise ValueError("saved recipe source requires both ID and revision")
+        if not has_ordered_resource_hashes(self):
+            raise ValueError("recipe source requires matching resource hashes")
+        return self
+
+
+def has_ordered_resource_hashes(recipe: ImageRecipeInputs) -> bool:
+    selection = recipe.resource_selection
+    selected_ids = [selection.checkpoint_id, *(item.resource_id for item in selection.loras)]
+    return [pin.resource_id for pin in recipe.resource_hashes] == selected_ids
 
 
 class MigratedPreset(RecipeBase):
@@ -151,6 +205,12 @@ RecipeDocument = Annotated[
 class RecipeFile(RootModel[RecipeDocument]):
     """Validate one complete tagged document with the shared file store."""
 
+    @model_validator(mode="after")
+    def validate_resource_hashes(self) -> RecipeFile:
+        if isinstance(self.root, ImageRecipe) and not has_ordered_resource_hashes(self.root):
+            raise ValueError("stored image recipe requires matching resource hashes")
+        return self
+
 
 class RecipeSummary(RecipeBase):
     kind: RecipeKind
@@ -164,6 +224,7 @@ class RecipeList(StrictModel):
 class RecipeUpdate(StrictModel):
     document: RecipeDocument
     expected_revision: StrictInt = Field(ge=1)
+    rebind_resources: StrictBool = False
 
 
 class DraftComposeRequest(StrictModel):

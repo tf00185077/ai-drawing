@@ -21,6 +21,7 @@ from app.core.prompt_library_store import (
 from app.core.prompt_templates import apply_variables, extract_variables
 from app.schemas.prompt_recipes import (
     DraftComposition,
+    ImageRecipe,
     MigratedPreset,
     PromptDraft,
     RecipeDocument,
@@ -31,6 +32,11 @@ from app.schemas.prompt_recipes import (
 
 
 _ERRORS = {
+    "recipe_invalid_seed": (422, "Recipe seed is invalid.", "Provide a fixed ASCII decimal seed from 0 to 9223372036854775807, or choose random."),
+    "recipe_archived": (409, "Recipe is archived.", "Restore the recipe before generating."),
+    "recipe_incomplete": (409, "Recipe has no runnable image settings.", "Choose a template, resource IDs and sampler settings in the Workbench."),
+    "recipe_incompatible_template": (409, "The template does not support the recipe settings or resources.", "Choose a compatible recipe template and check its resource and LoRA controls."),
+    "recipe_source_unavailable": (409, "This artifact has no supported recipe source.", "Choose an original SaveImage PNG from a completed recipe job."),
     "recipe_not_found": (404, "Recipe was not found.", "Refresh the recipe list."),
     "recipe_id_conflict": (409, "Recipe ID already exists.", "Choose another recipe ID."),
     "recipe_revision_conflict": (409, "Recipe version does not match.", "Reload the recipe before retrying."),
@@ -192,7 +198,8 @@ class RecipeStore:
             return self._write(store, self.root / f"{document.id}.json", _with_rendered_prompts(document))
 
     def update(
-        self, recipe_id: str, document: RecipeDocument, expected_revision: int, etag: str
+        self, recipe_id: str, document: RecipeDocument, expected_revision: int, etag: str,
+        *, prepared_image: bool = False,
     ) -> StoredDocument[RecipeDocument]:
         with self._storage() as store, self._locked(store):
             current = self._find(store, recipe_id)
@@ -200,10 +207,18 @@ class RecipeStore:
                 raise RecipeError("recipe_revision_conflict")
             if document.id != current.model.id:
                 raise RecipeError("recipe_invalid")
-            if document.kind != current.model.kind or (
-                not isinstance(current.model, PromptDraft)
-                and document.model_dump(exclude={"archived"}) !=
-                current.model.model_dump(exclude={"archived"})
+            ready = (
+                prepared_image
+                and isinstance(document, ImageRecipe)
+                and isinstance(current.model, (ImageRecipe, PromptDraft))
+            )
+            if not ready and (
+                document.kind != current.model.kind
+                or (
+                    not isinstance(current.model, PromptDraft)
+                    and document.model_dump(exclude={"archived"}) !=
+                    current.model.model_dump(exclude={"archived"})
+                )
             ):
                 raise RecipeError("recipe_kind_unsupported")
             updated = document.model_copy(update={"revision": current.model.revision + 1})
