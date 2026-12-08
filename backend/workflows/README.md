@@ -8,6 +8,27 @@ Each JSON stores ComfyUI nodes, connections and inputs. Resource filenames, dime
 - `generate(template=<id>, ...)` applies parameters to a template. Custom-workflow interfaces accept a full graph. Both queue generation.
 - Loader and input rules per model family: [model family loaders](../../docs/memory/model-family-loader-compatibility.md). Stored input filenames may be placeholders.
 
+## Recipe controls
+
+For text-only templates supported by exact resource-ID generation, the sidecar
+may declare a `recipe_fields` array. Use `seed`, `steps`, `cfg`,
+`sampler_name`, `scheduler`, `denoise`, `width` and `height` when the
+graph has those inputs. An invalid declaration or incompatible graph makes
+the recipe form unavailable. Ordinary template discovery and form fields are
+still available for existing callers.
+
+`GET /api/workflow-catalog/generation-forms` includes a nullable `recipe`
+on each form. Its controls use graph defaults. Seed defaults are decimal
+strings and its modes are fixed and random. Sampler and scheduler options
+come from ComfyUI when available, otherwise each offers its graph default.
+
+Select the base and ordered LoRAs using registered resource IDs. Templates
+without a loader require zero LoRAs. For an expandable chain, `min_loras`
+is the number of loaders already in the graph and `max_loras` is null.
+`lora_strength_fields` lists the strengths the graph applies. Anima exposes
+the text encoder and VAE in read-only `fixed_components`. Each recipe creates
+one image.
+
 ## Image workflows
 
 | Graph | Purpose / required input |

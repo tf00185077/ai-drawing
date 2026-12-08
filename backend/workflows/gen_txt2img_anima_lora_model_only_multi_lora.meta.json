@@ -9,5 +9,6 @@
   "io": [
     "text"
   ],
-  "description": "Anima txt2img workflow with chained LoraLoaderModelOnly nodes for multiple model-only LoRAs, created from Civitai image 131966887 source style."
+  "description": "Anima txt2img workflow with chained LoraLoaderModelOnly nodes for multiple model-only LoRAs, created from Civitai image 131966887 source style.",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
 }

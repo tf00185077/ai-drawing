@@ -50,6 +50,7 @@ class WorkflowManifest:
     io: tuple[str, ...] = ()
     description: str = ""
     deprecated: bool = False  # 版本化淘汰：不再被 reuse 匹配，但檔案保留供追溯
+    recipe_fields: tuple[str, ...] | None = None
 
     def tags(self) -> dict[str, Any]:
         """供索引輸出的標籤（不含 description 的決策語意，但一併附給人看）。"""
@@ -70,6 +71,13 @@ def parse_manifest(template_id: str, raw: Mapping[str, Any]) -> WorkflowManifest
             return (v,)
         return tuple(str(x) for x in v)
 
+    fields = raw.get("recipe_fields")
+    recipe_fields = None
+    if (isinstance(fields, list) and fields
+            and all(isinstance(name, str) for name in fields)
+            and len(fields) == len(set(fields))):
+        recipe_fields = tuple(fields)
+
     return WorkflowManifest(
         id=str(raw.get("id", template_id)),
         modality=str(raw.get("modality", "")),
@@ -78,6 +86,7 @@ def parse_manifest(template_id: str, raw: Mapping[str, Any]) -> WorkflowManifest
         io=_as_tuple(raw.get("io")),
         description=str(raw.get("description", "")),
         deprecated=bool(raw.get("deprecated", False)),
+        recipe_fields=recipe_fields,
     )
 
 

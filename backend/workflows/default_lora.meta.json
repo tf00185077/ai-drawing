@@ -6,5 +6,6 @@
   "io": [
     "text"
   ],
-  "description": "Checkpoint-based SDXL-style text-to-image with LoraLoader patching model and CLIP. Checkpoint and LoRA architectures must be compatible; not a universal model-family graph. Current output effect needs re-verification."
+  "description": "Checkpoint-based SDXL-style text-to-image with LoraLoader patching model and CLIP. Checkpoint and LoRA architectures must be compatible; not a universal model-family graph. Current output effect needs re-verification.",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
 }

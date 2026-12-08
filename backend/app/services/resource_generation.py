@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core import workflow
 from app.core.resources import MODEL_EXTENSIONS, _split_dirs, comfyui_lora_loader_name
-from app.core.workflow_manifest import CapabilityRequest, manifest_covers, parse_manifest, validate_manifest
+from app.core.workflow_manifest import CapabilityRequest, WorkflowManifest, manifest_covers, parse_manifest, validate_manifest
 from app.db.models import DownloadedResource
 from app.schemas.resource_selection import ResourceBinding, ResourceSelection
 from app.services.lora_delivery import digest
@@ -114,78 +114,123 @@ def _locator(stored, configured, *, expected_sha256=None):
         ) from None
 
 
+def _supports_text_image_manifest(manifest: WorkflowManifest, template: str, family: str) -> bool:
+    return (
+        not validate_manifest(manifest, expected_id=template)
+        and not manifest.deprecated
+        and manifest_covers(manifest, CapabilityRequest('txt2img', family, io=('text',)))
+        and set(manifest.io) == {'text'}
+        and set(manifest.conditioning) <= {'lora_model_only', 'multi_lora'}
+    )
+
+
+def _text_image_graph_nodes(graph: dict) -> dict[str, list[str]]:
+    """Validate the single model, prompt, sampler and output path used by exact-ID generation."""
+    classes: dict[str, list[str]] = {}
+    for node_id, node in graph.items():
+        if not isinstance(node, dict) or not isinstance(node.get('inputs'), dict):
+            raise ValueError()
+        classes.setdefault(node.get('class_type'), []).append(node_id)
+
+    split = 'UNETLoader' in classes
+    loader_kind = 'LoraLoaderModelOnly' if split else 'LoraLoader'
+    latent_kind = 'EmptySD3LatentImage' if split else 'EmptyLatentImage'
+    loaders = classes.get(loader_kind, [])
+    expected = {'KSampler': 1, 'CLIPTextEncode': 2, latent_kind: 1, 'VAEDecode': 1, 'SaveImage': 1}
+    expected.update({'UNETLoader': 1, 'CLIPLoader': 1, 'VAELoader': 1} if split else {'CheckpointLoaderSimple': 1})
+    if loaders:
+        expected[loader_kind] = len(loaders)
+    if 'PreviewImage' in classes:
+        expected['PreviewImage'] = 1
+    if {kind: len(ids) for kind, ids in classes.items()} != expected:
+        raise ValueError()
+
+    def node(kind):
+        return classes[kind][0]
+
+    checkpoint = node('UNETLoader' if split else 'CheckpointLoaderSimple')
+    if ('unet_name' if split else 'ckpt_name') not in graph[checkpoint]['inputs']:
+        raise ValueError()
+    clip = [node('CLIPLoader'), 0] if split else [checkpoint, 1]
+    vae = [node('VAELoader'), 0] if split else [checkpoint, 2]
+    model = checkpoint
+    for loader in loaders:
+        inputs = graph[loader]['inputs']
+        if inputs.get('model') != [model, 0] or not {'lora_name', 'strength_model'} <= inputs.keys():
+            raise ValueError()
+        if not split:
+            if inputs.get('clip') != clip or 'strength_clip' not in inputs:
+                raise ValueError()
+            clip = [loader, 1]
+        model = loader
+
+    sampler = graph[node('KSampler')]['inputs']
+    if sampler.get('model') != [model, 0] or sampler.get('latent_image') != [node(latent_kind), 0]:
+        raise ValueError()
+    texts = classes['CLIPTextEncode']
+    if {tuple(sampler.get(key, [])) for key in ('positive', 'negative')} != {(key, 0) for key in texts}:
+        raise ValueError()
+    if any(graph[key]['inputs'].get('clip') != clip for key in texts):
+        raise ValueError()
+    decode = graph[node('VAEDecode')]['inputs']
+    if decode.get('samples') != [node('KSampler'), 0] or decode.get('vae') != vae:
+        raise ValueError()
+    if graph[node('SaveImage')]['inputs'].get('images') != [node('VAEDecode'), 0]:
+        raise ValueError()
+    if 'PreviewImage' in classes and graph[node('PreviewImage')]['inputs'].get('images') != [node('VAEDecode'), 0]:
+        raise ValueError()
+    return classes
+
+
+def recipe_graph_nodes(manifest: WorkflowManifest, graph: dict) -> dict[str, list[str]] | None:
+    """Give recipe authoring the graph nodes admitted by the exact-ID resolver."""
+    if (manifest.model_family not in WORKFLOW_FAMILIES.values()
+            or not _supports_text_image_manifest(manifest, manifest.id, manifest.model_family)):
+        return None
+    try:
+        classes = _text_image_graph_nodes(graph)
+        if 'LoraLoader' in classes or 'LoraLoaderModelOnly' in classes:
+            # The resolver allocates new numeric node IDs when growing the chain.
+            for node_id in graph:
+                int(node_id)
+        return classes
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
 def _selected_graph(template, lora_count, family):
-    has_lora = bool(lora_count)
     try:
         raw = json.loads((workflow.WORKFLOWS_DIR / f'{template}.meta.json').read_text(encoding='utf-8'))
         manifest = parse_manifest(template, raw)
-        if (validate_manifest(manifest, expected_id=template) or manifest.deprecated
-                or not manifest_covers(manifest, CapabilityRequest('txt2img',family,io=('text',)))
-                or set(manifest.io) != {'text'}
-                or set(manifest.conditioning) - {'lora_model_only', 'multi_lora'}):
+        if not _supports_text_image_manifest(manifest, template, family):
             raise ValueError()
         graph = workflow.load_template(template)
-        # These existing graphs have one complete model/CLIP path. Labels alone
-        # cannot establish capacity or that the selected LoRA actually feeds it.
-        classes = {}
-        for node_id, node in graph.items():
-            if not isinstance(node, dict) or not isinstance(node.get('inputs'), dict):
-                raise ValueError()
-            classes.setdefault(node.get('class_type'), []).append(node_id)
+        classes = _text_image_graph_nodes(graph)
         split = 'UNETLoader' in classes
-        loader_kind = 'LoraLoaderModelOnly' if split else 'LoraLoader'
-        latent_kind = 'EmptySD3LatentImage' if split else 'EmptyLatentImage'
-        loaders = classes.get(loader_kind, [])
-        if bool(loaders) != has_lora or len(loaders) > lora_count: raise ValueError()
-        expected = {'KSampler':1,'CLIPTextEncode':2,latent_kind:1,'VAEDecode':1,'SaveImage':1}
-        expected.update({'UNETLoader':1,'CLIPLoader':1,'VAELoader':1} if split else {'CheckpointLoaderSimple':1})
-        if has_lora: expected[loader_kind] = len(loaders)
-        if 'PreviewImage' in classes: expected['PreviewImage'] = 1
-        if {key:len(value) for key,value in classes.items()} != expected:
+        loaders = classes.get('LoraLoaderModelOnly' if split else 'LoraLoader', [])
+        if bool(loaders) != bool(lora_count) or len(loaders) > lora_count:
             raise ValueError()
-        def node(kind): return classes[kind][0]
-        ck = node('UNETLoader' if split else 'CheckpointLoaderSimple')
-        if ('unet_name' if split else 'ckpt_name') not in graph[ck]['inputs']: raise ValueError()
-        clip = [node('CLIPLoader'), 0] if split else [ck, 1]
-        vae = [node('VAELoader'), 0] if split else [ck, 2]
-        model = ck
-        for loader in loaders:
-            inputs=graph[loader]['inputs']
-            if inputs.get('model') != [model,0]: raise ValueError()
-            if not {'lora_name','strength_model'} <= inputs.keys(): raise ValueError()
-            if not split:
-                if inputs.get('clip') != clip or 'strength_clip' not in inputs: raise ValueError()
-                clip = [loader, 1]
-            model = loader
-        sampler=graph[node('KSampler')]['inputs']
-        if sampler.get('model') != [model,0] or sampler.get('latent_image') != [node(latent_kind),0]: raise ValueError()
-        texts=classes['CLIPTextEncode']
-        if {tuple(sampler.get(key,[])) for key in ('positive','negative')} != {(key,0) for key in texts}: raise ValueError()
-        if any(graph[key]['inputs'].get('clip') != clip for key in texts): raise ValueError()
-        decode=graph[node('VAEDecode')]['inputs']
-        if decode.get('samples') != [node('KSampler'),0] or decode.get('vae') != vae: raise ValueError()
-        if graph[node('SaveImage')]['inputs'].get('images') != [node('VAEDecode'),0]: raise ValueError()
-        if 'PreviewImage' in classes and graph[node('PreviewImage')]['inputs'].get('images') != [node('VAEDecode'),0]: raise ValueError()
+
         graph = deepcopy(graph)
-        if has_lora:
-            # Validate the supported template above, then grow its model/CLIP
-            # chain to the selected list. apply_params fills loaders in order.
+        if loaders:
+            # Grow the validated chain to the ordered list passed to apply_params.
+            model = loaders[-1]
             loader = graph[model]
             next_id = max(int(key) for key in graph) + 1
             for offset in range(lora_count - len(loaders)):
                 new_id = str(next_id + offset)
                 graph[new_id] = deepcopy(loader)
                 graph[new_id]['inputs']['model'] = [model, 0]
-                if not split: graph[new_id]['inputs']['clip'] = [model, 1]
+                if not split:
+                    graph[new_id]['inputs']['clip'] = [model, 1]
                 model = new_id
-            graph[node('KSampler')]['inputs']['model'] = [model, 0]
+            graph[classes['KSampler'][0]]['inputs']['model'] = [model, 0]
             if not split:
-                for text in texts:
+                for text in classes['CLIPTextEncode']:
                     graph[text]['inputs']['clip'] = [model, 1]
         return graph
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         raise ResourceSelectionError('no_matching_workflow') from None
-
 
 def _templates(lora_count):
     """Only mapped families and executable text-only graphs are offered."""
