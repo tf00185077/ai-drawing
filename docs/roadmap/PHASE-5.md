@@ -7,9 +7,10 @@ reuse it by name to generate images of the same character across prompts.
 Phase 2 resource record and workflow selection, and accepted Windows-local
 [image generation and Gallery retrieval](../windows-local-migration.md#accept-the-windows-image-flow).
 
-**Status.** Implementation started after the Phase 4.5 exit. The
-[Windows first check](../tasks/p5-00-windows-first-check/task.md) records the
-selected Anima profile and demonstrated blockers.
+**Status.** The [production verification](../tasks/p5-01-windows-production-exit/task.md)
+completed the technical series. Owner assessment of character fidelity is
+pending. The [Windows first check](../tasks/p5-00-windows-first-check/task.md)
+records the selected Anima profile and demonstrated blockers.
 
 ## Scope and unknowns
 

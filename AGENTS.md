@@ -65,7 +65,7 @@ with their respective platforms. Existing failures do not require unrelated repa
 Keep business-logic tests for the accepted MCP, image, Gallery and Civitai flows,
 including resource selection, recording, revisions, key secrecy and download bounds.
 
-- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. Worker, prompt dashboard, Discord and launcher tests stay outside the active scope until their work is opened.
+- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. Worker, Discord and launcher tests stay outside the active scope.
 - Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
 - Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.
 

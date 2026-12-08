@@ -22,7 +22,8 @@ For recipe writes, run the Backend from the intended Git checkout. The
 imported application code determines the checkout root. Give the Backend
 account read and execute access to the checkout and write access to
 `prompt_library/recipes/`. A managed deployment can precreate that directory
-and grant its service account access there. `PROMPT_LIBRARY_DIR` continues to
+and grant its service account access there. On Windows, use an NTFS checkout
+when the service SID needs scoped write access to that directory. `PROMPT_LIBRARY_DIR` continues to
 locate the separate library of entries and categories.
 
 Keep the recipe JSON, generation workflow templates and preset sidecars in

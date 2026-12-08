@@ -11,13 +11,15 @@ The [migration checklist](windows-local-migration.md) records the original
 Mac inventory, remaining transfer checks, and acceptance of Windows-local
 image generation and Gallery retrieval. Phase 4 functionality was accepted
 on 2026-12-08 after three consecutive real runs with zero manual fixes.
-The production Windows services run the Phase 4.5 release `8b1c91a`. The
-[Phase 5 implementation](roadmap/PHASE-5.md) has started. Its
-[first check and candidate results](tasks/p5-00-windows-first-check/task.md)
-record real Anima training, verified catalog admission and original Gallery
-retrieval on the Windows host. The trial used a separate Backend and database.
-The production Backend still needs the managed trainer bindings before the
-Phase 5 exit series.
+The production Windows Backend runs the Phase 5 release `8766df2`.
+Its [production verification](tasks/p5-01-windows-production-exit/task.md)
+recorded three consecutive technical runs with five retrieved originals.
+Owner assessment of character fidelity is pending. Phase 6 is active.
+The [Windows First check](tasks/p6-00-windows-first-check/task.md) verified
+legacy composition and replay, then generated from a hand-built recipe
+on the same host. The [Phase 6 candidate](tasks/p6-08-windows-candidate/task.md)
+verified real Workbench and MCP generation, original retrieval and preset
+replay. Production cutover and the formal exit series remain pending.
 
 ## Worker work on hold
 
