@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
+from contextlib import ExitStack
+import os
 import signal
 import uuid
 
@@ -27,7 +30,7 @@ from .validation import (
 _mixed_batch_warning = mixed_batch_warning
 
 EXECUTION_TARGET_CHOICES = [
-    app_commands.Choice(name="Mac（本機）", value="local"),
+    app_commands.Choice(name="本機", value="local"),
     app_commands.Choice(name="Windows（Worker）", value="worker"),
 ]
 
@@ -36,7 +39,7 @@ def _execution_target_value(choice: app_commands.Choice[str] | None) -> str:
     return choice.value if choice is not None else "local"
 
 
-def build_bot(config: Config):
+def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None] | None = None):
     intents = discord.Intents.none()
     admission=Admission(owner=config.maintenance_owner,
                         epoch=config.maintenance_epoch or str(uuid.uuid4()),
@@ -67,7 +70,7 @@ def build_bot(config: Config):
         )
 
     @tree.command(name="draw", description="從畫風 preset 直接生圖", guild=guild)
-    @app_commands.describe(execution_target="執行位置（預設 Mac 本機）")
+    @app_commands.describe(execution_target="執行位置（預設本機）")
     @app_commands.choices(execution_target=EXECUTION_TARGET_CHOICES)
     @guarded('callback', resolve=lambda *a,**k:admission)
     async def draw(
@@ -209,12 +212,22 @@ def build_bot(config: Config):
             ids = ", ".join(receipt.message_ids)
             await interaction.followup.send(f"✅ 此結果已送出（Discord message IDs: {ids}）")
 
+    initial_ready = False
+
     @client.event
     @guarded('reconnect', resolve=lambda *a,**k:admission)
     async def on_ready():
-        await tree.sync(guild=guild)
-        if operator_server is not None:
-            await operator_server.start()
+        nonlocal initial_ready
+        try:
+            await tree.sync(guild=guild)
+            if operator_server is not None:
+                await operator_server.start()
+        except Exception as exc:
+            # discord.py logs event errors without stopping the gateway task.
+            if not initial_ready and on_startup_failure is not None:
+                on_startup_failure(exc)
+            raise
+        initial_ready = True
         print(f"Logged in as {client.user} — commands synced to guild {config.guild_id}")
 
     # Expose lifecycle object for controlled shutdown/tests without exposing credentials.
@@ -242,25 +255,56 @@ class ManagedClient(discord.Client):
 
 
 async def run_bot(config: Config):
-    client, _, _ = build_bot(config)
-    stop=asyncio.Event()
-    loop=asyncio.get_running_loop()
-    for sig in (signal.SIGINT,signal.SIGTERM):loop.add_signal_handler(sig,stop.set)
-    runner=None
-    try:
-        if client.admission.status()['state']=='open':
-            runner=asyncio.create_task(client.start(config.discord_token))
-            runner.add_done_callback(lambda _:stop.set())
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    with ExitStack() as handlers:
+        if os.name == 'nt':
+            def request_stop(signum, frame):
+                loop.call_soon_threadsafe(stop.set)
+
+            for sig in (signal.SIGINT, signal.SIGBREAK, signal.SIGTERM):
+                previous = signal.signal(sig, request_stop)
+                handlers.callback(signal.signal, sig, previous)
+        else:
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                loop.add_signal_handler(sig, stop.set)
+                handlers.callback(loop.remove_signal_handler, sig)
+
+        startup_error = None
+
+        def startup_failed(exc):
+            nonlocal startup_error
+            if startup_error is None:
+                startup_error = exc
+            stop.set()
+
+        client, _, _ = build_bot(config, on_startup_failure=startup_failed)
+        runner = None
+        if client.admission.status()['state'] == 'open':
+            runner = asyncio.create_task(client.start(config.discord_token))
+            runner.add_done_callback(lambda _: stop.set())
         elif client.operator_delivery_server is not None:
             # Closed startup provides only authenticated local status/drain; no login/sync.
-            await client.operator_delivery_server.start()
+            try:
+                await client.operator_delivery_server.start()
+            except BaseException:
+                await client.shutdown()
+                raise
         while True:
-            await stop.wait();stop.clear()
-            if await client.shutdown():break
+            await stop.wait()
+            stop.clear()
+            if await client.shutdown():
+                break
+            if startup_error is not None:
+                stop.set()  # Continue draining admitted work after a failed startup.
+                continue
             print('Maintenance drain partial; process retained closed; request status before another stop')
-        if runner is not None:await runner
-    finally:
-        for sig in (signal.SIGINT,signal.SIGTERM):loop.remove_signal_handler(sig)
+        if runner is not None:
+            try:
+                await runner
+            finally:
+                if startup_error is not None:
+                    raise startup_error
 
 
 def main() -> None:

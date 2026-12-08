@@ -1,7 +1,9 @@
 """MCP Tools 單元測試"""
 import json
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from mcp_server.config import get_mcp_settings
 from mcp_server.tools.comfyui import free_comfyui_memory
 from mcp_server.tools.generate import (
     cancel_job,
@@ -409,7 +411,7 @@ def test_gallery_list_returns_machine_readable_job_bound_items() -> None:
     assert data["data"]["items"][0] == {"id": 7, "job_id": "job-seven", "image_path": "day/result.png"}
 
 
-def test_get_gallery_image_returns_agent_friendly_json() -> None:
+def test_get_gallery_image_returns_agent_friendly_json(tmp_path) -> None:
     """get_gallery_image 成功時回傳含 image_url、local_path 與 metadata 的 JSON"""
     mock_client = MagicMock()
     mock_client.get.return_value = {
@@ -426,7 +428,8 @@ def test_get_gallery_image_returns_agent_friendly_json() -> None:
         "created_at": "2026-06-11T10:00:00",
     }
 
-    with patch("mcp_server.tools.gallery._get_client", return_value=mock_client):
+    with patch.object(get_mcp_settings(), "gallery_dir", str(tmp_path)), \
+            patch("mcp_server.tools.gallery._get_client", return_value=mock_client):
         result = get_gallery_image(1)
 
     data = json.loads(result)
@@ -442,7 +445,7 @@ def test_get_gallery_image_returns_agent_friendly_json() -> None:
     mock_client.get.assert_called_once_with("gallery/1")
 
 
-def test_get_gallery_image_constructs_url_when_backend_omits_it() -> None:
+def test_get_gallery_image_constructs_url_when_backend_omits_it(tmp_path) -> None:
     """get_gallery_image 在 backend 未回傳 image_url 時，應自行組出 URL"""
     mock_client = MagicMock()
     mock_client.get.return_value = {
@@ -451,7 +454,8 @@ def test_get_gallery_image_constructs_url_when_backend_omits_it() -> None:
         "checkpoint": "model.safetensors",
     }
 
-    with patch("mcp_server.tools.gallery._get_client", return_value=mock_client):
+    with patch.object(get_mcp_settings(), "gallery_dir", str(tmp_path)), \
+            patch("mcp_server.tools.gallery._get_client", return_value=mock_client):
         result = get_gallery_image(2)
 
     data = json.loads(result)
@@ -460,7 +464,7 @@ def test_get_gallery_image_constructs_url_when_backend_omits_it() -> None:
     assert data["image_url"].startswith("http://")
 
 
-def test_get_gallery_image_local_path_uses_gallery_dir() -> None:
+def test_get_gallery_image_local_path_uses_gallery_dir(tmp_path) -> None:
     """get_gallery_image local_path 應以 MCP_GALLERY_DIR 為根目錄拼接"""
     mock_client = MagicMock()
     mock_client.get.return_value = {
@@ -468,14 +472,13 @@ def test_get_gallery_image_local_path_uses_gallery_dir() -> None:
         "image_path": "2026-06-12/ComfyUI_00011__xyz_0.png",
     }
 
-    with patch("mcp_server.tools.gallery._get_client", return_value=mock_client):
+    with patch.object(get_mcp_settings(), "gallery_dir", str(tmp_path)), \
+            patch("mcp_server.tools.gallery._get_client", return_value=mock_client):
         result = get_gallery_image(3)
 
     data = json.loads(result)
     assert data["ok"] is True
-    assert "2026-06-12/ComfyUI_00011__xyz_0.png" in data["local_path"]
-    # local_path 應包含 gallery_dir 的根目錄
-    assert data["local_path"] != data["image_path"]
+    assert Path(data["local_path"]).resolve() == tmp_path / "2026-06-12" / "ComfyUI_00011__xyz_0.png"
 
 
 def test_get_gallery_image_backend_error_returns_structured_json() -> None:

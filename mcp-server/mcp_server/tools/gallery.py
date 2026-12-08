@@ -4,13 +4,13 @@ Gallery MCP Tools
 Corresponds to: GET /api/gallery/, GET /api/gallery/{id}, POST /api/gallery/{id}/rerun
 """
 import json
-import os
 from typing import Literal
 
 from mcp_server.config import get_mcp_settings
 from mcp_server.client import get_backend_client as _get_client
 from mcp_server.tools.responses import exception_error_json
 from mcp_server.gallery_content import ContentError, read_png
+from mcp_server.media_locators import LocatorUnavailable, gallery_locators
 
 
 def gallery_list(
@@ -46,9 +46,16 @@ def get_gallery_image(image_id: int) -> str:
         client = _get_client()
         resp = client.get(f"gallery/{image_id}")
         image_path = resp.get("image_path", "")
-        # 優先使用 backend 回傳的 image_url；若無則由 backend base URL + image_path 組出
-        image_url = resp.get("image_url") or f"{settings.backend_api_url}/gallery/{image_path}"
-        local_path = os.path.join(settings.gallery_dir, image_path) if image_path else ""
+        try:
+            local_path, derived_url = gallery_locators(
+                path=image_path, url=resp.get("image_url"), local_path=None,
+                gallery_dir=settings.gallery_dir, backend_url=settings.backend_api_url,
+            )
+            # Older responses omit the URL; an explicit null is authoritative.
+            image_url = resp.get("image_url", derived_url)
+        except LocatorUnavailable as exc:
+            local_path = exc.local_path
+            image_url = None
         return json.dumps(
             {
                 "ok": True,
@@ -73,7 +80,8 @@ def get_gallery_image(image_id: int) -> str:
                     "negative_prompt": resp.get("negative_prompt"),
                     "created_at": resp.get("created_at"),
                 },
-                "next": "deliver image to user; iterate with gallery_rerun or a new generate call",
+                "next": ("deliver image to user; iterate with gallery_rerun or a new generate call"
+                         if image_url or local_path else "inspect the saved image metadata and Gallery configuration"),
             },
             ensure_ascii=False,
         )

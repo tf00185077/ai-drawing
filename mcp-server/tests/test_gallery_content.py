@@ -17,6 +17,7 @@ import httpx
 import pytest
 from PIL import Image
 
+from mcp_server import gallery_content
 from mcp_server.config import get_mcp_settings
 from mcp_server.server import mcp
 
@@ -25,6 +26,25 @@ def png(size=(8, 9), color='red', **kwargs):
     out = io.BytesIO()
     Image.new('RGB', size, color).save(out, format='PNG', **kwargs)
     return out.getvalue()
+
+
+def make_alias(link, target, *, directory=False):
+    """Prefer a native symlink, then a Windows directory junction if available."""
+    try:
+        link.symlink_to(target, target_is_directory=directory)
+        return True
+    except OSError as exc:
+        if os.name != 'nt' or exc.winerror not in {1, 5, 50, 1314}:
+            raise
+    if directory:
+        import _winapi
+        try:
+            _winapi.CreateJunction(str(target), str(link))
+            return True
+        except OSError as exc:
+            if exc.winerror not in {1, 5, 50, 1314}:
+                raise
+    return False
 
 
 @pytest.fixture
@@ -76,10 +96,6 @@ async def test_exact_png_metadata_default_and_root_symlink(content_backend, monk
     root, path, record, body, requests, _ = content_backend
     metadata = await read(artifact_id=73)
     assert metadata['ok'] and 'content' not in metadata['data']
-    alias = root.parent / 'alias'
-    alias.symlink_to(root, target_is_directory=True)
-    monkeypatch.setenv('MCP_GALLERY_DIR', str(alias))
-    get_mcp_settings.cache_clear()
     result = await read(artifact_id=73, include_content=True)
     assert result['ok'], result
     assert {k:v for k,v in result['data'].items() if k != 'content'} == metadata['data']
@@ -88,6 +104,12 @@ async def test_exact_png_metadata_default_and_root_symlink(content_backend, monk
         'width': 8, 'height': 9, 'base64': base64.b64encode(body).decode('ascii')}
     assert requests == [('GET', '/api/gallery/artifacts/73')] * 2
     assert path.read_bytes() == body
+    alias = root.parent / 'alias'
+    if make_alias(alias, root, directory=True):
+        monkeypatch.setenv('MCP_GALLERY_DIR', str(alias))
+        get_mcp_settings.cache_clear()
+        assert await read(artifact_id=73, include_content=True) == result
+        assert requests == [('GET', '/api/gallery/artifacts/73')] * 3
 
 
 @pytest.mark.parametrize('args', [
@@ -138,7 +160,16 @@ async def test_identity_mime_and_locator_fail_closed(content_backend, change, co
 ])
 async def test_content_failures(content_backend, monkeypatch, case, code):
     root, path, record, body, _, _ = content_backend
-    if case in ('missing', 'directory', 'fifo'):
+    if case == 'fifo' and not hasattr(os, 'mkfifo'):
+        # The Windows null device is a real non-regular descriptor.
+        real_open = os.open
+        def open_device(name, flags):
+            assert name == path
+            return real_open(os.devnull, flags)
+        monkeypatch.setattr(os, 'open', open_device)
+        monkeypatch.setattr(gallery_content, '_descriptor_path',
+                            lambda fd: pytest.fail('non-regular descriptor passed the file-type check'))
+    elif case in ('missing', 'directory', 'fifo'):
         path.unlink()
         if case == 'directory': path.mkdir()
         if case == 'fifo': os.mkfifo(path)
@@ -167,29 +198,48 @@ async def test_content_failures(content_backend, monkeypatch, case, code):
 
 
 async def test_opened_file_race_and_symlink_escape(content_backend, monkeypatch, tmp_path):
-    root, path, record, body, _, _ = content_backend
-    outside=tmp_path/'private.png'; outside.write_bytes(body)
-    real_open=os.open
-    def race(name,*a,**kw):
-        if str(name) == str(path):
-            path.unlink(); path.symlink_to(outside)
-        return real_open(name,*a,**kw)
-    monkeypatch.setattr(os,'open',race)
+    _, path, _, body, _, _ = content_backend
+    outside = tmp_path / 'private.png'
+    outside.write_bytes(body)
+    alias = path.with_suffix('.link')
+    linked = make_alias(alias, outside)
+    real_open = os.open
+    raced = []
+    def race(name, flags):
+        assert name == path
+        if linked:
+            alias.replace(path)
+        raced.append(path)
+        # Without symlink privileges, open the same escaped target directly.
+        return real_open(path if linked else outside, flags)
+    monkeypatch.setattr(os, 'open', race)
     error(await read(artifact_id=73, include_content=True), 'artifact_content_unavailable')
+    assert raced == [path]
     assert outside.read_bytes() == body
 
 
 async def test_intermediate_directory_swap_detects_actual_open(content_backend, monkeypatch, tmp_path):
-    root, path, record, body, _, _ = content_backend
-    outside=tmp_path/'outside'; outside.mkdir(); (outside/path.name).write_bytes(body)
-    real_open=os.open
-    def race(name,*a,**kw):
-        if str(name) == str(path):
-            path.parent.rename(root/'old'); (root/'nested').symlink_to(outside, target_is_directory=True)
-        return real_open(name,*a,**kw)
-    monkeypatch.setattr(os,'open',race)
-    result=await read(artifact_id=73, include_content=True)
-    error(result,'artifact_content_unavailable')
+    root, path, _, body, _, _ = content_backend
+    outside = tmp_path / 'outside'
+    outside.mkdir()
+    escaped = outside / path.name
+    escaped.write_bytes(body)
+    alias = root / 'alias'
+    linked = make_alias(alias, outside, directory=True)
+    real_open = os.open
+    opened = []
+    def race(name, flags):
+        assert name == path
+        if linked:
+            path.parent.rename(root / 'old')
+            alias.rename(path.parent)
+        fd = real_open(path if linked else escaped, flags)
+        opened.append(os.path.samestat(os.fstat(fd), escaped.stat()))
+        return fd
+    monkeypatch.setattr(os, 'open', race)
+    result = await read(artifact_id=73, include_content=True)
+    assert opened == [True]
+    error(result, 'artifact_content_unavailable')
     assert str(outside) not in json.dumps(result)
 
 

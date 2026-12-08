@@ -20,6 +20,13 @@ The Backend reads the private `.env` in the repository root. Keep the existing d
 
 For fixed image-to-video, install FFmpeg with `ffprobe`, verify `ffprobe -version` in the shell that starts the Backend and provision the pinned weights using the [Phase 4 instructions](tasks/p4-01-local-video-workflow/task.md#provisioning). The Backend image also includes the probe for Compose setups.
 
+Put new model downloads on NTFS. For each download role, list the NTFS
+publication directory first in its comma-separated `COMFYUI_*_DIR` setting and
+keep the existing model roots later in the list. Add the same NTFS folders to
+ComfyUI's extra model paths. Use the NTFS LoRA directory for `COMFYUI_LORA_DIR`.
+The download and trainer publishers create their staging files beside the
+destination and require same-volume hard links.
+
 From the repository root, prepare the Backend environment and start it on loopback port `8001`.
 
 ```powershell
@@ -38,6 +45,12 @@ npm run dev
 ```
 
 [Register the MCP server in Codex](mcp.md#install-and-connect) against the same Backend port. Check `http://127.0.0.1:8001/health`, the live `/openapi.json`, and the CUDA device reported by `http://127.0.0.1:8188/system_stats`. Verify a persisted MCP generation and original Gallery retrieval on this host. For fixed video, use the [Phase 4 live checks](tasks/p4-03-windows-local-exit/task.md#before-the-live-series).
+
+### Native Discord bot
+
+Run the bot from its own PowerShell window in `discord-bot` with Python 3.11. Set `BACKEND_BASE_URL=http://127.0.0.1:8001` and configure its token, guild and absolute ledger path in the process environment or an absolute `DISCORD_CONFIG_FILE`. An operator token and destination allowlist enable delivery on `127.0.0.1:8765`. Start with `.\.venv\Scripts\python.exe -m bot.main` and press Ctrl+C to drain and release ownership.
+
+Provision only a new history. For an existing history, stop the owner and verify a paired ledger/checkpoint backup before any migration. A held or invalid history keeps admission closed. See the [native install, provisioning and validation commands](../discord-bot/README.md#setup).
 
 ## Docker Compose launcher
 

@@ -17,32 +17,27 @@ local Phase 4 candidate based on `5d890901` as the operating context.
   Windows acceptance. [MiniMax route](../backend/app/api/generate.py#L367) ·
   [Argus preflight](../backend/app/services/argus_mlx_i2v.py#L138) ·
   [Phase 4 live results](tasks/p4-03-windows-local-exit/task.md#formal-technical-results-2026-12-08)
-- **Discord delivery has a Windows hosting blocker.** `deliver_to_discord` is an
-  HTTP client. The supplied Discord bot imports Unix `fcntl` on startup, which
-  fails under native Windows Python. This affects the bot and its operator API,
-  including slash commands. The MCP tool can call a compatible operator on a
-  separately configured host. [MCP client](../mcp-server/mcp_server/tools/discord_delivery.py#L11) ·
-  [Bot entry point](../discord-bot/bot/main.py#L13) ·
-  [Attempt store](../discord-bot/bot/attempt_store.py#L9)
-- **Local resource registration has a Windows binary-read bug.** Frozen
-  `resource_register` hashes files via `os.open` and `os.read` without
-  `O_BINARY`. A Windows read of an existing CRLF file changed its bytes, and
-  including `O_BINARY` produced the correct bytes. A shortened model read fails
-  the byte-count check before Civitai lookup. This flow also expects a Civitai
-  match by hash, so a newly trained local LoRA needs a separate resource-record
-  path. [Hashing](../backend/app/services/resource_registration.py#L232) ·
+- **Native Discord startup.** Phase 4.5 adds Windows ledger locking and durable
+  writes and verifies startup and shutdown in a separate Windows console.
+  An isolated operator delivery verified allowlist enforcement and duplicate
+  suppression. A configured bot and token are needed for live Discord
+  delivery. [Native Discord setup](setup.md#native-discord-bot)
+- **Local resource registration.** Phase 4.5 uses binary reads on Windows.
+  The native test verifies the exact SHA-256 of a file containing CRLF and
+  control bytes. The live registration read 69,391,576 bytes and verified
+  the existing Civitai LoRA resource 75. Newly trained local LoRAs need the
+  separate Phase 5 resource-record path. [Hashing](../backend/app/services/resource_registration.py#L232) ·
   [Civitai metadata lookup](../backend/app/services/registration_metadata.py#L39)
 - **Mac paths and OS requirements are distinct.** `MCP_GALLERY_DIR` can override
   a Mac default. Native Gallery PNG reads have a Windows handle-based path check.
   Older video staging and FILM settings contain `/Volumes` defaults. The legacy
   FILM postprocessor selects MPS or CPU. The Bash/tmux helper and historical
-  Anima scripts have Mac-oriented commands or paths. The historical
-  `mcp_smoke_mac.py` harness accepts the Backend and Gallery paths and uses the
-  current Python interpreter. [MCP settings](../mcp-server/mcp_server/config.py#L24) ·
+  Anima scripts have Mac-oriented commands or paths. Phase 4.5 retired the
+  Bash/tmux helper and the historical Mac smoke driver. Use the registered
+  Windows Codex MCP server for current checks. [MCP settings](../mcp-server/mcp_server/config.py#L24) ·
   [Gallery handles](../mcp-server/mcp_server/gallery_content.py#L33) ·
   [Backend legacy defaults](../backend/app/config.py#L142) ·
-  [Legacy FILM](../backend/app/services/film_postprocess.py#L95) ·
-  [Smoke harness](../scripts/mcp_smoke_mac.py#L323)
+  [Legacy FILM](../backend/app/services/film_postprocess.py#L95)
 
 ## Registered tools
 
@@ -66,8 +61,8 @@ offline checks unless a real run is cited.
 | 10 | `cancel_job` | Cancels queued generation. Running jobs are refused. The Backend handles queue state and staged input cleanup. [Queue](../backend/app/core/queue.py#L738) |
 | 11 | `list_resources` | **Live.** Lists the Backend's model roots and workflow forms. Managed LoRA enumeration excludes reparse-point entries on Windows. Installed names and form availability alone do not prove graph execution. [Route](../backend/app/api/generate.py#L548) · [Scanner](../backend/app/core/resources.py#L61) |
 | 12 | `resource_records` | **Live.** Read migrated resource `86`. Old Mac paths need rebinding, and a read can report an unknown hash after file identity changes. It does not rehash. The public `model_family` filter accepts `sdxl`. [Tool](../mcp-server/mcp_server/tools/resource_records.py#L12) · [Record evidence](../backend/app/services/resource_records.py#L256) |
-| 13 | `resource_register` | **Windows read defect reproduced.** The frozen Civitai-by-hash path needs a matching existing local model and binary reads. No resource job was submitted. [Hashing](../backend/app/services/resource_registration.py#L232) |
-| 14 | `deliver_to_discord` | **Native bot import failure reproduced.** Requires a compatible running operator, configured token and allowed destination alias. No message was sent. [Delivery client](../mcp-server/mcp_server/tools/discord_delivery.py#L11) · [Bot import](../discord-bot/bot/attempt_store.py#L9) |
+| 13 | `resource_register` | **Live candidate.** Registered one matching Civitai-known LoRA and reused the same job ID on an identical request. [Hashing](../backend/app/services/resource_registration.py#L232) |
+| 14 | `deliver_to_discord` | **Native isolated verification.** Operator delivery requires a configured token and allowed alias. The fixture destination verified delivery, deduplication and rejection of unlisted aliases. [Delivery client](../mcp-server/mcp_server/tools/discord_delivery.py#L11) · [Bot import](../discord-bot/bot/attempt_store.py#L9) |
 | 15 | `gallery_search` | **Live.** Listed Gallery data. Search matches migrated DB records and returns locators. File existence is checked separately. [Gallery route](../backend/app/api/gallery.py#L128) |
 | 16 | `gallery_get` | **Live.** Returned original PNG bytes for a new and a migrated artifact and the recorded MP4 locator. PNG reads require the effective Windows Gallery root and a canonical artifact ID. Phase 4 additionally opened and decoded the MP4. Image-ID metadata uses a separate namespace. [Artifact handling](../mcp-server/mcp_server/tools/gallery.py#L42) · [Live acceptance](tasks/p4-03-windows-local-exit/task.md#formal-technical-results-2026-12-08) |
 | 17 | `gallery_rerun` | Defaults to `local`. Saved graphs, model names, nodes and original inputs must still resolve. Missing recorded image or mask can block replay. [Rerun route](../backend/app/api/gallery.py#L190) |
@@ -103,11 +98,9 @@ do not add public MCP names. [Registration](../mcp-server/mcp_server/server.py#L
 | `ec2707a`, Phase 2 close `4f3ab5d2` and published base `5d890901` | 33 | The p2-14 cleanup removed `civitai_source_info` and `civitai_resource_status`. The existing name `civitai_resource_acquire` now uses the new download-job contract. |
 | Windows Phase 4 working tree on `5d890901` | 34 | Adds only `image_to_video`, the explicit Phase 4 tool. Current discovery and catalog agree. |
 
-The count rose by one after p2-14 for the approved video intent. The frozen
-`resource_register` is the one public entry carried forward without functional
-acceptance. Keep its status explicit during Phase 4.5. `comfyui_admin` still
-returns a reference to the retired `mcp_ping` in its restart advice. That is a
-stale reference to fix through the existing `health` tool.
+Phase 4 added the approved video intent. Phase 4.5 keeps the same 34 public
+names, qualifies `resource_register` for Civitai-known files and directs
+restart recovery to `health`.
 [p2-14 acceptance](tasks/p2-14-remove-unused-civitai/acceptance.md) ·
 [Phase 4 scope](roadmap/PHASE-4.md#implementation-contract) ·
 [Restart advice](../mcp-server/mcp_server/tools/comfyui_nodes.py#L127)
@@ -137,6 +130,16 @@ Keep the Apple Silicon and paused worker paths identified when comparing results
 See the [direct Backend result matrix](backend-windows-audit.md) for the 52 operations.
 
 ## Verification record
+
+The Phase 4.5 MCP suite on Windows Python 3.11 had 356 passes and 2 skips. Four Gallery
+cases and all three resource registration envelope cases passed. The four
+same-ID wait recovery cases passed five consecutive repetitions. Legacy
+image-ID reads keep metadata and return null locators for an unmappable path.
+The candidate live runs validated a migrated original PNG, two fresh PNGs,
+and the MP4 linked to the first fresh PNG.
+[Windows candidate evidence](windows-local-migration.md#phase-45-candidate-verification)
+
+### Original Windows audit
 
 - **Windows offline MCP suite:** the Python 3.10 run had 346 passed, 7 failed
   and 2 skipped. The isolated `5d890901` snapshot had 329 passed, the same 7

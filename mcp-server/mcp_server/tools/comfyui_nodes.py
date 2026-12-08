@@ -139,7 +139,7 @@ def comfyui_restart() -> str:
         {
             "ok": True,
             "tool": "comfyui_restart",
-            "next": "ComfyUI restart requested. Check configured ComfyUI before using it; mcp_ping checks only Backend availability.",
+            "next": "ComfyUI restart requested. Use health to confirm the configured ComfyUI is reachable before submitting a job.",
         },
         ensure_ascii=False,
     )

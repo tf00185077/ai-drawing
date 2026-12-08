@@ -52,7 +52,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |
 | `civitai_resource_acquire` | mutate | start a download job for a model/LoRA |
 | `resource_records` | read | registered resources: list/filter/page or one `resource_id` |
-| `resource_register` | mutate | register a local file by hash (frozen p2-09 WIP, unreviewed) |
+| `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
 | `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
 | `job_status` | read | generation job status, no wait |
@@ -132,14 +132,13 @@ when available.
 ## Changing the tool list
 
 Add the intent and risk to `tool_catalog.py`; `server.py` registers it. Update this
-catalog block and the legacy Mac smoke driver's expected tool count and names
-(it also checks the Gallery content contract from discovery). Offline tests call
+catalog block and verify tool discovery with the registered MCP server. Offline tests call
 the real registered wrappers and mock only transport or services below them.
 See [AGENTS.md](../AGENTS.md#verification) for test commands.
 
 Run real-machine checks through the registered Codex MCP server against the
 Windows-local Backend and Gallery. The [Phase 4 live record](tasks/p4-03-windows-local-exit/task.md)
 documents the image, short video and original artifact retrieval checks.
-`scripts/mcp_smoke_mac.py` remains the Mac driver used for the Phase 2 evidence.
+Phase 2 evidence records calls made by the retired Mac driver.
 See the [Windows audit](mcp-windows-audit.md) for per-tool checks and for product
 checks that require another entry point.

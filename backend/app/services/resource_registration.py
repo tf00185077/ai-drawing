@@ -234,7 +234,8 @@ def work(db,job_id,token,path,proof,configured,role,include_nsfw,deadline,settin
     try:
         update(db,job_id,token,budget,'hashing')
         if file_identity(path.lstat()) != proof: raise error('resource_registration_changed')
-        fd=os.open(path,os.O_RDONLY|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_NONBLOCK',0))
+        flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+        fd = os.open(path, flags | getattr(os, 'O_BINARY', 0))
         stable(path,fd,proof,configured)
         digest=hashlib.sha256(); count=0
         while True:

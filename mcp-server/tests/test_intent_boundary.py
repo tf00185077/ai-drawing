@@ -14,6 +14,8 @@ from mcp_server.tool_catalog import INTENDED_TOOLS
 
 ARGUMENTS = {
     'wait_for_job': {'job_id': 'fixture', 'timeout_seconds': .05},
+    'resource_register': {'local_path': str(Path('/fixture/loras/cup.safetensors').resolve()),
+                          'resource_type': 'lora', 'idempotency_key': 'register-cup'},
     'generate': {'mode': 'template', 'prompt': 'cup', 'loras': [], 'execution_target': 'local'},
     'gallery_get': {'image_id': 44},
     'gallery_rerun': {'image_id': 44},
@@ -62,6 +64,12 @@ def transport(monkeypatch, *, status=200, body=None, exception=None):
                 if key == 'responses': payload = payload[0]
             if request.url.path == '/api/generate/job/fixture':
                 payload = {'job_id': 'fixture', 'status': 'completed', 'image_id': 44, 'image_path': 'cup.png', 'artifacts': []}
+            if request.url.path == '/api/resources/register':
+                payload = {'job_id': 'reg_' + '1' * 32, 'job_domain': 'resource_registration',
+                           'status': 'queued', 'stage': 'queued', 'resource_id': None,
+                           'hashed_bytes': 0, 'total_bytes': 24, 'error': None,
+                           'created_at': '2026-12-08T00:00:00Z', 'started_at': None,
+                           'updated_at': '2026-12-08T00:00:00Z', 'finished_at': None}
             if request.url.path == '/customnode/getmappings':
                 payload = {'example-pack': [['ExampleNode'], {}]}
         return httpx.Response(status, json=payload, request=request)
@@ -92,6 +100,10 @@ async def test_catalog_registered_success_failure_envelope(monkeypatch, entry, f
     with transport(monkeypatch, **kwargs) as requests:
         payload = await call(entry.name, arguments_for(tool))
     assert requests, 'must execute a real wrapper dependency'
+    if entry.name == 'resource_register':
+        request, = requests
+        assert (request.method, request.url.path) == ('POST', '/api/resources/register')
+        assert json.loads(request.content) == {**ARGUMENTS['resource_register'], 'include_nsfw': False}
     if failure and entry.name == 'health':
         assert payload['ok'] is True
         assert set(payload['data']) == {'backend', 'comfyui', 'worker'}
@@ -102,13 +114,19 @@ async def test_catalog_registered_success_failure_envelope(monkeypatch, entry, f
         assert set(payload) == {'ok', 'error'}
         assert payload['ok'] is False
         assert all(payload['error'].get(key) for key in ('code', 'message', 'hint'))
-        if failure == 'http': assert '598' in payload['error']['message']
+        if entry.name == 'resource_register':
+            assert payload['error']['code'] == 'resource_registration_failed'
+        elif failure == 'http':
+            assert '598' in payload['error']['message']
     else:
         assert set(payload) == {'ok', 'data'}
         assert payload['ok'] is True
 
 
-@pytest.mark.parametrize('name,args', [('job_status', {}), ('generate', {'mode': 'video'}), ('lora_train_start', {'folder': 'cup'})])
+@pytest.mark.parametrize('name,args', [
+    ('job_status', {}), ('generate', {'mode': 'video'}), ('lora_train_start', {'folder': 'cup'}),
+    ('resource_register', {**ARGUMENTS['resource_register'], 'local_path': 'relative.safetensors'}),
+])
 async def test_pre_body_validation_is_enveloped_and_no_http(monkeypatch, name, args):
     with transport(monkeypatch) as requests:
         payload = await call(name, args)
@@ -245,6 +263,8 @@ async def test_merged_modes_forward_exact_requests(monkeypatch, name, args, meth
     if name == 'comfyui_admin':
         assert all(request.url.host == 'comfy.invalid' for request in requests)
         assert sum(request.url.path == '/manager/reboot' for request in requests) == (args['action'] == 'restart')
+        if args['action'] == 'restart':
+            assert 'health' in payload['data']['next']
 
 
 async def test_compose_then_write_preserves_fragments_metadata_provenance_and_conflict(monkeypatch):
@@ -308,6 +328,19 @@ async def test_invalid_merged_inputs_fail_before_http(monkeypatch, name, args):
         result = await call(name, args)
     assert result['ok'] is False
     assert not requests
+
+
+@pytest.mark.parametrize('historical_path', ['/Volumes/old-gallery/cup.png', r'Z:\old-gallery\cup.png'])
+async def test_legacy_image_outside_gallery_keeps_metadata_without_delivery_locators(monkeypatch, historical_path):
+    record = {'id': 44, 'image_path': historical_path, 'image_url': None, 'seed': 123}
+    with transport(monkeypatch, body=record) as requests:
+        result = await call('gallery_get', {'image_id': 44})
+    assert [(r.method, r.url.path) for r in requests] == [('GET', '/api/gallery/44')]
+    assert result['ok']
+    data = result['data']
+    assert data['image_id'] == 44 and data['metadata']['seed'] == 123
+    assert data['image_path'] == historical_path
+    assert data['image_url'] is None and data['local_path'] is None
 
 
 @pytest.mark.parametrize('selector,path', [({'image_id': 44}, '/api/gallery/44'), ({'artifact_id': 9}, '/api/gallery/artifacts/9')])

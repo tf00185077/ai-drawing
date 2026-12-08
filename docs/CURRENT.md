@@ -11,8 +11,11 @@ The [migration checklist](windows-local-migration.md) records the original
 Mac inventory, remaining transfer checks, and acceptance of Windows-local
 image generation and Gallery retrieval. Phase 4 functionality was accepted
 on 2026-12-08 after three consecutive real runs with zero manual fixes.
-The next work is [Phase 4.5 Windows migration and verification](roadmap/PHASE-4.5.md).
-Phase 5 LoRA training follows its exit. See the
+[Phase 4.5](roadmap/PHASE-4.5.md) has a
+[Windows-local candidate](windows-local-migration.md#phase-45-candidate-verification)
+with two verified stills, one linked video, and a verified Civitai registration.
+The existing deployment remains on its previous source and database. Phase 5
+LoRA training follows the Phase 4.5 exit. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
 
@@ -113,9 +116,9 @@ delivery through the authorized direct conversation route.
 Phases 0–2 are complete. The [roadmap](roadmap/ROADMAP.md) retains the paused
 worker scope and exit criteria for reference.
 
-Frozen p2-09 `resource_register` WIP (`9460a62`) remains unreviewed/unaccepted;
-its three known MCP failures stay in the [backlog](tasks/BACKLOG.md). Keep the
-canonical `main` checkout, current stack, models/data/outputs/Gallery records and
-existing runtime lock. Verification and phase rules remain in
+The Phase 4.5 candidate qualifies `resource_register` for Civitai-known local
+files. General local registration for newly trained LoRAs stays in Phase 5.
+Keep the canonical `main` checkout, current stack, models/data/outputs/Gallery
+records and existing runtime lock. Verification and phase rules remain in
 [AGENTS](../AGENTS.md), [verification](decisions/verification.md) and ROADMAP.
 History and detailed evidence live in [PROGRESS](PROGRESS.md) and the task links.

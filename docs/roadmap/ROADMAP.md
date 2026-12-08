@@ -135,21 +135,24 @@ Demo: show the image, clip and linked Gallery records from the Windows RTX 4070 
 ### Phase 4.5 — Finish the Windows-local migration
 
 Role: deployment support. Depends on: Phase 4 Windows acceptance.
-Scope: address demonstrated migration issues in native startup, media paths,
-model storage and Windows regression checks. Verify the unmapped Backend
-operations directly and confirm Windows dataset and trainer readiness for
-Phase 5. See the [scope and verification plan](PHASE-4.5.md).
-Remove: Mac-only assumptions from the active Windows path. Keep frozen and
-paused feature boundaries in place.
+Scope: address demonstrated Windows migration issues in startup, media paths,
+model storage and regression checks. Qualify the existing resource registration
+tool and run Discord natively. Verify unmapped Backend operations directly and
+confirm Windows dataset and trainer readiness for Phase 5.
+See the [scope and verification plan](PHASE-4.5.md).
+Remove: the Bash/tmux service helper and historical Mac MCP smoke driver.
+Keep frozen video and paused worker boundaries in place.
 Unknowns: deployed file bindings, Windows model publication capabilities and
 the readiness of the owner dataset and trainer.
 First check: inventory and run the isolated Backend checks, then record the
 bindings and existing artifacts from the deployed Windows stack.
-Exit: three consecutive native Windows runs exercising MCP image generation,
+Exit: two consecutive native Windows runs exercising MCP image generation,
 original retrieval and direct Backend verification, with zero manual fixes.
-Confirm Phase 5 prerequisites before opening training work.
-Demo: show working Windows startup, a direct Backend result, a Gallery image
-and linked MP4, and the Phase 5 preflight.
+Retest the linked MP4 and original still whenever relevant video or shared
+retrieval functionality changes. Confirm Phase 5 prerequisites before opening
+training work.
+Demo: show working Windows startup, a direct Backend result, a Gallery image,
+the applicable linked MP4 evidence, and the Phase 5 preflight.
 
 ### Phase 5 — LoRA training for consistent characters and styles
 
