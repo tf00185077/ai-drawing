@@ -2,7 +2,7 @@ import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import GenerationPanel from "./GenerationPanel";
-import type { GenerationForm, RecipeResource } from "../../types/api";
+import type { GenerationForm, RecipeResource, RecipeResourceHash } from "../../types/api";
 import { emptyRecipeGenerationEditor } from "./recipeGenerationForm";
 
 
@@ -36,13 +36,17 @@ const resources: RecipeResource[] = [{
   path_available: true,
   trigger_words: [],
   sha256: "a".repeat(64),
+}, {
+  resource_id: 87, resource_name: "Alternate Anima", resource_type: "diffusion_model", model_family: "anima",
+  status: "installed", path_available: true, trigger_words: [], sha256: "c".repeat(64),
 }];
 
-function PanelHarness({ prompt }: { prompt: string }) {
+function PanelHarness({ prompt, savedResourcePins }: { prompt: string; savedResourcePins?: RecipeResourceHash[] }) {
   const [editor, onEditorChange] = useState(emptyRecipeGenerationEditor);
   return (
     <GenerationPanel
 
+      savedResourcePins={savedResourcePins}
       forms={forms}
       resources={resources}
       capabilitySource="live"
@@ -189,4 +193,25 @@ it("saves the completed canonical PNG after the editor changes", async () => {
   expect(fetchMock.mock.calls.filter(([url]) => url.includes("/api/gallery/")).map(([url]) => url)).toEqual([
     "/api/gallery/artifacts/303",
   ]);
+});
+
+it("uses the stored digest for matching IDs and drops the pin on a changed selection", async () => {
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => response({
+    detail: { code: "recipe_resource_mismatch", message: "The stored model differs." },
+  }, 409));
+  vi.stubGlobal("fetch", fetchMock);
+  const pins = [{ resource_id: 86, sha256: "b".repeat(64) }];
+  render(<PanelHarness prompt="edited prompt" savedResourcePins={pins} />);
+  beginGeneration();
+  await screen.findByRole("alert");
+
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "87" } });
+  fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+  const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).draft);
+  expect(first.resource_hashes).toEqual(pins);
+  expect(first.positive[0].snapshot).toBe("edited prompt");
+  expect(second.resource_selection.checkpoint_id).toBe(87);
+  expect(second.resource_hashes).toBeUndefined();
 });

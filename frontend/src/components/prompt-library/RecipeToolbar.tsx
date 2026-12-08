@@ -1,8 +1,5 @@
 import { useState } from "react";
-import type { RecipeComposition, RecipeDocument, RecipeSummary } from "../../types/api";
-
-export type RecipeComposeInput = { variables: Record<string, string> }
-  | { profile: string | null; content_prompt: string };
+import type { RecipeComposition, RecipeComposeInput, RecipeDocument, RecipeSummary } from "../../types/api";
 
 const INPUT = "mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-2 text-white";
 const ACTION = "rounded-lg bg-slate-700 px-3 py-2 text-sm text-white disabled:opacity-50";
@@ -47,6 +44,8 @@ function RecipeCompositionEditor({
 }) {
   const [variables, setVariables] = useState<Record<string, string>>({});
   const [content, setContent] = useState("");
+  const [overrideText, setOverrideText] = useState("");
+  const [invalidOverrides, setInvalidOverrides] = useState(false);
   const isPreset = recipe.kind === "preset";
   const template = recipe.kind === "draft" && recipe.legacy_source?.legacy_template
     ? recipe.legacy_source.positive_prompt_snapshot : null;
@@ -55,6 +54,29 @@ function RecipeCompositionEditor({
   const variableNames = template ? [...new Set([...template.matchAll(/\{([\p{L}\p{N}_]+)\}/gu)].map((match) => match[1]))] : [];
   const positive = composition?.generation?.prompt ?? composition?.positive_prompt;
   const negative = composition?.generation?.negative_prompt ?? composition?.negative_prompt;
+
+  function compose() {
+    if (!isPreset) {
+      onCompose({ variables });
+      return;
+    }
+    const input: RecipeComposeInput = { profile, content_prompt: content || " " };
+    if (overrideText.trim()) {
+      try {
+        const decoded: unknown = JSON.parse(overrideText);
+        if (!decoded || typeof decoded !== "object" || Array.isArray(decoded)) {
+          setInvalidOverrides(true);
+          return;
+        }
+        input.overrides = decoded as Record<string, unknown>;
+      } catch {
+        setInvalidOverrides(true);
+        return;
+      }
+    }
+    setInvalidOverrides(false);
+    onCompose(input);
+  }
 
   if (!isPreset && !template) return null;
   return (
@@ -72,6 +94,18 @@ function RecipeCompositionEditor({
             圖片內容
             <input className={INPUT} disabled={busy} value={content} onChange={(event) => setContent(event.target.value)} />
           </label>
+          <label className="text-sm text-slate-400 md:col-span-2">
+            預設覆寫（JSON）
+            <textarea
+              className={INPUT}
+              disabled={busy}
+              value={overrideText}
+              aria-invalid={invalidOverrides}
+              placeholder='{"cfg":4.5}'
+              onChange={(event) => { setOverrideText(event.target.value); setInvalidOverrides(false); }}
+            />
+          </label>
+          {invalidOverrides && <p role="alert" className="text-sm text-red-300 md:col-span-2">覆寫設定必須是 JSON 物件。</p>}
         </div>
       )}
       {variableNames.length > 0 && (
@@ -84,7 +118,7 @@ function RecipeCompositionEditor({
           ))}
         </div>
       )}
-      <button className={ACTION} type="button" disabled={busy} onClick={() => onCompose(isPreset ? { profile, content_prompt: content } : { variables })}>
+      <button className={ACTION} type="button" disabled={busy} onClick={compose}>
         組合提示詞
       </button>
       {composition && (
@@ -106,7 +140,7 @@ export default function RecipeToolbar(props: RecipeToolbarProps) {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-end">
         <label className="text-sm text-slate-400">
           已儲存配方
-          <select className={INPUT} value={selected} onChange={(event) => props.onSelect(event.target.value)}>
+          <select className={INPUT} disabled={busy} value={selected} onChange={(event) => props.onSelect(event.target.value)}>
             <option value="">請選擇配方</option>
             {recipes.map((item) => <option key={item.id} value={item.id}>{item.title}（{item.id}）{item.archived ? " · 已封存" : ""}</option>)}
           </select>

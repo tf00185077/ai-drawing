@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import type { GenerationForm, GenerationFormsResponse, PromptFragment, RecipeResource } from "../../types/api";
+import type { GenerationForm, GenerationFormsResponse, PromptFragment, RecipeResource, RecipeResourceHash } from "../../types/api";
 import {
   RECIPE_FIELD_LABELS, RECIPE_NUMBER_RANGES, recipeInputsFromEditor, resourcesFor, samplingValue,
   type RecipeGenerationEditor,
@@ -113,6 +113,7 @@ interface GenerationPanelProps {
   onRecipeSaved: (id: string) => void;
   preflight: () => string | null;
   disabledReason?: string;
+  savedResourcePins?: readonly RecipeResourceHash[];
   replay?: { id: string; profile: string | null };
 }
 
@@ -142,7 +143,7 @@ function ResourceSelect({
 
 export default function GenerationPanel({
   forms, resources, capabilitySource, editor, onEditorChange, positive, negative,
-  onInsertTrigger, onRecipeSaved, preflight, disabledReason, replay,
+  onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, replay,
 }: GenerationPanelProps) {
   const [preflightError, setPreflightError] = useState("");
   const { run, submit, saveResult, saveOriginalAsRecipe } = useGenerationJob();
@@ -172,7 +173,16 @@ export default function GenerationPanel({
     const issue = preflight();
     setPreflightError(issue ?? "");
     if (issue) return;
-    void submit("/api/recipes/generate", { draft: { ...inputs, positive, negative } });
+    const selection = inputs.resource_selection;
+    const ids = [selection.checkpoint_id, ...selection.loras.map((entry) => entry.resource_id)];
+    const pinsMatch = savedResourcePins?.length === ids.length
+      && savedResourcePins.every((pin, index) => pin.resource_id === ids[index]);
+    void submit("/api/recipes/generate", {
+      draft: {
+        ...inputs, positive, negative,
+        ...(pinsMatch ? { resource_hashes: savedResourcePins } : {}),
+      },
+    });
   }
 
   function replaySaved() {

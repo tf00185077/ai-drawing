@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GenerationForm, GenerationFormsResponse, RecipeComposition, RecipeDocument, RecipeResource, RecipeSummary, VersionedRecipe, PromptBlockingDocumentDiagnostic, PromptCombinationSummary, PromptEntryRef, PromptFragment, PromptPolarity, PromptProvenanceResolution, PromptVersionedCombination, PromptWarning } from "../../types/api";
+import type { GenerationForm, GenerationFormsResponse, RecipeComposition, RecipeComposeInput, RecipeDocument, RecipeResource, RecipeSummary, VersionedRecipe, PromptBlockingDocumentDiagnostic, PromptCombinationSummary, PromptEntryRef, PromptFragment, PromptPolarity, PromptProvenanceResolution, PromptVersionedCombination, PromptWarning } from "../../types/api";
 import { appendFragment, appendFragmentsDeduped, appendLiteralText, blankSegmentMessage, blankSegmentPreflight, buildLiteralLabelIndex, deserializeFragments, emptyComposition, materializeRawText, moveFragment, refreshEntrySnapshot, removeFragment, replaceDiagnosticFallback, resolveLiteralDisplayLabel, serializeFragments, setFragmentText, setFragmentWeight, sortFragmentsByRecommendation, tagDiagnosticFallback, type CompositionState, type LiteralLabelIndex, type WorkbenchFragment } from "./compositionState";
 import CombinationToolbar from "./CombinationToolbar";
 import GenerationPanel from "./GenerationPanel";
-import RecipeToolbar, { type RecipeComposeInput } from "./RecipeToolbar";
+import RecipeToolbar from "./RecipeToolbar";
 import { emptyRecipeGenerationEditor, generationEditorFromRecipe, recipeInputsFromEditor } from "./recipeGenerationForm";
 import PromptEntryBrowser, { promptEntryContent, promptEntryLabel, type BrowserCategory, type BrowserEntry } from "./PromptEntryBrowser";
 import PromptOverview from "./PromptOverview";
@@ -136,6 +136,9 @@ export default function PromptWorkbench() {
   const [recipeProfile, setRecipeProfile] = useState<string | null>(null);
   const [recipeComposition, setRecipeComposition] = useState<RecipeComposition | null>(null);
   const recipeListRequest = useRef(0);
+  const recipeWrite = useRef<number | null>(null);
+  const recipeEditVersion = useRef(0);
+  const [recipeWriting, setRecipeWriting] = useState(false);
   const [activePolarity, setActivePolarity] = useState<PromptPolarity>("positive");
   const [category, setCategory] = useState<BrowserCategory | null>(null);
   const [entries, setEntries] = useState<BrowserEntry[]>([]);
@@ -302,6 +305,7 @@ export default function PromptWorkbench() {
       controller.abort();
       recipeListRequest.current += 1;
       operationId.current += 1;
+      recipeWrite.current = null;
     };
   }, []);
 
@@ -328,6 +332,7 @@ export default function PromptWorkbench() {
   }
 
   function markDirty() {
+    recipeEditVersion.current += 1;
     setRecipeSuccess("");
     operationId.current += 1;
     setBusy(false);
@@ -586,7 +591,7 @@ export default function PromptWorkbench() {
   }
 
   function createBlank() {
-    if (!canReplace()) return;
+    if (recipeWrite.current !== null || !canReplace()) return;
     resetRecipe();
     operationId.current += 1;
     setBusy(false);
@@ -826,7 +831,7 @@ export default function PromptWorkbench() {
   }
 
   async function readRecipe(id: string, append = false) {
-    if (!append && !canReplace()) return;
+    if (recipeWrite.current !== null || (!append && !canReplace())) return;
     const operation = startRecipeOperation();
     try {
       const saved = await getRecipe(id);
@@ -869,7 +874,33 @@ export default function PromptWorkbench() {
     }
   }
 
+  async function commitRecipeDocument(
+    write: () => Promise<VersionedRecipe>,
+    onSaved: (saved: VersionedRecipe, hasNewerEdits: boolean) => void,
+  ) {
+    if (recipeWrite.current !== null) return;
+    const operation = startRecipeOperation();
+    const editVersion = recipeEditVersion.current;
+    recipeWrite.current = operation;
+    setRecipeWriting(true);
+    try {
+      const saved = await write();
+      if (recipeWrite.current !== operation) return;
+      rememberRecipe(saved);
+      onSaved(saved, recipeEditVersion.current !== editVersion);
+    } catch (reason) {
+      if (recipeWrite.current === operation) showRecipeError(reason);
+    } finally {
+      if (recipeWrite.current === operation) {
+        recipeWrite.current = null;
+        setRecipeWriting(false);
+        finishOperation(operation);
+      }
+    }
+  }
+
   async function writeRecipe(newCopy: boolean, rebind = false) {
+    if (recipeWrite.current !== null) return;
     const active = newCopy ? null : loadedRecipe;
     if (!newCopy && (!active || active.document.kind === "preset" || active.document.archived)) return;
     const id = active?.document.id ?? newRecipeId.trim().normalize("NFC");
@@ -897,36 +928,26 @@ export default function PromptWorkbench() {
       || previous.loras.some((lora, index) => lora.resource_id !== selection.loras[index]?.resource_id)
     );
 
-    const operation = startRecipeOperation();
-    try {
-      const saved = active ? await updateRecipe(active, next, rebind || changedIds) : await createRecipe(next);
-      if (operationId.current !== operation) return;
-      rememberRecipe(saved);
-      setRecipeTitle(saved.document.title);
-      setNewRecipeId("");
-      setDocument((value) => ({ ...value, dirty: false }));
-      setRecipeSuccess("已儲存配方 " + saved.document.id);
-    } catch (reason) {
-      if (operationId.current === operation) showRecipeError(reason);
-    } finally {
-      finishOperation(operation);
-    }
+    await commitRecipeDocument(
+      () => active ? updateRecipe(active, next, rebind || changedIds) : createRecipe(next),
+      (saved, hasNewerEdits) => {
+        if (!hasNewerEdits) {
+          setRecipeTitle(saved.document.title);
+          setDocument((value) => ({ ...value, dirty: false }));
+        }
+        setNewRecipeId((value) => value.trim().normalize("NFC") === saved.document.id ? "" : value);
+        setRecipeSuccess("已儲存配方 " + saved.document.id);
+      },
+    );
   }
 
   async function archiveRecipe() {
     if (!loadedRecipe) return;
-    const operation = startRecipeOperation();
     const archived = !loadedRecipe.document.archived;
-    try {
-      const saved = await updateRecipe(loadedRecipe, { ...loadedRecipe.document, archived });
-      if (operationId.current !== operation) return;
-      rememberRecipe(saved);
-      setRecipeSuccess(archived ? "已封存配方。" : "已還原配方。");
-    } catch (reason) {
-      if (operationId.current === operation) showRecipeError(reason);
-    } finally {
-      finishOperation(operation);
-    }
+    await commitRecipeDocument(
+      () => updateRecipe(loadedRecipe, { ...loadedRecipe.document, archived }),
+      () => setRecipeSuccess(archived ? "已封存配方。" : "已還原配方。"),
+    );
   }
 
   async function composeLoadedRecipe(input: RecipeComposeInput) {
@@ -995,7 +1016,7 @@ export default function PromptWorkbench() {
         recipes={recipes} selected={selectedRecipeId} onSelect={setSelectedRecipeId}
         current={loadedRecipe?.document ?? null} id={newRecipeId} onId={setNewRecipeId}
         title={recipeTitle} onTitle={(title) => { setRecipeTitle(title); markDirty(); }}
-        busy={busy} dirty={document.dirty} error={recipeError} conflict={recipeConflict} success={recipeSuccess}
+        busy={busy || recipeWriting} dirty={document.dirty} error={recipeError} conflict={recipeConflict} success={recipeSuccess}
         hasImageSettings={!!recipeInputsFromEditor(recipeEditor, forms, resources).inputs}
         onLoad={(id) => void readRecipe(id)} onAppend={(id) => void readRecipe(id, true)}
         onNew={createBlank} onSave={(copy, rebind) => void writeRecipe(copy, rebind)}
@@ -1019,7 +1040,7 @@ export default function PromptWorkbench() {
         onTargetIdChange={setTargetId}
         onUpdate={() => saveCombination(false)}
         onSaveAs={() => saveCombination(true)}
-        busy={busy}
+        busy={busy || recipeWriting}
         warnings={document.warnings}
         success={success}
         error={error}
@@ -1061,6 +1082,7 @@ export default function PromptWorkbench() {
         positive={serializeRecipeFragments(positive)} negative={serializeRecipeFragments(negative)} preflight={runBlankPreflight}
         onInsertTrigger={(word) => appendRecipeText(word, "positive")}
         onRecipeSaved={(id) => void refreshRecipeList(id)}
+        savedResourcePins={loadedRecipe?.document.kind === "image" ? loadedRecipe.document.resource_hashes : undefined}
         disabledReason={loadedRecipe?.document.archived ? "請先還原封存的配方。" : undefined}
         replay={loadedRecipe?.document.kind === "preset" ? { id: loadedRecipe.document.id, profile: recipeProfile } : undefined}
       />

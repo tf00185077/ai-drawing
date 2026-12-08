@@ -1,6 +1,7 @@
 import type {
   GenerationFormsResponse,
   RecipeComposition,
+  RecipeComposeInput,
   RecipeDocument,
   RecipeResource,
   RecipeResourcePage,
@@ -293,7 +294,7 @@ export function updateRecipe(
 
 export async function composeRecipe(
   id: string,
-  input: { variables: Record<string, string> } | { content_prompt: string; profile: string | null },
+  input: RecipeComposeInput,
 ): Promise<RecipeComposition> {
   return (await recipeRequest<RecipeComposition>(RECIPE_ROOT + "/" + segment(id) + "/compose", jsonWrite("POST", input))).data;
 }

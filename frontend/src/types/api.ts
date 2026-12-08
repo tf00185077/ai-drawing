@@ -933,6 +933,9 @@ export interface VersionedRecipe {
   etag: string;
 }
 
+export type RecipeComposeInput = { variables: Record<string, string> }
+  | { profile: string | null; content_prompt: string; overrides?: Record<string, unknown> };
+
 export interface RecipeComposition {
   positive_prompt?: string;
   negative_prompt?: string;
