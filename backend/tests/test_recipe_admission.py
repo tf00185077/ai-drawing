@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 
 import pytest
 
@@ -131,3 +132,25 @@ def test_ready_recipe_ignores_an_unrelated_invalid_template(client, recipe_gener
 
     saved = client.post("/api/recipes", json=document)
     assert saved.status_code == 201, saved.text
+
+
+@pytest.mark.parametrize("bad_document", ["graph", "manifest"])
+def test_recipe_refuses_a_malformed_selected_workflow(client, recipe_generation, tmp_path, monkeypatch, bad_document):
+    document, _, submitted = recipe_generation
+    adjacent = tmp_path / "workflows"
+    adjacent.mkdir()
+    original = workflow.WORKFLOWS_DIR
+    graph = json.loads((original / "default.json").read_bytes())
+    manifest = json.loads((original / "default.meta.json").read_bytes())
+    if bad_document == "graph":
+        next(iter(graph.values()))["inputs"] = None
+    else:
+        manifest["conditioning"] = 5
+    (adjacent / "default.json").write_text(json.dumps(graph), encoding="utf-8")
+    (adjacent / "default.meta.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(workflow, "WORKFLOWS_DIR", adjacent)
+
+    rejected = client.post("/api/recipes", json=document)
+    assert rejected.status_code == 409, rejected.text
+    assert rejected.json()["detail"]["code"] == "recipe_incompatible_template"
+    assert submitted == []

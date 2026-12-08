@@ -208,7 +208,7 @@ def load_manifests(workflows_dir: Path | None = None, *, template_id: str | None
             with meta_path.open(encoding="utf-8") as f:
                 raw = json.load(f)
             manifest = parse_manifest(file_id, raw)
-        except (OSError, ValueError, AttributeError):
+        except (OSError, ValueError, AttributeError, TypeError):
             if template_id is not None:
                 return []
             raise

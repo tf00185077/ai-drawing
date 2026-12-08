@@ -134,7 +134,10 @@ def build_generation_forms(
             workflow = json.loads((workflows_dir / f"{manifest.id}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if not isinstance(workflow, dict) or not all(isinstance(node, dict) for node in workflow.values()):
+        if not isinstance(workflow, dict) or not all(
+            isinstance(node, dict) and isinstance(node.get("inputs", {}), dict)
+            for node in workflow.values()
+        ):
             continue
         specs = [
             ("checkpoint", "select", {"CheckpointLoaderSimple"}, "ckpt_name", "checkpoints"),
