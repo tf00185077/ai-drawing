@@ -842,3 +842,148 @@ export interface AnalyticsSummaryResponse {
   cfg_stats: NumericStats;
   top_seeds: SeedUsageItem[];
 }
+
+export type RecipeKind = "draft" | "image" | "preset";
+
+export interface RecipeSummary {
+  schema_version: 1;
+  id: string;
+  revision: number;
+  title: string;
+  archived: boolean;
+  kind: RecipeKind;
+  next_action?: string | null;
+}
+
+export interface RecipeFragments {
+  positive: PromptFragment[];
+  negative: PromptFragment[];
+  positive_prompt?: string;
+  negative_prompt?: string;
+}
+
+export interface RecipeSampling {
+  seed_policy: "fixed" | "random";
+  seed: string | null;
+  sampler_name: string;
+  scheduler: string;
+  steps: number;
+  cfg: number;
+  denoise: number;
+  width: number;
+  height: number;
+}
+
+export interface RecipeResourceHash {
+  resource_id: number;
+  sha256: string;
+}
+
+export interface RecipeLora {
+  resource_id: number;
+  strength_model: number;
+  strength_clip?: number | null;
+}
+
+export interface RecipeImageInputs extends RecipeFragments {
+  template: string;
+  resource_selection: {
+    checkpoint_id: number;
+    loras: RecipeLora[];
+    apply_trigger_words: false;
+    apply_recommended_parameters: false;
+  };
+  resource_hashes?: RecipeResourceHash[];
+  sampling: RecipeSampling;
+}
+
+export interface RecipeCombinationSource {
+  kind: "combination";
+  id: string;
+  legacy_template: boolean;
+  positive_prompt_snapshot: string;
+  negative_prompt_snapshot: string;
+  description_zh?: string | null;
+  aliases?: string[];
+  keywords?: string[];
+  order?: number | null;
+}
+
+export type RecipeDraftDocument = RecipeSummary & RecipeFragments & {
+  kind: "draft";
+  legacy_source?: RecipeCombinationSource | null;
+};
+
+export type RecipeImageDocument = RecipeSummary & RecipeImageInputs & {
+  kind: "image";
+  legacy_source?: RecipeCombinationSource | null;
+  source_artifact_id?: number | null;
+};
+
+export type RecipePresetDocument = RecipeSummary & {
+  kind: "preset";
+  legacy_source: { kind: "preset"; id: string };
+  preset: Record<string, unknown>;
+};
+
+export type RecipeDocument = RecipeDraftDocument | RecipeImageDocument | RecipePresetDocument;
+
+export interface VersionedRecipe {
+  document: RecipeDocument;
+  etag: string;
+}
+
+export interface RecipeComposition {
+  positive_prompt?: string;
+  negative_prompt?: string;
+  variables?: string[];
+  generation?: { prompt?: string; negative_prompt?: string };
+}
+
+export interface RecipeResource {
+  resource_id: number;
+  resource_name: string;
+  resource_type: string;
+  model_family: string | null;
+  status: string;
+  path_available: boolean | null;
+  trigger_words: string[];
+  sha256: string | null;
+}
+
+export interface RecipeResourcePage {
+  items: RecipeResource[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export type RecipeFieldName = "seed" | "sampler_name" | "scheduler" | "steps" | "cfg" | "denoise" | "width" | "height";
+
+export interface WorkflowRecipeField {
+  name: RecipeFieldName;
+  kind: "number" | "select" | "seed";
+  default?: string | number | null;
+  options?: string[];
+  minimum?: number | null;
+  maximum?: number | null;
+  step?: number | null;
+}
+
+export interface GenerationForm {
+  id: string;
+  display_name: string;
+  model_family: string;
+  recipe?: {
+    fields: WorkflowRecipeField[];
+    min_loras: number;
+    max_loras: number | null;
+    lora_strength_fields: ("strength_model" | "strength_clip")[];
+    fixed_components: Partial<Record<"text_encoder" | "vae", string>>;
+  } | null;
+}
+
+export interface GenerationFormsResponse {
+  items: GenerationForm[];
+  capability_source: "live" | "fallback";
+}

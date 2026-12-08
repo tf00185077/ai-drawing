@@ -1,4 +1,11 @@
 import type {
+  GenerationFormsResponse,
+  RecipeComposition,
+  RecipeDocument,
+  RecipeResource,
+  RecipeResourcePage,
+  RecipeSummary,
+  VersionedRecipe,
   FastApiValidationError,
   CommaAtomicMigrationStatus,
   PromptArchiveRequest,
@@ -226,4 +233,89 @@ export function composeAndSaveCombination(
     `${API_ROOT}/compose`,
     jsonWrite("POST", body),
   );
+}
+
+const RECIPE_ROOT = "/api/recipes";
+
+export class RecipeRequestError extends Error {
+  constructor(message: string, readonly code: string | null = null) {
+    super(message);
+  }
+}
+
+async function recipeRequest<T>(url: string, init?: RequestInit): Promise<{ data: T; response: Response }> {
+  const response = await fetch(url, init);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = isRecord(data) && isRecord(data.detail) ? data.detail : null;
+    const code = typeof detail?.code === "string" ? detail.code : null;
+    const message = promptLibraryErrorMessage(data, response.status);
+    throw new RecipeRequestError(code ? code + " · " + message : message, code);
+  }
+  return { data: data as T, response };
+}
+
+async function versionedRecipe(url: string, init?: RequestInit): Promise<VersionedRecipe> {
+  const { data, response } = await recipeRequest<RecipeDocument>(url, init);
+  const etag = response.headers.get("ETag");
+  if (!etag || !/^"[^"]+"$/.test(etag)) {
+    throw new RecipeRequestError("配方回應缺少有效的版本標記。請重新載入配方。");
+  }
+  return { document: data, etag };
+}
+
+export async function listRecipes(signal?: AbortSignal): Promise<RecipeSummary[]> {
+  return (await recipeRequest<{ items: RecipeSummary[] }>(RECIPE_ROOT, { signal })).data.items;
+}
+
+export function getRecipe(id: string): Promise<VersionedRecipe> {
+  return versionedRecipe(RECIPE_ROOT + "/" + segment(id));
+}
+
+export function createRecipe(document: RecipeDocument): Promise<VersionedRecipe> {
+  return versionedRecipe(RECIPE_ROOT, jsonWrite("POST", document));
+}
+
+export function updateRecipe(
+  current: VersionedRecipe,
+  document: RecipeDocument,
+  rebindResources = false,
+): Promise<VersionedRecipe> {
+  return versionedRecipe(RECIPE_ROOT + "/" + segment(current.document.id), {
+    ...jsonWrite("PUT", {
+      document,
+      expected_revision: current.document.revision,
+      ...(rebindResources ? { rebind_resources: true } : {}),
+    }),
+    headers: { ...jsonHeaders, "If-Match": current.etag },
+  });
+}
+
+export async function composeRecipe(
+  id: string,
+  input: { variables: Record<string, string> } | { content_prompt: string; profile: string | null },
+): Promise<RecipeComposition> {
+  return (await recipeRequest<RecipeComposition>(RECIPE_ROOT + "/" + segment(id) + "/compose", jsonWrite("POST", input))).data;
+}
+
+export function getGenerationForms(signal?: AbortSignal): Promise<GenerationFormsResponse> {
+  return requestJson("/api/workflow-catalog/generation-forms", { signal });
+}
+
+export async function getRecipeResources(signal?: AbortSignal): Promise<RecipeResource[]> {
+  async function collect(status: "installed" | "available") {
+    const resources: RecipeResource[] = [];
+    let offset = 0;
+    while (true) {
+      const query = new URLSearchParams({ status, limit: "100", offset: String(offset) });
+      const page = await requestJson<RecipeResourcePage>("/api/resources?" + query.toString(), { signal });
+      resources.push(...page.items);
+      offset += page.items.length;
+      if (!page.items.length || offset >= page.total) return resources;
+    }
+  }
+  const [installed, available] = await Promise.all([collect("installed"), collect("available")]);
+  const resources = new Map(available.map((entry) => [entry.resource_id, entry]));
+  for (const entry of installed) resources.set(entry.resource_id, entry);
+  return [...resources.values()];
 }

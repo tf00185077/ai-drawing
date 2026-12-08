@@ -193,7 +193,9 @@ export function useGenerationJob() {
     setSaveResult({ status: "saving" });
     try {
       await requestJson("/api/recipes/from-artifact", signal, body);
-      if (!signal.aborted) setSaveResult({ status: "saved", id });
+      if (signal.aborted) return;
+      setSaveResult({ status: "saved", id });
+      return id;
     } catch (error) {
       if (!signal.aborted) {
         setSaveResult({

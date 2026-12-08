@@ -239,6 +239,16 @@ export function setFragmentText(
   return rebuild(fragments);
 }
 
+export function refreshEntrySnapshot(state: CompositionState, id: string, entry: PromptEntry): CompositionState {
+  return rebuild(state.fragments.map((fragment) => fragment.id === id && fragment.source ? {
+    ...fragment,
+    displayName: entry.name_zh.trim() || entry.prompt,
+    snapshotRaw: entry.prompt,
+    sourceSnapshotRaw: entry.prompt,
+    source: { ...fragment.source, revision: entry.revision },
+  } : fragment));
+}
+
 export function setFragmentWeight(
   state: CompositionState,
   id: string,

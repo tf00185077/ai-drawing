@@ -1,8 +1,61 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, it, expect, vi } from "vitest";
 import GenerationPanel from "./GenerationPanel";
+import type { GenerationForm, RecipeResource } from "../../types/api";
+import { emptyRecipeGenerationEditor } from "./recipeGenerationForm";
 
-const forms = [{ id: "anima", display_name: "Anima" }];
+
+const forms: GenerationForm[] = [{
+  id: "anima",
+  display_name: "Anima",
+  model_family: "anima",
+  recipe: {
+    fields: [
+      { name: "seed", kind: "seed", default: "9223372036854775807" },
+      { name: "sampler_name", kind: "select", default: "euler", options: ["euler"] },
+      { name: "scheduler", kind: "select", default: "normal", options: ["normal"] },
+      { name: "steps", kind: "number", default: 20 },
+      { name: "cfg", kind: "number", default: 4 },
+      { name: "denoise", kind: "number", default: 1 },
+      { name: "width", kind: "number", default: 512 },
+      { name: "height", kind: "number", default: 512 },
+    ],
+    min_loras: 0,
+    max_loras: 0,
+    lora_strength_fields: [],
+    fixed_components: { text_encoder: "anima-encoder", vae: "anima-vae" },
+  },
+}];
+const resources: RecipeResource[] = [{
+  resource_id: 86,
+  resource_name: "Anima v1.0",
+  resource_type: "diffusion_model",
+  model_family: "anima",
+  status: "installed",
+  path_available: true,
+  trigger_words: [],
+  sha256: "a".repeat(64),
+}];
+
+function PanelHarness({ prompt }: { prompt: string }) {
+  const [editor, onEditorChange] = useState(emptyRecipeGenerationEditor);
+  return (
+    <GenerationPanel
+
+      forms={forms}
+      resources={resources}
+      capabilitySource="live"
+      editor={editor}
+      onEditorChange={onEditorChange}
+      positive={[{kind: "literal", ref: null, snapshot: prompt, source_revision: null, weight: 1, order: 10}]}
+      negative={[]}
+      onInsertTrigger={() => {}}
+      onRecipeSaved={() => {}}
+      preflight={preflight}
+    />
+  );
+}
 const preflight = () => null;
 
 function response(data: unknown, status = 200): Response {
@@ -15,6 +68,8 @@ function response(data: unknown, status = 200): Response {
 
 function beginGeneration() {
   fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "anima" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "86" } });
+  fireEvent.change(screen.getByLabelText("Seed 模式"), { target: { value: "fixed" } });
   fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
 }
 
@@ -37,12 +92,12 @@ it("recovers a status read using the accepted job ID without resubmitting", asyn
     }),
   ];
   const fetchMock = vi.fn(async (url: string) => {
-    if (url === "/api/generate/") return response({ job_id: "job-recovery", status: "queued" }, 202);
+    if (url === "/api/recipes/generate") return response({ job_id: "job-recovery", status: "queued" }, 202);
     if (url === "/api/generate/job/job-recovery" && statuses.length) return statuses.shift()!;
     throw new Error("Unexpected request: " + url);
   });
   vi.stubGlobal("fetch", fetchMock);
-  render(<GenerationPanel forms={forms} positivePrompt="garden" negativePrompt="" preflight={preflight} />);
+  render(<PanelHarness prompt="garden" />);
   beginGeneration();
 
   await act(async () => {});
@@ -53,7 +108,7 @@ it("recovers a status read using the accepted job ID without resubmitting", asyn
   expect(screen.getByRole("alert")).toHaveTextContent("recording_failed");
   expect(screen.getByRole("alert")).toHaveTextContent("請檢查圖庫的寫入權限");
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-    "/api/generate/",
+    "/api/recipes/generate",
     "/api/generate/job/job-recovery",
     "/api/generate/job/job-recovery",
     "/api/generate/job/job-recovery",
@@ -64,7 +119,7 @@ it("saves the completed canonical PNG after the editor changes", async () => {
   let finishJob!: (data: Response) => void;
   const jobStatus = new Promise<Response>((resolve) => { finishJob = resolve; });
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
-    if (url === "/api/generate/") return response({ job_id: "job-capture", status: "queued" }, 202);
+    if (url === "/api/recipes/generate") return response({ job_id: "job-capture", status: "queued" }, 202);
     if (url === "/api/generate/job/job-capture") return jobStatus;
     if (url === "/api/gallery/artifacts/303") {
       return response({
@@ -82,12 +137,12 @@ it("saves the completed canonical PNG after the editor changes", async () => {
   });
   vi.stubGlobal("fetch", fetchMock);
   const { rerender } = render(
-    <GenerationPanel forms={forms} positivePrompt="original garden" negativePrompt="" preflight={preflight} />,
+    <PanelHarness prompt="original garden" />,
   );
   beginGeneration();
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/generate/job/job-capture", expect.anything()));
 
-  rerender(<GenerationPanel forms={forms} positivePrompt="changed editor" negativePrompt="changed negative" preflight={preflight} />);
+  rerender(<PanelHarness prompt="changed editor" />);
   await act(async () => finishJob(response({
     job_id: "job-capture",
     status: "completed",
@@ -105,6 +160,24 @@ it("saves the completed canonical PNG after the editor changes", async () => {
   fireEvent.click(screen.getByRole("button", { name: "另存配方" }));
 
   await screen.findByText(/已儲存配方/);
+  const submitCall = fetchMock.mock.calls.find(([url]) => url === "/api/recipes/generate");
+  expect(JSON.parse(String(submitCall?.[1]?.body))).toEqual({
+    draft: {
+      positive: [{ kind: "literal", ref: null, snapshot: "original garden", source_revision: null, weight: 1, order: 10 }],
+      negative: [],
+      template: "anima",
+      resource_selection: {
+        checkpoint_id: 86,
+        loras: [],
+        apply_trigger_words: false,
+        apply_recommended_parameters: false,
+      },
+      sampling: {
+        seed_policy: "fixed", seed: "9223372036854775807", sampler_name: "euler", scheduler: "normal",
+        steps: 20, cfg: 4, denoise: 1, width: 512, height: 512,
+      },
+    },
+  });
   const saveCalls = fetchMock.mock.calls.filter(([url]) => url === "/api/recipes/from-artifact");
   expect(saveCalls).toHaveLength(1);
   expect(saveCalls[0][1]?.method).toBe("POST");
