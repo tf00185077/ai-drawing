@@ -97,6 +97,7 @@ do not add public MCP names. [Registration](../mcp-server/mcp_server/server.py#L
 | `d50fc13`, `f22dafc`, `9460a62` | 33 → 34 → 35 | Added `civitai_search`, `civitai_inspect`, then `resource_records`. An owner-authorized WIP snapshot carried `resource_register`. |
 | `ec2707a`, Phase 2 close `4f3ab5d2` and published base `5d890901` | 33 | The p2-14 cleanup removed `civitai_source_info` and `civitai_resource_status`. The existing name `civitai_resource_acquire` now uses the new download-job contract. |
 | Windows Phase 4 working tree on `5d890901` | 34 | Adds only `image_to_video`, the explicit Phase 4 tool. Current discovery and catalog agree. |
+| Windows Phase 5 | 33 | Trained LoRAs use `resource_records` and `generate`. Phase 5 retires the `lora_train_smoke_test` tool and retains the direct Backend smoke endpoint. |
 
 Phase 4 added the approved video intent. Phase 4.5 keeps the same 34 public
 names, qualifies `resource_register` for Civitai-known files and directs

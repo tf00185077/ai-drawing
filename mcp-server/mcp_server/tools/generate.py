@@ -40,7 +40,7 @@ def invalid_resource_selection():
 
 
 def _generate_image_error_json(exc: Exception) -> str:
-    """Project only known parent failures; never trust Backend recovery text."""
+    """Project known failures using fixed recovery text."""
     if isinstance(exc, httpx.HTTPStatusError):
         try:
             body = exc.response.json()
@@ -52,9 +52,15 @@ def _generate_image_error_json(exc: Exception) -> str:
         if isinstance(resource_code, str) and resource_code in _RESOURCE_ERRORS:
             status, message, hint = _RESOURCE_ERRORS[resource_code]
             if exc.response.status_code == status:
+                metadata = detail.get("details")
+                metadata = metadata if isinstance(metadata, dict) else {}
+                if (resource_code == "resource_unavailable"
+                        and metadata.get("reason") == "training_publication_unverified"):
+                    hint = ("Check the training job and restore the exact verified publication "
+                            "before selecting this resource again.")
                 details = {"where":"backend", "hint":hint}
                 if resource_code == "no_matching_workflow":
-                    families = (detail.get("details") or {}).get("supported_families") if isinstance(detail.get("details"), dict) else None
+                    families = metadata.get("supported_families")
                     if isinstance(families, list) and all(isinstance(f, str) and re.fullmatch(r"[a-z0-9_]{1,64}", f) for f in families):
                         details["supported_families"] = sorted(set(families))
                 return error_json("generate_image", resource_code, message, details=details)

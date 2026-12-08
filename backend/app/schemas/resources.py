@@ -30,10 +30,14 @@ class MeasuredEvidence(TypedMetadata):
     inode: int = Field(strict=True)
 
 
+ResourceOrigin = Literal['civitai_provider', 'legacy_notes', 'phase4_profile', 'local_training']
+
+
 class ResourceMetadata(TypedMetadata):
     version: Literal[1] = 1
-    origin: Literal['civitai_provider','legacy_notes','phase4_profile']
+    origin: ResourceOrigin
     base_model: str | None = None
+    training_job_id: str | None = None
     declared_size_bytes: int | None = Field(default=None, ge=0, strict=True)
     trigger_words: list[str] = Field(default_factory=list)
     recommended_parameters: dict[str, Recommendation] = Field(default_factory=dict)
@@ -105,8 +109,9 @@ class ResourceRecord(TypedMetadata):
     trigger_words: list[PublicName] = Field(max_length=32)
     recommended_parameters: dict[ParameterKey, PublicRecommendation]
     license: PublicLicenseSnapshot
-    metadata_origin: Literal['civitai_provider','legacy_notes','phase4_profile'] | None
+    metadata_origin: ResourceOrigin | None
     metadata_version: Literal[1] | None
+    training_job_id: str | None = None
     diagnostics: list[PublicDiagnostic]
 
 

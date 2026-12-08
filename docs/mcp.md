@@ -51,7 +51,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `civitai_search` | read | one page of public model search |
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |
 | `civitai_resource_acquire` | mutate | start a download job for a model/LoRA |
-| `resource_records` | read | registered resources: list/filter/page or one `resource_id` |
+| `resource_records` | read | registered resources: filter and page, including exact `resource_name`, or read one `resource_id` |
 | `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
 | `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
@@ -74,12 +74,11 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `caption_image` | mutate | caption via the configured LLM |
 | `lora_training_decision_preflight` | read | training readiness; starts nothing |
 | `lora_train_start` | mutate | start training with the preflight recipe |
-| `lora_train_job_status` | read | training status |
+| `lora_train_job_status` | read | training status and the admitted LoRA resource ID |
 | `lora_train_logs` | read | bounded training logs |
 | `lora_train_cancel` | mutate | cancel training |
 | `lora_dataset_list` | read | list datasets |
 | `lora_dataset_inspect` | read | inspect a dataset |
-| `lora_train_smoke_test` | mutate | one smoke generation after training |
 <!-- MCP-CATALOG:END -->
 
 ## The one-sentence flow

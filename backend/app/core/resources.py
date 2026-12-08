@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Protocol
+from urllib.parse import urlsplit
 
 
 MODEL_EXTENSIONS = (".safetensors", ".ckpt", ".pth")
@@ -56,6 +58,13 @@ def list_model_files_in_dirs(
 
 def list_checkpoints(settings: ResourceSettings) -> list[str]:
     return list_model_files_in_dirs(settings.comfyui_checkpoints_dir)
+
+
+def comfyui_lora_loader_name(locator: str, base_url: str) -> str:
+    """Use the path separator ComfyUI advertises when it runs on this Windows host."""
+    if os.name == "nt" and urlsplit(base_url).hostname in {"127.0.0.1", "::1", "localhost"}:
+        return locator.replace("/", "\\")
+    return locator
 
 
 def lora_catalog(settings: ResourceSettings) -> dict:

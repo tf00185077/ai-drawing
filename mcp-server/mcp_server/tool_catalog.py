@@ -64,7 +64,6 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('lora_train_cancel', 'mcp_server.tools.lora_train', 'lora_train_cancel', 'mutate', ('POST /api/lora-train/jobs/{job_id}/cancel',)),
     ToolCatalogEntry('lora_dataset_list', 'mcp_server.tools.lora_train', 'lora_dataset_list', 'read', ('GET /api/lora-train/datasets',)),
     ToolCatalogEntry('lora_dataset_inspect', 'mcp_server.tools.lora_train', 'lora_dataset_inspect', 'read', ('GET /api/lora-train/datasets/{folder}/agent-inspect',)),
-    ToolCatalogEntry('lora_train_smoke_test', 'mcp_server.tools.lora_train', 'lora_train_smoke_test', 'mutate', ('POST /api/lora-train/jobs/{job_id}/smoke-test',)),
 )
 
 

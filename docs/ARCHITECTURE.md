@@ -106,7 +106,8 @@ Slash commands that call the Backend directly, plus an operator HTTP endpoint (`
 1. Dataset folder is prepared; the watcher captions new images.
 2. `lora_training_decision_preflight` checks the dataset and recipe.
 3. `lora_train_start` launches sd-scripts; status and logs are read by job ID.
-4. Output is registered as a LoRA; `lora_train_smoke_test` submits a test generation.
+4. A completed Anima job links its published LoRA to a resource ID.
+   `resource_records` resolves the name and `generate` applies the LoRA by ID.
 
 ## Configuration
 

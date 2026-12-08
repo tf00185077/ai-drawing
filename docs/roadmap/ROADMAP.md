@@ -162,6 +162,8 @@ Scope: train from a small owner dataset with one base model (SDXL or Anima) in a
 trainer process on the Windows Backend host. Register the result in the resource
 record and generate a smoke image by name through MCP with same-host ComfyUI.
 Redesign the LoRA MCP tools around that chain as needed.
+See the [Phase 5 plan](PHASE-5.md) and
+[Windows first check](../tasks/p5-00-windows-first-check/task.md).
 Remove: the Phase 1 LoRA tools replaced by the redesign; trainer paths for base models not chosen here are frozen.
 Unknowns, riskiest first: whether the configured Windows `sd-scripts` Python
 environment trains the chosen model on the RTX 4070 Ti, whether local ComfyUI

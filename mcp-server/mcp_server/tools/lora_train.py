@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import math
-from typing import Any, Literal
+from typing import Any
 from urllib.parse import quote
 
 import httpx
@@ -103,7 +103,10 @@ _STATUS_SUCCESS_FIELDS = frozenset(
         "run_locator",
         "validation_status",
         "registration_status",
-        "output_sha256",        "job_id",
+        "lora_resource_id",
+        "resource_admission_status",
+        "output_sha256",
+        "job_id",
         "folder",
         "status",
         "stage",
@@ -478,7 +481,7 @@ def _failure_from_backend_payload(tool: str, payload: dict[str, Any]) -> dict[st
     )
 
 
-def _backend_result(tool: str, payload: dict[str, Any], submitted: dict[str, Any] | None = None) -> dict[str, Any]:
+def _backend_result(tool: str, payload: dict[str, Any]) -> dict[str, Any]:
     if payload.get("ok") is False:
         result = _failure_from_backend_payload(tool, payload)
     else:
@@ -486,8 +489,6 @@ def _backend_result(tool: str, payload: dict[str, Any], submitted: dict[str, Any
         result.update(payload)
         result["ok"] = True
         result["tool"] = tool
-    if submitted is not None:
-        result["submitted"] = submitted
     return result
 
 
@@ -639,47 +640,5 @@ def lora_dataset_inspect(folder: str) -> dict[str, Any]:
     try:
         path = quote(folder.strip().strip("/"), safe="/")
         return _backend_result(tool, _get_client().get(f"lora-train/datasets/{path}/agent-inspect"))
-    except Exception as exc:
-        return _backend_error(tool, exc)
-
-
-def lora_train_smoke_test(
-    job_id: str,
-    prompt: str | None = None,
-    negative_prompt: str | None = None,
-    diffusion_model: str | None = None,
-    text_encoder: str | None = None,
-    vae: str | None = None,
-    checkpoint: str | None = None,
-    execution_target: Literal["local", "worker"] = "local",
-) -> dict[str, Any]:
-    """Submit once, or return the existing smoke job/result for this training job.
-
-    For Anima (diffusion-model family) jobs the diffusion_model / text_encoder / vae
-    overrides take precedence; unset values are derived from the training job params.
-    """
-    tool = "lora_train_smoke_test"
-    body = _compact(
-        {
-            "prompt": prompt,
-            "negative_prompt": negative_prompt,
-            "diffusion_model": diffusion_model,
-            "text_encoder": text_encoder,
-            "vae": vae,
-            "checkpoint": checkpoint,
-            "execution_target": execution_target,
-        }
-    )
-    try:
-        payload = _get_client().post(f"lora-train/jobs/{quote(job_id)}/smoke-test", json=body)
-        if payload.get('ok') is False:
-            return _failure_from_backend_payload(tool, payload)
-        public = lora_public.smoke(payload)
-        allowed = {'job_id','registered_lora_name','smoke_test_status','generation_job_id',
-                   'artifact','artifact_id','image_id','artifact_url','error','error_code','hint'}
-        result = {key:value for key,value in public.items() if key in allowed}
-        if result.get('registered_lora_name'):
-            result['registered_lora_name'] = lora_public.locator(result['registered_lora_name'])
-        return _backend_result(tool, result, submitted=body)
     except Exception as exc:
         return _backend_error(tool, exc)

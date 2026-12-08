@@ -340,6 +340,8 @@ class LoraTrainingJob(Base):
     validation_status = Column(String(32), nullable=True)
     output_sha256 = Column(String(64), nullable=True)
     registration_status = Column(String(32), nullable=True)
+    lora_resource_id = Column(Integer, nullable=True)
+    resource_admission_status = Column(String(32), nullable=True)
     smoke_test_status = Column(String(64), nullable=True)
     smoke_test_job_id = Column(String(64), nullable=True)
     smoke_test_artifact = Column(String(512), nullable=True)

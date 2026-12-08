@@ -46,6 +46,7 @@ def bounded_resource_admission(operation):
 
 # The sole Phase 2 inference table. Recipe/Anima adapters are explicitly legacy.
 WORKFLOW_FAMILIES = {'sdxl 1.0':'sdxl', 'illustrious':'sdxl', 'pony':'sdxl', 'noobai':'sdxl', 'anima':'anima'}
+LOCAL_TRAINING_PROVIDER = 'local_training'
 LICENSE_FIELDS = ('allowNoCredit','allowCommercialUse','allowDerivatives','allowDifferentLicense')
 SHA256 = re.compile(r'^[0-9a-fA-F]{64}$')
 
@@ -260,13 +261,15 @@ def project_resource(row: DownloadedResource) -> ResourceRecord:
     base=snap.base_model if snap else None
     family=workflow_family(base)
     if family is None: errors.append(diagnostic('no_matching_workflow','base_model'))
-    ids={}
-    for field in ('model_id','version_id','civitai_file_id'):
-        val=getattr(row,field)
-        if isinstance(val,str) and val.isdecimal() and int(val)>0: ids[field]=val
-        else:
-            ids[field]=None
-            errors.append(diagnostic('missing_provider_identity' if val is None else 'invalid_provider_identity',field))
+    local_training = row.provider == LOCAL_TRAINING_PROVIDER
+    ids = dict.fromkeys(('model_id', 'version_id', 'civitai_file_id'))
+    if not local_training:
+        for field in ids:
+            val = getattr(row, field)
+            if isinstance(val, str) and val.isdecimal() and int(val) > 0:
+                ids[field] = val
+            else:
+                errors.append(diagnostic('missing_provider_identity' if val is None else 'invalid_provider_identity', field))
     sha=row.sha256.lower() if isinstance(row.sha256,str) and SHA256.fullmatch(row.sha256) else None
     if sha is None: errors.append(diagnostic('missing_or_invalid_sha256','sha256'))
     available=None; stat=None
@@ -285,13 +288,15 @@ def project_resource(row: DownloadedResource) -> ResourceRecord:
     return ResourceRecord(resource_id=row.id,resource_name=public_name(safe_text(public_name(row.resource_name))),resource_type=public_name(safe_text(public_name(row.resource_type))),
         provider=public_name(safe_text(public_name(row.provider))) if row.provider else None,
         source_url=f"https://civitai.com/models/{ids['model_id']}?modelVersionId={ids['version_id']}" if ids['model_id'] and ids['version_id'] else None,
-        model_id=ids['model_id'],version_id=ids['version_id'],civitai_file_id=ids['civitai_file_id'],air=public_name(safe_text(public_name(row.air))) if row.air else None,
+        model_id=ids['model_id'],version_id=ids['version_id'],civitai_file_id=ids['civitai_file_id'],
+        air=public_name(safe_text(public_name(row.air))) if row.air and not local_training else None,
         base_model=base,model_family=family,sha256=sha,sha256_verified=verified,
         declared_size_bytes=snap.declared_size_bytes if snap else None,measured_size_bytes=measured.size_bytes if measured else None,
         status=safe_text(row.status),installed=row.status in {'installed','available'},local_path=safe_text(row.local_path) if row.local_path else None,
         path_available=available,trigger_words=snap.trigger_words if snap else [],recommended_parameters=snap.recommended_parameters if snap else {},
         license=public_license(snap.license,[]) if snap else public_license(LicenseSnapshot(),[]),
         metadata_origin=snap.origin if snap else None,metadata_version=snap.version if snap else None,
+        training_job_id=snap.training_job_id if local_training and snap and snap.origin == LOCAL_TRAINING_PROVIDER else None,
         diagnostics=errors)
 
 

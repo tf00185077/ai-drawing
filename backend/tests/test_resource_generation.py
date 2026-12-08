@@ -2,6 +2,7 @@
 Only HTTP transport and ComfyUI execution/output bytes are synthetic.
 """
 from copy import deepcopy
+from hashlib import sha256
 from io import BytesIO
 import json
 import os
@@ -94,14 +95,18 @@ def rig(tmp_path, monkeypatch):
         effects['queue']+=1
         return original_submit(params)
     monkeypatch.setattr(generate,'submit',counted_submit)
+    readable_models=set()
     original_open=Path.open
-    def bounded_open(path,*args,**kwargs):
-        if path.suffix in ('.safetensors','.ckpt','.pth') and not any(flag in (args[0] if args else kwargs.get('mode','r')) for flag in 'wax+'):
+    def bounded_open(path, *args, **kwargs):
+        mode = args[0] if args else kwargs.get('mode', 'r')
+        if (path not in readable_models and path.suffix in ('.safetensors', '.ckpt', '.pth')
+                and not any(flag in mode for flag in 'wax+')):
             return forbidden('model_read')()
         return original_open(path,*args,**kwargs)
     monkeypatch.setattr(Path,'open',bounded_open)
     yield SimpleNamespace(client=client,factory=factory,engine=engine,roots=roots,settings=settings,
-        checkpoint=checkpoint,lora=lora,writes=writes,effects=effects,tmp=tmp_path,output=output)
+        checkpoint=checkpoint,lora=lora,writes=writes,effects=effects,tmp=tmp_path,output=output,
+        readable_models=readable_models)
     queue._reset_for_test(); engine.dispose()
 
 
@@ -187,6 +192,75 @@ async def test_registered_ids_compile_exact_loaders_and_record_detached_binding(
         assert stored['resource_binding']==binding
     public=json.dumps([data,running,status,detail,stored])+caplog.text
     assert all(held not in public for held in ('held-note','held-signature','held-auth'))
+
+def trained_lora(rig, *, measured=True):
+    with rig.factory() as db:
+        row = db.get(DownloadedResource, rig.lora)
+        path = Path(row.local_path)
+        model_hash = sha256(b'fixture model').hexdigest()
+        row.provider = resource_records.LOCAL_TRAINING_PROVIDER
+        row.resource_name = 'Portrait Study'
+        row.source_url = 'local-training:fixture-train'
+        row.sha256 = model_hash
+        row.file_size = path.stat().st_size
+        verification = resource_records.measured_evidence(path, row.file_size, model_hash) if measured else None
+        row.metadata_json = ResourceMetadata(
+            origin='local_training', base_model='Illustrious', training_job_id='fixture-train',
+            trigger_words=['hnkblue'], verification=verification,
+        ).model_dump_json()
+        db.commit()
+    rig.settings.comfyui_base_url = 'http://127.0.0.1:8188'
+    rig.readable_models.add(path)
+    rig.writes.clear()
+    return path, model_hash
+
+
+@pytest.mark.parametrize('damage', ['missing_evidence', 'changed_bytes'])
+def test_local_training_requires_current_verified_bytes(rig, damage):
+    path, _ = trained_lora(rig, measured=damage != 'missing_evidence')
+    if damage == 'changed_bytes':
+        original = path.stat()
+        path.write_bytes(b'changed model')
+        os.utime(path, ns=(original.st_atime_ns, original.st_mtime_ns))
+        with rig.factory() as db:
+            record = resource_records.project_resource(db.get(DownloadedResource, rig.lora))
+            assert record.sha256_verified is True, 'exercise changed bytes with unchanged stat evidence'
+
+    response = rig.client.post('/api/generate/', json={'prompt': 'portrait', 'resource_selection': selection(rig, True)})
+
+    assert response.status_code == 409, response.text
+    error = response.json()['detail']
+    assert error['code'] == 'resource_unavailable' and 'training' in error['hint']
+    assert error['details'] == {'reason': 'training_publication_unverified'}
+    assert not queue._pending and not rig.writes and not any(rig.effects.values())
+    with rig.factory() as db:
+        assert db.get(DownloadedResource, rig.lora).local_path == str(path)
+
+
+def test_local_training_records_native_loader_and_trigger_in_gallery(rig):
+    _, model_hash = trained_lora(rig)
+    response = rig.client.post('/api/generate/', json={'prompt': 'portrait', 'resource_selection': selection(rig, True)})
+    assert response.status_code == 201, response.text
+    job_id = response.json()['job_id']
+    execution = Execution()
+    queue._process_pending(execution)
+    queue._check_running_complete(execution)
+    status = rig.client.get(f'/api/generate/job/{job_id}').json()
+    assert status['status'] == 'completed'
+    artifact_id = status['artifacts'][0]['id']
+    artifact = rig.client.get(f'/api/gallery/artifacts/{artifact_id}').json()
+    workflow = json.loads(artifact['workflow_json'])
+    binding = json.loads(artifact['metadata_json'])['resource_binding']
+    locator = os.sep.join(('AI-Drawing', 'run', 'selected.safetensors'))
+    assert workflow['10']['inputs']['lora_name'] == locator
+    assert workflow['10']['inputs']['strength_model'] == 0.6
+    assert workflow['6']['inputs']['text'] == 'DO NOT APPEND, hnkblue, portrait'
+    assert binding['loras'] == [{
+        'resource_id': rig.lora, 'locator': locator, 'sha256': model_hash, 'sha256_verified': True,
+        'strength_model': 0.6, 'strength_clip': 0.4,
+    }]
+    assert {'word': 'hnkblue', 'resource_id': rig.lora} in binding['application']['trigger_words']
+
 
 
 BAD_SHAPES=[{}, {'checkpoint_id':True,'loras':[]},{'checkpoint_id':'1','loras':[]},

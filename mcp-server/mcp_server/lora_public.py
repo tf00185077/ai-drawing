@@ -12,9 +12,9 @@ from pathlib import PurePosixPath, PureWindowsPath
 from urllib.parse import urlsplit, quote
 
 
-ERROR_CODES = frozenset('admission_uncertain dataset_not_found invalid_dataset_folder dataset_locked dataset_hash_mismatch profile_hash_mismatch dataset_validation_failed dataset_profile_invalid model_family_mismatch missing_caption empty_caption trigger_token_missing backup_not_found ai_cleanup_not_configured recipe_missing recipe_validation_failed recipe_hash_mismatch recipe_field_conflict recipe_context_unavailable server_recipe_policy_invalid unsupported_network_module unsupported_model_family unsupported_mixed_precision unsupported_runtime_precision invalid_output_name output_config_hash_mismatch unreportable_training_option run_cache_not_isolatable legacy_output_unknown output_allocation_conflict output_path_too_long unsafe_run_path output_ownership_mismatch sd_scripts_path_missing sd_scripts_path_not_directory train_script_missing checkpoint_not_found training_component_changed trainer_capability_changed training_parameters_write_failed run_preparation_failed duplicate_folder output_missing invalid_lora_output output_hash_changed lora_registration_not_configured lora_registration_conflict lora_copy_hash_mismatch lora_registration_failed job_not_found job_not_cancellable job_cancel_failed log_not_found log_read_failed smoke_test_precondition_failed smoke_test_submit_failed generation_queue_full completion_callback_failed unexpected_error kohya_failed cancelled legacy_training_fields_removed request_validation_failed recipe_required unsupported_recipe_schema_version'.split())
+ERROR_CODES = frozenset('admission_uncertain dataset_not_found invalid_dataset_folder dataset_locked dataset_hash_mismatch profile_hash_mismatch dataset_validation_failed dataset_profile_invalid model_family_mismatch missing_caption empty_caption trigger_token_missing backup_not_found ai_cleanup_not_configured recipe_missing recipe_validation_failed recipe_hash_mismatch recipe_field_conflict recipe_context_unavailable server_recipe_policy_invalid unsupported_network_module unsupported_model_family unsupported_mixed_precision unsupported_runtime_precision invalid_output_name output_config_hash_mismatch unreportable_training_option run_cache_not_isolatable legacy_output_unknown output_allocation_conflict output_path_too_long unsafe_run_path output_ownership_mismatch sd_scripts_path_missing sd_scripts_path_not_directory train_script_missing checkpoint_not_found training_component_changed trainer_capability_changed training_parameters_write_failed run_preparation_failed duplicate_folder output_missing invalid_lora_output output_hash_changed lora_registration_not_configured lora_registration_conflict lora_copy_hash_mismatch lora_registration_failed lora_resource_admission_failed job_not_found job_not_cancellable job_cancel_failed log_not_found log_read_failed smoke_test_precondition_failed smoke_test_submit_failed generation_queue_full completion_callback_failed unexpected_error kohya_failed cancelled legacy_training_fields_removed request_validation_failed recipe_required unsupported_recipe_schema_version'.split())
 _PARAMS = frozenset('checkpoint model_family trainer_script sdxl epochs resolution batch_size learning_rate class_tokens keep_tokens num_repeats mixed_precision kohya_mixed_precision network_module network_dim network_alpha anima_qwen3 anima_vae anima_t5_tokenizer_path dataset_hash profile_hash'.split())
-_PHASES = frozenset('request queued preflight prepared training registering registration_failed completed failed cancelled unknown'.split())
+_PHASES = frozenset('request queued preflight prepared training registering registration_failed resource_admission_failed completed failed cancelled unknown'.split())
 _EVENTS = frozenset('queued dequeued started progress cancelled cancellation_requested registered completed failed callback_failed cleanup_failed'.split())
 
 
@@ -89,12 +89,22 @@ def status(payload):
         result['params'] = {key: evidence(item) for key, item in result['params'].items() if key in _PARAMS}
     for key in ('output_path', 'log_path', 'registered_lora_name'):
         if result.get(key): result[key] = locator(result[key])
+    if 'lora_resource_id' in result:
+        resource_id = result['lora_resource_id']
+        result['lora_resource_id'] = resource_id if type(resource_id) is int and resource_id > 0 else None
+    admission = result.get('resource_admission_status')
+    if admission is not None and admission not in ('pending', 'registered', 'failed'):
+        result['resource_admission_status'] = None
     if result.get('error_code') or result.get('error_message') or result.get('error_details'):
         code = result.get('error_code')
         code = code if isinstance(code, str) and code in ERROR_CODES else 'unexpected_error'
         details = result.get('error_details')
         phase = details.get('phase') if isinstance(details, dict) else result.get('stage')
-        hint = 'check the safe failure code and job state; reconcile before retrying'
+        if code == 'lora_resource_admission_failed':
+            hint = ('Preserve any artifacts. Inspect the recorded publication and resource catalog, '
+                    'then check the same job after Backend recovery.')
+        else:
+            hint = 'check the safe failure code and job state; reconcile before retrying'
         result.update(error_code=code, error_message=f'Backend reported a LoRA job failure ({code})', error_details={
             'classification': 'backend_job_failure', 'phase': phase if isinstance(phase, str) and phase in _PHASES else 'unknown', 'hint': hint,
         })

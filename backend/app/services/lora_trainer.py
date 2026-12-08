@@ -23,6 +23,7 @@ from typing import Any, Callable
 
 from app.config import get_settings
 from app.core.queue import QueueFullError, submit as submit_generation
+from app.core.resources import comfyui_lora_loader_name
 from app.db import database as db_database
 from app.db.models import LoraTrainingJob, LoraOutputReservation
 from app.services import lora_delivery as delivery, lora_parameters, lora_public, lora_smoke
@@ -200,6 +201,8 @@ def _with_db(operation: Callable[[Any], Any]) -> Any:
                 "recipe_hash",
                 "recipe_json",
                 "execution_evidence_json",
+                "lora_resource_id",
+                "resource_admission_status",
             )
         ) and (
             "no such column" in error_text or "has no column named" in error_text
@@ -411,6 +414,8 @@ def _serialize_job(row: LoraTrainingJob, *, log_tail_lines: int | None = None, l
         "log_truncated": log_truncated,
         "output_path": row.output_path,
         "registered_lora_name": row.registered_lora_name,
+        "lora_resource_id": row.lora_resource_id,
+        "resource_admission_status": row.resource_admission_status,
         "registration_error": row.registration_error,
         "error_code": row.error_code,
         "error_message": row.error_message,
@@ -578,34 +583,34 @@ def get_and_clear_pending_generate(folder: str) -> dict | None:
         return _pending_generate.pop(folder, None)
 
 
-def clear_queue() -> int:
-    """
-    清除佇列並停止正在執行的訓練。
-    Returns: 被清除的 job 數量（佇列 + 1 若在執行中）
-    """
-    global _queue, _running
-    with _lock:
-        proc_to_terminate = None
-        cancelled_jobs = [job.job_id for job in _queue]
-        if _running and _running.proc:
-            proc_to_terminate = _running.proc
-            cancelled_jobs.append(_running.job.job_id)
-            _running = None
-        count = len(_queue) + (1 if proc_to_terminate else 0)
-        _queue.clear()
-    for job_id in cancelled_jobs:
+def _request_cancellation_locked(job_id: str, *, trainer_active: bool) -> None:
+    """Persist cancellation while the caller holds the trainer ownership lock."""
+    now = _utcnow()
+    if trainer_active:
+        _update_persistent_job(job_id, stage="cancelling", cancel_requested_at=now)
+    else:
         _update_persistent_job(
-            job_id,
-            status="cancelled",
-            stage="cancelled",
-            cancel_requested_at=_utcnow(),
-            completed_at=_utcnow(),
+            job_id, status="cancelled", stage="cancelled",
+            cancel_requested_at=now, completed_at=now,
         )
-    if proc_to_terminate:
+
+
+def clear_queue() -> int:
+    """Remove queued jobs and request cancellation of the active trainer."""
+    proc_to_terminate = None
+    with _lock:
+        count = len(_queue)
+        while _queue:
+            _request_cancellation_locked(_queue[0].job_id, trainer_active=False)
+            _queue.pop(0)
+        if _running and _running.proc is not None:
+            proc_to_terminate = _running.proc
+            _request_cancellation_locked(_running.job.job_id, trainer_active=True)
+            count += 1
+    if proc_to_terminate is not None:
         try:
             proc_to_terminate.terminate()
-            proc_to_terminate.wait(timeout=5)
-        except Exception as e:
+        except Exception:
             logger.warning("LoRA job_cancel_failed; check job state before retrying")
     if count > 0:
         logger.info("已清除訓練佇列，共 %d 個任務", count)
@@ -1417,14 +1422,19 @@ def _run_training_subprocess(
         env['WANDB_DISABLED']='true'
         env['HF_HUB_OFFLINE']='1'
         env['TRANSFORMERS_OFFLINE']='1'
-    process = subprocess.Popen(
-        argv,
-        cwd=str(sd_scripts_path),
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
+    if os.name == "nt":
+        from app.services.windows_trainer_process import WindowsTrainerProcess
+
+        process = WindowsTrainerProcess(argv, cwd=str(sd_scripts_path), env=env)
+    else:
+        process = subprocess.Popen(
+            argv,
+            cwd=str(sd_scripts_path),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
     with _lock:
         _children.append(process)
     return process
@@ -1433,6 +1443,14 @@ def _run_training_subprocess(
 def _get_output_lora_path(output_dir: Path, output_name: str) -> Path:
     """Kohya 輸出檔名為 {output_name}.safetensors"""
     return output_dir / f"{output_name}.safetensors"
+
+
+def _final_identity(job: dict, final: Path, sha256: str) -> dict:
+    identity = {key: job.get(key) for key in (
+        "job_id", "folder", "dataset_hash", "profile_hash", "recipe_hash",
+        "output_config_hash", "output_name", "resolved_output_name", "output_serial", "run_locator",
+    )}
+    return {**identity, "sha256": sha256, "source": "artifacts/" + final.name}
 
 
 def _register_output_lora(source_path: Path, job_id: str) -> tuple[str, str]:
@@ -1454,18 +1472,143 @@ def _register_output_lora(source_path: Path, job_id: str) -> tuple[str, str]:
         content_hash=delivery.validate_final(expected,root/'artifacts')
         if job.get('output_sha256') and content_hash != job['output_sha256']:
             raise delivery.DeliveryError('output_hash_changed','previously validated source changed')
-        identity={key:job.get(key) for key in ('job_id','folder','dataset_hash','profile_hash','recipe_hash','output_config_hash','output_name','resolved_output_name','output_serial','run_locator')}
-        identity.update(sha256=content_hash,source='artifacts/'+expected.name)
+        identity = _final_identity(job, expected, content_hash)
         manifest.update(final=identity,validation_status='verified')
         delivery.write_json(root/'manifest.json',manifest)
         _update_persistent_job(job_id,output_sha256=content_hash,validation_status='verified',registration_status='pending')
         result=delivery.publish_final(expected,artifacts=root/'artifacts',publish_root=Path(raw).expanduser().absolute(),locator=job['run_locator'],identity=identity)
-        manifest.update(registered_lora_name=result[0],registration_status='registered')
-        delivery.write_json(root/'manifest.json',manifest)
-        _update_persistent_job(job_id,registered_lora_name=result[0],registration_status='registered',registration_error=None)
-        return result
     except (OSError,ValueError) as exc:
         raise TrainerServiceError(getattr(exc,'code','lora_registration_failed'),getattr(exc,'message','LoRA publication failed')) from exc
+    try:
+        manifest.update(registered_lora_name=result[0],registration_status='registered')
+        delivery.write_json(root/'manifest.json',manifest)
+    except (OSError, ValueError):
+        logger.warning("Published LoRA job %s could not update its manifest", job_id)
+    try:
+        _update_persistent_job(job_id, registered_lora_name=result[0],
+                               registration_status="registered", registration_error=None)
+    except OperationalError:
+        logger.warning("Published LoRA job %s could not update its file publication status", job_id)
+    return result
+
+
+def _eligible_resource_admission(row: LoraTrainingJob) -> bool:
+    return row.lora_resource_id is None and (
+        (row.status, row.stage, row.resource_admission_status) in {
+            ("running", "registering", "pending"),
+            ("failed", "resource_admission_failed", "failed"),
+        }
+    )
+
+
+def _admit_owned_output(job_id: str) -> int:
+    from app.services.lora_resource_admission import (
+        LoraResourceAdmissionError, admit_trained_lora, measure_file,
+    )
+    from app.services.resource_generation import _locator
+    from app.services.resource_records import resource_admission
+
+    job = _read_persistent_job(job_id)
+    if not job or not all(job.get(key) for key in (
+        "run_locator", "resolved_output_name", "output_path", "output_sha256", "normalized_trigger_token",
+    )):
+        raise LoraResourceAdmissionError("Missing durable training final identity")
+    settings = get_settings()
+    run = delivery.run_path(Path(settings.lora_train_dir).resolve(), job["run_locator"])
+    final = delivery.confined(run / "artifacts" / (job["resolved_output_name"] + ".safetensors"), run)
+    if Path(job["output_path"]).absolute() != final:
+        raise LoraResourceAdmissionError("Training final differs from its declared run path")
+    publication = Path(settings.comfyui_lora_dir).expanduser().absolute()
+    target = delivery.confined(publication / "AI-Drawing" / run.name / final.name, publication)
+    locator = target.relative_to(publication).as_posix()
+    if _locator(str(target), settings.comfyui_loras_dir) != locator:
+        raise LoraResourceAdmissionError("Published file is not uniquely loadable from the configured LoRA roots")
+    marker = json.loads(delivery.confined(target.with_name("registration.json"), publication).read_text(encoding="utf-8"))
+    identity = _final_identity(job, final, job["output_sha256"])
+    try:
+        manifest = json.loads(delivery.confined(run / "manifest.json", run).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        manifest = None
+    if marker != identity or (manifest is not None and (
+        not isinstance(manifest, dict) or manifest.get("job_id") != job_id
+        or manifest.get("run_locator") != run.name or manifest.get("final") != identity
+    )):
+        raise LoraResourceAdmissionError("Publication ownership did not match the training job")
+
+    component = (job["component_identities"] or {}).get("checkpoint", {})
+    if component.get("verification_status") != "verified" or not component.get("resolved_locator") or not component.get("sha256"):
+        raise LoraResourceAdmissionError("Training checkpoint identity was not verified")
+    checkpoint = measure_file(Path(component["resolved_locator"]), component["sha256"])
+    source = measure_file(final, job["output_sha256"])
+    published = measure_file(target, job["output_sha256"])
+    with resource_admission, db_database.SessionLocal.begin() as db:
+        db.execute(text("BEGIN IMMEDIATE"))
+        row = _get_job_row(db, job_id)
+        if row is not None and row.status == "completed" and row.lora_resource_id is not None:
+            return row.lora_resource_id
+        if row is None or not _eligible_resource_admission(row) or row.output_sha256 != job["output_sha256"]:
+            raise LoraResourceAdmissionError("Training finalization state changed")
+        source.require_unchanged()
+        resource_id = admit_trained_lora(
+            db, job_id=job_id, name=job["resolved_output_name"],
+            trigger=job["normalized_trigger_token"], family=job["effective_recipe"]["model"]["family"],
+            checkpoint=checkpoint, published=published,
+        )
+        row.lora_resource_id = resource_id
+        row.resource_admission_status = "registered"
+        row.status = row.stage = "completed"
+        row.progress = 1.0
+        row.registration_status = "registered"
+        row.registered_lora_name = locator
+        row.registration_error = row.error_code = row.error_message = row.error_details_json = None
+        row.completed_at = row.updated_at = _utcnow()
+    return resource_id
+
+
+def _fail_resource_admission(job_id: str, failure: dict) -> bool:
+    from app.services.resource_records import resource_admission
+
+    with resource_admission, db_database.SessionLocal.begin() as db:
+        db.execute(text("BEGIN IMMEDIATE"))
+        row = _get_job_row(db, job_id)
+        if row is None or not _eligible_resource_admission(row):
+            return False
+        row.status = row.resource_admission_status = "failed"
+        row.stage = "resource_admission_failed"
+        row.error_code = failure["code"]
+        row.error_message = failure["message"]
+        row.error_details_json = json.dumps(failure["details"])
+        row.completed_at = row.updated_at = _utcnow()
+        return True
+
+
+def _recover_resource_admissions() -> None:
+    def candidates(db):
+        rows = db.query(LoraTrainingJob).filter(
+            LoraTrainingJob.lora_resource_id.is_(None),
+            LoraTrainingJob.resource_admission_status.in_(("pending", "failed")),
+        )
+        return [(row.job_id, row.run_locator) for row in rows if _eligible_resource_admission(row)]
+
+    for job_id, locator in _with_db(candidates):
+        if _stop_event.is_set():
+            return
+        try:
+            resource_id = _admit_owned_output(job_id)
+        except Exception:
+            logger.warning("Owned LoRA recovery could not admit job %s", job_id)
+            try:
+                failure = lora_public.failure("lora_resource_admission_failed", phase="resource_admission_failed")
+                _fail_resource_admission(job_id, failure)
+            except OperationalError:
+                logger.warning("LoRA recovery state could not be persisted for job %s", job_id)
+            continue
+        try:
+            run = delivery.run_path(Path(get_settings().lora_train_dir).resolve(), locator)
+            lora_parameters.update_phase(run, job_id=job_id, status="completed",
+                                        lora_resource_id=resource_id, resource_admission_status="registered")
+        except (OSError, ValueError):
+            logger.warning("Recovered LoRA job %s could not update its parameter documents", job_id)
 
 
 def _revalidate_launch_components(job: _TrainJob, settings: Any) -> TrainerCapabilitySnapshot:
@@ -1496,7 +1639,15 @@ def _record_failure(job, log_path, *, code=None, phase='unknown', details=None, 
         _append_log(log_path, lora_public.event_line('failed', code=safe['code'], phase=phase))
     except (OSError, ValueError):
         logger.error('LoRA log_write_failed; failure still recorded on the job')
-    _update_persistent_job(job.job_id, status='failed', stage=stage, error_code=safe['code'], error_message=safe['message'], error_details=safe['details'], completed_at=_utcnow())
+    if stage == "resource_admission_failed":
+        try:
+            if not _fail_resource_admission(job.job_id, safe):
+                return safe
+        except OperationalError:
+            logger.warning("Pending LoRA resource admission %s could not persist its failure", job.job_id)
+            return safe
+    else:
+        _update_persistent_job(job.job_id, status='failed', stage=stage, error_code=safe['code'], error_message=safe['message'], error_details=safe['details'], completed_at=_utcnow())
     with _lock:
         if _running and _running.job.job_id == job.job_id:
             _running = None
@@ -1521,6 +1672,11 @@ def _worker_loop() -> None:
         logger.error("LoRA worker_initialization_failed; check trainer configuration")
         return
 
+    try:
+        _recover_resource_admissions()
+    except OperationalError:
+        logger.error("Unable to read pending LoRA resource admissions during startup")
+
     _wait_count = 0
     while not _stop_event.is_set():
         with _lock:
@@ -1541,7 +1697,10 @@ def _worker_loop() -> None:
         failure_phase = 'preflight'
 
         try:
-            _update_persistent_job(job.job_id, stage="preflight")
+            with _lock:
+                if _is_cancel_requested(job.job_id):
+                    continue
+                _update_persistent_job(job.job_id, stage="preflight")
             if not job.run_locator or not job.resolved_output_name:
                 raise TrainerServiceError('legacy_output_unknown','job lacks an allocated run; cannot launch')
             run_root=delivery.run_path(lora_base,job.run_locator)
@@ -1631,18 +1790,17 @@ def _worker_loop() -> None:
                     lora_parameters.prepare_parameters(run_root,job=job,argv=launch_argv,dataset_toml=dataset_config_content,evidence=execution_evidence)
                 except (OSError,ValueError) as exc:
                     raise TrainerServiceError('training_parameters_write_failed','could not prepare verified config and parameter files; no trainer started') from exc
-                if _is_cancel_requested(job.job_id):
-                    _update_persistent_job(job.job_id,status='cancelled',stage='cancelled',completed_at=_utcnow())
-                    lora_parameters.update_phase(run_root,job_id=job.job_id,status='cancelled')
-                    continue
-                _update_persistent_job(
-                    job.job_id,
-                    status="running",
-                    stage="prepared",
-                    progress=0.0,
-                    total_epochs=effective.optimization.epochs,
-                    log_path=log_path,
-                )
+                with _lock:
+                    if _is_cancel_requested(job.job_id):
+                        continue
+                    _update_persistent_job(
+                        job.job_id,
+                        status="running",
+                        stage="prepared",
+                        progress=0.0,
+                        total_epochs=effective.optimization.epochs,
+                        log_path=log_path,
+                    )
                 failure_phase = 'prepared'
                 proc = _run_training_subprocess(
                     argv=launch_argv,
@@ -1650,7 +1808,6 @@ def _worker_loop() -> None:
                     run_root=run_root,
                 )
                 started=_utcnow()
-                _update_persistent_job(job.job_id,stage='training',started_at=started)
                 failure_phase = 'training'
                 lora_parameters.update_phase(run_root,job_id=job.job_id,status='started',started_utc=_iso(started))
 
@@ -1662,6 +1819,7 @@ def _worker_loop() -> None:
                     total_epochs=effective.optimization.epochs,
                 )
                 with _lock:
+                    _update_persistent_job(job.job_id, stage='training', started_at=started)
                     _running = running_job
 
                 logger.info("Job %s 開始訓練: folder=%s（載入模型需數分鐘，請稍候）", job.job_id, job.folder)
@@ -1686,7 +1844,7 @@ def _worker_loop() -> None:
                                         _running.epoch = ep
                                     if tot is not None:
                                         _running.total_epochs = tot
-                            update_fields: dict[str, Any] = {"progress": prog, "stage": "training"}
+                            update_fields: dict[str, Any] = {"progress": prog}
                             if ep is not None:
                                 update_fields["current_epoch"] = ep
                             if tot is not None:
@@ -1694,14 +1852,16 @@ def _worker_loop() -> None:
                             _update_persistent_job(job.job_id, **update_fields)
 
                 proc.wait()
-                cancelled = cancelled or _is_cancel_requested(job.job_id)
 
             with _lock:
                 if _running and _running.job.job_id == job.job_id:
                     _running = None
+            cancelled = cancelled or _is_cancel_requested(job.job_id)
 
             if cancelled:
                 get_and_clear_pending_generate(job.folder)
+                dataset_lock_context.__exit__(None, None, None)
+                dataset_lock_entered = False
                 _update_persistent_job(
                     job.job_id,
                     status="cancelled",
@@ -1729,7 +1889,7 @@ def _worker_loop() -> None:
             output_lora_str = str(found_path.resolve())
             registered_name: str | None = None
             registration_error: str | None = None
-            registered_path = output_lora_str
+            admit_resource = job.model_family == "anima"
             _update_persistent_job(
                 job.job_id,
                 stage="registering",
@@ -1737,37 +1897,57 @@ def _worker_loop() -> None:
                 current_epoch=job.epochs,
                 total_epochs=job.epochs,
                 output_path=output_lora_str,
+                **({"resource_admission_status": "pending"} if admit_resource else {}),
             )
             failure_phase = 'registering'
             try:
-                registered_name, registered_path = _register_output_lora(found_path, job.job_id)
-                _append_log(log_path, lora_public.event_line('registered'))
+                registered_name, _ = _register_output_lora(found_path, job.job_id)
             except Exception as exc:
                 safe = _record_failure(job, log_path, code=getattr(exc, 'code', None), phase=failure_phase, details=getattr(exc, 'details', None), stage='registration_failed', fallback='lora_registration_failed', path=output_lora_str)
-                _update_persistent_job(job.job_id, registration_status='failed', registration_error=safe['message'])
+                _update_persistent_job(job.job_id, registration_status='failed', registration_error=safe['message'], resource_admission_status=None)
                 lora_parameters.update_phase(run_root,job_id=job.job_id,status='registration_failed',training_status='completed',validation_status='verified',registration_status='failed')
                 continue
 
-            _update_persistent_job(
-                job.job_id,
-                status="completed",
-                stage="completed",
-                progress=1.0,
-                output_path=output_lora_str,
-                registered_lora_name=registered_name,
-                registration_error=registration_error,
-                completed_at=_utcnow(),
-            )
+            resource_id = None
+            if admit_resource:
+                failure_phase = "resource_admission_failed"
+                try:
+                    resource_id = _admit_owned_output(job.job_id)
+                except Exception:
+                    _record_failure(
+                        job, log_path, code="lora_resource_admission_failed", phase=failure_phase,
+                        stage=failure_phase, path=output_lora_str,
+                    )
+                    continue
+            else:
+                _update_persistent_job(
+                    job.job_id,
+                    status="completed",
+                    stage="completed",
+                    progress=1.0,
+                    output_path=output_lora_str,
+                    registered_lora_name=registered_name,
+                    registration_status="registered",
+                    registration_error=registration_error,
+                    completed_at=_utcnow(),
+                )
             with _lock:
                 _last_result = {"folder": job.folder, "resolved_output_name":job.resolved_output_name, "output_name":job.output_name, "output_serial":job.output_serial, "run_locator":job.run_locator, "output_config_hash":job.output_config_hash, "success": True, "path": output_lora_str, "error": None}
-            lora_parameters.update_phase(run_root,job_id=job.job_id,status="completed",training_status="completed",validation_status="verified",registration_status="registered")
+            try:
+                lora_parameters.update_phase(
+                    run_root, job_id=job.job_id, status="completed", training_status="completed",
+                    validation_status="verified", registration_status="registered",
+                    **({"lora_resource_id": resource_id, "resource_admission_status": "registered"} if resource_id is not None else {}),
+                )
+                _append_log(log_path, lora_public.event_line('registered'))
+                _append_log(log_path, lora_public.event_line('completed'))
+            except (OSError, ValueError):
+                logger.warning("LoRA job %s completed but its local documents could not be updated", job.job_id)
             for cb in _on_complete_callbacks:
                 try:
                     cb(output_lora_str, job.folder)
                 except Exception:
-                    _append_log(log_path, lora_public.event_line('callback_failed', code='completion_callback_failed', phase='completed'))
                     logger.warning("LoRA completion_callback_failed; registered artifact remains completed")
-            _append_log(log_path, lora_public.event_line('completed'))
             logger.info("Job %s completed", job.job_id)
         except (DatasetServiceError, TrainerServiceError, delivery.DeliveryError) as exc:
             _record_failure(job, log_path, code=exc.code, phase=failure_phase, details=exc.details)
@@ -1778,11 +1958,16 @@ def _worker_loop() -> None:
         finally:
             # Do not leave a trainer running if post-spawn persistence/reporting fails.
             try:
-                if proc is not None and hasattr(proc,'poll') and proc.poll() is None:
-                    proc.terminate()
-                    try: proc.wait(timeout=10)
+                if proc is not None and hasattr(proc, 'poll'):
+                    if proc.poll() is None:
+                        proc.terminate()
+                    try:
+                        proc.wait(timeout=10)
                     except subprocess.TimeoutExpired:
-                        proc.kill(); proc.wait(timeout=10)
+                        proc.kill()
+                        proc.wait(timeout=10)
+                    with _lock:
+                        _children.remove(proc)
             except Exception:
                 logger.error('LoRA trainer_cleanup_failed; reconcile the trainer process before retrying')
             try:
@@ -2224,55 +2409,35 @@ def cancel_job(job_id: str) -> dict:
         return {"ok": True, "job_id": job_id, "status": job["status"]}
 
     proc_to_terminate: subprocess.Popen[str] | None = None
-    removed_from_queue = False
     with _lock:
-        for idx, queued in enumerate(_queue):
-            if queued.job_id == job_id:
-                _queue.pop(idx)
-                removed_from_queue = True
-                break
-        if _running and _running.job.job_id == job_id:
+        current = _read_persistent_job(job_id)
+        if current is None:
+            raise TrainerServiceError("job_not_found", f"LoRA training job not found: {job_id}")
+        status = current["status"]
+        if status in TERMINAL_STATUSES:
+            return {"ok": True, "job_id": job_id, "status": status}
+        if _running and _running.job.job_id == job_id and _running.proc is not None:
             proc_to_terminate = _running.proc
+            _request_cancellation_locked(job_id, trainer_active=True)
+        elif status == "queued":
+            _request_cancellation_locked(job_id, trainer_active=False)
+            _queue[:] = [queued for queued in _queue if queued.job_id != job_id]
+        else:
+            raise TrainerServiceError("job_not_cancellable", f"job is not cancellable in status {status}")
 
-    if removed_from_queue:
-        _update_persistent_job(
-            job_id,
-            status="cancelled",
-            stage="cancelled",
-            cancel_requested_at=_utcnow(),
-            completed_at=_utcnow(),
-        )
+    if proc_to_terminate is None:
         _append_log(job.get("log_path"), lora_public.event_line('cancelled'))
         return {"ok": True, "job_id": job_id, "status": "cancelled"}
 
-    if proc_to_terminate:
-        _update_persistent_job(
-            job_id,
-            stage="cancelling",
-            cancel_requested_at=_utcnow(),
-        )
-        _append_log(job.get("log_path"), lora_public.event_line('cancellation_requested'))
-        try:
-            proc_to_terminate.terminate()
-        except Exception as exc:
-            raise TrainerServiceError(
-                "job_cancel_failed",
-                "failed to terminate training subprocess",
-            ) from exc
-        return {"ok": True, "job_id": job_id, "status": "running"}
-
-    if job["status"] == "queued":
-        _update_persistent_job(
-            job_id,
-            status="cancelled",
-            stage="cancelled",
-            cancel_requested_at=_utcnow(),
-            completed_at=_utcnow(),
-        )
-        _append_log(job.get("log_path"), lora_public.event_line('cancelled'))
-        return {"ok": True, "job_id": job_id, "status": "cancelled"}
-
-    raise TrainerServiceError("job_not_cancellable", f"job is not cancellable in status {job['status']}")
+    try:
+        proc_to_terminate.terminate()
+    except Exception as exc:
+        raise TrainerServiceError(
+            "job_cancel_failed",
+            "failed to terminate training subprocess",
+        ) from exc
+    _append_log(job.get("log_path"), lora_public.event_line('cancellation_requested'))
+    return {"ok": True, "job_id": job_id, "status": "running"}
 
 
 def smoke_test_job(job_id: str, body: LoraSmokeTestRequest) -> dict:
@@ -2331,10 +2496,13 @@ def smoke_test_job(job_id: str, body: LoraSmokeTestRequest) -> dict:
         part for part in [job.get("normalized_trigger_token"), body.prompt or "high quality, 1girl, solo"] if part
     ]
     job_params = job.get("params") or {}
+    loader_name = registered_lora
+    if body.execution_target == "local":
+        loader_name = comfyui_lora_loader_name(registered_lora, get_settings().comfyui_base_url)
     params: dict[str, Any] = {
         "prompt": ", ".join(prompt_parts),
         "negative_prompt": body.negative_prompt or "low quality, blurry",
-        "lora": registered_lora,
+        "lora": loader_name,
         "steps": 12,
         "cfg": 7.0,
         "execution_target": body.execution_target,

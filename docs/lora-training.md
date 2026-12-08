@@ -6,23 +6,34 @@ targets the Windows Backend host and its same-host CUDA ComfyUI.
 
 ## Status
 
-- **Built:** dataset inspection, curation and auto-captioning; preflight; recipe
-  compiler; sd-scripts runner for SD1.5, SDXL/Pony and Anima; one folder per run with
-  its effective parameters; LoRA file publication and smoke test; UI (`/lora-docs`,
-  `/lora-train`) and MCP tools.
-- **Verified for real:** historical trainer imports on the former Backend host.
-  Windows CUDA training, the completed LoRA file and its smoke image still need
-  a real run. Phase 4's CUDA ComfyUI result establishes the generation host.
-- **Gaps:** link the training job and its published LoRA to a local resource ID,
-  then prove the train → register → generate flow through MCP.
+- Dataset inspection, curation, auto-captioning, preflight and the recipe compiler
+  support the trainer. Each run has a folder with effective parameters. The
+  Backend retains its direct smoke endpoint and the training UI.
+- Phase 5 enables catalog admission for Anima. The Windows
+  [first check](tasks/p5-00-windows-first-check/task.md) records the GPU run,
+  matching base resource and ComfyUI load.
 
 ## Flow
 
-Dataset folder (watcher auto-captions with WD Tagger) → `lora_dataset_inspect` →
-`lora_training_decision_preflight` → `lora_train_start` (readable `output_name`;
-duplicates get a serial number) → status/logs/cancel → registered LoRA →
-`lora_train_smoke_test`. Here publication means that ComfyUI can discover the
-file. Resource-record admission for a locally trained model is Phase 5 work.
+1. Inspect the dataset with `lora_dataset_inspect` and use
+   `lora_training_decision_preflight` with a readable `output_name`.
+2. When the decision is `train`, pass `data.start_payload` unchanged to
+   `lora_train_start`. Check status and logs with the returned job ID. Duplicate
+   output names receive a serial number.
+3. The trainer validates the final artifact and publishes it under
+   `AI-Drawing/<run>/<name>.safetensors`. A completed Anima job returns its
+   `lora_resource_id` after catalog admission. Use `resource_records` with the
+   exact resolved `resource_name`, `provider="local_training"` and
+   `resource_type="lora"`. Use the known job or resource ID to resolve duplicates.
+4. Pass the verified resource ID and the matching base diffusion model ID to
+   `generate(mode="template", resource_selection=…)`. Supply distinct prompts
+   for multiple images. Wait for each job and retrieve its original PNG through
+   `gallery_get`.
+
+File publication and resource admission have separate status fields. If
+admission fails, the existing artifact is preserved. Backend startup checks for
+an owned publication with a matching hash and can recover its catalog entry
+under the same job ID.
 
 ## Rules
 
@@ -39,9 +50,15 @@ file. Resource-record admission for a locally trained model is Phase 5 work.
 - Anima needs a VAE although the schema marks it optional; before an Anima run,
   confirm the VAE, text encoder, tokenizer and diffusion model resolve on the trainer host.
 - Training runs as a subprocess of the Backend's own environment, on the Backend host.
+- Windows cancellation keeps the dataset locked while the trainer process tree
+  exits. Once file publication starts, follow the same ID to its result.
 - Check CUDA in the Python environment selected by `SD_SCRIPTS_PYTHON` on Windows.
   Confirm the dataset, checkpoint, run output and ComfyUI LoRA directories resolve
   on that host. Verify the trainer device and the generation target separately.
+- For managed Windows services, bind the trainer and Anima components in the
+  Backend service configuration and grant the Backend service account read
+  access to the trainer, virtual environment and base Python. The publication
+  root must support hard links and appear in both Backend and ComfyUI LoRA roots.
 - `setup`/`reconfigure` drop the `LORA_*`, `SD_SCRIPTS_*` and `WD_*` settings from
   `.env`; re-add them afterwards.
 
