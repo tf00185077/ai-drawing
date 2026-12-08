@@ -24,6 +24,32 @@ export interface GenerateResponse {
   message?: string;
 }
 
+export interface GenerationArtifactSummary {
+  id: number;
+  artifact_type: string;
+  mime_type?: string | null;
+  source_node_type?: string | null;
+}
+
+export interface GenerationJobStatus extends GenerateResponse {
+  artifacts?: GenerationArtifactSummary[];
+  failure_code?: string | null;
+  error?: string | null;
+  failure_hint?: string | null;
+}
+
+export interface GalleryArtifactDetail extends GenerationArtifactSummary {
+  job_id?: string | null;
+  artifact_url?: string | null;
+  can_save_as_recipe?: boolean;
+}
+
+export interface RecipeFromArtifactRequest {
+  id: string;
+  title: string;
+  source_artifact_id: number;
+}
+
 export interface QueueItem {
   job_id: string;
   status: string;
