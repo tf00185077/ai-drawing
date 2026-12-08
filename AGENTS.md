@@ -2,6 +2,8 @@
 
 Read this file, then [project memory](docs/memory/MEMORY.md) and the [document map](docs/INDEX.md). The [README](README.md) explains what the system is. Goals and phases are in the [roadmap](docs/roadmap/ROADMAP.md); the active phase and current state are in [CURRENT](docs/CURRENT.md).
 
+Plans, phase plans and task specs must follow the [phase rules](docs/roadmap/ROADMAP.md#phase-rules) and the [test scope](#what-tests-to-keep) below. Reviewers judge plans against them and against the active phase in CURRENT.
+
 The Windows RTX 4070 Ti is the permanent host for Codex, MCP, the Backend and
 CUDA ComfyUI. Use the Windows-local stack for real acceptance. Phase 3 and 3.5
 LAN-worker work stays paused. See the [owner direction](docs/requests/2026-12-08-windows-primary.md).

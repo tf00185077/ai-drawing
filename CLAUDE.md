@@ -1,3 +1,5 @@
 # Claude Code
 
-Read [AGENTS.md](AGENTS.md). This file adds no rules of its own.
+This file adds no rules of its own. It imports the agent guide:
+
+@AGENTS.md

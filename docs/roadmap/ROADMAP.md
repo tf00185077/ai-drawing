@@ -135,21 +135,24 @@ Demo: show the image, clip and linked Gallery records from the Windows RTX 4070 
 ### Phase 4.5 — Finish the Windows-local migration
 
 Role: deployment support. Depends on: Phase 4 Windows acceptance.
-Scope: address demonstrated migration issues in native startup, media paths,
-model storage and Windows regression checks. Verify the unmapped Backend
-operations directly and confirm Windows dataset and trainer readiness for
-Phase 5. See the [scope and verification plan](PHASE-4.5.md).
-Remove: Mac-only assumptions from the active Windows path. Keep frozen and
-paused feature boundaries in place.
+Scope: address demonstrated Windows migration issues in startup, media paths,
+model storage and regression checks. Qualify the existing resource registration
+tool and run Discord natively. Verify unmapped Backend operations directly and
+confirm Windows dataset and trainer readiness for Phase 5.
+See the [scope and verification plan](PHASE-4.5.md).
+Remove: the Bash/tmux service helper and historical Mac MCP smoke driver.
+Keep frozen video and paused worker boundaries in place.
 Unknowns: deployed file bindings, Windows model publication capabilities and
 the readiness of the owner dataset and trainer.
 First check: inventory and run the isolated Backend checks, then record the
 bindings and existing artifacts from the deployed Windows stack.
-Exit: three consecutive native Windows runs exercising MCP image generation,
+Exit: two consecutive native Windows runs exercising MCP image generation,
 original retrieval and direct Backend verification, with zero manual fixes.
-Confirm Phase 5 prerequisites before opening training work.
-Demo: show working Windows startup, a direct Backend result, a Gallery image
-and linked MP4, and the Phase 5 preflight.
+Retest the linked MP4 and original still whenever relevant video or shared
+retrieval functionality changes. Confirm Phase 5 prerequisites before opening
+training work.
+Demo: show working Windows startup, a direct Backend result, a Gallery image,
+the applicable linked MP4 evidence, and the Phase 5 preflight.
 
 ### Phase 5 — LoRA training for consistent characters and styles
 
@@ -159,6 +162,8 @@ Scope: train from a small owner dataset with one base model (SDXL or Anima) in a
 trainer process on the Windows Backend host. Register the result in the resource
 record and generate a smoke image by name through MCP with same-host ComfyUI.
 Redesign the LoRA MCP tools around that chain as needed.
+See the [Phase 5 plan](PHASE-5.md) for the Windows first check, resource
+admission and acceptance evidence.
 Remove: the Phase 1 LoRA tools replaced by the redesign; trainer paths for base models not chosen here are frozen.
 Unknowns, riskiest first: whether the configured Windows `sd-scripts` Python
 environment trains the chosen model on the RTX 4070 Ti, whether local ComfyUI
@@ -171,6 +176,9 @@ Demo: show the Windows run folder, effective parameters, the local resource reco
 and images from different prompts. CTY judges consistency.
 
 ### Phase 6 — Prompt-combination dashboard
+
+See the [Phase 6 implementation plan](PHASE-6.md) for the First check,
+recipe migration, Workbench and MCP delivery, and Windows acceptance.
 
 Role: add-on. Depends on: Phase 2 (resource record, workflow selection), Phase 5 (LoRAs to combine).
 Scope: a recipe = prompt combination + workflow template + models/LoRAs + sampler parameters, unified with style presets; template parameters rendered from `.meta.json`; progress, errors and thumbnails on the Workbench; save a result as a recipe; MCP `generate_from_recipe`.
