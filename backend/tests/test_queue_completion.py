@@ -60,6 +60,33 @@ def test_history_lag_keeps_running_then_resolves() -> None:
     assert "j1" not in q._failed  # 成功，非 failed
 
 
+def test_job_status_stays_running_until_gallery_recording_finishes(client, monkeypatch) -> None:
+    from app.db import database
+
+    job = _set_running()
+    monkeypatch.setattr(q, "SessionLocal", database.SessionLocal)
+    fake = _queue()
+    fake.get_history.return_value = _hist_success_with_image()
+    status_url = f"/api/generate/job/{job.job_id}"
+    recording_status = []
+
+    def fetch_image(*args, **kwargs):
+        recording_status.append(client.get(status_url))
+        return b"gallery image"
+
+    fake.fetch_image.side_effect = fetch_image
+    q._check_running_complete(fake)
+
+    [response] = recording_status
+    assert response.status_code == 200
+    assert response.json()["status"] == "running"
+    completed = client.get(status_url)
+    assert completed.status_code == 200
+    assert completed.json()["status"] == "completed"
+    assert completed.json()["artifacts"][0]["job_id"] == job.job_id
+    assert q._running is None
+
+
 def test_history_timeout_marks_failed_and_releases() -> None:
     _set_running()
     fake = _queue()

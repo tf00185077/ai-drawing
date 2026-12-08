@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     comfyui_diffusion_models_dir: str = "D:/AI/ComfyUI/models/diffusion_models"
     comfyui_text_encoders_dir: str = "D:/AI/ComfyUI/models/text_encoders"
     comfyui_vae_dir: str = "D:/AI/ComfyUI/models/vae"
+    comfyui_frame_interpolation_dir: str = "D:/AI/ComfyUI/models/frame_interpolation"
     # CIV-V-D backend-only resource installation settings. Never accepted from MCP.
     civitai_api_key_file: str | None = None
     civitai_authorization: str | None = None
@@ -261,6 +262,7 @@ class Settings(BaseSettings):
         self.comfyui_diffusion_models_dir = _resolve_path_list(self.comfyui_diffusion_models_dir)
         self.comfyui_text_encoders_dir = _resolve_path_list(self.comfyui_text_encoders_dir)
         self.comfyui_vae_dir = _resolve_path_list(self.comfyui_vae_dir)
+        self.comfyui_frame_interpolation_dir = _resolve_path_list(self.comfyui_frame_interpolation_dir)
         self.comfyui_embeddings_dir = _resolve_path_list(self.comfyui_embeddings_dir)
         self.comfyui_controlnet_dir = _resolve_path_list(self.comfyui_controlnet_dir)
         self.comfyui_upscale_models_dir = _resolve_path_list(self.comfyui_upscale_models_dir)

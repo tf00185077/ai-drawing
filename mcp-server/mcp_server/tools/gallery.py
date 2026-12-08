@@ -86,12 +86,12 @@ def get_gallery_artifact(artifact_id: int, include_content: bool = False) -> str
     try:
         client = _get_client()
         resp = client.get(f"gallery/artifacts/{artifact_id}")
-        content = {}
+        extra = {}
         if include_content:
             settings = get_mcp_settings()
             try:
-                content['content'] = read_png(resp, artifact_id, gallery_dir=settings.gallery_dir,
-                                              backend_url=settings.backend_api_url)
+                extra['content'] = read_png(resp, artifact_id, gallery_dir=settings.gallery_dir,
+                                            backend_url=settings.backend_api_url)
             except ContentError as exc:
                 resp = resp if isinstance(resp, dict) else {}
                 return json.dumps({'ok': False, 'error': {
@@ -99,11 +99,13 @@ def get_gallery_artifact(artifact_id: int, include_content: bool = False) -> str
                     'hint': 'Inspect the same artifact metadata and configured MCP_GALLERY_DIR; a metadata-only read remains available.',
                     'details': {'artifact_id': artifact_id, 'artifact_type': resp.get('artifact_type'),
                                 'mime_type': resp.get('mime_type'), 'job_id': resp.get('job_id')}}})
+        if (video_provenance := resp.get("video_provenance")) is not None:
+            extra["video_provenance"] = video_provenance
         return json.dumps(
             {
                 "ok": True,
                 "tool": "get_gallery_artifact",
-                **content,
+                **extra,
                 "artifact_id": resp.get("id", artifact_id),
                 "artifact_type": resp.get("artifact_type"),
                 "mime_type": resp.get("mime_type"),

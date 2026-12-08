@@ -4,7 +4,8 @@ Settled decisions about the agent-facing tools. How to use them: [MCP](../mcp.md
 
 - Every tool returns one envelope: `{ok, data}` or `{ok: false, error: {code, message, hint}}` · agents learn one shape · owner
 - One tool per intent, each with exactly one risk label (`read`, `mutate`, `admin`) · a smaller surface is easier to choose from · owner
-- `generate` has only `template` and `custom_workflow` modes; Wan keyframe video, custom video and Civitai generate-like are not in MCP (Backend code frozen) · fewer, clearer parameters; video returns as the Phase 4 tool · owner
+- `generate` has only `template` and `custom_workflow` modes. The fixed Windows video flow has one `image_to_video` tool. Legacy Wan keyframe, custom video and Civitai generate-like have no public MCP tool · one intent per call · owner
+- Backend operations without MCP are covered directly. Add a tool only for a defined user intent · tool discovery serves agent tasks · [owner 2026-12-08](../requests/2026-12-08-phase-4-5.md)
 - `wait_for_job` answers within 50 seconds and returns `timeout` for the agent to call again · the tool must answer before the client gives up; the client's real limit is unverified · owner
 - Long work (downloads, training, generation) is a Backend job followed by ID; reads never resubmit · MCP calls are short · owner
 - Worker discovery keeps configuration separate from current observation; a failed Backend read is an error, never an empty worker list · agents must not infer "no worker" from a failed read · Producer, delegated

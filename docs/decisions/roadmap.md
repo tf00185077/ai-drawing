@@ -6,8 +6,8 @@ removed; Git history keeps them.
 ## Direction
 
 - Core purpose: one sentence to an agent → Civitai resources found, downloaded and registered → matching workflow → image or short clip; consistent characters and styles through owner-trained LoRAs · the project's original need · owner
-- Layers: core = MCP, Civitai tools and resource record, workflow selection, fixed image-to-video, LoRA training; support = Windows workers (Mac too slow); add-on = prompt dashboard · owner
-- Phase order: MCP basics → one-sentence image flow → LAN Windows workers → image-to-video clip → LoRA training → prompt dashboard · core before support, support before add-ons; video and LoRA need the NVIDIA worker · owner
+- Windows is the permanent host for real operation and acceptance. Codex, the MCP server, Backend and CUDA ComfyUI run on the same RTX 4070 Ti machine. Phase 3 and 3.5 LAN-worker work stays paused · direct Windows operation replaces the Mac-to-worker deployment · [owner 2026-12-08](../requests/2026-12-08-windows-primary.md)
+- Phase 4.5 qualifies the native Windows deployment and tests the Backend operations outside MCP directly. Finish it before Phase 5 LoRA training, then proceed to Phase 6 prompt recipes · the migration audit identified Windows-specific work beyond the accepted video flow · [owner 2026-12-08](../requests/2026-12-08-phase-4-5.md)
 - This project provides Civitai search, download and registration through MCP using the free public API; the agent decides what to look for · owner
 - No base model family is excluded in advance; a new family = mapping row + workflow template, no code change · owner 2026-12-03
 - Any number of LoRAs per generation; Phase 2 proves it with two · owner 2026-12-03
@@ -25,7 +25,6 @@ removed; Git history keeps them.
 - Unplanned repairs this round are recorded and deferred unless concrete evidence shows that the entire agreed work cannot proceed; only the smallest necessary scope may then be considered. The p2-11a nine-repair package was rejected, with no full-suite gate waiver · owner-confirmed, 2026-12-03 ([exact request](../requests/2026-12-03-defer-unplanned-repairs.md))
 - Planned p2-11b implementation and real MCP verification may proceed before p2-11a acceptance; a's D3, acceptance and publication stay held, and all nine repairs remain deferred · supersedes only the requirement to wait for a's acceptance, allowing agreed work to continue · owner-confirmed by accepted native confirmation, plan revision 2 ([decision record](../requests/2026-12-04-p2-11b-sequencing.md)); no free-form owner wording was supplied
 - The current main may be published as a WIP snapshot, preserving unaccepted candidates and actual failed gates; Hermes owns the push/readback after Producer's checkpoint · supersedes the preceding publication hold for this snapshot only, with no acceptance, repair, p2-12 or deployment approval · owner-confirmed, 2026-12-04 ([exact request](../requests/2026-12-04-publish-current-main-snapshot.md))
-- Phase 3 is redefined for the one RTX 4090 worker and split into Phase 3 (image on the 4090 with Mac-to-worker model transfer, shared-key auth, worker by default) and Phase 3.5 (ComfyUI/custom-node install and update, `git pull` + restart, same-project check); the owner chooses the target, with no automatic selection or fallback; the GPU >90 % guard only refuses; one job at a time; the planned durable-queue/auto Phase 3.6 is cancelled · one NVIDIA machine, owner games on it, Windows test time is 19:00–20:00 · owner 2026-12-07 ([exact request](../requests/2026-12-07-phase-3-scope.md))
 - Thresholds: report and reassess after 3 non-advancing tasks in a row or a blocker over 2 days; 3 review rejections of one task pause it for a CTY decision · owner 2026-11-27
 
 ## Authority

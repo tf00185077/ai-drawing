@@ -151,6 +151,15 @@ class GenerateResponse(BaseModel):
     resource_binding: ResourceBinding | None = None
 
 
+class ImageToVideoRequest(BaseModel):
+    """Animate a canonical Gallery still with the Backend's fixed local profile."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    source_image_artifact_id: StrictInt = Field(gt=0, lt=2**63)
+    motion_prompt: StrictStr = Field(min_length=1)
+
+
 class QueueItem(BaseModel):
     """佇列單一項目"""
 

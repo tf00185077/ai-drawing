@@ -3,8 +3,9 @@
 對應 docs/api-contract.md 模組 2
 """
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
 from app.schemas.execution import ExecutionTarget
 from app.schemas.generate import RevisionContext
@@ -83,6 +84,23 @@ class ArtifactSummary(BaseModel):
     created_at: datetime
 
 
+class VideoResourceProvenance(BaseModel):
+    resource_id: StrictInt = Field(gt=0)
+    sha256: StrictStr = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class VideoProvenance(BaseModel):
+    """Source and verified resources recorded for a fixed-profile video."""
+
+    phase4_profile: StrictStr = Field(min_length=1)
+    source_image_artifact_id: StrictInt = Field(gt=0, lt=2**63)
+    execution_target: Literal["local"]
+    seed: StrictInt = Field(ge=0)
+    resource_bindings: dict[
+        Literal["diffusion_model", "text_encoder", "vae", "frame_interpolation"], VideoResourceProvenance
+    ]
+
+
 class ArtifactDetail(ArtifactSummary):
     """GET /api/gallery/artifacts/{id} 的 Response."""
 
@@ -96,3 +114,4 @@ class ArtifactDetail(ArtifactSummary):
     duration: float | None = None
     width: int | None = None
     height: int | None = None
+    video_provenance: VideoProvenance | None = None

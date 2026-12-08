@@ -66,7 +66,7 @@ p2-11 then stalled on a "full suites pass" gate that `main` already failed (froz
 p2-09 and old tests); on 2026-12-04 CTY [cut the tests](requests/2026-12-04-test-cut.md)
 and changed acceptance to "no new failures".
 
-## Phase 3 — RTX 4090 worker (started and paused 2026-12-07)
+## Phase 3 — Remote worker (started and paused 2026-12-07)
 
 [CTY's new mandate](requests/2026-12-07-complete-phase-3.md),
 [AID-299](/AID/issues/AID-299), opens execution from owner-synchronized main
@@ -122,7 +122,7 @@ accepted within their limits; the historical D3 rejection remains. Counts are
 **1 QA rejection / 1 accepted evidence-correction attempt / 0 failed blocker
 fixes**. No generation/readiness/Windows success, suites or live checks are added.
 
-The concrete Windows continuation is [Coding AID-305](/AID/issues/AID-305) →
+The planned Windows continuation was [Coding AID-305](/AID/issues/AID-305) →
 [QA AID-306](/AID/issues/AID-306) → existing Producer acceptance on
 [AID-302](/AID/issues/AID-302), with a [run-only brief](tasks/p3-00-first-check/windows/task.md).
 The API refused a new Producer child with `409 delegation_cycle`; acceptance
@@ -148,17 +148,43 @@ unattended access. Counts remain 1 QA rejection / 1 accepted evidence correction
 generation, original-image retrieval or Windows acceptance. Phase 2 history
 and counts remain unchanged; no new memory topic is needed for current state.
 
-## Phases 3.5–6 — deferred
+Phase 3.5 worker maintenance is also paused. Its previous scope included
+Mac-driven project, ComfyUI and node updates, fresh installs and same-project
+checks. The [backlog](tasks/BACKLOG.md) retains queue and multi-worker work.
 
-- **Phase 3.5 worker maintenance:** Mac-driven project/ComfyUI/node updates,
-  fresh ComfyUI installation, same-project checks and legacy updater removal.
-  Multi-worker registry/heartbeat, automatic target selection and durable
-  concurrent queues are outside Phase 3; see the roadmap/backlog.
-- **Phase 4 clip:** Wan image-to-video workflows and FILM interpolation exist (frozen).
-  Missing: the one fixed MCP tool and a real run.
+## Phase 4 — Windows-local image-to-video (functionality accepted 2026-12-08)
+
+[p4-01](tasks/p4-01-local-video-workflow/task.md) made the fixed Wan 2.2 and FILM
+profile Backend-owned and bound the verified local resources.
+[p4-02](tasks/p4-02-recording-mcp/task.md) added the `image_to_video` MCP tool,
+MP4 validation and Gallery provenance.
+
+The [Windows image prerequisite](tasks/p4-03-windows-local-exit/task.md#live-windows-image-prerequisite)
+produced a resource-ID image and retrieved both its original PNG and a migrated
+Phase 2 PNG through MCP. The
+[formal exit](tasks/p4-03-windows-local-exit/task.md#formal-technical-results-2026-12-08)
+then passed three consecutive real runs on the Windows RTX 4070 Ti with zero
+manual fixes. Every original PNG and final MP4 was retrieved and opened. CTY
+accepted the functionality and deferred visual assessment.
+
+The verified candidate used base commit `5d890901` plus local Phase 4 changes,
+including the Gallery path and queue recording fixes. Targeted offline checks,
+running-service checks, generation and artifact retrieval are recorded in
+[p4-03](tasks/p4-03-windows-local-exit/task.md).
+
+## Phase 4.5 — Windows migration and verification (planned)
+
+The [Phase 4.5 plan](roadmap/PHASE-4.5.md) defines the remaining Windows work
+before LoRA training. The [direct Backend baseline](backend-windows-audit.md)
+exercised all 52 HTTP operations without MCP mappings on Windows fixtures. The
+[MCP catalog comparison](mcp-windows-audit.md#catalog-history) accounts for the
+public names. Implementation and real exit runs are pending.
+
+## Phases 5–6 — remaining roadmap
+
 - **Phase 5 LoRA:** datasets, captioning, preflight, recipe compiler, sd-scripts runner,
-  registration, smoke test, UI and MCP tools exist. Missing: a real training run and
-  training on a worker.
+  registration, smoke test, UI and MCP tools exist. The first real training run
+  and end-to-end verification are pending.
 - **Phase 6 dashboard:** Prompt Workbench, comma-atomic library, templates with
   manifests, style presets exist. Missing: one recipe (prompts + template + models +
   parameters), Workbench feedback, `generate_from_recipe`.

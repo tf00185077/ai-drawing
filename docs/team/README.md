@@ -1,6 +1,9 @@
 # Team
 
-AI Drawing is operated by a Paperclip company (`AID`) of AI agents. CTY is the owner. This page is the single team guide; role pages under [roles/](roles/) add per-role detail.
+This guide records the Paperclip company (`AID`) workflow used before CTY moved
+AI Drawing to Windows-local operation. Codex now operates the stack directly.
+See [CURRENT](../CURRENT.md) for the active deployment and the Phase 3 worker
+pause. The [role pages](roles/) describe the previous responsibilities.
 
 ## Roster
 
@@ -15,7 +18,7 @@ AI Drawing is operated by a Paperclip company (`AID`) of AI agents. CTY is the o
 | [Art requirements designer](roles/art-specification.md) | Turning requests and feedback into briefs |
 | [Environment / resource manager](roles/environment-resource-manager.md) | ComfyUI nodes, models, dependencies |
 
-All roles report to Producer; Producer reports to CTY. Which roles are active or paused is in [CURRENT](../CURRENT.md#team); paused roles can be resumed by CTY.
+In this workflow, all roles report to Producer, who reports to CTY.
 
 ## How work flows
 

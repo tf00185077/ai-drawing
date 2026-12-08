@@ -12,6 +12,7 @@ import logging
 import random
 import secrets
 import shutil
+import tempfile
 import threading
 import time
 import uuid
@@ -33,7 +34,10 @@ from app.core.comfyui import (
     structure_execution_error,
     structure_node_errors,
 )
+from app.core.fixed_video_workflows import phase4_staging_root
+from app.services import phase4_video_resources
 from app.services.nvidia_worker import get_generation_client
+from app.services.phase4_video_output import Phase4VideoOutputError, probe_phase4_video
 from app.services.argus_mlx_i2v import (
     ArgusMlxI2VError,
     ArgusMlxI2VRequest,
@@ -142,6 +146,9 @@ class GenerateParams(TypedDict, total=False):
     fixed_video_template: str  # backend-owned Discord fixed graph marker
     staged_input_paths: list[str]  # opaque backend staging files; never caller paths
     fixed_video_input_bindings: list[dict[str, Any]]  # staged index -> node/input upload binding
+    phase4_profile: str
+    phase4_source_artifact_id: int
+    phase4_resource_bindings: dict[str, dict]
     workflow_input_files: list[dict[str, str]]  # selected-client node/input/path uploads
     film_postprocess: dict[str, Any]  # exact target_frames + first-to-last total_seconds
     execution_target: str  # local | worker; worker failures never fall back
@@ -256,7 +263,7 @@ def _record_argus_mlx_artifact(job: "_Job", result: ArgusMlxI2VResult) -> None:
         db = SessionLocal()
         try:
             recording_save_artifact(
-                gallery_path=str(destination.relative_to(gallery_root)),
+                gallery_path=destination.relative_to(gallery_root).as_posix(),
                 artifact_type="video", mime_type="video/mp4", job_id=job.job_id,
                 source_node_id="argus_mlx_i2v", source_node_type="SaveVideo",
                 file_size=destination.stat().st_size, workflow_json=None,
@@ -353,7 +360,14 @@ def _cleanup_staged_inputs(job: "_Job") -> None:
     if not staged_inputs:
         return
     settings = get_settings()
-    roots = (Path(settings.video_staging_dir).resolve(), Path(settings.comfyui_input_dir).resolve())
+    if job.params.get("phase4_resource_bindings") is not None:
+        try:
+            roots = (phase4_staging_root(settings.output_dir, settings.gallery_dir),)
+        except (OSError, RuntimeError, ValueError):
+            logger.warning("Could not resolve Phase 4 staging directory for cleanup")
+            return
+    else:
+        roots = (Path(settings.video_staging_dir).resolve(), Path(settings.comfyui_input_dir).resolve())
     for raw in staged_inputs:
         try:
             path = Path(raw).resolve()
@@ -369,6 +383,7 @@ def _record_failure(
     node_errors: list[dict[str, str]] | None = None,
     recording_error: dict[str, Any] | None = None,
     failure_code: str | None = None,
+    failure_hint: str | None = None,
 ) -> None:
     """記錄失敗任務（不重試）。validation 類錯誤帶 node_errors 供 agent 修正。"""
     _cleanup_staged_inputs(job)
@@ -378,6 +393,8 @@ def _record_failure(
             **recording_error,
             "message": sanitize_failure_message(recording_error.get("message")),
         }
+    if failure_hint is None and job.params.get("phase4_resource_bindings") is not None:
+        failure_hint = "Inspect the job diagnostics and local video setup before submitting a new video job."
     if job.batch_index is not None:
         db = SessionLocal()
         try:
@@ -440,6 +457,7 @@ def _record_failure(
             "failure_code": failure_code or (
                 str(recording_error.get("code")) if recording_error else "submission_failed"
             ),
+            **({"failure_hint": failure_hint} if failure_hint else {}),
             "diagnostic_tail": (
                 error.log_tail if isinstance(error, ArgusMlxI2VError) else ""
             ),
@@ -509,6 +527,9 @@ def submit(params: GenerateParams) -> str:
     # Snapshot before publishing any job/batch: callers and siblings own no
     # mutable references into the canonical annotation.
     params = dict(params)
+    if params.get("phase4_resource_bindings") is not None:
+        for key in ("phase4_resource_bindings", "workflow", "staged_input_paths", "fixed_video_input_bindings"):
+            params[key] = copy.deepcopy(params[key])
     if params.get("resource_binding") is not None:
         params["resource_binding"] = binding_snapshot(params["resource_binding"])
         for key in ("resource_selection", "loras", "resolved_resource_workflow"):
@@ -819,10 +840,20 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
             )
             _release_running(job)
             return
+        phase4_bindings = job.params.get("phase4_resource_bindings")
+        if phase4_bindings is not None and job.params.get("execution_target") != "local":
+            raise phase4_video_resources.Phase4ProfileError(
+                "Phase 4 requires local execution.", "Use the Backend-owned local video workflow."
+            )
         if comfy is None:
             comfy = get_generation_client(
                 job.params.get("execution_target", "local")
             )
+        if phase4_bindings is not None:
+            settings = get_settings()
+            inventory = phase4_video_resources.read_phase4_inventory(comfy, settings)
+            with SessionLocal() as db:
+                phase4_video_resources.verify_phase4_bindings(db, settings, phase4_bindings, object_info=inventory)
         if job.batch_index is not None:
             db = SessionLocal()
             try:
@@ -841,12 +872,17 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
                 )
             prompt = copy.deepcopy(saved_workflow)
             fixed_template = job.params.get("fixed_video_template")
-            if fixed_template:
+            if fixed_template or phase4_bindings is not None:
                 staged = [Path(value).resolve() for value in job.params.get("staged_input_paths", [])]
                 if not staged:
                     raise FileNotFoundError("fixed video staged inputs are missing")
                 settings = get_settings()
-                staging_root = Path(settings.video_staging_dir).resolve()
+                if phase4_bindings is not None:
+                    staging_root = phase4_staging_root(settings.output_dir, settings.gallery_dir)
+                    upload_subfolder = "phase4-video"
+                else:
+                    staging_root = Path(settings.video_staging_dir).resolve()
+                    upload_subfolder = "discord-video"
                 for path in staged:
                     try:
                         path.relative_to(staging_root)
@@ -871,7 +907,7 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
                     if input_name not in {"image", "file"}:
                         raise ValueError("fixed video input binding name is invalid")
                     uploaded = comfy.upload_image(
-                        staged[staged_index], subfolder="discord-video"
+                        staged[staged_index], subfolder=upload_subfolder
                     )
                     uploaded_name = uploaded["name"]
                     if uploaded.get("subfolder"):
@@ -1164,6 +1200,9 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
             if _running and _running.execution_id == job.execution_id:
                 _running = None
         _record_failure(job, e)
+    except phase4_video_resources.Phase4ProfileError as e:
+        _release_running(job)
+        _record_failure(job, RuntimeError(f"{e} {e.hint}"), failure_code=e.code, failure_hint=e.hint)
     except Exception as e:
         logger.exception("Job %s submission failed: %s", job.job_id, e)
         _release_running(job)
@@ -1257,7 +1296,7 @@ def _save_job_outputs(
                 artifact_to_save["output_key"] = "film_postprocessed"
             saved_infos.append(
                 (
-                    str(Path(date_str) / destination.name),
+                    destination.relative_to(gallery_path).as_posix(),
                     artifact_to_save,
                     _run_recording_stage(
                         "artifact_stat", lambda: destination.stat().st_size
@@ -1347,6 +1386,129 @@ def _save_job_outputs(
     return count
 
 
+def _save_phase4_output(
+    comfy: ComfyUIClient, job: "_Job", artifacts_info: list[dict[str, Any]],
+) -> None:
+    from app.services.phase4_video import OUTPUT_NODE, PROFILE_ID
+
+    if job.params.get("phase4_profile") != PROFILE_ID or job.params.get("execution_target") != "local":
+        raise Phase4VideoOutputError("The job is missing the fixed local video profile.")
+    candidates = [artifact for artifact in artifacts_info if artifact["source_node_id"] == OUTPUT_NODE]
+    if len(candidates) != 1:
+        raise Phase4VideoOutputError("The fixed SaveVideo node must return one final output.")
+    artifact = candidates[0]
+    if (
+        artifact["source_node_type"] != "SaveVideo"
+        or artifact["mime_type"] != "video/mp4"
+        or artifact["type"] != "output"
+    ):
+        raise Phase4VideoOutputError("The final output must be a saved MP4 from the fixed SaveVideo node.")
+
+    data = _run_recording_stage(
+        "artifact_fetch",
+        lambda: comfy.fetch_image(artifact["filename"], subfolder=artifact["subfolder"], ftype=artifact["type"]),
+    )
+    settings = get_settings()
+    try:
+        root = phase4_staging_root(settings.output_dir, settings.gallery_dir)
+        root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root, prefix="phase4-output-") as temporary:
+            staged = Path(temporary) / "final.mp4"
+            staged.write_bytes(data)
+            media = probe_phase4_video(staged)
+    except Phase4VideoOutputError:
+        raise
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise _RecordingStageError("artifact_staging", exc) from exc
+
+    gallery = Path(settings.gallery_dir).resolve()
+    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    date_directory = (gallery / date).resolve()
+    if not date_directory.is_relative_to(gallery):
+        raise _RecordingStageError("gallery_write", ValueError("Gallery output directory is outside Gallery"))
+    job_directory = date_directory / f"{job.job_id}-{secrets.token_hex(12)}"
+    destination = job_directory / "clip.mp4"
+    temporary = job_directory / ".clip.part"
+    owned_directory = False
+
+    def publish() -> None:
+        nonlocal owned_directory
+        date_directory.mkdir(parents=True, exist_ok=True)
+        # Reserve an unadvertised directory and rename on the Gallery volume so
+        # the final URL can only serve the complete file.
+        job_directory.mkdir()
+        owned_directory = True
+        temporary.write_bytes(data)
+        temporary.replace(destination)
+
+    try:
+        with SessionLocal() as db:
+            recording_save_artifact(
+                gallery_path=destination.relative_to(gallery).as_posix(),
+                artifact_type="video",
+                mime_type="video/mp4",
+                job_id=job.job_id,
+                source_node_id=OUTPUT_NODE,
+                source_node_type="SaveVideo",
+                file_size=len(data),
+                workflow_json=job.params["workflow_json"],
+                prompt=job.params["prompt"],
+                negative_prompt=job.params.get("negative_prompt"),
+                metadata={
+                    **media,
+                    "output_key": artifact["output_key"],
+                    "phase4_profile": PROFILE_ID,
+                    "source_image_artifact_id": job.params["phase4_source_artifact_id"],
+                    "seed": job.params["seed"],
+                    "execution_target": "local",
+                    "resource_bindings": {
+                        role: {"resource_id": binding["resource_id"], "sha256": binding["sha256"]}
+                        for role, binding in job.params["phase4_resource_bindings"].items()
+                    },
+                },
+                fps=media["fps"],
+                frame_count=media["frame_count"],
+                duration=media["container_duration_seconds"],
+                width=media["width"],
+                height=media["height"],
+                db=db,
+                commit=False,
+            )
+            _run_recording_stage("artifact_recording", db.flush)
+            _run_recording_stage("gallery_write", publish)
+            _run_recording_stage("artifact_recording", db.commit)
+    except Exception:
+        if owned_directory:
+            temporary.unlink(missing_ok=True)
+            destination.unlink(missing_ok=True)
+            job_directory.rmdir()
+        raise
+
+
+def _complete_phase4_video(
+    comfy: ComfyUIClient, job: "_Job", artifacts_info: list[dict[str, Any]],
+) -> None:
+    try:
+        _save_phase4_output(comfy, job, artifacts_info)
+        _cleanup_staged_inputs(job)
+        logger.info("Job %s completed, saved final Phase 4 MP4", job.job_id)
+    except Phase4VideoOutputError as error:
+        _record_failure(job, error, failure_code=error.code, failure_hint=error.hint)
+        logger.warning("Job %s returned an invalid final video: %s", job.job_id, error)
+    except Exception as error:
+        logger.exception("Failed to record job %s final MP4", job.job_id)
+        _record_failure(
+            job,
+            error,
+            recording_error={
+                "code": "recording_failed",
+                "message": str(error),
+                "stage": getattr(error, "stage", "artifact_recording"),
+                "exception_type": getattr(error, "exception_type", type(error).__name__),
+            },
+        )
+
+
 def _defer_uncertain_completion(
     job: "_Job",
     *,
@@ -1363,12 +1525,10 @@ def _defer_uncertain_completion(
             MAX_COMPLETION_POLLS,
         )
         return
-    _release_running(job)
-    _record_failure(
-        job,
-        RuntimeError(message),
-        failure_code=failure_code,
-    )
+    try:
+        _record_failure(job, RuntimeError(message), failure_code=failure_code)
+    finally:
+        _release_running(job)
     logger.error(
         "Job %s status remained uncertain for %d polls",
         job.job_id,
@@ -1474,8 +1634,21 @@ def _check_running_complete(comfy: ComfyUIClient | None = None) -> None:
         return
 
     job.completion_polls = 0
-    _release_running(job)  # 已是終局，先釋放槽
+    try:
+        _record_terminal_result(comfy, job, status, status_str, artifacts_info)
+    finally:
+        # Until recording publishes the outcome, status readers need the running job.
+        _release_running(job)
 
+
+def _record_terminal_result(
+    comfy: ComfyUIClient,
+    job: "_Job",
+    status: Mapping,
+    status_str: str,
+    artifacts_info: list[dict[str, Any]],
+) -> None:
+    phase4 = job.params.get("phase4_resource_bindings") is not None
     if status_str == "error":
         try:
             node_errors = structure_execution_error(status)
@@ -1486,8 +1659,12 @@ def _check_running_complete(comfy: ComfyUIClient | None = None) -> None:
                 job.job_id,
             )
         reason = node_errors[0]["reason"] if node_errors else "ComfyUI execution error"
-        _record_failure(job, RuntimeError(reason), node_errors)
+        _record_failure(job, RuntimeError(reason), node_errors, failure_code="comfyui_error" if phase4 else None)
         logger.error("Job %s failed during ComfyUI execution: %s", job.job_id, reason)
+        return
+
+    if phase4:
+        _complete_phase4_video(comfy, job, artifacts_info)
         return
 
     if job.batch_index is not None:

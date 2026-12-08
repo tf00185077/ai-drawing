@@ -53,7 +53,8 @@ def _terminal_failure(state: dict) -> dict:
     error = state.get('error')
     return _error((error.get('code') if isinstance(error, dict) else None) or state.get('failure_code') or ('download_failed' if state['job_domain'] == 'download' else 'generation_failed'),
                   str((error.get('message') if isinstance(error, dict) else error) or 'Backend job failed.'),
-                  (error.get('hint') if isinstance(error, dict) else None) or 'Inspect this job and its node/recording diagnostics before deciding on a corrected request.', state)
+                  (error.get('hint') if isinstance(error, dict) else None) or state.get('failure_hint')
+                  or 'Inspect this job and its node/recording diagnostics before deciding on a corrected request.', state)
 
 
 async def wait_for_job(

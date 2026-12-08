@@ -37,6 +37,7 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('civitai_inspect', 'mcp_server.tools.civitai', 'civitai_inspect', 'read', ('GET /api/civitai/inspect',)),
     ToolCatalogEntry('civitai_resource_acquire', 'mcp_server.tools.civitai', 'civitai_resource_acquire', 'mutate', ('POST /api/civitai/resources/acquire',)),
     ToolCatalogEntry('generate', 'mcp_server.tools.intents', 'generate', 'mutate', ('POST /api/generate/', 'POST /api/generate/custom')),
+    ToolCatalogEntry('image_to_video', 'mcp_server.tools.generate', 'image_to_video', 'mutate', ('POST /api/generate/video/from-image',)),
     ToolCatalogEntry('job_status', 'mcp_server.tools.generate', 'get_generation_status', 'read', ('GET /api/generate/job/{job_id}',)),
     ToolCatalogEntry('wait_for_job', 'mcp_server.tools.wait_for_job', 'wait_for_job', 'read', ('GET /api/generate/job/{job_id}', 'GET /api/lora-train/jobs/{job_id}', 'GET /api/civitai/download-jobs/{job_id}', 'GET /api/resources/registration-jobs/{job_id}', 'GET /api/gallery/artifacts/{artifact_id}', 'GET /api/gallery/{image_id}')),
     ToolCatalogEntry('cancel_job', 'mcp_server.tools.generate', 'cancel_job', 'mutate', ('DELETE /api/generate/queue/{job_id}',)),

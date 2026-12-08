@@ -14,3 +14,6 @@ Needs found during a task but outside its card. One line each: date, source task
 - 2026-12-04 · p2-14 QA · Remove stale generate-like endpoint guidance from the unregistered `generate_image` helper and unused retired-route timeout specialization in `mcp_server/client.py`; retired HTTP operations and registered MCP tools are already absent.
 - 2026-12-07 · Phase 3 redefinition · Durable job queue that survives Backend restarts (one job at a time today; reassess for Phase 4 long video jobs).
 - 2026-12-07 · Phase 3 redefinition · Multi-worker registry, heartbeat, load and automatic target selection; concurrent jobs across machines (only one worker exists).
+- 2026-12-08 · [Direct Backend audit](../backend-windows-audit.md#other-behavior-found) · Gallery CSV export writes empty cells for zero-valued seed and CFG.
+- 2026-12-08 · [Direct Backend audit](../backend-windows-audit.md#other-behavior-found) · Frozen Wan keyframe submission can leave a staged first frame when a later input is rejected.
+- 2026-12-08 · [Direct Backend audit](../backend-windows-audit.md#other-behavior-found) · Workflow backfill leaves prompt and noise seed values in a `SamplerCustomAdvanced` graph.

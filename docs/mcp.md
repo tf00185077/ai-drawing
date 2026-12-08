@@ -11,22 +11,25 @@ and the client's discovered schemas; this page keeps how to use them.
 cd mcp-server && uv sync        # Python 3.10+; or: python -m pip install -e .
 ```
 
-Set the client's stdio `command` to the absolute path to
-`scripts/run-mcp-server.sh`, with an empty `args` list (Windows:
-`scripts\run-mcp-server.bat`). The Unix script is tracked as executable and
-selects `mcp-server` relative to itself, so the client can start it directly
-from any working directory. `uv` must be on the client's `PATH`. Reload the
-client after changes.
+For the [Windows-local deployment](setup.md#windows-local-deployment), register
+`scripts\run-mcp-server.bat` with Codex as a stdio server using the script's
+absolute path and an empty `args` list. On macOS or Linux use the executable
+`scripts/run-mcp-server.sh`. Both launchers locate `mcp-server` relative to the
+script. Ensure `uv` is on the client's `PATH` and reload the client after changes.
 
-Configuration comes only from the process environment (not `.env`), in
-`mcp_server/config.py`: `MCP_BACKEND_API_URL` (default `http://127.0.0.1:8001`;
-use `8000` without Docker), `MCP_COMFYUI_API_URL` (direct admin only),
-`MCP_GALLERY_DIR` (host Gallery path; always set it), `MCP_DISCORD_OPERATOR_URL`,
-`MCP_DISCORD_OPERATOR_TOKEN`.
+Set these values in the MCP server's process environment in Codex. The MCP
+server reads its settings from the environment. The Backend reads its own
+settings from the repository `.env`.
 
-For the configured Mac deployment, set `MCP_BACKEND_API_URL=http://127.0.0.1:8001`
-and `MCP_GALLERY_DIR=/Volumes/AI-Drawing-16T/ai-drawing/gallery` in the client's
-server environment. Use the Backend's effective Gallery root for other deployments.
+| Setting | Windows-local value |
+|---|---|
+| `MCP_BACKEND_API_URL` | Effective Backend URL. The verified Windows-native deployment uses `http://127.0.0.1:8001`. |
+| `MCP_COMFYUI_API_URL` | Same-host ComfyUI URL for direct administration, typically `http://127.0.0.1:8188` |
+| `MCP_GALLERY_DIR` | Absolute Windows path to the same Gallery files the Backend serves |
+
+Other deployments use their own Backend URL and the Gallery path visible to
+the MCP process. The optional Discord integration uses
+`MCP_DISCORD_OPERATOR_URL` and `MCP_DISCORD_OPERATOR_TOKEN`.
 
 ## Response envelope
 
@@ -51,6 +54,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `resource_records` | read | registered resources: list/filter/page or one `resource_id` |
 | `resource_register` | mutate | register a local file by hash (frozen p2-09 WIP, unreviewed) |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
+| `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
 | `job_status` | read | generation job status, no wait |
 | `wait_for_job` | read | bounded wait for generation, training or download jobs |
 | `cancel_job` | mutate | cancel a queued generation |
@@ -89,6 +93,19 @@ To reuse a registered model, find it with `resource_records` and pass its ID to
 `generate`; do not download again. Rules for defaults and resource generation are in
 [Civitai](civitai.md#generating-from-resource-ids).
 
+## Animate a Gallery still
+
+Call `image_to_video(source_image_artifact_id=..., motion_prompt=...)` with the
+positive canonical artifact ID of a still image and a nonblank motion prompt.
+The Backend selects the local Windows video profile. On acceptance the tool
+returns the queued job ID. Follow it with `wait_for_job(job_id=...)` or
+`job_status(job_id=...)`, then call `gallery_get(artifact_id=...)` with the final
+video's canonical artifact ID. The Gallery response includes the MP4 locator
+and `video_provenance` with the source artifact ID, profile, seed, execution
+target and model resource IDs and hashes. `include_content=true` is reserved
+for static PNG reads. A failed job read returns the Backend's recovery hint
+when available.
+
 ## Rules agents get wrong
 
 - **Wait, do not resubmit.** `wait_for_job` waits at most 50 seconds (higher values
@@ -105,7 +122,8 @@ To reuse a registered model, find it with `resource_records` and pass its ID to
   replays parameters and creates no lineage.
 - **Compose, then save.** `prompt_compose` never saves; save with
   `prompt_write(action=save)` using the returned fragment arrays and the current
-  revision/ETag.
+  revision/ETag. A literal fragment uses `{"kind":"literal","snapshot":"a ceramic cup"}`.
+  The Backend validates the individual fragment schema.
 - **Health is reachability only.** It does not prove the loaded Backend version,
   worker model/node parity or that a generation will work.
 - **PNG bytes.** `gallery_get(artifact_id, include_content=true)` returns one static
@@ -114,13 +132,14 @@ To reuse a registered model, find it with `resource_records` and pass its ID to
 ## Changing the tool list
 
 Add the intent and risk to `tool_catalog.py`; `server.py` registers it. Update this
-catalog block and the smoke driver's expected tool count and names (it also checks the
-Gallery content contract from discovery). Tests call the real
-registered wrappers and mock only transport or services below them.
+catalog block and the legacy Mac smoke driver's expected tool count and names
+(it also checks the Gallery content contract from discovery). Offline tests call
+the real registered wrappers and mock only transport or services below them.
+See [AGENTS.md](../AGENTS.md#verification) for test commands.
 
-```bash
-AI_DRAWING_TEST_ROOT="$TMPDIR/ai-drawing-mcp-tests" python -m pytest -c pytest.ini mcp-server/tests -q --timeout=60
-```
-
-Real-run driver: `scripts/mcp_smoke_mac.py` (`prepare` then `run`, new output folder
-each time).
+Run real-machine checks through the registered Codex MCP server against the
+Windows-local Backend and Gallery. The [Phase 4 live record](tasks/p4-03-windows-local-exit/task.md)
+documents the image, short video and original artifact retrieval checks.
+`scripts/mcp_smoke_mac.py` remains the Mac driver used for the Phase 2 evidence.
+See the [Windows audit](mcp-windows-audit.md) for per-tool checks and for product
+checks that require another entry point.

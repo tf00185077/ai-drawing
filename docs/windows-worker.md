@@ -1,7 +1,9 @@
 # Windows worker
 
 A small FastAPI service next to ComfyUI on another Windows machine on the LAN, so
-the Backend can run jobs there. Phase 3 builds on it.
+the Backend can run jobs there. Phase 3 and 3.5 are paused. The deployment and
+real-machine verification target uses [same-host Windows ComfyUI](setup.md#windows-local-deployment)
+with `NVIDIA_WORKER_URL` empty.
 
 ```
 Backend ──HTTP :8791──► worker.py ──loopback──► ComfyUI :8188 (worker host)
@@ -11,7 +13,7 @@ Backend ──HTTP :8791──► worker.py ──loopback──► ComfyUI :818
 
 - **Built:** ComfyUI proxy, Backend client with optional `/24` LAN discovery and
   hostname/protocol check, `execution_target=worker`, read-only worker status.
-- **Verified for real:** the owner reports (2026-12-07) that installing the worker
+- **Historical installation:** the owner reported on 2026-12-07 that installing the worker
   on the RTX 4090 machine works; restricted shell execution did not, so PowerShell
   control was opened fully. No generation through the worker has been recorded yet.
 - **Gaps:** one worker URL only (no registry, heartbeat or scheduling); no check that

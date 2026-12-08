@@ -32,6 +32,13 @@ DEFAULT_NEGATIVE = (
 _TEMPLATE_DIR = Path(__file__).resolve().parent.parent.parent / "workflows"
 
 
+def phase4_staging_root(output_dir: str, gallery_dir: str) -> Path:
+    root = (Path(output_dir) / "phase4-inputs").resolve()
+    if root.is_relative_to(Path(gallery_dir).resolve()):
+        raise ValueError("Phase 4 staging must be outside the served Gallery directory")
+    return root
+
+
 @dataclass(frozen=True)
 class VideoTiming:
     seconds: float

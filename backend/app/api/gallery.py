@@ -14,6 +14,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.core.gallery_paths import portable_gallery_relative_path
 from app.core.queue import QueueFullError, submit, submit_custom
 from app.db.database import get_db
 from app.core.revision_context import project_context
@@ -25,6 +26,7 @@ from app.schemas.gallery import (
     ImageDetail,
     RerunRequest,
     RerunResponse,
+    VideoProvenance,
 )
 
 router = APIRouter(prefix="/api/gallery", tags=["圖庫"])
@@ -32,19 +34,18 @@ router = APIRouter(prefix="/api/gallery", tags=["圖庫"])
 
 def _to_image_url(path: str) -> str:
     """將 image_path 轉為 /gallery/xxx 格式供前端顯示"""
-    if not path:
+    local_path = _artifact_local_path(path)
+    if not local_path:
         return ""
+    relative = portable_gallery_relative_path(path)
+    if relative is not None:
+        return "/gallery/" + relative
     gallery_dir = Path(get_settings().gallery_dir).resolve()
     try:
-        p = Path(path)
-        resolved = p.resolve()
-        rel = resolved.relative_to(gallery_dir)
-        return "/gallery/" + str(rel).replace("\\", "/")
-    except (ValueError, OSError):
-        pass
-    if not (path.startswith("/") or (len(path) > 1 and path[1] == ":")):
-        return "/gallery/" + path.replace("\\", "/")
-    return ""
+        resolved = Path(local_path).resolve()
+        return "/gallery/" + resolved.relative_to(gallery_dir).as_posix()
+    except (ValueError, OSError, RuntimeError):
+        return ""
 
 
 def _artifact_url(path: str) -> str:
@@ -54,21 +55,34 @@ def _artifact_url(path: str) -> str:
 def _artifact_local_path(path: str) -> str:
     if not path:
         return ""
-    gallery_dir = Path(get_settings().gallery_dir).resolve()
     p = Path(path)
     if p.is_absolute():
         return str(p)
-    return str((gallery_dir / path).resolve())
+    relative = portable_gallery_relative_path(path)
+    if relative is None:
+        return ""
+    gallery_dir = Path(get_settings().gallery_dir).resolve()
+    try:
+        resolved = (gallery_dir / relative).resolve()
+        return str(resolved) if resolved.is_relative_to(gallery_dir) else ""
+    except (ValueError, OSError, RuntimeError):
+        return ""
 
 
 def _artifact_to_detail(row: GeneratedArtifact) -> ArtifactDetail:
+    video_fields = {}
+    if row.artifact_type == "video" and row.metadata_json:
+        try:
+            video_fields["video_provenance"] = VideoProvenance.model_validate_json(row.metadata_json)
+        except ValueError:
+            pass
     return ArtifactDetail(
         id=row.id,
         job_id=row.job_id,
         **project_context(row.metadata_json, artifact=True),
         artifact_type=row.artifact_type,
         mime_type=row.mime_type,
-        gallery_path=row.gallery_path,
+        gallery_path=portable_gallery_relative_path(row.gallery_path) or row.gallery_path,
         artifact_url=_artifact_url(row.gallery_path) or None,
         local_path=_artifact_local_path(row.gallery_path) or None,
         file_size=row.file_size,
@@ -84,6 +98,7 @@ def _artifact_to_detail(row: GeneratedArtifact) -> ArtifactDetail:
         width=row.width,
         height=row.height,
         created_at=row.created_at,
+        **video_fields,
     )
 
 
@@ -93,7 +108,7 @@ def _image_to_item(row: GeneratedImage) -> GalleryItem:
         id=row.id,
         job_id=row.job_id,
         **project_context(row.revision_context_json),
-        image_path=row.image_path,
+        image_path=portable_gallery_relative_path(row.image_path) or row.image_path,
         image_url=_to_image_url(row.image_path) or None,
         checkpoint=row.checkpoint,
         lora=row.lora,
@@ -154,7 +169,7 @@ async def list_images(
     return GalleryListResponse(items=items, total=total)
 
 
-@router.get("/artifacts/{artifact_id}", response_model=ArtifactDetail)
+@router.get("/artifacts/{artifact_id}", response_model=ArtifactDetail, response_model_exclude_unset=True)
 async def get_artifact_detail(artifact_id: int, db: Session = Depends(get_db)):
     """取得單一生成 artifact 的完整 metadata（含影片）。"""
     row = db.query(GeneratedArtifact).filter(GeneratedArtifact.id == artifact_id).first()

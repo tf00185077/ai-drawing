@@ -1,25 +1,28 @@
 # LoRA training
 
-The Backend prepares datasets and trains LoRAs with kohya sd-scripts, then
-registers the result and can run a smoke-test generation. Phase 5 builds on it.
+The Backend prepares datasets, runs kohya sd-scripts, publishes the resulting LoRA
+into ComfyUI's library, and can submit a smoke-test generation. [Phase 5](roadmap/ROADMAP.md#phase-5--lora-training-for-consistent-characters-and-styles)
+targets the Windows Backend host and its same-host CUDA ComfyUI.
 
 ## Status
 
 - **Built:** dataset inspection, curation and auto-captioning; preflight; recipe
   compiler; sd-scripts runner for SD1.5, SDXL/Pony and Anima; one folder per run with
-  its effective parameters; registration and smoke test; UI (`/lora-docs`,
+  its effective parameters; LoRA file publication and smoke test; UI (`/lora-docs`,
   `/lora-train`) and MCP tools.
-- **Verified for real:** only that the trainer's Python imports on the Backend host.
-  No real training run has completed. Smoke-test tests were removed on 2026-11-24
-  and are rewritten in Phase 5.
-- **Gaps:** no real train → register → generate run; training cannot run on a worker.
+- **Verified for real:** historical trainer imports on the former Backend host.
+  Windows CUDA training, the completed LoRA file and its smoke image still need
+  a real run. Phase 4's CUDA ComfyUI result establishes the generation host.
+- **Gaps:** link the training job and its published LoRA to a local resource ID,
+  then prove the train → register → generate flow through MCP.
 
 ## Flow
 
 Dataset folder (watcher auto-captions with WD Tagger) → `lora_dataset_inspect` →
 `lora_training_decision_preflight` → `lora_train_start` (readable `output_name`;
 duplicates get a serial number) → status/logs/cancel → registered LoRA →
-`lora_train_smoke_test`.
+`lora_train_smoke_test`. Here publication means that ComfyUI can discover the
+file. Resource-record admission for a locally trained model is Phase 5 work.
 
 ## Rules
 
@@ -36,6 +39,9 @@ duplicates get a serial number) → status/logs/cancel → registered LoRA →
 - Anima needs a VAE although the schema marks it optional; before an Anima run,
   confirm the VAE, text encoder, tokenizer and diffusion model resolve on the trainer host.
 - Training runs as a subprocess of the Backend's own environment, on the Backend host.
+- Check CUDA in the Python environment selected by `SD_SCRIPTS_PYTHON` on Windows.
+  Confirm the dataset, checkpoint, run output and ComfyUI LoRA directories resolve
+  on that host. Verify the trainer device and the generation target separately.
 - `setup`/`reconfigure` drop the `LORA_*`, `SD_SCRIPTS_*` and `WD_*` settings from
   `.env`; re-add them afterwards.
 

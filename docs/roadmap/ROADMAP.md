@@ -4,18 +4,24 @@
 
 **Core.** A user says one sentence to an agent ("draw character X in style Y", "make a short clip of it"). The agent searches Civitai through this project's MCP tools, downloads the checkpoint and LoRAs it needs, and registers them. This project keeps the record of every resource, picks the workflow that matches those resources, runs it on ComfyUI and returns an image or a short image-to-video clip with frame interpolation. Characters and styles stay consistent across images because the team trains LoRAs from the owner's datasets and the agent uses them by name. No human help is needed between the sentence and the result.
 
-**Support and add-ons.** Jobs spread across same-LAN Windows machines because the Mac is too slow for real use (support). A user saves reusable prompt combinations in a dashboard and agents generate from them (add-on).
+**Deployment.** The Windows RTX 4070 Ti is the permanent host for Codex, MCP,
+the Backend and CUDA ComfyUI, and for real acceptance runs. The Backend uses its
+same-host ComfyUI with `NVIDIA_WORKER_URL` empty. Phase 3 and 3.5 LAN-worker work
+is paused. See the [owner decision](../requests/2026-12-08-windows-primary.md).
 
 Division of work: the agent decides *what* to look for; this project provides the tools to search, download, register and generate, and owns the records. Only the ComfyUI features the owner actually uses are exposed.
 
 Constraints: keep the FastAPI Backend, React/Vite UI, Python MCP server and host ComfyUI; the Backend owns job, artifact, resource and provenance records; Civitai is used through its free public API (an API key only where a file requires it); [operating policy](../OPERATING-POLICY.md) applies; CTY judges aesthetics. Current state: [CURRENT](../CURRENT.md).
 
-Order: core before support, support before add-ons. MCP basics come first because every later phase is used through an agent; workers come before video and LoRA because both need the NVIDIA machine.
+Order: Phase 2's resource and image flow and Phase 4's Windows-local video flow
+are accepted. Phase 4.5 finishes the Windows migration and direct Backend
+verification before Phase 5 LoRA training. Phase 6 follows Phase 5.
 
 ## Phase rules
 
 - **Fields.** Every phase states Role, Depends on, Scope, Remove, Unknowns, First check, Exit and Demo. *Remove* names the code, tools or docs the phase deletes or freezes, so each phase leaves the project smaller outside its own scope. *First check* is a hand run of the riskiest part before any task spec is written.
 - **Exit counts.** An exit is met only after **3 consecutive real runs with zero manual fixes**. A manual fix is any human action, retry, workaround or call outside MCP between the request and the result. The first run of a phase records its baseline count of manual fixes.
+- **Windows verification.** Use MCP for acceptance of agent flows. Test Backend operations outside that surface through their direct API or UI. Those planned calls belong to their own acceptance paths. MCP tools are added for a defined user intent. See [direct Backend verification](../backend-windows-audit.md).
 - **Phase close.** Producer records actual exit evidence and reviews order, scope and the next phase against this accepted roadmap. When its requirements are met without changing the project boundary, adopt the recommended continuation, record roadmap-level changes in [decisions](../decisions/roadmap.md) and proceed; report choices with results. Ask CTY before changing approved order, scope, architecture or constraints. CTY's artistic judgment remains separate ([current delegation](../requests/2026-11-26-phase-2-start-and-key-file.md)).
 
 ## Milestones
@@ -74,7 +80,7 @@ Phase 2 tasks (replanned 2026-12-03, completed in this order with bounded real-r
 Execution rules for these tasks (owner-confirmed 2026-12-03):
 - **Only what the task card lists.** Any other need found during a task becomes one line in the [backlog](../tasks/BACKLOG.md) and is not implemented.
 - **Size limit.** At most one working day and about 300 changed lines of non-test code per task; larger work is split and reported to CTY before continuing. **p2-14 only:** CTY [exempts pure deletions](../requests/2026-12-04-p2-14-removal-size-exception.md), counted separately; added/rewritten non-test glue stays about 300 lines and the one-day limit stays.
-- **Tests: no new failures** ([request](../requests/2026-12-04-test-cut.md)). Run the Backend, MCP and frontend suites once at the end of the task on the macOS host. A task passes when no test fails that did not already fail on `main` before it; known failures are listed in the [backlog](../tasks/BACKLOG.md) and are not repaired inside the task.
+- **Tests: no new failures** ([request](../requests/2026-12-04-test-cut.md)). Phase 2 ran its final Backend, MCP and frontend suites on macOS. Its known failures are recorded in the [backlog](../tasks/BACKLOG.md). For current work, see the [Windows acceptance and regression rules](../decisions/verification.md).
 - **Tests cover only business logic and key functions** of Phase 1–2. One test per fixed behavior or new business rule; no speculative edge cases; no tests for schemas, docs, cross-layer parity or test harnesses; delete tests together with the code they check. Later phases get tests when they are redefined ([AGENTS](../../AGENTS.md#what-tests-to-keep)).
 - **Light review.** No kickoff review. QA checks the task's Done-when list only; findings outside it go to the backlog and cannot reject the delivery. A rejection fixes only the rejected item.
 - **Light documents.** `task.md` fits on one page; acceptance is the ticked Done-when list with evidence links; no running logs.
@@ -91,88 +97,78 @@ explicit owner receipt above. Technical acceptance/publication `8d303bac` and
 the separate owner assessment retain their evidence and limits. AID-264 records
 the overall mandate closeout after AID-283; this receipt does not start Phase 3.
 
-### Phase 3 and 3.5 — The RTX 4090 Windows worker
+### Phase 3 and 3.5 — LAN worker and maintenance (paused)
 
-CTY paused worker work on 2026-12-07 while preparing a
-[Windows-local deployment](../requests/2026-12-07-windows-local-inventory.md).
-
-Redefined 2026-12-07 ([request](../requests/2026-12-07-phase-3-scope.md)). Shared facts and rules for both parts:
-
-- **One worker.** The owner has one Windows machine with an RTX 4090. Installing the worker already works; its PowerShell control is fully open (restricted shell execution failed). Multi-worker registry, heartbeat, load balancing and concurrent jobs are out of Phase 3 ([backlog](../tasks/BACKLOG.md)).
-- **The owner chooses the target.** Image `generate` (the MCP tool and its Backend endpoint) runs on the 4090 worker unless the agent or owner names the Mac; other entry points (Gallery revision, style presets, video, LoRA training) keep their current default until their own phase. A Backend with no worker configured (Mac-only development, tests, the Discord bot) keeps running on the Mac. No automatic selection and no fallback: when a worker is configured but unreachable, stopped or its GPU is busy, the request fails with a clear error naming the Mac as the explicit alternative. A job interrupted on the worker fails with that reason and is not retried. One job runs at a time across both machines. The owner stops the worker when the 4090 must not be used (for example while gaming).
-- **Owner's steps on Windows.** Before a run the owner only updates the project and double-clicks one start script in the repo; it sets up whatever is missing and starts the worker (and, once installed, ComfyUI). Everything after that is driven from the Mac. Models are never copied to Windows by hand. Until Phase 3.5 delivers Mac-driven updates, the owner pulls the latest project on Windows before a series; that is deployment, not a manual fix, and is not allowed during a series.
-- **Attended Windows testing.** CTY can be beside the 4090 about 19:00–20:00 ([clarification](../requests/2026-12-07-phase-3-attended-testing-window.md)); this does not restrict all Windows access to those hours, confirm an appointment or establish unattended availability. Every task is built and checked on the Mac first by running the same worker program locally against the Mac ComfyUI (a local worker); attended Windows time is used for real acceptance runs, not debugging. Worker work is currently paused as stated above.
-- **Execution rules.** Phase 2's execution rules continue: only what the task card lists, other needs to the backlog, one day / about 300 lines of non-test code per task, tests only for new business rules, checklist-only QA, real runs first, the stop rule.
-
-#### Phase 3 — One sentence, image on the 4090
-
-Role: support (the Mac is too slow). Depends on: Phase 2 (resource record, workflow selection), Phase 1 (`health`, `list_workers`).
-Scope:
-- Shared-key authentication between Backend and worker for every worker route, PowerShell control included. The key lives in private configuration on both machines, outside Git, never logged or returned through MCP. Worker control stays LAN-only.
-- Models move from the Mac to the worker. Before a job, the Backend checks the job's checkpoint and LoRAs against the worker by SHA-256 (from the resource record); missing files are sent from the Mac, written to the matching ComfyUI model folder on the worker, and hash-verified there. Files already present with the same hash are not sent again. A free-space floor on the worker refuses a transfer with a clear error.
-- `generate` (MCP and Backend) defaults to the worker; the Mac is an explicit choice. The worker refuses a job with a clear error when its GPU utilization is above 90 %.
-- Every job and Gallery record states which machine ran it.
-- A one-click start script in the repo (double-click on Windows) that prepares the worker's environment and configuration on first use and starts the worker and the existing ComfyUI; the worker keeps ComfyUI running and reports when it is not.
-- Model files the selected workflow needs but that the resource record does not yet cover with a SHA-256 (for example Anima's text encoder and VAE) are recorded so they transfer like any other model; nothing is placed on Windows by hand.
-Remove: the worker's LAN `/24` discovery once the worker address is configured (one fixed machine); any unauthenticated worker route.
-Unknowns, riskiest first: whether a resource-ID generation submitted from the Mac Backend completes on the 4090 and returns its image; how long a 6–7 GB checkpoint takes to send over the LAN and whether one HTTP transfer survives it; whether the worker can report file hashes without rehashing every model each time.
-First check: in one evening window, run one Phase 2 sentence's generation on the 4090 through today's `execution_target=worker`, getting the needed models onto the worker from the Mac through today's PowerShell control (no hand copy), and record every manual fix. This is a real generation, not an install test.
-Exit: after the owner updates the project and double-clicks the start script, the three Phase 2 exit sentences each produce a Gallery image on the 4090 from one sentence, in 3 consecutive real runs with zero manual fixes; at least one run needs a model that is sent from the Mac during that run. Separately, once each: with the worker stopped and with the 4090's GPU above 90 %, `generate` returns a clear error and nothing runs on the Mac.
-Demo: give an agent one sentence; show the model transfer, the job on the 4090, the image and its Gallery record naming the worker.
-Not in Phase 3: Mac-driven updates, ComfyUI install and the same-project check (Phase 3.5); automatic target selection, fallback to the Mac, concurrent jobs and a durable queue; transfer resume or cancel, deleting models on the worker and total capacity accounting; running Gallery revisions, style presets, video or LoRA training on the worker; a worker UI; performance tuning.
-Tests (Mac, one per rule; the local worker stands in for Windows):
-- Key: every worker route, PowerShell included, refuses a missing or wrong key.
-- Transfer: a file with the same hash on the worker is not sent; a missing file is sent and verified; a hash mismatch is refused and the file never enters a model folder; too little free space returns a clear error.
-- Target: no target → worker; Mac named → Mac; no worker configured → Mac; worker configured but unreachable → clear error and nothing runs on the Mac.
-- GPU guard: utilization above 90 % → refused, nothing runs on the Mac.
-- Interruption: worker lost mid-job → job failed with that reason, not retried.
-- Record: the job and Gallery record name the machine.
-- Flow: one sentence through transfer to image against the local worker.
-- No new failures against `main` before the task.
-Tests (Windows, real): the First check; the Exit runs; the worker-stopped and GPU-busy errors once each. The start script is verified only on Windows.
-
-#### Phase 3.5 — The Mac maintains the worker
-
-Role: support. Depends on: Phase 3.
-Scope:
-- Install ComfyUI from zero and update it, and install and update its custom nodes, on the worker through the worker's PowerShell control, driven from the Backend/MCP. A fresh install never deletes or overwrites the owner's models or an existing ComfyUI; models stay in one shared location.
-- Mac-driven project update: the Mac tells the worker to move its checkout to exactly the Mac's current commit, then restart, and confirms the worker comes back on that commit. The mechanism (for example fetch-and-checkout of the Mac's commit, or the Mac sending the commit) is the builder's choice; the Mac decides the version and Windows needs no separate update step by the owner.
-- Same-project check: worker reports its git commit, workflow templates and custom-node names (names only, no versions), plus the ComfyUI environment's Python and PyTorch/CUDA versions for diagnosis; `generate` on the worker refuses with a clear error naming what differs from the Mac when the commit, templates or the job's node names do not match. The Mac is the reference.
-- Python: the worker and ComfyUI each use a fixed Python version installed by the scripts through `uv` (as the existing worker installer does), never the system Python. Windows prerequisites are only the NVIDIA driver and Git; the start script checks them and fails with a clear error when missing.
-Remove: the old worker updater, migration and packaging scripts.
-Unknowns, riskiest first: whether ComfyUI installs from zero and, with custom nodes, updates unattended on the owner's machine (Python environment, CUDA wheels, node dependencies); whether a worker can restart itself through its own PowerShell control and come back reachable; what "same" means for custom nodes (names only, or versions).
-First check: in one evening window, through today's PowerShell control from the Mac, install ComfyUI from zero into a new folder, install one missing custom node and move the project to the Mac's commit, recording every manual fix.
-Exit: in 3 consecutive real runs with zero manual fixes, an agent brings the worker to ready through MCP and then gets the image: one run starts with no ComfyUI installed (fresh install), one with a custom node the job needs missing, one with the worker on an older project commit than the Mac.
-Demo: show the mismatch error, the agent's repair calls, the worker's reported state after repair and the resulting Gallery record.
-Not in Phase 3.5: installing the NVIDIA driver or Git; automatic rollback of a failed update; uninstalling ComfyUI; scheduled automatic updates; deleting or syncing away models; comparing custom-node versions.
-Tests (Mac, one per rule):
-- Mismatch: a different commit, template or required node name → clear error listing the differences.
-- Project update: after an update the worker reports the Mac's commit; a Mac commit the worker cannot obtain → clear error.
-- Fresh install: a target folder that already has content is refused, never overwritten.
-- Install failure: reported with its reason and the last lines of its log.
-- Restart: the worker comes back reachable after a restart it triggered.
-- No new failures against `main` before the task.
-Tests (Windows, real): the First check; the three Exit runs (fresh install, missing node, older commit).
+The [former LAN-worker plan](../requests/2026-12-07-phase-3-scope.md) used a Mac
+Backend to dispatch image jobs and model transfers to Windows in Phase 3, then
+maintain that remote environment in Phase 3.5. CTY paused both parts on
+2026-12-07 and [confirmed Windows-local operation as permanent](../requests/2026-12-08-windows-primary.md).
+The worker preparation and hold are recorded in [PROGRESS](../PROGRESS.md#phase-3--remote-worker-started-and-paused-2026-12-07).
+The [worker service guide](../windows-worker.md) describes the retained optional
+service. Same-host Windows operation is the prerequisite for the active phases.
 
 ### Phase 4 — One-sentence flow: image → short clip
 
-Role: core. Depends on: Phase 2 (resource record, workflow selection), Phase 3.5 (runs on the 4090 worker; its custom nodes are installed through the worker).
-Scope: one fixed image-to-video workflow with frame interpolation, exposed as one MCP tool that takes a Gallery image and returns a clip with its Gallery record; models it needs registered in the resource record; runs on the worker by default, like `generate`.
-Remove: the other video code (Wan keyframe, Argus MLX, Discord fixed video) — deleted, or kept frozen only with a stated reason.
-Unknowns, riskiest first: which image-to-video model and interpolation node give acceptable quality and time on the owner's NVIDIA machine; whether the workflow's custom nodes install cleanly through the same-project check.
-First check: run one image-to-video + interpolation workflow by hand in ComfyUI on the worker and record model, nodes, time and VRAM, before writing task specs.
-Exit: from one sentence, an agent gets an image (Phase 2) and then a short interpolated clip of it, in 3 consecutive real runs with zero manual fixes.
-Demo: give an agent one sentence; show the image, the clip, the worker that ran it and both Gallery records.
+Role: core. Depends on: Phase 2 (resource record, workflow selection) and real
+[Windows-local image and Gallery acceptance](../windows-local-migration.md#accept-the-windows-image-flow).
+
+Scope: one fixed image-to-video workflow with frame interpolation on same-host
+ComfyUI, one MCP intent, registered model resources and one playable Gallery MP4
+linked to its source image. The [Phase 4 roadmap](PHASE-4.md) defines the stages,
+contracts, tests and exclusions. CTY accepted the exploratory Windows run and
+approved internal Backend admission for the verified profile.
+
+Remove: freeze the legacy Wan keyframe, Argus MLX and Discord video paths for
+existing callers and historical records. See the phase roadmap for the boundary.
+
+Unknowns, riskiest first: model and interpolation node behavior, clip quality,
+elapsed time and VRAM on the Windows RTX 4070 Ti.
+
+First check: one hand run in local Windows ComfyUI before writing task specs.
+
+Exit: three consecutive real Codex runs, each from one sentence to a fresh image
+and its retrievable, playable interpolated MP4, with zero manual fixes. CTY
+accepted the functionality on 2026-12-08 and deferred visual assessment.
+
+Demo: show the image, clip and linked Gallery records from the Windows RTX 4070 Ti.
+
+### Phase 4.5 — Finish the Windows-local migration
+
+Role: deployment support. Depends on: Phase 4 Windows acceptance.
+Scope: address demonstrated migration issues in native startup, media paths,
+model storage and Windows regression checks. Verify the unmapped Backend
+operations directly and confirm Windows dataset and trainer readiness for
+Phase 5. See the [scope and verification plan](PHASE-4.5.md).
+Remove: Mac-only assumptions from the active Windows path. Keep frozen and
+paused feature boundaries in place.
+Unknowns: deployed file bindings, Windows model publication capabilities and
+the readiness of the owner dataset and trainer.
+First check: inventory and run the isolated Backend checks, then record the
+bindings and existing artifacts from the deployed Windows stack.
+Exit: three consecutive native Windows runs exercising MCP image generation,
+original retrieval and direct Backend verification, with zero manual fixes.
+Confirm Phase 5 prerequisites before opening training work.
+Demo: show working Windows startup, a direct Backend result, a Gallery image
+and linked MP4, and the Phase 5 preflight.
 
 ### Phase 5 — LoRA training for consistent characters and styles
 
-Role: core. Depends on: Phase 2 (resource record), Phase 3 (training runs on the NVIDIA worker).
-Scope: first real training run on a small owner dataset with one base model (SDXL or Anima); the chain train → register in the resource record → generate by name through MCP → smoke image; training dispatched to a worker; LoRA MCP tools redesigned around this chain.
+Role: core. Depends on: the Phase 4.5 Windows migration exit, Phase 2 (resource record) and the accepted
+[Windows-local image and Gallery path](../windows-local-migration.md#accept-the-windows-image-flow).
+Scope: train from a small owner dataset with one base model (SDXL or Anima) in a
+trainer process on the Windows Backend host. Register the result in the resource
+record and generate a smoke image by name through MCP with same-host ComfyUI.
+Redesign the LoRA MCP tools around that chain as needed.
 Remove: the Phase 1 LoRA tools replaced by the redesign; trainer paths for base models not chosen here are frozen.
-Unknowns, riskiest first: whether the trainer environment on the worker actually trains the chosen base model; whether the produced LoRA loads in ComfyUI; whether the character stays recognizable across different prompts.
-First check: train one small LoRA by hand on the worker with the chosen base model and load it in ComfyUI, recording every step that fails, before writing task specs.
+Unknowns, riskiest first: whether the configured Windows `sd-scripts` Python
+environment trains the chosen model on the RTX 4070 Ti, whether local ComfyUI
+loads the result, and whether the character stays recognizable across prompts.
+First check: train one small LoRA on Windows with the chosen base model and load
+it in same-host ComfyUI. Record trainer device, actual dataset and model bindings,
+the output and any manual steps before writing task specs.
 Exit: one real training yields a clearly named LoRA that an agent uses by name through MCP to produce several images of the same character; the train → register → generate chain runs 3 consecutive times with zero manual fixes.
-Demo: show the run folder, effective parameters, the resource record and a set of images from different prompts; CTY judges consistency.
+Demo: show the Windows run folder, effective parameters, the local resource record
+and images from different prompts. CTY judges consistency.
 
 ### Phase 6 — Prompt-combination dashboard
 
@@ -186,7 +182,7 @@ Demo: CTY builds a recipe in the Workbench, then an agent generates from it by I
 
 ## Not now
 
-- Non-Windows workers (macOS, Linux) and paid cloud compute.
+- LAN-worker development, additional compute hosts and paid cloud compute.
 - Workflow engines such as n8n or Zapier.
 - UI redesign beyond what Phase 6 needs.
 - Video beyond the one fixed image-to-video workflow with interpolation. Existing Wan keyframe, Argus MLX and Discord fixed-video code is kept but not developed further.

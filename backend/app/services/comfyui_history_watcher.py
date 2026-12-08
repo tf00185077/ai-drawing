@@ -78,7 +78,7 @@ def _process_external_prompt(comfy, prompt_id: str, prompt_data: dict) -> None:
         out_name = f"{base}_ext_{prompt_id[:8]}_{i}.{ext}"
         out_file = out_dir / out_name
         out_file.write_bytes(data)
-        rel_path = str(Path(date_str) / out_name)
+        rel_path = out_file.relative_to(gallery_path).as_posix()
 
         db = SessionLocal()
         try:

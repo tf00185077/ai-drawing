@@ -57,6 +57,7 @@ def client():
         session.commit()
         save(image_path="2024-01/test1.png", job_id="job-1", checkpoint="model.safetensors", prompt="1girl", db=session)
         save(image_path="2024-01/test2.png", lora="lora.safetensors", seed=999, db=session)
+        save(image_path=r"2024-01\windows.png", job_id="job-windows", db=session)
 
     try:
         yield TestClient(app)
@@ -136,6 +137,28 @@ def test_get_artifact_detail_returns_structured_404(client) -> None:
     res = client.get("/api/gallery/artifacts/9999")
     assert res.status_code == 404
     assert res.json()["detail"] == {"error": "artifact_not_found", "artifact_id": 9999}
+
+
+def test_completed_job_reports_portable_locators_for_legacy_windows_media(client) -> None:
+    from app.config import get_settings
+
+    relative = "2024-01/windows.png"
+    path = Path(get_settings().gallery_dir) / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"legacy gallery image")
+
+    job = client.get("/api/generate/job/job-windows").json()
+    assert job["status"] == "completed"
+    assert job["image_path"] == relative
+    [reported_artifact] = job["artifacts"]
+    assert reported_artifact["gallery_path"] == relative
+
+    image = client.get(f"/api/gallery/{job['image_id']}").json()
+    artifact = client.get(f"/api/gallery/artifacts/{reported_artifact['id']}").json()
+    assert image["image_path"] == artifact["gallery_path"] == relative
+    assert image["image_url"] == artifact["artifact_url"] == f"/gallery/{relative}"
+    assert Path(artifact["local_path"]) == path
+    assert client.get(artifact["artifact_url"]).content == b"legacy gallery image"
 
 
 def test_rerun_returns_202_with_job_id(client) -> None:

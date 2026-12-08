@@ -127,6 +127,94 @@ async def test_prompt_compose_legacy_save_presence_rejected_before_http(monkeypa
     assert 'prompt_write(action=save)' in payload['error']['hint']
 
 
+async def test_image_to_video_submits_one_fixed_profile_job(monkeypatch):
+    arguments = {'source_image_artifact_id': 9223372036854775807, 'motion_prompt': 'The camera pans slowly.'}
+    accepted = {'job_id': 'video-job-1', 'status': 'queued'}
+    with transport(monkeypatch, status=202, body=accepted) as requests:
+        result = await call('image_to_video', arguments)
+    request, = requests
+    assert request.method == 'POST'
+    assert request.url.path == '/api/generate/video/from-image'
+    assert json.loads(request.content) == arguments
+    assert result['ok'] is True
+    assert result['data']['job_id'] == accepted['job_id']
+    assert result['data']['status'] == 'queued'
+
+
+@pytest.mark.parametrize('arguments', [
+    {'motion_prompt': 'pan'},
+    {'source_image_artifact_id': 0, 'motion_prompt': 'pan'},
+    {'source_image_artifact_id': '9', 'motion_prompt': 'pan'},
+    {'source_image_artifact_id': True, 'motion_prompt': 'pan'},
+    {'source_image_artifact_id': 9223372036854775808, 'motion_prompt': 'pan'},
+    {'source_image_artifact_id': 9},
+    {'source_image_artifact_id': 9, 'motion_prompt': ' \t\n'},
+    {'source_image_artifact_id': 9, 'motion_prompt': 'pan', 'execution_target': 'worker'},
+])
+async def test_image_to_video_invalid_arguments_do_not_reach_backend(monkeypatch, arguments):
+    with transport(monkeypatch) as requests:
+        result = await call('image_to_video', arguments)
+    assert not requests
+    assert result['ok'] is False
+    assert result['error']['code'] == 'request_validation_failed'
+    assert result['error']['hint']
+
+
+async def test_image_to_video_preserves_backend_recovery_hint(monkeypatch):
+    arguments = {'source_image_artifact_id': 9, 'motion_prompt': 'The camera pans slowly.'}
+    detail = {'code': 'video_source_unavailable', 'message': 'Source file is missing.',
+              'hint': 'Select a usable canonical Gallery image artifact or generate a new image.'}
+    with transport(monkeypatch, status=409, body={'detail': detail}) as requests:
+        result = await call('image_to_video', arguments)
+    assert len(requests) == 1
+    assert result['ok'] is False
+    assert result['error']['code'] == detail['code']
+    assert detail['message'] in result['error']['message']
+    assert result['error']['hint'] == detail['hint']
+
+
+@pytest.mark.parametrize('tool', ['wait_for_job', 'job_status'])
+async def test_video_job_read_preserves_terminal_failure_and_recovery_hint(monkeypatch, tool):
+    failed = {'job_id': 'video-job-1', 'status': 'failed', 'error': 'Video output is missing.',
+              'failure_code': 'video_output_invalid', 'failure_hint': 'Inspect the local video encoder.'}
+    with transport(monkeypatch, body=failed) as requests:
+        result = await call(tool, {'job_id': failed['job_id']})
+    request, = requests
+    assert request.method == 'GET' and request.url.path == '/api/generate/job/video-job-1'
+    assert result['ok'] is False
+    assert result['error']['code'] == failed['failure_code']
+    assert result['error']['message'] == failed['error']
+    assert result['error']['hint'] == failed['failure_hint']
+    assert result['error']['details']['job_id'] == failed['job_id']
+
+
+@pytest.mark.parametrize('has_provenance', [True, False])
+async def test_gallery_video_preserves_available_provenance(monkeypatch, has_provenance):
+    provenance = {
+        'phase4_profile': 'wan22_ti2v_film_v1', 'source_image_artifact_id': 21,
+        'execution_target': 'local', 'seed': 42,
+        'resource_bindings': {
+            role: {'resource_id': index, 'sha256': str(index) * 64}
+            for index, role in enumerate(('diffusion_model', 'text_encoder', 'vae', 'frame_interpolation'), 1)
+        },
+    }
+    clip = {'id': 22, 'job_id': 'video-job-1', 'artifact_type': 'video', 'mime_type': 'video/mp4',
+            'gallery_path': 'clip.mp4', 'artifact_url': '/gallery/clip.mp4'}
+    if has_provenance:
+        clip['video_provenance'] = provenance
+    with transport(monkeypatch, body=clip) as requests:
+        result = await call('gallery_get', {'artifact_id': 22})
+    request, = requests
+    assert request.method == 'GET' and request.url.path == '/api/gallery/artifacts/22'
+    assert result['ok'] is True
+    data = result['data']
+    assert data['artifact_url'] == clip['artifact_url']
+    if has_provenance:
+        assert data['video_provenance'] == provenance
+    else:
+        assert 'video_provenance' not in data
+
+
 # Each merged branch crosses registration, dispatch, adapter and HTTP client.
 MODES = [
     ('generate', {'mode': 'template', 'prompt': 'cup', 'execution_target': 'worker', 'loras': [], 'revision_context': {'request_ref': 'r', 'brief_revision': 'v2', 'parent_artifact_id': 9}}, 'POST', '/api/generate/', {'prompt': 'cup', 'batch_size': 1, 'execution_target': 'worker', 'loras': [], 'revision_context': {'request_ref': 'r', 'brief_revision': 'v2', 'parent_artifact_id': 9}}),

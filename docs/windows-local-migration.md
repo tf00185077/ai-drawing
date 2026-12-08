@@ -1,8 +1,9 @@
 # Windows-local ComfyUI migration checklist
 
-CTY chose to run Codex, AI Drawing and ComfyUI directly on the Windows RTX 4090
-machine. The Phase 3 remote-worker path is paused. The Windows setup uses
-local generation and has no Paperclip or Hermes dependency.
+The Windows RTX 4070 Ti runs Codex, AI Drawing and ComfyUI directly and is the
+deployment and real-machine verification target. Phase 3 and 3.5 remote-worker
+work is paused. Use the [Windows-local runbook](setup.md#windows-local-deployment)
+for ongoing operations. This checklist covers the data move from the Mac.
 
 ## Mac inventory · 2026-12-07
 
@@ -20,6 +21,10 @@ for models and media. Keep the source disk available until the destination
 files and the Windows application have been verified.
 
 ## Copy and verify the data
+
+The [acceptance record below](#windows-acceptance) covers a restored database
+copy, the resources used for the verified jobs and the original media that was
+opened. The broader migration checklist remains open.
 
 - [ ] Record the Windows paths for the checkout, external model library,
   ComfyUI inputs and outputs, Gallery, datasets and training output. Record
@@ -46,32 +51,45 @@ files and the Windows application have been verified.
   `extra_model_paths.yaml` with the actual external model paths and set the
   intended input and output directories. Confirm CUDA and the model loaders
   through the Windows ComfyUI API.
-- [ ] Start AI Drawing with the [Windows setup](setup.md) or its documented
-  host-native Backend path. Point the Backend at same-host ComfyUI, leave
-  `NVIDIA_WORKER_URL` empty, and set the Windows model, Gallery, output and
-  SQLite paths. For Compose, mount the external folders and configure the
-  Backend with container paths. For a host Backend, use Windows host paths.
+- [ ] Record and verify the intended deployment paths using the
+  [Windows-local runbook](setup.md#windows-local-deployment). Point the native
+  Backend at same-host ComfyUI, leave `NVIDIA_WORKER_URL` empty, and verify the
+  Windows model, Gallery, output and SQLite paths.
 - [ ] Register `scripts\run-mcp-server.bat` with Codex. Set
   `MCP_BACKEND_API_URL`, `MCP_COMFYUI_API_URL` and `MCP_GALLERY_DIR` for the
   Windows machine. Configure `CIVITAI_API_KEY_FILE` privately on the Backend.
   Use the existing local resource-selection path for `generate`. See
   [MCP setup](mcp.md) and [Civitai credentials](civitai.md#credentials).
-- [ ] Remove Mac-specific defaults from the Windows launch configuration.
-  Review the hard-coded `/Volumes` paths in Backend video settings and
-  Anima tools, the MCP Gallery default, and the Homebrew/tmux service script.
-  Review FILM, Apple Silicon Argus MLX, LoRA training and the Discord file
-  lock after the Windows-local image flow works.
+- [ ] Review the effective Windows launch settings for remaining `/Volumes`
+  paths. The Homebrew/tmux launcher, hard-coded Mac Anima helper scripts and
+  Apple Silicon Argus MLX recipe remain platform-specific. Windows LoRA
+  training and the optional Discord bot's file locking need their own checks.
 
-## Accept the Windows image flow
+## Windows acceptance
 
-- [ ] Confirm Backend health and that ComfyUI reports the RTX 4090 with CUDA.
-- [ ] From Codex, submit one image request through MCP using an existing
+### Accept the Windows image flow
+
+- [x] Confirm Backend health and that ComfyUI reports the RTX 4070 Ti with CUDA.
+- [x] From Codex, submit one image request through MCP using an existing
   checkpoint and LoRA by resource ID. Record the job, Gallery and artifact
   IDs. After a timeout, check the same job ID before resubmitting.
-- [ ] Retrieve the new original PNG and one of the three known Phase 2
+- [x] Retrieve the new original PNG and one of the three known Phase 2
   originals from Gallery through MCP. Confirm both files open and the
   records resolve to the expected files on Windows.
 
-Current status is Mac inventory and staging verified. Windows deploy, resource
-rebinding, generation and artifact retrieval await the destination and a real
-Windows run. The [current state](CURRENT.md) records the worker pause.
+The Windows Backend connectivity check restored a separate SQLite copy, verified
+`ffprobe`, and retrieved migrated original `3886` through the registered Codex
+MCP. It provisioned the fixed video weights and rebound the image prerequisite
+pair `86` and `75`. The live image job produced Gallery image `4476` and
+canonical PNG artifact `3891`. Both the new PNG and migrated original `3886`
+were opened from MCP Gallery, including a same-ID retrieval after fixing
+Windows path serialization. The
+[p4-03 record](tasks/p4-03-windows-local-exit/task.md#live-windows-image-prerequisite)
+holds the evidence. The [current state](CURRENT.md) records the worker pause.
+
+### Accept the Windows video flow
+
+Phase 4 completed three consecutive Windows-local Codex runs from a new still
+image to a linked, retrievable MP4, each with zero manual fixes. CTY accepted
+the functionality on 2026-12-08 and deferred visual assessment. See the
+[live results](tasks/p4-03-windows-local-exit/task.md#formal-technical-results-2026-12-08).

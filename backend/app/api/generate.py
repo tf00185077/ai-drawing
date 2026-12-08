@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.core.gallery_paths import portable_gallery_relative_path
 from app.core.resources import (
     default_checkpoint,
     list_checkpoints,
@@ -54,8 +55,12 @@ from app.schemas.generate import (
     GenerateResponse,
     GenerateVideoCustomRequest,
     GenerateWanKeyframesVideoRequest,
+    ImageToVideoRequest,
     QueueStatusResponse,
 )
+from app.services.phase4_video import Phase4SourceError, submit_phase4_video
+from app.services.phase4_video_output import ffprobe_path
+from app.services.phase4_video_resources import Phase4ProfileError
 
 class ResourceGenerationRoute(APIRoute):
     def get_route_handler(self):
@@ -64,6 +69,12 @@ class ResourceGenerationRoute(APIRoute):
             try:
                 return await handler(request)
             except RequestValidationError as exc:
+                if self.path == "/api/generate/video/from-image":
+                    return JSONResponse(status_code=422, content={"detail": {
+                        "code": "invalid_video_request",
+                        "message": "The image-to-video request is invalid.",
+                        "hint": "Provide a canonical source_image_artifact_id and a nonempty motion_prompt.",
+                    }})
                 raw = exc.body
                 if not isinstance(raw, dict) or raw.get('resource_selection') is None:
                     raise
@@ -286,6 +297,31 @@ def _wan_workflow_input_files(workflow: dict, input_root: Path) -> list[dict[str
             "path": str(source),
         })
     return bindings
+
+
+@router.post("/video/from-image", response_model=GenerateResponse, response_model_exclude_none=True, status_code=202)
+def trigger_image_to_video(body: ImageToVideoRequest, db: Session = Depends(get_db)):
+    """Animate one canonical Gallery still using the fixed local workflow."""
+    try:
+        if ffprobe_path() is None:
+            raise Phase4ProfileError(
+                "The Backend needs ffprobe to validate the final MP4.",
+                "Install FFmpeg and make ffprobe available on the Backend process PATH.",
+            )
+        job_id = submit_phase4_video(
+            db, source_image_artifact_id=body.source_image_artifact_id, motion_prompt=body.motion_prompt,
+        )
+        return GenerateResponse(job_id=job_id)
+    except Phase4SourceError as exc:
+        raise HTTPException(422, {"code": exc.code, "message": str(exc), "hint": exc.hint}) from None
+    except Phase4ProfileError as exc:
+        raise HTTPException(503, {"code": exc.code, "message": str(exc), "hint": exc.hint}) from None
+    except QueueFullError:
+        raise HTTPException(503, {
+            "code": "queue_full",
+            "message": "The Backend generation queue is full.",
+            "hint": "Wait for an existing job to finish before submitting a new video request.",
+        }) from None
 
 
 @router.post("/video/animegen-i2v", response_model=GenerateResponse, status_code=201)
@@ -616,6 +652,8 @@ async def get_job_status(job_id: str, db: Session = Depends(get_db)):
             resp["recording_error"] = queue_status.get("recording_error")
             resp["failure_code"] = queue_status.get("failure_code")
             resp["diagnostic_tail"] = queue_status.get("diagnostic_tail", "")
+            if queue_status.get("failure_hint"):
+                resp["failure_hint"] = queue_status["failure_hint"]
         return resp
 
     # 2. Durable independent parent/member state wins over artifact inference.
@@ -678,7 +716,7 @@ async def get_job_status(job_id: str, db: Session = Depends(get_db)):
                 **({"resource_binding": artifact_binding(artifact.metadata_json)} if artifact_binding(artifact.metadata_json) is not None else {}),
                 "artifact_type": artifact.artifact_type,
                 "mime_type": artifact.mime_type,
-                "gallery_path": artifact.gallery_path,
+                "gallery_path": portable_gallery_relative_path(artifact.gallery_path) or artifact.gallery_path,
                 "file_size": artifact.file_size,
                 "job_id": artifact.job_id,
                 "source_node_id": artifact.source_node_id,
@@ -722,7 +760,7 @@ async def get_job_status(job_id: str, db: Session = Depends(get_db)):
         )
         if image_record and batch_status is None:
             resp["image_id"] = image_record.id
-            resp["image_path"] = image_record.image_path
+            resp["image_path"] = portable_gallery_relative_path(image_record.image_path) or image_record.image_path
         resp.update(
             project_context(image_record.revision_context_json) if image_record
             else project_context(artifacts[0].metadata_json, artifact=True) if artifacts

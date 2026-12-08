@@ -32,7 +32,7 @@ class MeasuredEvidence(TypedMetadata):
 
 class ResourceMetadata(TypedMetadata):
     version: Literal[1] = 1
-    origin: Literal['civitai_provider','legacy_notes']
+    origin: Literal['civitai_provider','legacy_notes','phase4_profile']
     base_model: str | None = None
     declared_size_bytes: int | None = Field(default=None, ge=0, strict=True)
     trigger_words: list[str] = Field(default_factory=list)
@@ -105,7 +105,7 @@ class ResourceRecord(TypedMetadata):
     trigger_words: list[PublicName] = Field(max_length=32)
     recommended_parameters: dict[ParameterKey, PublicRecommendation]
     license: PublicLicenseSnapshot
-    metadata_origin: Literal['civitai_provider','legacy_notes'] | None
+    metadata_origin: Literal['civitai_provider','legacy_notes','phase4_profile'] | None
     metadata_version: Literal[1] | None
     diagnostics: list[PublicDiagnostic]
 

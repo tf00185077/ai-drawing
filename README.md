@@ -4,11 +4,9 @@ AI Drawing lets AI agents and people generate images through a local ComfyUI. A 
 
 ## Goal
 
-A user says one sentence to an agent. Through this project's MCP tools the agent finds and downloads the checkpoint and LoRAs it needs on Civitai and registers them; this project picks the matching workflow, runs it on ComfyUI and returns an image or a short image-to-video clip with frame interpolation. LoRAs trained from the owner's datasets keep characters and styles consistent. Same-LAN Windows workers carry the load (the Mac is too slow), and a dashboard saves reusable prompt recipes.
+A user says one sentence to an agent. Through this project's MCP tools the agent finds and downloads the checkpoint and LoRAs it needs on Civitai and registers them; this project picks the matching workflow, runs it on ComfyUI and returns an image or a short image-to-video clip with frame interpolation. LoRAs trained from the owner's datasets keep characters and styles consistent. A dashboard saves reusable prompt recipes.
 
-Phases: 1 MCP that agents use smoothly → 2 one-sentence image flow → 3 Windows workers → 4 image-to-video clip → 5 LoRA training → 6 prompt dashboard. Details: [roadmap](docs/roadmap/ROADMAP.md).
-
-Current state: [docs/CURRENT.md](docs/CURRENT.md).
+Codex, AI Drawing and ComfyUI run on the same Windows RTX 4070 Ti machine for deployment and real-machine verification. Phase 3 and 3.5 LAN worker work is paused. See the [roadmap](docs/roadmap/ROADMAP.md) and [current state](docs/CURRENT.md).
 
 ## Components
 
@@ -17,28 +15,16 @@ Current state: [docs/CURRENT.md](docs/CURRENT.md).
 | Backend | `backend/` | FastAPI + SQLAlchemy. Job queue, ComfyUI REST/WebSocket client, Gallery, Prompt Library, style presets, Civitai, LoRA training, worker routing |
 | Frontend | `frontend/` | React + Vite + Tailwind. Dashboard, Generate, Gallery, Prompt Workbench, LoRA pages |
 | MCP server | `mcp-server/` | Python MCP SDK, stdio. Calls the Backend; a few tools call ComfyUI directly |
-| Windows worker | `worker/windows/` | Runs on a remote Windows host and proxies its ComfyUI to the Backend |
+| Windows worker | `worker/windows/` | Optional LAN proxy to a remote ComfyUI. Worker development is paused. |
 | Discord bot | `discord-bot/` | Slash commands that call the Backend; result delivery for MCP |
 | Workflow templates | `backend/workflows/` | ComfyUI API graphs with `.meta.json` form metadata |
 | Prompt library | `prompt_library/` | Versioned prompt fragments and combinations |
 | Style presets | `style_presets/` | Reusable recipes and saved graphs |
 | Launcher | `setup.sh`, `setup.ps1`, `scripts/launcher/` | Bootstrap, start and stop the stack |
 
-ComfyUI itself runs on the host, outside Docker.
-
 ## Quick start
 
-Requirements: Git, Docker with Compose 2.24+, and a GPU driver if you generate on GPU.
-
-```bash
-./setup.sh        # macOS / Linux
-```
-
-```powershell
-.\setup.ps1       # Windows
-```
-
-The launcher asks whether ComfyUI is `managed`, `external` or `disabled`, then starts the stack. It does not install models or custom nodes.
+Follow the [Windows-local setup](docs/setup.md#windows-local-deployment) to start the native Backend alongside CUDA ComfyUI, then [connect Codex](docs/mcp.md#install-and-connect). The optional [Compose launcher](docs/setup.md#docker-compose-launcher) is available on Windows, macOS and Linux and uses a host ComfyUI.
 
 | Service | Default URL |
 |---|---|
@@ -46,9 +32,10 @@ The launcher asks whether ComfyUI is `managed`, `external` or `disabled`, then s
 | Backend | http://127.0.0.1:8001 (`/docs` for the API) |
 | ComfyUI | http://127.0.0.1:8188 |
 
-Full setup: [docs/setup.md](docs/setup.md). Connect an agent: [docs/mcp.md](docs/mcp.md).
-
 ## Data
+
+The Windows-local deployment uses the paths configured in its private settings.
+The Compose launcher uses the repository paths below.
 
 | Location | Contents |
 |---|---|
@@ -59,15 +46,7 @@ Full setup: [docs/setup.md](docs/setup.md). Connect an agent: [docs/mcp.md](docs
 
 ## Development
 
-```bash
-AI_DRAWING_TEST_ROOT="$TMPDIR/ai-drawing-backend-tests" python -m pytest -c pytest.ini backend/tests -q
-AI_DRAWING_TEST_ROOT="$TMPDIR/ai-drawing-mcp-tests" python -m pytest -c pytest.ini mcp-server/tests -q
-cd frontend && npm test
-```
-
-Backend tests refuse to run without `AI_DRAWING_TEST_ROOT`, a scratch directory that isolates the test database and paths from real data. Backend and MCP may need separate Python environments. Launcher tests live in `scripts/tests/`.
-
-All suites are expected to pass on `main`.
+See [AGENTS.md](AGENTS.md#verification) for offline test commands, isolated test data and baseline comparisons. Launcher tests live in `scripts/tests/`.
 
 ## Documentation
 

@@ -2,6 +2,10 @@
 
 Read this file, then [project memory](docs/memory/MEMORY.md) and the [document map](docs/INDEX.md). The [README](README.md) explains what the system is. Goals and phases are in the [roadmap](docs/roadmap/ROADMAP.md); the active phase and current state are in [CURRENT](docs/CURRENT.md).
 
+The Windows RTX 4070 Ti is the permanent host for Codex, MCP, the Backend and
+CUDA ComfyUI. Use the Windows-local stack for real acceptance. Phase 3 and 3.5
+LAN-worker work stays paused. See the [owner direction](docs/requests/2026-12-08-windows-primary.md).
+
 ## Repository layout
 
 | Path | Contents |
@@ -33,23 +37,33 @@ Follow [docs/OPERATING-POLICY.md](docs/OPERATING-POLICY.md). In short: almost ev
 
 ## Verification
 
-```bash
-AI_DRAWING_TEST_ROOT="$TMPDIR/ai-drawing-backend-tests" python -m pytest -c pytest.ini backend/tests -q
-AI_DRAWING_TEST_ROOT="$TMPDIR/ai-drawing-mcp-tests" python -m pytest -c pytest.ini mcp-server/tests -q
-cd frontend && npm test && npm run build
+```powershell
+$env:TMPDIR = [System.IO.Path]::GetTempPath()
+$env:MCP_TEST_PYTHON = (Resolve-Path 'mcp-server/.venv/Scripts/python.exe').Path
+$env:AI_DRAWING_TEST_ROOT = Join-Path $env:TMPDIR 'ai-drawing-backend-tests'
+python -m pytest -c pytest.ini backend/tests -q --timeout=60
+$env:AI_DRAWING_TEST_ROOT = Join-Path $env:TMPDIR 'ai-drawing-mcp-tests'
+python -m pytest -c pytest.ini mcp-server/tests -q --timeout=60
+npm --prefix frontend test
+npm --prefix frontend run build
 ```
 
-On Windows, also set `TMPDIR` (the test root must be below it) and `MCP_TEST_PYTHON` (the MCP venv's `python.exe`). Run long suites with a per-test timeout (`pytest-timeout`, `--timeout=60`) so a hang fails fast.
+Run from the repository root with the test dependencies and `pytest-timeout`
+installed. Adjust `MCP_TEST_PYTHON` if the MCP venv lives elsewhere. The scratch
+test root must be below `TMPDIR`.
 
-The suites are checked on the macOS host. On Windows about 120 Backend download/resource tests and a few MCP Gallery tests fail for platform reasons (symlinks, FIFOs, file locking, signals); treat Windows results as not representative.
-
-A change must not add failures compared with `main` before the change. Existing failures are a known baseline, not a reason to repair unrelated code.
+Use Windows for applicable offline regression checks and as the real service and
+GPU acceptance target. Compare failures with the same suite on unchanged `main`
+on Windows. Earlier runs reported Windows-specific failures from symlinks, FIFOs,
+file locking and signals. Keep those findings and the historical macOS results
+with their respective platforms. Existing failures do not require unrelated repairs.
 
 ### What tests to keep
 
-Tests cover only business logic and key functions of the active phases (Phase 1 MCP, Phase 2 one-sentence image flow): MCP tools and envelope, generation, queue, ComfyUI, recording, Gallery, revisions, Civitai search/download, the resource record, key secrecy and download bounds.
+Keep business-logic tests for the accepted MCP, image, Gallery and Civitai flows,
+including resource selection, recording, revisions, key secrecy and download bounds.
 
-- Do not write tests for later phases (workers, video, LoRA training, prompt dashboard, Discord, launcher) until that phase is redefined.
+- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. Worker, prompt dashboard, Discord and launcher tests stay outside the active scope until their work is opened.
 - Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
 - Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.
 

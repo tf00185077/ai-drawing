@@ -2,23 +2,17 @@
 
 ## Overview
 
+The Windows RTX 4070 Ti is the deployment and real-machine verification host. Codex, the MCP server, the native Backend and CUDA ComfyUI run on that machine.
+
 ```
- Agent (MCP client)        Browser              Discord
-        │                     │                    │
-        ▼                     ▼                    ▼
-   MCP server  ───────►  Frontend (React)    Discord bot
-   (stdio)     │              │                    │
-        │      │              ▼                    │
-        │      └──────►  Backend (FastAPI) ◄───────┘
-        │                     │  ▲
-        │   direct ops        │  │ SQLite + data/gallery
-        ▼                     ▼  │
-   Local ComfyUI ◄──── queue ─┴──┴──► Windows worker ──► remote ComfyUI
-                              │
-                              └──► sd-scripts subprocess (LoRA training)
+Codex ──stdio──► MCP server ────► Backend (FastAPI) ──queue──► ComfyUI (CUDA)
+                                      ▲  ├──► SQLite and Gallery
+Browser ──► Frontend ─────────────────┘  └──► sd-scripts subprocess
 ```
 
-Docker Compose runs the Backend (host port 8001 → container 8000) and the Frontend (5173 → 80). ComfyUI, the MCP server, the Discord bot and workers run outside Compose.
+The MCP server also calls ComfyUI directly for administration.
+
+Docker Compose is an alternative for the Backend (host port 8001 to container port 8000) and the Frontend (5173 to 80). ComfyUI, the MCP server, the optional Discord bot and LAN worker run outside Compose. [Phase 3 and 3.5 worker work](windows-worker.md) is paused.
 
 ## Components
 
@@ -44,7 +38,7 @@ Storage:
 
 - In-memory: pending list, one running job at a time, failed-job cache. A loop polls every 2 s to submit the next job and check the running one.
 - Jobs are written to SQLite and the Gallery only when they finish.
-- Each job has an `execution_target`: `local` uses `core/comfyui.py`; `worker` uses `services/nvidia_worker.py`. A failed worker job is not retried locally.
+- The Windows deployment uses `execution_target=local` through `core/comfyui.py`. The retained LAN path uses `execution_target=worker` through `services/nvidia_worker.py`. A failed worker job is not retried locally.
 - The queue tracks its own ComfyUI prompt IDs so the history watcher skips them.
 
 Completion rules (`_check_running_complete`):
@@ -77,7 +71,7 @@ React + Vite. Routes: `/` (status), `/generate`, `/gallery`, `/prompt-library/wo
 
 ### Windows worker — `worker/windows/`
 
-A Python service on a remote Windows host. It proxies that host's ComfyUI (`/prompt`, `/queue`, `/history`, `/view`, `/upload/image`) and exposes PowerShell submit/status/cancel. The Backend reaches it through `NVIDIA_WORKER_URL`, with optional `/24` LAN discovery. Only one worker URL is supported today.
+The retained LAN service proxies a remote Windows host's ComfyUI (`/prompt`, `/queue`, `/history`, `/view`, `/upload/image`) and exposes PowerShell submit/status/cancel. The Backend supports one `NVIDIA_WORKER_URL` with optional `/24` LAN discovery. Leave it empty on the Windows-local deployment.
 
 ### LoRA training
 
@@ -89,18 +83,17 @@ Slash commands that call the Backend directly, plus an operator HTTP endpoint (`
 
 ## Known limitations (to optimize)
 
-| Limitation | Effect | Planned in |
-|---|---|---|
-| The generation queue lives only in memory | No durable record of pending/running jobs | Phase 3 |
-| Only one job runs at a time | Multiple workers cannot run in parallel | Phase 3 |
-| Jobs are persisted only on completion | A Backend restart loses pending and running jobs | Phase 3 |
+| Limitation | Effect |
+|---|---|
+| The generation queue lives only in memory | A Backend restart loses pending and running generation jobs |
+| The generation queue runs one job at a time | Generation jobs cannot run in parallel |
 
 ## Main flows
 
 **Agent generates an image**
 1. Agent calls `list_resources`, then `generate`.
 2. Backend validates, builds the graph and enqueues; returns a job ID.
-3. Queue submits to local ComfyUI or the worker, then polls for completion.
+3. Queue submits to same-host ComfyUI, then polls for completion.
 4. Outputs are saved to `data/gallery` and recorded in SQLite.
 5. Agent polls `job_status`, then reads the result with `gallery_get(image_id=...)` / `gallery_get(artifact_id=...)`.
 

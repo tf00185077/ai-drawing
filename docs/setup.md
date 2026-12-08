@@ -1,8 +1,49 @@
 # Setup
 
-Run the Backend and Frontend with Docker Compose, and connect a host ComfyUI. MCP, the Discord bot and workers are set up separately ([MCP](mcp.md), [Windows worker](windows-worker.md)).
+The deployment and real-machine verification target is a Windows RTX 4070 Ti running Codex, the host-native Backend and CUDA ComfyUI on the same machine. The [Compose launcher](#docker-compose-launcher) is also available on Windows, macOS and Linux.
 
-## Requirements
+## Windows-local deployment
+
+Install Git, Python 3.11, `uv`, and an NVIDIA driver. Use Node.js and npm if you run the Frontend. Start Windows CUDA ComfyUI with its configured model search paths, input and output directories. Use the [migration checklist](windows-local-migration.md) when restoring an existing deployment or moving data from the Mac.
+
+The Backend reads the private `.env` in the repository root. Keep the existing deployment's settings when restarting it. For a new local setup, configure the following with the actual Windows paths.
+
+| Settings | Windows-local values |
+|---|---|
+| `COMFYUI_MODE`, `COMFYUI_BASE_URL`, `COMFYUI_WS_URL` | `external` for an independently started ComfyUI, with its loopback URLs such as `http://127.0.0.1:8188` and `ws://127.0.0.1:8188/ws` |
+| `DATABASE_URL`, `GALLERY_DIR`, `OUTPUT_DIR` | Intended host database and media paths. For example, an absolute SQLite URL has the form `sqlite:///E:/ai-drawing-data/database/auto_draw.db`. |
+| `COMFYUI_CHECKPOINTS_DIR`, `COMFYUI_LORAS_DIR`, `COMFYUI_INPUT_DIR` | Host paths that match the paths visible to ComfyUI |
+| `COMFYUI_DIFFUSION_MODELS_DIR`, `COMFYUI_TEXT_ENCODERS_DIR`, `COMFYUI_VAE_DIR`, `COMFYUI_FRAME_INTERPOLATION_DIR` | Host model roots for the applicable split-model workflows and the fixed video profile |
+| `LORA_TRAIN_DIR`, `LORA_TRAIN_LOGS_DIR` | Intended host dataset and trainer log paths when configured |
+| `NVIDIA_WORKER_URL` | Empty for same-host execution |
+| `CIVITAI_API_KEY_FILE` | Private host path readable by the Backend, if needed. See [Civitai credentials](civitai.md#credentials). |
+
+For fixed image-to-video, install FFmpeg with `ffprobe`, verify `ffprobe -version` in the shell that starts the Backend and provision the pinned weights using the [Phase 4 instructions](tasks/p4-01-local-video-workflow/task.md#provisioning). The Backend image also includes the probe for Compose setups.
+
+From the repository root, prepare the Backend environment and start it on loopback port `8001`.
+
+```powershell
+Set-Location backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+From the repository root in a separate PowerShell window, start the optional Frontend. Its Vite proxy expects the Backend on port `8001`.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+[Register the MCP server in Codex](mcp.md#install-and-connect) against the same Backend port. Check `http://127.0.0.1:8001/health`, the live `/openapi.json`, and the CUDA device reported by `http://127.0.0.1:8188/system_stats`. Verify a persisted MCP generation and original Gallery retrieval on this host. For fixed video, use the [Phase 4 live checks](tasks/p4-03-windows-local-exit/task.md#before-the-live-series).
+
+## Docker Compose launcher
+
+The launcher runs the Backend and Frontend with Docker Compose and connects a host ComfyUI. Set up MCP and the optional Discord bot separately. Phase 3 and 3.5 worker work is paused.
+
+### Requirements
 
 - Git and a running Docker daemon with Compose 2.24+ (`docker compose`).
 - Network access for the first bootstrap and image build.
@@ -10,7 +51,7 @@ Run the Backend and Frontend with Docker Compose, and connect a host ComfyUI. MC
 
 The launcher bootstraps its own pinned `uv`/Python in the user cache; no global Python or Node is needed.
 
-## Start
+### Start
 
 ```bash
 git clone https://github.com/tf00185077/ai-drawing.git
@@ -30,9 +71,9 @@ The first run performs `setup`; later runs perform `start`. Setup checks Docker 
 | Backend | http://127.0.0.1:8001 (API docs at `/docs`) |
 | ComfyUI (host) | http://127.0.0.1:8188 |
 
-If a port is taken, setup offers another; use the port it reports.
+If a port is taken, setup offers another. Use the reported port for the API and MCP.
 
-## ComfyUI modes
+### ComfyUI modes
 
 | Mode | Behavior |
 |---|---|
@@ -42,7 +83,7 @@ If a port is taken, setup offers another; use the port it reports.
 
 The launcher never installs models or custom nodes. Device is chosen automatically; override with `--device nvidia|mps|cpu`.
 
-## Launcher commands
+### Launcher commands
 
 Same arguments on `setup.sh` and `setup.ps1`.
 
@@ -63,6 +104,21 @@ Non-interactive examples:
 ./setup.sh reconfigure --backend-port 8011 --frontend-port 5183
 ```
 
+### Running without Docker on macOS or Linux
+
+From the repository root, use the following commands in separate shells. Use
+host paths in the Backend settings and register the [Unix MCP launcher](mcp.md#install-and-connect).
+
+```bash
+cd backend && python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+```bash
+cd frontend && npm ci && npm run dev
+```
+
 ## Configuration
 
 | File | Role |
@@ -73,7 +129,7 @@ Non-interactive examples:
 | `.ai-drawing/compose.local.yaml` | Generated ComfyUI mounts |
 | `data/bootstrap/state.json` | Launcher state and process identity |
 
-`setup` and `reconfigure` rebuild `.env` from a fixed list of launcher keys. Worker, trainer, caption-provider and other custom settings are dropped (only `CIVITAI_AUTHORIZATION` is kept). Copy `.env` first and re-add custom keys afterwards.
+The Compose launcher commands `setup` and `reconfigure` rebuild `.env` from a fixed list of launcher keys. Worker, trainer, caption-provider and other custom settings are dropped (only `CIVITAI_AUTHORIZATION` is kept). Copy `.env` first and re-add custom keys afterwards.
 
 Backend settings are defined in `backend/app/config.py`.
 
@@ -102,7 +158,7 @@ health, process cwd or a later checkout.
 | `data/logs` | `/data/logs` | Logs |
 | `prompt_library` | `/workspace/prompt_library` | Prompt library |
 
-Back up `data/`, `prompt_library/`, `.env` and `.ai-drawing/` together, with the stack stopped. ComfyUI models live outside the repository.
+Back up the effective database, Gallery, outputs, datasets, prompt library and private settings together with the stack stopped. For Compose, include the launcher state in `.ai-drawing/` and the paths in the table. For a host-native Backend, check the configured paths for data stored outside the checkout.
 
 ## Troubleshooting
 
@@ -118,12 +174,3 @@ Start with `status` and `logs`. Logs are in `data/logs/` (`bootstrap.log`, `comf
 | `no_models` | ComfyUI is running but has no models; add them yourself |
 | Device error | Fix the driver, or choose `--device cpu` or `disabled` |
 | Changing a managed ComfyUI | `stop` first |
-
-## Running without Docker
-
-```bash
-cd backend && python -m pip install -r requirements.txt && uvicorn app.main:app --reload   # port 8000
-cd frontend && npm ci && npm run dev                                                      # port 5173
-```
-
-Use host paths in settings (not `/data/...`). Point MCP and the Frontend at port 8000 instead of 8001.

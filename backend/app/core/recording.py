@@ -38,8 +38,9 @@ def save_artifact(
     width: int | None = None,
     height: int | None = None,
     db: Session,
+    commit: bool = True,
 ) -> GeneratedArtifact:
-    """Write a generic generated artifact record."""
+    """Write a generic generated artifact record, optionally in the caller's transaction."""
     record = GeneratedArtifact(
         job_id=job_id,
         artifact_type=artifact_type,
@@ -59,8 +60,9 @@ def save_artifact(
         height=height,
     )
     db.add(record)
-    db.commit()
-    db.refresh(record)
+    if commit:
+        db.commit()
+        db.refresh(record)
     return record
 
 

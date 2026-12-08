@@ -1,12 +1,20 @@
 # Current
 
-2026-12-07 · **Phase 3 worker work paused by CTY.** The priority is to
-inventory ComfyUI resources and the project's Mac host bindings so the AI can
-operate the project and ComfyUI directly on Windows. See the
-[Windows-local direction](requests/2026-12-07-windows-local-inventory.md).
-The [migration checklist](windows-local-migration.md) records the Mac inventory,
-data transfer steps and Windows-local acceptance. Codex operates the Windows
-stack directly. Paperclip and Hermes are outside the new deployment.
+**Windows is the permanent target for real-machine verification.** Codex
+connects to the Backend and ComfyUI directly on the Windows RTX 4070 Ti host.
+The verified setup leaves `NVIDIA_WORKER_URL` empty and runs independently
+of Paperclip and Hermes. CTY paused Phase 3 and 3.5 remote-worker work on
+2026-12-07 and confirmed the [permanent Windows direction](requests/2026-12-08-windows-primary.md)
+on 2026-12-08.
+
+The [migration checklist](windows-local-migration.md) records the original
+Mac inventory, remaining transfer checks, and acceptance of Windows-local
+image generation and Gallery retrieval. Phase 4 functionality was accepted
+on 2026-12-08 after three consecutive real runs with zero manual fixes.
+The next work is [Phase 4.5 Windows migration and verification](roadmap/PHASE-4.5.md).
+Phase 5 LoRA training follows its exit. See the
+[MCP catalog audit](mcp-windows-audit.md#catalog-history) and
+[direct Backend checks](backend-windows-audit.md) for the baselines.
 
 ## Worker work on hold
 
@@ -34,8 +42,27 @@ stack directly. Paperclip and Hermes are outside the new deployment.
   0 failed blocker fixes**. Accepted preparation is published at `0e681639`;
   the worker phase remains incomplete.
 
-No Phase 3 worker acceptance run took place. Phase 3.5 and later phases remain
-deferred.
+Phase 3 paused before its worker acceptance run. Phase 3.5 remains paused.
+
+## Windows-local video
+
+CTY accepted the exploratory ComfyUI trial on RTX 4070 Ti. Wan 2.2 and FILM
+produced a 512 × 512, 49-frame H.264 MP4 at 16 FPS. The
+[p4-01 task](tasks/p4-01-local-video-workflow/task.md) records the fixed profile
+and implements Backend admission and model binding. The
+[p4-02 task](tasks/p4-02-recording-mcp/task.md) adds MCP submission, final MP4
+validation, and Gallery provenance. The
+[p4-03 preflight](tasks/p4-03-windows-local-exit/task.md#cpu-only-preflight-2026-12-08)
+verified the native Windows Backend, `ffprobe`, Codex MCP and a migrated Gallery
+PNG with generation workers disabled. It provisioned the fixed video resources
+and resolved an installed image resource pair. CTY confirmed RTX 4070 Ti as the
+formal Windows target. The live prerequisite passed with the resource-ID image
+and retrieval of both PNG originals. The first series attempt exposed a transient
+status gap during recording. The restarted series opened all three source PNGs
+and final MP4s from their Gallery records. CTY deferred assessing visual fidelity.
+The verified Windows candidate used base commit `5d890901` and local Phase 4
+changes. See the
+[live p4-03 record](tasks/p4-03-windows-local-exit/task.md#formal-technical-results-2026-12-08).
 
 ## Accepted Phase 2 baseline
 
@@ -64,7 +91,7 @@ recorded verbatim; no aesthetic score is inferred. The missing automated
 `send_message` receipt remains explicit; actual owner acknowledgement establishes
 delivery through the authorized direct conversation route.
 
-## Source and verification
+## Phase 2 source and verification
 
 - Accepted product and recorded Backend launch source: **`bfc8c0c1`**. Exact
   reviewed evidence, technical acceptance `8d303bac` and owner-receipt closeout
@@ -83,9 +110,8 @@ delivery through the authorized direct conversation route.
 
 ## Retained boundaries
 
-Phases 0–2 are complete. The [roadmap](roadmap/ROADMAP.md) retains the worker
-scope and exit criteria for reference. The Windows-local inventory takes
-priority while worker work is paused.
+Phases 0–2 are complete. The [roadmap](roadmap/ROADMAP.md) retains the paused
+worker scope and exit criteria for reference.
 
 Frozen p2-09 `resource_register` WIP (`9460a62`) remains unreviewed/unaccepted;
 its three known MCP failures stay in the [backlog](tasks/BACKLOG.md). Keep the

@@ -6,9 +6,10 @@ keeps the rules and the reasons that the code does not explain.
 
 ## Credentials
 
-- Owner Mac key file: `/Users/tf00185088/Desktop/civitai.txt` (owner-only, outside the repo).
-  Private Backend setting: `CIVITAI_API_KEY_FILE=/Users/tf00185088/Desktop/civitai.txt`.
-  A container or another machine needs its own mapped private path.
+- Keep the key file in private storage outside the checkout. Set
+  `CIVITAI_API_KEY_FILE` in the private Backend settings to the absolute path
+  readable by the Backend process. Use a Windows host path for the native
+  deployment and the mounted path inside the container for Compose.
 - The key value is never committed, logged, put in task text, evidence, URLs,
   shell arguments or MCP results. Report only "present/readable" and the outcome.
 - A nonblank file setting wins over the older `CIVITAI_AUTHORIZATION`; a broken

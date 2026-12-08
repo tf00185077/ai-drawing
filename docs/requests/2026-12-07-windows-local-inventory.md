@@ -9,5 +9,6 @@
 > Windows. I will move the AI to Windows to operate the work directly.
 
 This direction puts the [worker completion mandate](2026-12-07-complete-phase-3.md)
-on hold. The current work is the resource and Mac-binding inventory for a
-Windows-local deployment. [CURRENT](../CURRENT.md) records the active state.
+on hold and started the resource and Mac-binding inventory. CTY later confirmed
+[Windows as the permanent host](2026-12-08-windows-primary.md).
+[CURRENT](../CURRENT.md) records the active state.

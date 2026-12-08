@@ -6,10 +6,11 @@ Supports character and style semantic mapping (character_style).
 """
 import json
 import re
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 import httpx
+from pydantic import Field, StringConstraints
 
 from mcp_server.character_style import resolve_to_prompt
 from mcp_server.config import get_mcp_settings
@@ -198,6 +199,26 @@ def generate_image(
         )
     except Exception as e:
         return _generate_image_error_json(e)
+
+
+def image_to_video(
+    source_image_artifact_id: Annotated[int, Field(strict=True, gt=0, le=2**63 - 1)],
+    motion_prompt: Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)],
+) -> dict:
+    """Animate a canonical Gallery still using the Backend's fixed local video profile.
+
+    Wait with wait_for_job(job_id) and read the final MP4 locator from
+    gallery_get(artifact_id=...) using the completed video's artifact ID.
+    """
+    accepted = _get_client().post("generate/video/from-image", json={
+        "source_image_artifact_id": source_image_artifact_id,
+        "motion_prompt": motion_prompt,
+    })
+    return {
+        "job_id": accepted["job_id"],
+        "status": accepted["status"],
+        "next": "Call wait_for_job with this job_id, then gallery_get with the final video artifact_id.",
+    }
 
 
 def generate_video_wan_keyframes(
@@ -516,23 +537,27 @@ def get_generation_status(job_id: str) -> str:
             )
         elif status == "failed":
             node_errors = resp.get("node_errors", [])
+            failure_hint = resp.get("failure_hint")
+            error = {
+                "code": "generation_failed",
+                "message": str(resp.get("error") or "generation failed"),
+                "details": {"where": "comfyui"},
+            }
+            if failure_hint:
+                error.update(code=resp.get("failure_code") or "generation_failed", hint=failure_hint)
             return json.dumps(
                 {
                     "ok": False,
                     "tool": "get_generation_status",
                     "job_id": job_id,
                     "status": "failed",
-                    "error": {
-                        "code": "generation_failed",
-                        "message": str(resp.get("error") or "generation failed"),
-                        "details": {"where": "comfyui"},
-                    },
+                    "error": error,
                     "node_errors": node_errors,
                     "recording_error": resp.get("recording_error"),
                     "revision_context": resp.get("revision_context"),
                     "resource_binding": resp.get("resource_binding"),
                     "revision_context_error": resp.get("revision_context_error"),
-                    "next": "generation failed; inspect the error, adjust parameters, and resubmit",
+                    "next": failure_hint or "generation failed; inspect the error, adjust parameters, and resubmit",
                 },
                 ensure_ascii=False,
             )

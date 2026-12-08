@@ -2,6 +2,8 @@
 
 Runs next to ComfyUI on a same-LAN Windows machine. Setup, endpoints and Backend settings: [docs/windows-worker.md](../../docs/windows-worker.md). Behavior details: [worker PowerShell control](../../docs/memory/worker-powershell-control.md).
 
+Phase 3 and 3.5 worker work is paused. Use the [Windows-local runbook](../../docs/setup.md#windows-local-deployment) for the active same-host deployment.
+
 ## Security boundary
 
 Port 8791 accepts unauthenticated PowerShell from any host that can reach it, run as the Windows account of the `AI-Drawing NVIDIA Worker` scheduled task. Keep the port reachable only from the Backend host on the private LAN. No other listener (WinRM, SSH, SMB, RDP, VNC) is enabled.

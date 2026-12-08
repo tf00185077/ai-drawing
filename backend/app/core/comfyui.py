@@ -383,6 +383,13 @@ class ComfyUIClient:
         _object_info_cache[self.base_url] = (now, data)
         return data
 
+    def get_model_folders(self) -> list[dict[str, Any]]:
+        """Read configured model folders in the runtime's loader search order."""
+        with httpx.Client(timeout=self._timeout_fetch) as client:
+            response = client.get(self._url("/experiment/models"))
+            response.raise_for_status()
+            return response.json()
+
 
 def get_comfy_client() -> ComfyUIClient:
     """
