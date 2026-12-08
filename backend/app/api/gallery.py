@@ -19,6 +19,7 @@ from app.core.queue import QueueFullError, submit, submit_custom
 from app.db.database import get_db
 from app.core.revision_context import project_context
 from app.db.models import GeneratedArtifact, GeneratedImage
+from app.services.recipe_capture import eligible_recipe_source, public_artifact_metadata
 from app.schemas.gallery import (
     ArtifactDetail,
     GalleryItem,
@@ -70,10 +71,11 @@ def _artifact_local_path(path: str) -> str:
 
 
 def _artifact_to_detail(row: GeneratedArtifact) -> ArtifactDetail:
+    metadata = public_artifact_metadata(row.metadata_json)
     video_fields = {}
-    if row.artifact_type == "video" and row.metadata_json:
+    if row.artifact_type == "video" and metadata:
         try:
-            video_fields["video_provenance"] = VideoProvenance.model_validate_json(row.metadata_json)
+            video_fields["video_provenance"] = VideoProvenance.model_validate_json(metadata)
         except ValueError:
             pass
     return ArtifactDetail(
@@ -91,7 +93,8 @@ def _artifact_to_detail(row: GeneratedArtifact) -> ArtifactDetail:
         workflow_json=row.workflow_json,
         prompt=row.prompt,
         negative_prompt=row.negative_prompt,
-        metadata_json=row.metadata_json,
+        metadata_json=metadata,
+        can_save_as_recipe=eligible_recipe_source(row) is not None,
         fps=row.fps,
         frame_count=row.frame_count,
         duration=row.duration,
