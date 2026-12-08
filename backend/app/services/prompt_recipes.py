@@ -1,0 +1,228 @@
+"""Safe checkout storage and frozen prompt composition for recipes."""
+
+from __future__ import annotations
+
+import stat
+import unicodedata
+from collections.abc import Generator, Iterable
+from contextlib import contextmanager
+from dataclasses import replace
+from pathlib import Path
+
+from app.core.prompt_composer import render_fragments
+from app.core.prompt_library_errors import PromptLibraryError
+from app.core.prompt_library_models import PromptFragment
+from app.core.prompt_library_store import (
+    DocumentIssue,
+    PromptLibraryStore,
+    StoredDocument,
+    is_reparse_point,
+)
+from app.core.prompt_templates import apply_variables, extract_variables
+from app.schemas.prompt_recipes import (
+    DraftComposition,
+    MigratedPreset,
+    PromptDraft,
+    RecipeDocument,
+    RecipeFile,
+    RecipeSummary,
+    validate_recipe_id,
+)
+
+
+_ERRORS = {
+    "recipe_not_found": (404, "Recipe was not found.", "Refresh the recipe list."),
+    "recipe_id_conflict": (409, "Recipe ID already exists.", "Choose another recipe ID."),
+    "recipe_revision_conflict": (409, "Recipe version does not match.", "Reload the recipe before retrying."),
+    "recipe_kind_unsupported": (409, "This edit is unavailable for that recipe.", "Edit a draft or update the archived state."),
+    "recipe_invalid": (422, "Recipe input or document is invalid.", "Check the recipe fields and use an ordinary recipe file."),
+    "recipe_store_unavailable": (503, "The recipe store is unavailable.", "Check checkout permissions and retry."),
+}
+
+
+class RecipeError(ValueError):
+    def __init__(self, code: str, *, hint: str | None = None) -> None:
+        self.status, message, default_hint = _ERRORS[code]
+        self.detail = {"code": code, "message": message, "hint": hint or default_hint}
+        super().__init__(message)
+
+
+def render_recipe_lane(fragments: Iterable[PromptFragment]) -> str:
+    """Render frozen text by order, keeping input order for ties."""
+    return render_fragments(sorted(fragments, key=lambda fragment: fragment.order))
+
+
+def compose_draft(document: PromptDraft, variables: dict[str, str]) -> DraftComposition:
+    source = document.legacy_source
+    negative = render_recipe_lane(document.negative)
+    if source is not None and source.legacy_template:
+        template = source.positive_prompt_snapshot
+        return DraftComposition(
+            positive_prompt=apply_variables(template, variables),
+            negative_prompt=negative,
+            variables=list(extract_variables(template)),
+        )
+    if variables:
+        raise RecipeError("recipe_invalid", hint="Use variables with a migrated variable template.")
+    return DraftComposition(
+        positive_prompt=render_recipe_lane(document.positive), negative_prompt=negative
+    )
+
+
+def _id_key(value: str) -> str:
+    return unicodedata.normalize("NFC", value).casefold()
+
+
+class RecipeStore:
+    def __init__(self, root: Path, lock_timeout: float = 5.0) -> None:
+        self.root = Path(root).absolute()
+        self.lock_timeout = lock_timeout
+
+    def _assert_root(self) -> None:
+        for part in (*reversed(self.root.parents), self.root):
+            try:
+                status = part.lstat()
+            except FileNotFoundError:
+                continue
+            if is_reparse_point(part, status) or not stat.S_ISDIR(status.st_mode):
+                raise RecipeError("recipe_invalid")
+
+    @contextmanager
+    def _storage(self) -> Generator[PromptLibraryStore, None, None]:
+        try:
+            self._assert_root()
+            yield PromptLibraryStore(self.root, lock_timeout=self.lock_timeout)
+        except DocumentIssue as issue:
+            if issue.code == "not_found":
+                raise RecipeError("recipe_not_found") from None
+            if issue.code in {"io_error", "unstable_snapshot"}:
+                raise RecipeError("recipe_store_unavailable") from None
+            raise RecipeError("recipe_invalid") from None
+        except PromptLibraryError as issue:
+            if issue.code == "lock_timeout":
+                raise RecipeError("recipe_store_unavailable") from None
+            raise RecipeError("recipe_invalid") from None
+        except OSError:
+            raise RecipeError("recipe_store_unavailable") from None
+
+    @contextmanager
+    def _locked(self, store: PromptLibraryStore) -> Generator[None, None, None]:
+        self.root.mkdir(parents=True, exist_ok=True)
+        self._assert_root()
+        lock = self.root / ".lock"
+        try:
+            status = lock.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            if (
+                is_reparse_point(lock, status)
+                or not stat.S_ISREG(status.st_mode)
+                or status.st_nlink != 1
+            ):
+                raise RecipeError("recipe_invalid")
+        with store.locked():
+            self._assert_root()
+            yield
+
+    def _files(self) -> dict[str, Path]:
+        paths: dict[str, Path] = {}
+        try:
+            for path in self.root.iterdir():
+                if path.suffix.casefold() == ".json":
+                    key = _id_key(path.stem)
+                    if key in paths:
+                        raise RecipeError("recipe_invalid")
+                    paths[key] = path
+        except FileNotFoundError:
+            return {}
+        return paths
+
+    @staticmethod
+    def _read(store: PromptLibraryStore, path: Path) -> StoredDocument[RecipeDocument]:
+        try:
+            status = path.lstat()
+        except FileNotFoundError:
+            raise RecipeError("recipe_not_found") from None
+        if is_reparse_point(path, status) or not stat.S_ISREG(status.st_mode):
+            raise RecipeError("recipe_invalid")
+        stored = store.read_document(path, RecipeFile)
+        document = stored.model.root
+        if path.name != f"{document.id}.json":
+            raise RecipeError("recipe_invalid")
+        return replace(stored, model=document)
+
+    @staticmethod
+    def _key(recipe_id: str) -> str:
+        try:
+            return _id_key(validate_recipe_id(recipe_id))
+        except ValueError:
+            raise RecipeError("recipe_invalid") from None
+
+    def _find(self, store: PromptLibraryStore, recipe_id: str) -> StoredDocument[RecipeDocument]:
+        path = self._files().get(self._key(recipe_id))
+        if path is None:
+            raise RecipeError("recipe_not_found")
+        return self._read(store, path)
+
+    def list(self) -> list[RecipeSummary]:
+        with self._storage() as store:
+            summaries = []
+            for _, path in sorted(self._files().items()):
+                document = self._read(store, path).model
+                summaries.append(RecipeSummary(
+                    id=document.id, kind=document.kind, revision=document.revision,
+                    title=document.title, archived=document.archived,
+                    next_action=getattr(document, "next_action", None),
+                ))
+            return summaries
+
+    def read(self, recipe_id: str) -> StoredDocument[RecipeDocument]:
+        with self._storage() as store:
+            return self._find(store, recipe_id)
+
+    def create(
+        self, document: RecipeDocument, *, preserve_revision: bool = False
+    ) -> StoredDocument[RecipeDocument]:
+        with self._storage() as store, self._locked(store):
+            if self._key(document.id) in self._files():
+                raise RecipeError("recipe_id_conflict")
+            if not preserve_revision:
+                document = document.model_copy(update={"revision": 1})
+            return self._write(store, self.root / f"{document.id}.json", _with_rendered_prompts(document))
+
+    def update(
+        self, recipe_id: str, document: RecipeDocument, expected_revision: int, etag: str
+    ) -> StoredDocument[RecipeDocument]:
+        with self._storage() as store, self._locked(store):
+            current = self._find(store, recipe_id)
+            if current.etag != etag or current.model.revision != expected_revision:
+                raise RecipeError("recipe_revision_conflict")
+            if document.id != current.model.id:
+                raise RecipeError("recipe_invalid")
+            if document.kind != current.model.kind or (
+                not isinstance(current.model, PromptDraft)
+                and document.model_dump(exclude={"archived"}) !=
+                current.model.model_dump(exclude={"archived"})
+            ):
+                raise RecipeError("recipe_kind_unsupported")
+            updated = document.model_copy(update={"revision": current.model.revision + 1})
+            if isinstance(updated, PromptDraft):
+                updated = _with_rendered_prompts(updated)
+            return self._write(store, current.path, updated)
+
+    @staticmethod
+    def _write(
+        store: PromptLibraryStore, path: Path, document: RecipeDocument
+    ) -> StoredDocument[RecipeDocument]:
+        store.replace_json(path, RecipeFile(document), temp_prefix=".recipe-")
+        return RecipeStore._read(store, path)
+
+
+def _with_rendered_prompts(document: RecipeDocument) -> RecipeDocument:
+    if isinstance(document, MigratedPreset):
+        return document
+    return document.model_copy(update={
+        "positive_prompt": render_recipe_lane(document.positive),
+        "negative_prompt": render_recipe_lane(document.negative),
+    })

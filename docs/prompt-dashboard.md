@@ -25,6 +25,35 @@ increments on write; archived items stay on disk and can be restored.
 Code: `backend/app/core/prompt_atomic.py`, `backend/app/api/prompt_library.py`,
 `frontend/src/components/prompt-library/`.
 
+## Saved recipe drafts
+
+Recipe documents are UTF-8 JSON with LF endings under the Backend checkout's
+`prompt_library/recipes/`. The [Windows setup](setup.md#windows-local-deployment)
+describes checkout permissions and the deployment data to retain.
+
+| Operation | API |
+| --- | --- |
+| List recipe summaries | `GET /api/recipes` |
+| Read a document and its ETag | `GET /api/recipes/{id}` |
+| Save a draft document | `POST /api/recipes` |
+| Update a draft or change archive state | `PUT /api/recipes/{id}` |
+| Render a frozen draft | `POST /api/recipes/{id}/compose` |
+
+A draft includes `kind: "draft"`, its ID and title, and positive and negative
+fragment snapshots. The Backend stores the rendered prompts in fragment order,
+breaking ties by array position. Library edits leave previously saved text and
+weights intact. A flagged migrated variable template accepts an optional
+`variables` map on compose. Substitution uses the original positive template and
+returns both effective prompts and the available variable names.
+
+Send the saved `ETag` exactly as returned in `If-Match` and include both
+`document` and `expected_revision` in the PUT body. A conflict
+(`recipe_revision_conflict`) means reload the current document before applying
+the edit. A duplicate create returns `recipe_id_conflict`. To archive or restore,
+set `archived` on the document and use the same update. Archived documents remain
+readable. This foundation exposes draft editing through the API. Image and preset
+documents support archive updates.
+
 ## Workflow templates
 
 `backend/workflows/<name>.json` is a ComfyUI API graph; `<name>.meta.json` describes

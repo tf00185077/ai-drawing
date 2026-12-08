@@ -95,5 +95,9 @@ prompt_library/.comma-atomic-rollbacks/*
 !prompt_library/.comma-atomic-rollbacks/comma-atomic-v1/
 !prompt_library/.comma-atomic-rollbacks/comma-atomic-v1/rollback.json
 
+# Recipe store runtime files
+prompt_library/recipes/.lock
+prompt_library/recipes/.recipe-*.tmp
+
 # Agent implementation worktrees
 .worktrees/

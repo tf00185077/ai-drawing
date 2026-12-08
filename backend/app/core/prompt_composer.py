@@ -21,6 +21,13 @@ def render_fragment(text: str, weight: float) -> str:
     return render_prompt_atom(text, weight)
 
 
+def render_fragments(fragments: Iterable[PromptFragment]) -> str:
+    """Render snapshots in the supplied order without resolving entries."""
+    return ",".join(
+        render_fragment(fragment.snapshot, fragment.weight) for fragment in fragments
+    )
+
+
 class PromptComposer:
     """Resolve entry references and render both prompt polarities exactly once."""
 
@@ -273,10 +280,7 @@ class PromptComposer:
 
     @staticmethod
     def _render(fragments: Iterable[PromptFragment]) -> str:
-        return ",".join(
-            render_fragment(fragment.snapshot, fragment.weight)
-            for fragment in fragments
-        )
+        return render_fragments(fragments)
 
     @staticmethod
     def _renumber(fragments: list[PromptFragment]) -> list[PromptFragment]:

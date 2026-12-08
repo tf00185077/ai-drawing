@@ -2,3 +2,6 @@
 backend/tests/fixtures/**/*.json text eol=lf
 backend/tests/fixtures/**/*.base64 text eol=lf
 mcp-server/tests/fixtures/**/*.json text eol=lf
+
+# Recipes use stable raw JSON bytes for ETags.
+prompt_library/recipes/*.json text eol=lf

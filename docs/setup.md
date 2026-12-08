@@ -18,6 +18,20 @@ The Backend reads the private `.env` in the repository root. Keep the existing d
 | `NVIDIA_WORKER_URL` | Empty for same-host execution |
 | `CIVITAI_API_KEY_FILE` | Private host path readable by the Backend, if needed. See [Civitai credentials](civitai.md#credentials). |
 
+For recipe writes, run the Backend from the intended Git checkout. The
+imported application code determines the checkout root. Give the Backend
+account read and execute access to the checkout and write access to
+`prompt_library/recipes/`. A managed deployment can precreate that directory
+and grant its service account access there. `PROMPT_LIBRARY_DIR` continues to
+locate the separate library of entries and categories.
+
+Keep the recipe JSON, generation workflow templates and preset sidecars in
+the checkout alongside the deployed version of the source. Preserve the
+configured Prompt Library, runtime DB, model files and Gallery media with the
+deployment so saved IDs and artifact references resolve. Stop Backend writers
+before switching Git revisions, restoring files, or performing other Git
+operations that change the recipe directory.
+
 For fixed image-to-video, install FFmpeg with `ffprobe`, verify `ffprobe -version` in the shell that starts the Backend and provision the pinned weights using the [Phase 4 instructions](tasks/p4-01-local-video-workflow/task.md#provisioning). The Backend image also includes the probe for Compose setups.
 
 Put new model downloads on NTFS. For each download role, list the NTFS
