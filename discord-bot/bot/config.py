@@ -34,6 +34,15 @@ def source_version() -> str:
     return digest.hexdigest()
 
 
+def path_key(path: str | Path) -> str:
+    value = os.path.normcase(path)
+    if os.name == 'nt':
+        if value.startswith('\\\\?\\unc\\'):
+            return '\\\\' + value[8:]
+        return value.removeprefix('\\\\?\\')
+    return value
+
+
 def ledger_binding(config: Config | None = None, path: Path | None = None) -> dict:
     path=config.delivery_ledger_path if config else path
     public = ({'guild':config.guild_id,'destinations':config.operator_destinations,
@@ -44,7 +53,7 @@ def ledger_binding(config: Config | None = None, path: Path | None = None) -> di
         try:versions[name]=version(name)
         except PackageNotFoundError:versions[name]='unavailable'
     public['runtime']={'python':sys.version,'dependencies':versions}
-    return {'cwd':str(Path.cwd().resolve()),'root':str(path.parent.resolve()),
+    return {'cwd':path_key(Path.cwd().resolve()),'root':path_key(path.parent.resolve()),
             'source':source_version(),
             'config':hashlib.sha256(json.dumps(public,sort_keys=True).encode()).hexdigest()}
 

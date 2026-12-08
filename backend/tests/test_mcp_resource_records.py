@@ -177,6 +177,34 @@ def test_registered_exact_filters_count_before_paging(catalog, selectors, positi
     assert dict(b.requests[-1].url.params) == {**{k: v.strip() for k, v in selectors.items()}, 'limit': '1', 'offset': '1'}
 
 
+def test_registered_lora_name_matches_before_paging(catalog):
+    name = 'Portrait Study'
+    with database.SessionLocal() as db:
+        for resource_name, provider, resource_type in [
+            (f'{name} v2', 'local_training', 'lora'),
+            (name.lower(), 'local_training', 'lora'),
+            (name, 'civitai', 'lora'),
+            (name, 'local_training', 'checkpoint'),
+            (name, 'local_training', 'lora'),
+            (name, 'local_training', 'lora'),
+        ]:
+            resource = DownloadedResource(
+                resource_name=resource_name, provider=provider, resource_type=resource_type,
+                source_url='', status='installed',
+            )
+            db.add(resource)
+        db.flush()
+        expected_id = resource.id
+        db.commit()
+
+    page = data(call(
+        resource_name=name, provider='local_training', resource_type='lora', limit=1, offset=1,
+    ))
+
+    assert page['total'] == 2
+    assert [item['resource_id'] for item in page['items']] == [expected_id]
+
+
 def test_registered_hash_and_maximum_text_forwarding(catalog):
     b = catalog
     value = data(call(sha256=' ' + b.sha.upper() + ' '))
@@ -195,7 +223,8 @@ def test_registered_hash_and_maximum_text_forwarding(catalog):
     *[{'model_family': v} for v in ('SDXL', 'pony', '', 1)],
     *[{'resource_id': 1, field: v} for field, v in (
         ('limit', 25), ('offset', 0), ('provider', 'civitai'), ('resource_type', 'lora'),
-        ('base_model', 'Pony'), ('model_family', 'sdxl'), ('status', 'installed'), ('sha256', 'a'*64))],
+        ('resource_name', 'Portrait Study'), ('base_model', 'Pony'), ('model_family', 'sdxl'),
+        ('status', 'installed'), ('sha256', 'a'*64))],
     {'unknown': 'value'},
 ])
 def test_registered_invalid_selectors_fail_before_http(catalog, arguments):

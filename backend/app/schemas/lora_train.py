@@ -855,6 +855,8 @@ class LoraTrainJobStatusResponse(BaseModel):
     output_config_hash: str | None = None
     validation_status: str | None = None
     registration_status: str | None = None
+    lora_resource_id: int | None = Field(default=None, gt=0)
+    resource_admission_status: Literal["pending", "registered", "failed"] | None = None
     output_sha256: str | None = None
     job_id: str
     folder: str

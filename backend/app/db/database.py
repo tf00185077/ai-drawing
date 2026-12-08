@@ -48,6 +48,8 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
         "validation_status": "VARCHAR(32)",
         "output_sha256": "VARCHAR(64)",
         "registration_status": "VARCHAR(32)",
+        "lora_resource_id": "INTEGER",
+        "resource_admission_status": "VARCHAR(32)",
         "profile_hash": "VARCHAR(64)",
         "error_details_json": "TEXT",
         "recipe_schema_version": "VARCHAR(64)",

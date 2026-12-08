@@ -13,6 +13,7 @@ _GROUPS = {
     "preparation": "legacy_output_unknown output_allocation_conflict output_path_too_long unsafe_run_path output_ownership_mismatch sd_scripts_path_missing sd_scripts_path_not_directory train_script_missing checkpoint_not_found training_component_changed trainer_capability_changed training_parameters_write_failed run_preparation_failed duplicate_folder",
     "validation": "output_missing invalid_lora_output output_hash_changed",
     "registration": "lora_registration_not_configured lora_registration_conflict lora_copy_hash_mismatch lora_registration_failed",
+    "resource_admission": "lora_resource_admission_failed",
     "operation": "job_not_found job_not_cancellable job_cancel_failed log_not_found log_read_failed smoke_test_precondition_failed smoke_test_submit_failed generation_queue_full completion_callback_failed worker_initialization_failed trainer_cleanup_failed dataset_unlock_failed",
     "execution": "unexpected_error kohya_failed cancelled",
 }
@@ -24,10 +25,11 @@ _HINTS = {
     "preparation": "check the configured trainer resources and run folder; rerun decision preflight before a new job",
     "validation": "inspect the declared final artifact; preserve this run and do not publish an unverified file",
     "registration": "check publication configuration and ownership; preserve this run and retry only for the same job and verified content",
+    "resource_admission": "Preserve any artifacts. Inspect the recorded publication and resource catalog, then check the same job after Backend recovery.",
     "operation": "check the job identifier and current state before retrying the operation",
     "execution": "preserve the run and check trainer readiness; reconcile the job before retrying",
 }
-_PHASES = frozenset("request queued preflight prepared training registering registration_failed completed failed cancelled unknown".split())
+_PHASES = frozenset("request queued preflight prepared training registering registration_failed resource_admission_failed completed failed cancelled unknown".split())
 _HASH_FIELDS = frozenset("expected_dataset_hash current_dataset_hash dataset_hash expected_profile_hash current_profile_hash expected_recipe_hash current_recipe_hash".split())
 _FIELD_PARTS = frozenset("model family checkpoint anima qwen3 vae t5_tokenizer_path network_module network_dim network_alpha scope train_text_encoder dataset trigger_token resolution batch_size keep_tokens shuffle_caption num_repeats enable_bucket bucket_no_upscale min_bucket_reso max_bucket_reso bucket_reso_steps optimization epochs learning_rate denoiser_learning_rate text_encoder_learning_rates gradient_accumulation_steps optimizer_type optimizer_args lr_scheduler lr_scheduler_args warmup mode value seed mixed_precision caching cache_latents cache_text_encoder_outputs cache_to_disk execution max_data_loader_n_workers persistent_data_loader_workers save_every_n_epochs recipe schema_version expected_recipe_hash".split())
 _ISSUE_TYPES = frozenset("missing extra_forbidden unsupported_value unsupported_field unknown_field conflicting_aliases alias_conflict bucket_invariant value_error int_type bool_type string_type literal_error greater_than_equal less_than_equal".split())

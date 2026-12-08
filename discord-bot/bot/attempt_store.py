@@ -6,12 +6,20 @@ no local journal can detect a consistently rolled-back filesystem checkpoint.
 """
 from __future__ import annotations
 from copy import deepcopy
-import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import uuid
+
+from .config import path_key
+
+if os.name == 'nt':
+    import msvcrt
+    from . import windows_ledger
+else:
+    import fcntl
 
 
 class StoreError(Exception):
@@ -20,31 +28,80 @@ class StoreError(Exception):
 
 def _path(path, binding):
     p = Path(path)
-    if not p.is_absolute() or p.is_symlink() or not p.parent.is_dir():
+    if not p.is_absolute() or not p.parent.is_dir():
         raise StoreError('absolute existing state root required')
-    if any(v.is_symlink() for v in p.parents):
-        # /var is a standard system alias; callers bind the resolved path instead.
-        raise StoreError('state path aliases forbidden')
+    try:
+        for component in (*p.parents, p):
+            try:
+                info = component.lstat()
+            except FileNotFoundError:
+                if component == p:
+                    continue  # Fresh provisioning checks absence inside the owner lock.
+                raise
+            if _is_link(info):
+                raise StoreError('state path aliases forbidden')
+        p = p.resolve()
+    except OSError as exc:
+        raise StoreError('state path unavailable') from exc
     if set(binding) != {'cwd', 'root', 'config', 'source'} or not all(isinstance(v,str) and v for v in binding.values()):
         raise StoreError('state binding required')
-    if str(Path.cwd().resolve()) != binding['cwd'] or str(p.parent.resolve()) != binding['root']:
+    if (path_key(Path.cwd().resolve()) != path_key(binding['cwd'])
+            or path_key(p.parent) != path_key(binding['root'])):
         raise StoreError('cwd/state root binding mismatch')
     return p
 
 
+def _is_link(info):
+    return (stat.S_ISLNK(info.st_mode)
+            or bool(getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
+
+
+def _open_file(path, *, owner=False):
+    if os.name == 'nt':
+        fd = windows_ledger.open_state_file(path, owner)
+    else:
+        flags = os.O_RDWR | os.O_CREAT if owner else os.O_RDONLY
+        fd = os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        opened = os.fstat(fd)
+        named = path.lstat()
+        if (_is_link(named) or _is_link(opened) or not stat.S_ISREG(opened.st_mode)
+                or opened.st_nlink != 1 or not os.path.samestat(opened, named)):
+            raise OSError('expected a single regular state file')
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _read_file(path):
+    with os.fdopen(_open_file(path), 'rb') as stream:
+        return stream.read(), os.fstat(stream.fileno())
+
+
 def _atomic(path, data):
     temporary = path.parent / ('.'+path.name+'.'+uuid.uuid4().hex+'.tmp')
+    raw = json.dumps(data, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+    fd = os.open(temporary, flags, 0o600)
     try:
-        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd,'w',encoding='utf-8') as stream:
-            json.dump(data, stream, sort_keys=True, separators=(',',':'))
-            stream.flush(); os.fsync(stream.fileno())
-        os.replace(temporary,path)
-        fd = os.open(path.parent, os.O_RDONLY)
-        try: os.fsync(fd)
-        finally: os.close(fd)
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+            identity = os.fstat(stream.fileno())
+        if os.name == 'nt':
+            windows_ledger.durable_replace(temporary, path)
+        else:
+            os.replace(temporary, path)
+            fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        return hashlib.sha256(raw).hexdigest(), identity
     finally:
-        if temporary.exists(): temporary.unlink()
+        temporary.unlink(missing_ok=True)
 
 
 class AttemptStore:
@@ -55,22 +112,26 @@ class AttemptStore:
         lock = cls._acquire(path)
         try:
             anchor=path.with_name(path.name+'.checkpoint')
-            if path.exists() or anchor.exists(): raise StoreError('history already exists')
+            if os.path.lexists(path) or os.path.lexists(anchor): raise StoreError('history already exists')
             data={'schema_version':1,'ledger_id':str(uuid.uuid4()),'binding':binding,'attempts':{}}
-            _atomic(path,data)
-            _atomic(anchor,{'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+            digest, _ = _atomic(path,data)
+            _atomic(anchor,{'sha256':digest})
         except OSError as exc:
             raise StoreError('state provisioning failed') from exc
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN); os.close(lock)
+            os.close(lock)  # Closing releases flock or the Windows byte-range lock.
 
     @staticmethod
     def _acquire(path):
         lock_path=path.with_name(path.name+'.owner')
         fd=None
         try:
-            fd=os.open(lock_path,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
-            fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            fd = _open_file(lock_path, owner=True)
+            if os.name == 'nt':
+                # Windows supports locking past EOF on the existing empty sidecar.
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return fd
         except OSError as exc:
             if fd is not None:os.close(fd)
@@ -83,20 +144,23 @@ class AttemptStore:
         self._lock=self._acquire(self._path)
         self._failed=False
         try:
-            self._data=self._load()
-            self._identity=self._path.stat().st_ino
+            self._data, self._identity = self._load()
         except BaseException:
             self.close();raise
 
     def _load(self):
         try:
-            if self._path.is_symlink():raise ValueError()
-            if self._anchor.is_symlink():raise ValueError()
-            raw=self._path.read_bytes()
-            anchor=json.loads(self._anchor.read_text(encoding='utf-8'))
+            raw, identity = _read_file(self._path)
+            checkpoint, _ = _read_file(self._anchor)
+            anchor = json.loads(checkpoint)
             if anchor != {'sha256':hashlib.sha256(raw).hexdigest()}:raise ValueError()
             data=json.loads(raw)
-            if data.get('schema_version') != 1 or data.get('binding') != self._binding or not isinstance(data.get('ledger_id'),str) or not data['ledger_id']:
+            binding = data['binding'].copy()
+            expected = self._binding.copy()
+            for name in ('cwd', 'root'):
+                binding[name] = path_key(binding[name])
+                expected[name] = path_key(expected[name])
+            if data.get('schema_version') != 1 or binding != expected or not isinstance(data.get('ledger_id'),str) or not data['ledger_id']:
                 raise ValueError()
             attempts=data['attempts']
             if not isinstance(attempts,dict):raise ValueError()
@@ -109,7 +173,7 @@ class AttemptStore:
                     or not all(isinstance(m,str) and m for m in a['message_ids'])
                     or (a['status']=='complete' and (type(a.get('artifact_count')) is not int or a['artifact_count']<0 or not a['message_ids']))):
                     raise ValueError()
-            return data
+            return data, identity
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             raise StoreError('state missing, corrupt, legacy or incorrectly bound') from exc
 
@@ -117,7 +181,10 @@ class AttemptStore:
         if self._failed or self._lock is None:raise StoreError('state held after I/O/close')
         try:
             _path(self._path,self._binding)
-            if self._path.stat().st_ino != self._identity or self._load()!=self._data:
+            data, identity = self._load()
+            owner = self._path.with_name(self._path.name+'.owner')
+            if (not os.path.samestat(os.fstat(self._lock), owner.lstat())
+                    or not os.path.samestat(identity, self._identity) or data != self._data):
                 raise StoreError('state replacement/restore hold')
         except (OSError,StoreError) as exc:
             self._failed=True
@@ -126,9 +193,9 @@ class AttemptStore:
     def _save(self,data):
         self._check()
         try:
-            _atomic(self._path,data)
-            _atomic(self._anchor,{'sha256':hashlib.sha256(self._path.read_bytes()).hexdigest()})
-            self._identity=self._path.stat().st_ino
+            digest, identity = _atomic(self._path,data)
+            _atomic(self._anchor,{'sha256':digest})
+            self._identity = identity
             self._data=data
         except (OSError,ValueError,TypeError) as exc:
             self._failed=True
@@ -172,7 +239,8 @@ class AttemptStore:
 
     def close(self):
         if self._lock is not None:
-            fcntl.flock(self._lock,fcntl.LOCK_UN);os.close(self._lock);self._lock=None
+            os.close(self._lock)
+            self._lock = None
 
     def __enter__(self):return self
     def __exit__(self,*args):self.close()

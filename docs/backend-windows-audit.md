@@ -1,6 +1,6 @@
 # Direct Backend checks outside MCP
 
-2026-12-08 · Phase 4.5 baseline. The current Windows Backend schema has 98
+2026-12-08 · Phase 4.5 Windows verification. The Windows Backend schema has 98
 method-and-path pairs. The MCP catalog maps directly to 46 of them. The 52
 operations below were each checked through FastAPI `TestClient` on native
 Windows Python 3.11.7. The MCP surface is governed by user intent. See the
@@ -63,10 +63,10 @@ ComfyUI execution and networked worker administration have separate acceptance.
 | Direct operation | Observed behavior on Windows |
 |---|---|
 | `POST /api/lora-docs/batch-prefix` | `200`, prefixed the scratch captions. |
-| `GET /api/lora-docs/caption/{image_path}` | `200`, read nested caption contents. The returned caption locator mixed separators. |
+| `GET /api/lora-docs/caption/{image_path}` | `200`, read the nested caption by its image or caption locator and returned the forward-slash caption path. |
 | `PUT /api/lora-docs/caption/{image_path}` | `200`, manual edit persisted in the scratch dataset. |
 | `GET /api/lora-docs/download-zip` | `200`, ZIP bytes contained the images and captions. |
-| `GET /api/lora-docs/files` | `200`, listed nested images. The corresponding caption locators mixed separators. |
+| `GET /api/lora-docs/files` | `200`, listed the nested image and caption with forward-slash relative paths. |
 | `POST /api/lora-docs/upload` | `200`, PNG bytes saved with a stubbed WD Tagger boundary. |
 | `POST /api/lora-train/clear` | `200`, cleared an empty isolated training queue. |
 | `GET /api/lora-train/config` | `200`, read isolated configuration. |
@@ -83,11 +83,13 @@ ComfyUI execution and networked worker administration have separate acceptance.
 | `GET /api/lora-train/status` | `200`, idle scratch queue. |
 | `POST /api/lora-train/trigger-check` | `200`, found the fixture candidate while the isolated runner stayed idle. |
 
-The nested caption checks returned a Windows `\` inside a `/`-separated API
-locator. The stored caption was readable. Phase 4.5 will normalize the public
-locator while keeping native `Path` objects for disk access.
-[Caption path construction](../backend/app/api/lora_docs.py#L108) ·
-[File list construction](../backend/app/api/lora_docs.py#L131)
+On unchanged Windows source the list and read returned
+`portraits\session/frame.txt`. Both now return `portraits/session/frame.txt`.
+Editing that locator persisted the expected UTF-8 bytes. The ZIP exported for
+`portraits` contained `session/frame.png` and `session/frame.txt`, and the archived
+caption matched the edited file. The native path guard checks both the resolved
+image and its sidecar against the dataset root.
+[Caption resolver and file list](../backend/app/api/lora_docs.py#L103)
 
 ## Other behavior found
 
@@ -106,17 +108,24 @@ code paths also apply outside Windows. They are recorded in the
   `RandomNoise.noise_seed` in the generated scratch template.
   [Backfill stripping](../backend/app/core/workflow_manifest.py#L214)
 
-## Evidence and remaining verification
+## Verification
 
-- **Direct offline checks:** exercised all 52 endpoints with the fixtures
-  above. The two caption reads work and expose the separator issue. This
-  inspection uses a generated Windows OpenAPI inventory and direct Backend
-  calls, with no MCP tool registrations or parity tests added.
-- **Existing Windows tests:** 10 selected tests passed for root, Gallery
-  export, generation queue, custom video admission and workflow behavior.
-  Run `python -B -m pytest -p no:cacheprovider -c pytest.ini backend/tests/test_main.py backend/tests/test_gallery.py backend/tests/test_generate_api.py backend/tests/test_workflow.py -k 'test_root or export or workflow_templates or video_custom or get_queue or build_workflow or load_workflow' -q`
-  with a dedicated `AI_DRAWING_TEST_ROOT` below `TMPDIR`. This short run used
-  the installed Python 3.11.7 without the optional `pytest-timeout` plugin.
-- **Live checks:** the direct suite did not start or change the deployed
-  Backend. Real CUDA, external services and Windows startup are verified
-  separately in the [Phase 4.5 plan](roadmap/PHASE-4.5.md).
+The direct matrix ran on both unchanged source and the Phase 4.5 candidate.
+Each run issued 76 in-process HTTP requests covering all 52 method-and-path
+pairs above. Both runs passed the behavior checks, using their respective
+expected caption locators. Each used a fresh SQLite database, model roots,
+Gallery, copied Prompt Library, preset and workflow files, and synthetic
+dataset files under the Windows temp directory.
+
+The 10 existing targeted Backend tests passed on both versions. The new
+nested-caption regression failed on the baseline's mixed separator and passed
+on the candidate, bringing the focused Backend result to 11 passes. The test
+also checked native path containment with injected sibling resolutions for
+each file. The registered MCP restart test failed on the retired recovery
+hint and passed with the `health` hint using a simulated Manager response.
+[Backend regression](../backend/tests/test_lora_docs.py) ·
+[Registered MCP wrapper test](../mcp-server/tests/test_intent_boundary.py)
+
+The live Windows service, caption provider, CUDA generation and artifact
+retrieval have separate acceptance checks in the
+[Phase 4.5 plan](roadmap/PHASE-4.5.md).

@@ -72,14 +72,15 @@ def list_resources(request: Request,
     model_family: Annotated[FamilyFilter | None,Query()]=None,
     status: Annotated[TextFilter | None,Query()]=None,
     sha256: Annotated[HashFilter | None,Query()]=None,
+    resource_name: Annotated[TextFilter | None,Query()]=None,
     db: Session=Depends(get_db)) -> ResourceList:
-    allowed={'limit','offset','resource_type','provider','base_model','model_family','status','sha256'}
+    allowed={'limit','offset','resource_type','provider','base_model','model_family','status','sha256','resource_name'}
     if set(request.query_params)-allowed:
         raise HTTPException(422,detail={'code':'invalid_resource_query','message':'Unknown resource selector',
                                       'hint':'Use the documented exact filters.'})
     query=db.query(DownloadedResource)
     for column,value in [(DownloadedResource.resource_type,resource_type),(DownloadedResource.provider,provider),
-                         (DownloadedResource.status,status)]:
+                         (DownloadedResource.status,status),(DownloadedResource.resource_name,resource_name)]:
         if value is not None: query=query.filter(func.trim(column,_OUTER_WHITESPACE)==value)
     base=_base_expression(db)
     if base_model is not None: query=query.filter(func.trim(base,_OUTER_WHITESPACE)==base_model)

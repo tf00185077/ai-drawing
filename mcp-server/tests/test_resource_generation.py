@@ -28,13 +28,20 @@ async def test_registered_selection_schema_is_strict_and_never_echoes_bad_values
     assert all(value not in json.dumps(result) for value in ('held-auth','held-signature'))
 
 
-@pytest.mark.parametrize('code,status', [('invalid_resource_selection',422),('resource_not_found',404),
-    ('resource_unavailable',409),('no_matching_workflow',409)])
-def test_resource_errors_ignore_backend_transport_details(code,status):
+@pytest.mark.parametrize('code,status,reason', [
+    ('invalid_resource_selection', 422, None), ('resource_not_found', 404, None),
+    ('resource_unavailable', 409, 'held-note'), ('no_matching_workflow', 409, None),
+    ('resource_unavailable', 409, 'training_publication_unverified'),
+])
+def test_resource_errors_ignore_backend_transport_details(code, status, reason):
     request=httpx.Request('POST','http://backend.invalid/api/generate/')
     response=httpx.Response(status,json={'detail':{'code':code,'message':'held-auth',
-        'hint':'https://download.invalid/?signature=held-signature','details':{'note':'held-note'}}},request=request)
+        'hint':'https://download.invalid/?signature=held-signature',
+        'details':{'note':'held-note','reason':reason}}},request=request)
     error=httpx.HTTPStatusError('held-auth',request=request,response=response)
     result=json.loads(generate._generate_image_error_json(error))
-    assert result['error']['code']==code and result['error']['details']['hint']
+    hint = result['error']['details']['hint']
+    assert result['error']['code'] == code and hint
+    if code == 'resource_unavailable':
+        assert ('Check the training job and restore' in hint) is (reason == 'training_publication_unverified')
     assert all(value not in json.dumps(result) for value in ('held-auth','held-signature','held-note'))

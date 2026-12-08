@@ -10,7 +10,7 @@ import base64
 import hashlib
 import io
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import stat
 import sys
 import warnings
@@ -75,12 +75,10 @@ def read_png(record: dict, artifact_id: int, *, gallery_dir: str, backend_url: s
         local = record.get('local_path')
         if local:
             local_path = Path(local)
-            if not local_path.is_absolute():
-                raise LocatorUnavailable('invalid local locator')
             relative = record.get('gallery_path')
             container_mapping = (isinstance(relative, str) and not Path(relative).is_absolute()
-                                 and local_path == Path('/data/gallery') / relative)
-            if local_path.resolve() != expected and not container_mapping:
+                                 and PurePosixPath(local) == PurePosixPath('/data/gallery') / relative)
+            if not container_mapping and (not local_path.is_absolute() or local_path.resolve() != expected):
                 raise LocatorUnavailable('conflicting or unsupported local locator')
         flags = os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
         fd = os.open(expected, flags)

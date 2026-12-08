@@ -8,12 +8,13 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.core import workflow
-from app.core.resources import MODEL_EXTENSIONS, _split_dirs
+from app.core.resources import MODEL_EXTENSIONS, _split_dirs, comfyui_lora_loader_name
 from app.core.workflow_manifest import CapabilityRequest, manifest_covers, parse_manifest, validate_manifest
 from app.db.models import DownloadedResource
 from app.schemas.resource_selection import ResourceBinding, ResourceSelection
-from app.services.resource_records import WORKFLOW_FAMILIES, project_resource
+from app.services.lora_delivery import digest
 from app.services.resource_defaults import apply_resource_defaults
+from app.services.resource_records import LOCAL_TRAINING_PROVIDER, WORKFLOW_FAMILIES, project_resource
 
 ERRORS = {
     'invalid_resource_selection': (422, 'Resource selection requires closed selectors and local single-image template mode.',
@@ -26,10 +27,18 @@ ERRORS = {
 }
 
 
+_TRAINED_LORA_UNAVAILABLE_HINT = (
+    'Check the training job and restore the exact verified publication before selecting this resource again.'
+)
+
+
 class ResourceSelectionError(ValueError):
-    def __init__(self, code, supported_families=None):
+    def __init__(self, code, supported_families=None, *, managed_publication=False):
         self.status, message, hint = ERRORS[code]
         self.detail = {'code': code, 'message': message, 'hint': hint}
+        if managed_publication:
+            self.detail['hint'] = _TRAINED_LORA_UNAVAILABLE_HINT
+            self.detail['details'] = {'reason': 'training_publication_unverified'}
         if supported_families is not None:
             self.detail['details'] = {'supported_families': supported_families}
         super().__init__(code)
@@ -67,7 +76,7 @@ def artifact_binding(metadata_json):
         return None
 
 
-def _locator(stored, configured):
+def _locator(stored, configured, *, expected_sha256=None):
     try:
         source = Path(stored).expanduser()
         target = source.resolve(strict=True)
@@ -96,9 +105,13 @@ def _locator(stored, configured):
                 candidates.add(resolved)
         if candidates != {target}:
             raise ValueError()
+        if expected_sha256 is not None and digest(target) != expected_sha256:
+            raise ValueError()
         return locator
     except (OSError, RuntimeError, ValueError, TypeError):
-        raise ResourceSelectionError('resource_unavailable') from None
+        raise ResourceSelectionError(
+            'resource_unavailable', managed_publication=expected_sha256 is not None,
+        ) from None
 
 
 def _selected_graph(template, lora_count, family):
@@ -191,7 +204,7 @@ def _templates(lora_count):
 
 
 def resolve_selection(selection: ResourceSelection, template, db: Session, settings, *, params):
-    """No writes, acquisition, inventory scan, provider calls or model-byte reads."""
+    """Resolve exact loaders, reading bytes only for selected locally trained LoRAs."""
     choices = _templates(len(selection.loras))
     supported = sorted({family for _, family, _ in choices})
     def no_match(): return ResourceSelectionError('no_matching_workflow', supported)
@@ -202,19 +215,26 @@ def resolve_selection(selection: ResourceSelection, template, db: Session, setti
             raise ResourceSelectionError('resource_not_found')
         row = db.get(DownloadedResource, resource_id)
         if row is None: raise ResourceSelectionError('resource_not_found')
+        trained = row.provider == LOCAL_TRAINING_PROVIDER
         roles = {'checkpoint', 'diffusion_model'} if role == 'checkpoint' else {role}
         if row.resource_type not in roles or row.status not in {'installed','available'} or not row.local_path:
-            raise ResourceSelectionError('resource_unavailable')
+            raise ResourceSelectionError('resource_unavailable', managed_publication=trained)
         try: projected = project_resource(row)
         except (ValidationError, ValueError, TypeError):
             raise no_match() from None
         # A masked public path cannot be published as an executable locator,
         # and using its raw held value would leak it. Refuse without substitution.
         if projected.path_available is not True or projected.local_path != row.local_path:
-            raise ResourceSelectionError('resource_unavailable')
+            raise ResourceSelectionError('resource_unavailable', managed_publication=trained)
+        if trained and (role != 'lora' or projected.sha256_verified is not True or not projected.sha256):
+            raise ResourceSelectionError('resource_unavailable', managed_publication=True)
         if projected.model_family is None or (records and projected.model_family != records[0].model_family): raise no_match()
         records.append(projected)
-        locator = _locator(row.local_path, roots) if roots is not None else None
+        locator = None
+        if roots is not None:
+            locator = _locator(row.local_path, roots, expected_sha256=projected.sha256 if trained else None)
+            if trained:
+                locator = comfyui_lora_loader_name(locator, settings.comfyui_base_url)
         return {'resource_id':row.id,'locator':locator,'sha256':projected.sha256,'sha256_verified':projected.sha256_verified}
     checkpoint = bind(selection.checkpoint_id,'checkpoint')
     family = records[0].model_family
