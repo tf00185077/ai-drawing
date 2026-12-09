@@ -57,7 +57,7 @@
 - 證據：計劃 Remove and verify：「Put data conversion checks in the cutover evidence」；§2 列出多條遷移規則。
 - 建議：為 prompt_recipe_migration 加入以 fixture 副本為基礎的業務測試：重跑不覆蓋後續編輯、衝突必須回報、來源變更必須回報、dry-run 不寫入。
 
-### F10 — 「recipe」一詞在 repo 中已有其他意義：GeneratedImage 的 CIV-E recipe_json 
+### F10 — 「recipe」一詞在 repo 中已有其他意義：GeneratedImage 的 CIV-E recipe_json
 - 問題：「recipe」一詞在 repo 中已有其他意義：GeneratedImage 的 CIV-E recipe_json 等欄位、LoRA 訓練 recipe。新增 GeneratedArtifact.recipe_source_json 與 PromptRecipe，容易讓實作者混用欄位或誤改既有 provenance。
 - 證據：backend/app/db/models.py:36-47 GeneratedImage.recipe_*；backend/app/db/database.py:31-40,53-55；backend/app/services/lora_training_recipe.py。
 - 建議：在計劃中明確區分（例如命名為 prompt_recipe_source_json），並註明不得重用 GeneratedImage.recipe_* 欄位。

@@ -172,18 +172,22 @@ including the Gallery path and queue recording fixes. Targeted offline checks,
 running-service checks, generation and artifact retrieval are recorded in
 [p4-03](tasks/p4-03-windows-local-exit/task.md).
 
-## Phase 4.5 — Windows migration and verification (planned)
+## Phase 4.5 — Windows migration and verification (exit met 2026-12-08)
 
-The [Phase 4.5 plan](roadmap/PHASE-4.5.md) defines the remaining Windows work
-before LoRA training. The [direct Backend baseline](backend-windows-audit.md)
-exercised all 52 HTTP operations without MCP mappings on Windows fixtures. The
-[MCP catalog comparison](mcp-windows-audit.md#catalog-history) accounts for the
-public names. Implementation and real exit runs are pending.
+The [Windows candidate checks](windows-local-migration.md#phase-45-candidate-verification)
+covered 52 direct Backend operations, the 34-tool MCP catalog, Civitai
+registration, native Discord fixtures and trainer readiness. Release `8b1c91a`
+met the [production exit](windows-local-migration.md#phase-45-production-acceptance)
+with two consecutive resource-ID image runs, original retrieval, direct
+Gallery exports and a linked MP4 recheck.
 
 ## Phase 5 — Windows-local LoRA training
 
-The managed Windows Backend used Phase 5 LoRA release `8766df2` before
-Phase 6. Trained LoRA `97` supplied the production recipe acceptance runs.
+The [production check](tasks/p5-01-windows-production-exit/task.md) ran three
+consecutive training, registration and generation flows on `8766df2` and
+retrieved five original images. A separate cancellation confirmed that the
+owned trainer processes exited and released the dataset lock. Trained LoRA
+`97` supplied the Phase 6 production recipe acceptance runs.
 
 ## Phase 6 — Prompt recipes (technical exit met 2026-12-09)
 

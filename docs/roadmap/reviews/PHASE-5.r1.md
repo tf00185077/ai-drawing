@@ -32,7 +32,7 @@
 - 證據：lora_trainer.py:1143-1170（accelerate launcher）、:2256 terminate()、:1703-1714 標記 cancelled、:1795-1799 釋放 dataset lock
 - 建議：直接把 process-tree 清理（例如 CREATE_NEW_PROCESS_GROUP 加 job object 或 taskkill /T，只限該 job 的 PID 樹）列為預期工作，並在「同一 GPU 上不得啟動下一個 job」的條件下驗證。
 
-### F5 — 第 3.2 節的生成需要一個 checkpoint_id 對應到 trainer 實際用的 base 檔，但第 1 節 
+### F5 — 第 3.2 節的生成需要一個 checkpoint_id 對應到 trainer 實際用的 base 檔，但第 1 節
 - 問題：第 3.2 節的生成需要一個 checkpoint_id 對應到 trainer 實際用的 base 檔，但第 1 節 first check 沒有要求確認這個 base 檔已有 resource record（status 為 installed/available，路徑落在 comfyui_checkpoints_dir 之下）。LoRA 的 base label 從哪裡取（例如 base checkpoint 記錄的 base_model）也沒寫清楚。另外，收錄寫入時應該沿用 `resource_admission` / `bounded_resource_admission` 與 Civitai acquire 互斥，計畫只提到 download_jobs 的 BEGIN IMMEDIATE。
 - 證據：resource_generation.py:199-227 bind 需要 DownloadedResource 列；resource_records.py:26-45 resource_admission RLock；lora_trainer.py:1473-1476 recipe.component_identities 有 sha256 可供比對
 - 建議：在 1.1 加一條：記錄 base checkpoint 的 resource_id，並確認它的 sha256 與 recipe component identity 一致；在 2.1/2.2 寫明 base label 取自該 checkpoint 的記錄，收錄時要在 resource_admission lock 內執行。

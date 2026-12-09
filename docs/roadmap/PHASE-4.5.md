@@ -2,9 +2,10 @@
 
 **Role.** Qualify the permanent Windows RTX 4070 Ti deployment before the first
 Phase 5 training run. **Depends on** the accepted Phase 4 Windows flow.
-**Status.** Implemented and verified on a Windows-local candidate. See the
+**Status.** The [Windows production exit](../windows-local-migration.md#phase-45-production-acceptance)
+was verified on 2026-12-08. The
 [candidate record](../windows-local-migration.md#phase-45-candidate-verification)
-for the verified runs and open deployment checks.
+covers the isolated baseline and trainer readiness checks.
 
 The [owner direction](../requests/2026-12-08-phase-4-5.md) calls for direct
 Backend verification and an intent-based MCP surface. The

@@ -59,6 +59,11 @@ under the same job ID.
   Backend service configuration and grant the Backend service account read
   access to the trainer, virtual environment and base Python. The publication
   root must support hard links and appear in both Backend and ComfyUI LoRA roots.
+- The Backend checks the training output and publication paths for reparse
+  points, including their ancestors. If a private ancestor blocks that metadata
+  check, grant the Backend service SID non-inheriting `ReadAttributes` and
+  `Synchronize` permissions on the affected directory. See the
+  [Phase 5 production verification](tasks/p5-01-windows-production-exit/task.md#training-and-resource-admission).
 - `setup`/`reconfigure` drop the `LORA_*`, `SD_SCRIPTS_*` and `WD_*` settings from
   `.env`; re-add them afterwards.
 

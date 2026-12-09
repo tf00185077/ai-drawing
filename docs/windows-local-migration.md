@@ -68,12 +68,10 @@ opened. The broader migration checklist remains open.
 
 ## Phase 4.5 candidate verification
 
-The native Windows candidate runs on loopback with its own Backend and ComfyUI
-listeners, the RTX 4070 Ti and a separate SQLite database. The existing service
-ports and original database remain in place. The candidate uses NTFS model
-publication roots and keeps the existing model folders in ComfyUI's search path.
-The candidate Backend restarted and reopened its database successfully. The
-production restart and cutover are pending.
+The native Windows candidate used separate loopback listeners and a separate
+SQLite database on the RTX 4070 Ti host. It published models on NTFS and kept
+the existing model folders in ComfyUI's search path. The candidate Backend
+restarted and reopened its database successfully.
 
 ### Database and storage
 
@@ -136,6 +134,32 @@ trainer imports passed. A CUDA tensor operation and BF16 support check passed on
 the RTX 4070 Ti. The registered preflight returned a compiled recipe, the
 `train` recommendation and zero blockers or warnings. The training queue
 remained idle.
+
+## Phase 4.5 production acceptance
+
+On 2026-12-08, the first elevated activation installed `AIDrawingComfyUI` and
+`AIDrawingBackend` under `NT AUTHORITY\LocalService` with delayed automatic
+startup. Release `8b1c91a` used the verified candidate database. The activation
+took a fresh SQLite backup and kept the previous database at its existing path.
+The services owned the loopback listeners on ports `8188` and `8001`, ComfyUI
+reported CUDA on the RTX 4070 Ti, and Backend health, OpenAPI and a migrated
+Gallery record passed. The regular operator account could query, start and stop
+both services. The later [Phase 6 reboot check](tasks/p6-09-windows-production-exit/evidence.md#windows-restart-result)
+verified delayed automatic startup for both registrations.
+
+| Generation job | Gallery image | Canonical PNG | Linked MP4 |
+|---|---:|---:|---:|
+| `cc435358-68dc-4f0e-a2d5-443f6b4a0b23` | 4515 | 3935 | — |
+| `f36aef82-89e2-483d-ad86-0517d64960c2` | 4517 | 3937 | 3938 |
+
+Both consecutive resource-ID generation runs completed without manual
+corrections. MCP retrieved both 512 × 512 originals and migrated PNG artifact
+`3886`. The PNGs decoded and their SHA-256 hashes matched the saved files.
+Direct Backend JSON and CSV exports passed for both new Gallery images.
+
+Video job `089c85ec-f858-4167-8986-48cc5be791ad` linked MP4 artifact `3938` to
+PNG `3937` with profile `wan22_ti2v_film_v1`. The Gallery MP4 matched the saved
+file. ffprobe decoded all 49 H.264 frames at 512 × 512 and 16 FPS.
 
 ## Windows acceptance
 
