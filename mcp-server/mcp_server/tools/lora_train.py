@@ -435,6 +435,7 @@ def _backend_error(tool: str, exc: Exception) -> dict[str, Any]:
         elif isinstance(detail, dict):
             code = _safe_error_code(detail.get("code"), f"http_{status_code}")
             message, hint = _http_error_copy(status_code)
+            hint = lora_public.repair_hint(code, hint)
             details = _safe_error_details(detail.get("details"))
         else:
             code = f"http_{status_code}"

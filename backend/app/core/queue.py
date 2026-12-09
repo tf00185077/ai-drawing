@@ -36,6 +36,7 @@ from app.core.comfyui import (
 )
 from app.core.fixed_video_workflows import phase4_staging_root
 from app.services import phase4_video_resources
+from app.services.film_postprocess import FilmWorkDirectoryError
 from app.services.nvidia_worker import get_generation_client
 from app.services.phase4_video_output import Phase4VideoOutputError, probe_phase4_video
 from app.services.argus_mlx_i2v import (
@@ -818,6 +819,43 @@ def _fail_saved_workflow_submit(job: "_Job", error: Exception) -> None:
     )
 
 
+_MODEL_CHOICE_INPUTS = {
+    "CheckpointLoaderSimple": ("ckpt_name",),
+    "CLIPLoader": ("clip_name",),
+    "DualCLIPLoader": ("clip_name1", "clip_name2"),
+    "LoraLoader": ("lora_name",),
+    "LoraLoaderModelOnly": ("lora_name",),
+    "UNETLoader": ("unet_name",),
+    "VAELoader": ("vae_name",),
+}
+
+
+def _model_choice_failure_hint(
+    node_errors: object, structured: list[dict[str, str]],
+) -> str | None:
+    if not isinstance(node_errors, Mapping):
+        return None
+    for node in structured:
+        model_inputs = _MODEL_CHOICE_INPUTS.get(node["class_type"])
+        if not model_inputs:
+            continue
+        info = node_errors.get(node["node_id"])
+        errors = info.get("errors") if isinstance(info, Mapping) else None
+        if not isinstance(errors, (list, tuple)):
+            continue
+        for error in errors:
+            if not isinstance(error, Mapping) or error.get("type") != "value_not_in_list":
+                continue
+            extra = error.get("extra_info")
+            input_name = extra.get("input_name") if isinstance(extra, Mapping) else None
+            if isinstance(input_name, str) and input_name in model_inputs:
+                return (
+                    "Install the selected model in its configured ComfyUI model directory "
+                    "or use list_resources to select an available model before submitting a new job."
+                )
+    return None
+
+
 def _process_pending(comfy: ComfyUIClient | None = None) -> None:
     """從 pending 取一筆提交至 ComfyUI，移入 running"""
     global _running
@@ -1188,7 +1226,7 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
         # 把 node_errors 結構化記錄，供 agent 查 job 狀態後自我修正並重送。
         try:
             structured = structure_node_errors(
-                e.node_errors, job.params.get("workflow")
+                e.node_errors, job.params.get("workflow_json") or job.params.get("workflow")
             )
         except Exception:
             structured = []
@@ -1203,7 +1241,9 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
         with _lock:
             if _running and _running.execution_id == job.execution_id:
                 _running = None
-        _record_failure(job, e, structured)
+        _record_failure(
+            job, e, structured, failure_hint=_model_choice_failure_hint(e.node_errors, structured)
+        )
     except FileNotFoundError as e:
         # 參考圖/遮罩等輸入檔不存在：永久性失敗，不重試。
         logger.error("Job %s input file missing: %s", job.job_id, e)
@@ -1295,22 +1335,28 @@ def _save_job_outputs(
                 from app.services.film_postprocess import interpolate_video_exact
 
                 final_path = destination.with_name(f"{destination.stem}_film{destination.suffix}")
-                created_paths.append(final_path)
                 target_frames = int(film["target_frames"])
                 total_seconds = float(film["total_seconds"])
                 preserve_audio = bool(film.get("preserve_audio", False))
-                film_info = _run_recording_stage(
-                    "film_interpolation",
-                    lambda: interpolate_video_exact(
-                        input_path=destination,
-                        output_path=final_path,
-                        target_frames=target_frames,
-                        total_seconds=total_seconds,
-                        preserve_audio=preserve_audio,
-                        model_path=Path(settings.film_model_path),
-                        work_root=Path(settings.film_work_dir),
-                    ),
-                )
+                try:
+                    film_info = _run_recording_stage(
+                        "film_interpolation",
+                        lambda: interpolate_video_exact(
+                            input_path=destination,
+                            output_path=final_path,
+                            target_frames=target_frames,
+                            total_seconds=total_seconds,
+                            preserve_audio=preserve_audio,
+                            model_path=Path(settings.film_model_path),
+                            work_root=Path(settings.film_work_dir),
+                        ),
+                    )
+                except _RecordingStageError as exc:
+                    # Work-directory failures occur before FILM touches the final path.
+                    if not isinstance(exc.__cause__, FilmWorkDirectoryError):
+                        created_paths.append(final_path)
+                    raise
+                created_paths.append(final_path)
                 destination.unlink(missing_ok=True)
                 destination = final_path
                 artifact_to_save["film_info"] = film_info
@@ -1739,9 +1785,15 @@ def _record_terminal_result(
         logger.exception("Failed to save job %s output: %s", job.job_id, e)
         stage = getattr(e, "stage", "artifact_recording")
         exception_type = getattr(e, "exception_type", type(e).__name__)
+        failure_hint = (
+            e.__cause__.hint
+            if isinstance(e, _RecordingStageError) and isinstance(e.__cause__, FilmWorkDirectoryError)
+            else None
+        )
         _record_failure(
             job,
             e,
+            failure_hint=failure_hint,
             recording_error={
                 "code": "recording_failed",
                 "message": str(e),

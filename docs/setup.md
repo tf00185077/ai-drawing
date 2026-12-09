@@ -61,6 +61,27 @@ npm run dev
 
 [Register the MCP server in Codex](mcp.md#install-and-connect) against the same Backend port. Check `http://127.0.0.1:8001/health`, the live `/openapi.json`, and the CUDA device reported by `http://127.0.0.1:8188/system_stats`. Verify a persisted MCP generation and original Gallery retrieval on this host. For fixed video, use the [Phase 4 live checks](tasks/p4-03-windows-local-exit/task.md#before-the-live-series).
 
+### Windows service startup checks
+
+The installed WinSW bindings validate the files and write paths each service
+needs to start. Keep all three storage arrays in each role's manifest. For
+ComfyUI, `required_files` includes the installed `main.py` and active extra-model
+YAML. `writable_dirs` includes input, output, user, temp and cache. For the
+Backend, `required_files` includes `app/main.py` and the database file.
+`writable_dirs` includes the SQLite parent, Gallery, outputs, ComfyUI input,
+Prompt Library, workflow, temp and recipe directories. Both roles use an
+empty `hardlink_dirs` array.
+
+An empty model inventory is valid. Configure the model roots so the processes
+can read them. The operation using a model, trainer, video utility or optional
+work directory reports the missing dependency. Civitai downloads and trained
+LoRA publication require a usable hard-link destination when they publish.
+`VIDEO_STAGING_DIR` errors come from the fixed-video upload operation.
+`FILM_WORK_DIR` errors come from the affected job's recording stage.
+See the [Windows First check](tasks/p7-00-windows-first-check/evidence.md) for
+the verified role paths and the [Phase 7 plan](roadmap/PHASE-7.md) for
+the verification sequence.
+
 ### Windows service release setup
 
 Phase 6.5 keeps the existing `AIDrawingBackend` registration and Windows

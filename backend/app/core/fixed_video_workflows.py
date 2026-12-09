@@ -145,19 +145,27 @@ def _signature_matches(data: bytes, *, mime: str) -> bool:
     return False
 
 
+class VideoStagingUnavailableError(RuntimeError):
+    """The backend could not prepare an exclusive destination for an upload."""
+
+
 def stage_upload(stream: BinaryIO, *, filename: str, content_type: str | None, size: int | None, kind: Literal["image", "video"], staging_dir: str) -> Path:
     """Stream an allowlisted upload to an opaque filename under the configured external root."""
     ext = validate_attachment(filename, content_type, size, kind=kind)
-    root = Path(staging_dir).expanduser().resolve()
-    if not root.is_absolute():
-        raise ValueError("video_staging_dir must be absolute")
-    root.mkdir(parents=True, exist_ok=True)
-    destination = root / f"{uuid.uuid4().hex}{ext}"
+    try:
+        root = Path(staging_dir).expanduser().resolve()
+        if not root.is_absolute():
+            raise ValueError("video_staging_dir must be absolute")
+        root.mkdir(parents=True, exist_ok=True)
+        destination = root / f"{uuid.uuid4().hex}{ext}"
+        output = destination.open("xb")
+    except OSError as exc:
+        raise VideoStagingUnavailableError("Could not prepare an upload in VIDEO_STAGING_DIR.") from exc
     limit = IMAGE_MAX_BYTES if kind == "image" else VIDEO_MAX_BYTES
     written = 0
     signature = b""
     try:
-        with destination.open("xb") as output:
+        with output:
             while chunk := stream.read(1024 * 1024):
                 if not signature:
                     signature = chunk[:16]

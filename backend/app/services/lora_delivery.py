@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -16,6 +17,9 @@ from pathlib import Path, PureWindowsPath
 
 from sqlalchemy import func, text
 from app.db.models import LoraOutputReservation
+
+
+logger = logging.getLogger(__name__)
 
 
 class DeliveryError(ValueError):
@@ -196,39 +200,104 @@ def validate_final(path: Path, artifacts: Path) -> str:
     return digest(path)
 
 
+def _publication_unavailable() -> DeliveryError:
+    return DeliveryError('lora_publication_unavailable',
+                         'The configured LoRA publication directory cannot accept the final file')
+
+
+def _verify_publication_marker(marker: Path, identity: dict) -> None:
+    try:
+        known = json.loads(marker.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        raise DeliveryError('lora_registration_conflict', 'publication folder has unknown ownership') from None
+    if known != identity:
+        raise DeliveryError('lora_registration_conflict', 'publication belongs to different job or content')
+
+
+def _prepare_publication_directory(target_dir: Path, marker: Path, identity: dict) -> None:
+    try:
+        target_dir.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        _verify_publication_marker(marker, identity)
+        return
+    except OSError:
+        raise _publication_unavailable() from None
+
+    directory_stat = marker_stat = None
+    try:
+        directory_stat = target_dir.lstat()
+        try:
+            stream = marker.open('x', encoding='utf-8')
+        except FileExistsError:
+            _verify_publication_marker(marker, identity)
+            return
+        with stream:
+            marker_stat = os.fstat(stream.fileno())
+            json.dump(identity, stream, ensure_ascii=False, sort_keys=True)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        # Undo only the empty run directory and incomplete marker from this attempt.
+        try:
+            if directory_stat is not None and os.path.samestat(directory_stat, target_dir.lstat()):
+                try:
+                    if marker_stat is not None and os.path.samestat(marker_stat, marker.lstat()):
+                        marker.unlink()
+                except FileNotFoundError:
+                    pass
+                if os.path.samestat(directory_stat, target_dir.lstat()):
+                    target_dir.rmdir()
+        except OSError:
+            pass
+        raise _publication_unavailable() from None
+
+
 def publish_final(source: Path, *, artifacts: Path, publish_root: Path, locator: str, identity: dict) -> tuple[str, str]:
     """Verified copy with atomic no-clobber publication and durable retry ownership."""
     import shutil
     content_hash=validate_final(source, artifacts)
     if content_hash != identity['sha256']:
         raise DeliveryError('output_hash_changed', 'validated source content changed')
-    target_dir=confined(publish_root/'AI-Drawing'/locator, publish_root)
-    target=target_dir/source.name
-    marker=target_dir/'registration.json'
-    confined(marker,publish_root)
-    confined(target, publish_root)
     try:
-        target_dir.mkdir(parents=True, exist_ok=False)
-        with marker.open('x',encoding='utf-8') as f:
-            json.dump(identity,f,ensure_ascii=False,sort_keys=True); f.flush(); os.fsync(f.fileno())
-    except FileExistsError:
-        try: known=json.loads(marker.read_text(encoding='utf-8'))
-        except (OSError,ValueError): raise DeliveryError('lora_registration_conflict','publication folder has unknown ownership')
-        if known != identity: raise DeliveryError('lora_registration_conflict','publication belongs to different job or content')
+        target_dir=confined(publish_root/'AI-Drawing'/locator, publish_root)
+        target=target_dir/source.name
+        marker=target_dir/'registration.json'
+        confined(marker,publish_root)
+        confined(target, publish_root)
+    except OSError:
+        raise _publication_unavailable() from None
+    _prepare_publication_directory(target_dir, marker, identity)
     if target.exists():
         confined(target,publish_root)
         if digest(target) != content_hash: raise DeliveryError('lora_registration_conflict','publication content differs')
         return target.relative_to(publish_root).as_posix(),str(target)
     stage=target_dir/('.'+source.name+'.copying')
+    stage_identity = None
     try:
-        with source.open('rb') as src, stage.open('xb') as dst:
-            shutil.copyfileobj(src,dst);dst.flush();os.fsync(dst.fileno())
+        with source.open('rb') as src:
+            try:
+                dst = stage.open('xb')
+            except FileExistsError:
+                raise
+            except OSError:
+                raise _publication_unavailable() from None
+            with dst:
+                stage_identity = os.fstat(dst.fileno())
+                shutil.copyfileobj(src,dst);dst.flush();os.fsync(dst.fileno())
         if digest(stage) != content_hash or digest(source) != content_hash:
             raise DeliveryError('lora_copy_hash_mismatch','publication copy differs from validated source')
         try: os.link(stage,target)
         except FileExistsError: raise DeliveryError('lora_registration_conflict','publication appeared during copy')
+        except OSError: raise _publication_unavailable() from None
         if digest(target) != content_hash: raise DeliveryError('lora_copy_hash_mismatch','published file hash mismatch')
     finally:
-        # Delete only the staging file created by this call.
-        if 'dst' in locals(): stage.unlink(missing_ok=True)
+        # Preserve a preexisting or substituted stage.
+        if stage_identity is not None:
+            try:
+                if os.path.samestat(stage_identity, stage.lstat()):
+                    stage.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                logger.warning("LoRA publication stage cleanup failed", exc_info=True)
     return target.relative_to(publish_root).as_posix(),str(target)

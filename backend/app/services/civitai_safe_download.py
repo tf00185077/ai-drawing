@@ -9,6 +9,7 @@ from pathlib import Path
 import stat
 import re
 import shutil
+import tempfile
 import time
 from typing import Any, Callable, Mapping, Protocol
 
@@ -201,6 +202,35 @@ def _base_diagnostics(metadata):
                            'license': metadata.license, 'usage': metadata.usage})
 
 
+def _check_publication_directory(directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    descriptor, name = tempfile.mkstemp(prefix='.civitai-', suffix='.probe', dir=directory)
+    source = Path(name)
+    linked = source.with_suffix('.link.probe')
+    try:
+        owned = os.fstat(descriptor)
+    finally:
+        # Test the directory's hard-link support without a live file handle.
+        os.close(descriptor)
+
+    def remove_probe(path: Path) -> None:
+        try:
+            if os.path.samestat(owned, path.lstat()):
+                path.unlink()
+        except FileNotFoundError:
+            pass
+
+    try:
+        os.link(source, linked, follow_symlinks=False)
+        try:
+            if not os.path.samestat(owned, linked.lstat()):
+                raise OSError('Publication probe identity changed')
+        finally:
+            remove_probe(linked)
+    finally:
+        remove_probe(source)
+
+
 def safe_download(metadata, target_path, *, transport, authorization=None, backoff=None,
                   sleep=time.sleep, operation=None, policy=None, association=None, resume=None,
                   record_partial=None):
@@ -369,7 +399,15 @@ def safe_download(metadata, target_path, *, transport, authorization=None, backo
         total = offset
         # No directory/partial/body side effect precedes all admission gates.
         _remaining(operation)
-        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            _check_publication_directory(target.parent)
+        except OSError:
+            raise CivitaiProviderError(
+                'civitai_download_failed',
+                'Civitai publication directory is unusable',
+                'Check write permission and support for same-volume hard links in the selected destination. '
+                'Inspect the same resource ID before retrying.',
+            ) from None
         headers = {'Authorization': authorization} if authorization else {}
         if offset:
             headers['Range'] = f'bytes={offset}-'

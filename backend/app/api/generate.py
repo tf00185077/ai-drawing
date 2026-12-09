@@ -4,6 +4,7 @@ ComfyUI API 串接、Workflow 模板、批次排程
 契約：docs/api-contract.md
 """
 import json
+import logging
 from pathlib import Path
 from typing import cast
 
@@ -33,6 +34,7 @@ from app.core.generation_batches import (
 from app.core.queue import QueueFullError, GenerateParams, cancel as queue_cancel, get_job_status as queue_get_job_status, get_status, submit, submit_custom
 from app.core.wan_keyframes import build_wan_keyframe_workflow
 from app.core.fixed_video_workflows import (
+    VideoStagingUnavailableError,
     VideoTiming,
     build_animegen_i2v_workflow,
     build_wan_animate_workflow,
@@ -61,6 +63,9 @@ from app.schemas.generate import (
 from app.services.phase4_video import Phase4SourceError, submit_phase4_video
 from app.services.phase4_video_output import ffprobe_path
 from app.services.phase4_video_resources import Phase4ProfileError
+
+logger = logging.getLogger(__name__)
+
 
 class ResourceGenerationRoute(APIRoute):
     def get_route_handler(self):
@@ -272,6 +277,21 @@ def _fixed_video_params(
     })
 
 
+def _video_staging_http_error(
+    error: VideoStagingUnavailableError, staged: list[Path],
+) -> HTTPException:
+    for path in staged:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Video upload cleanup failed after a staging error", exc_info=True)
+    return HTTPException(503, detail={
+        "code": "video_staging_unavailable",
+        "message": str(error),
+        "hint": "Restore VIDEO_STAGING_DIR as a writable directory, then retry the upload.",
+    })
+
+
 def _contract(prompt: str, negative_prompt: str | None, total_seconds: float, source_frames: int, film_target_frames: int, execution_target: str = "local") -> tuple[FixedVideoContract, VideoTiming]:
     contract = FixedVideoContract.model_validate({
         "prompt": prompt,
@@ -375,6 +395,8 @@ async def trigger_animegen_i2v(
         for path in staged:
             path.unlink(missing_ok=True)
         raise HTTPException(503, str(exc))
+    except VideoStagingUnavailableError as exc:
+        raise _video_staging_http_error(exc, staged) from exc
     except Exception:
         for path in staged:
             path.unlink(missing_ok=True)
@@ -451,6 +473,8 @@ async def trigger_minimax_h3_i2v(
         for path in staged:
             path.unlink(missing_ok=True)
         raise HTTPException(503, str(exc))
+    except VideoStagingUnavailableError as exc:
+        raise _video_staging_http_error(exc, staged) from exc
     except Exception:
         for path in staged:
             path.unlink(missing_ok=True)
@@ -497,6 +521,8 @@ async def trigger_wan22_animate(
         for path in staged:
             path.unlink(missing_ok=True)
         raise HTTPException(503, str(exc))
+    except VideoStagingUnavailableError as exc:
+        raise _video_staging_http_error(exc, staged) from exc
     except Exception:
         for path in staged:
             path.unlink(missing_ok=True)

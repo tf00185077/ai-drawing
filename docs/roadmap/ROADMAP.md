@@ -17,6 +17,9 @@ Order: Phase 2's resource and image flow and Phase 4's Windows-local video flow
 are accepted. Phase 4.5 finishes the Windows migration and direct Backend
 verification before Phase 5 LoRA training. Phase 6 follows Phase 5. Phase 6.5
 follows Phase 6 acceptance and covers switching approved Windows releases.
+The owner will initialize E: and move the ComfyUI service before Phase 7
+implementation. Phase 7 may proceed on the existing Windows service deployment
+path while Phase 6.5 installation and verification are pending.
 
 ## Phase rules
 
@@ -220,6 +223,35 @@ and the [Phase 6.5 plan](PHASE-6.5.md).
 - **Demo.** CTY approves one exact revision and observes the running revision
   and its deployment result. The Backend starts from the accepted revision
   after a Windows reboot.
+
+### Phase 7 — Windows service startup and job resources (started 2026-12-09)
+
+See the [Phase 7 plan](PHASE-7.md) and the
+[owner direction](../requests/2026-12-09-phase-7-service-startup.md).
+
+- **Role.** Deployment reliability for Windows-local ComfyUI, Backend and MCP.
+- **Depends on.** The existing Windows-local stack, accepted resource and
+  Gallery behavior, and CTY's E: storage and ComfyUI migration before
+  implementation. CTY approved using the installed Windows service path before
+  the separate Phase 6.5 installation and verification are complete.
+- **Scope.** Start the three services with usable core paths, healthy
+  processes and an empty model inventory. Check workflow and feature
+  resources when the operation uses them and report actionable errors.
+- **Remove.** Remove named model weights and feature tools from global boot
+  prerequisites. Retire optional work-directory and publication canaries at
+  boot while keeping operation-time storage and publication guarantees.
+- **Unknowns.** Actual post-move service bindings, which optional checks are
+  already owned by the operation, and inventory refresh after resource changes.
+- **First check.** On Windows, hand-run isolated legacy and resource-independent
+  startup checks, report a missing dependency through the affected operation
+  and record the manual-fix baseline before writing task specs.
+- **Exit.** Three consecutive real Windows runs with zero manual fixes. Each
+  observes service readiness, reports the missing Anima main model through
+  MCP, then generates an image with the SDXL control and retrieves its original
+  PNG. Verify a cold boot with E: and a fresh Civitai publication to NTFS.
+- **Demo.** Start ComfyUI, Backend and MCP with an empty model library, show
+  the affected job's error, then add a model and generate and retrieve a PNG
+  without restarting the services.
 
 ## Not now
 

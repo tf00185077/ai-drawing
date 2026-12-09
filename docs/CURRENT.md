@@ -33,6 +33,23 @@ Backend admission and installation-time staging. The
 adds recipe handoff, an approved bootstrap and journaled routine activation.
 Installation and Windows runtime verification remain pending.
 
+## Phase 7 started
+
+The [Phase 7 plan](roadmap/PHASE-7.md) follows CTY's decision to check service
+readiness at startup and defer model and workflow resource checks to the
+operations that use them. The Windows ComfyUI service now runs from
+`E:\AI-Drawing-Service\ComfyUI` on NTFS, and model publication uses
+`E:\AI-Drawing-Service\ModelPublication`. The migration passed Windows
+service restart, MCP health, authenticated Civitai download, CUDA generation
+on the RTX 4070 Ti, and Gallery PNG readback. Windows host reboot verification
+remains pending. CTY approved proceeding on the installed Windows service path
+while Phase 6.5 verification is pending. The plan passed
+[Claude review round 2](roadmap/reviews/PHASE-7.r2.md). The
+[First check](tasks/p7-00-windows-first-check/evidence.md) confirmed the active
+legacy bindings, reproduced the old pre-launch gate and started the isolated
+stack with empty model roots. The [implementation plan](../plans/phase-7-implementation.md)
+uses the gaps observed on Windows.
+
 ## Worker work on hold
 
 - Corrected preparation `752b0b65` from [AID-303](/AID/issues/AID-303) passed

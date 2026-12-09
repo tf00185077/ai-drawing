@@ -65,6 +65,12 @@ Code: `backend/app/services/civitai_discovery.py`.
 Code: `backend/app/services/civitai_resource_acquire.py`, `civitai_safe_download.py`,
 `download_jobs.py`, `civitai_download_policy.py`.
 
+For a new transfer the download worker checks whether it can write and create
+a hard link in the selected publication directory before it requests the file.
+If the destination is unavailable, the job reports `civitai_download_failed`
+with a repair hint. Check the same job and fix the directory's permissions or
+use a supported NTFS destination before deciding whether to start a new job.
+
 ## Resource record
 
 - The `downloaded_resources` row is the only model registry; its integer ID is the

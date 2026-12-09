@@ -6,6 +6,7 @@ Removing durable admission, replay or DB-only reads breaks public assertions.
 import json
 import pytest
 from app.db import database
+from app.db.models import DownloadedResource
 from tests.civitai_support import boundary
 
 
@@ -20,6 +21,58 @@ def job(b, identity):
     response = b.client.get('/api/civitai/download-jobs/' + identity)
     assert response.status_code == 200, response.text
     return response.json()
+
+
+def test_unusable_publication_destination_fails_before_provider_body(boundary, monkeypatch):
+    import httpx
+    import os
+
+    b = boundary
+    reads = []
+    destination = b.tmp / 'loras'
+    destination.mkdir()
+    foreign = destination / 'keep.txt'
+    foreign.write_bytes(b'keep')
+
+    class Body(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            reads.append('iterator')
+            yield b.body
+
+    def wire(request):
+        if '/model-versions/' in request.url.path:
+            return httpx.Response(200, json=b.version)
+        if '/api/v1/models/' in request.url.path:
+            return httpx.Response(200, json=b.model)
+        reads.append('GET')
+        return httpx.Response(200, stream=Body())
+
+    client_type = httpx._client.AsyncClient
+    monkeypatch.setattr(httpx, 'AsyncClient',
+                        lambda **kw: client_type(transport=httpx.MockTransport(wire), **kw))
+    link = os.link
+
+    def deny_destination_link(source, target, **kwargs):
+        if os.path.dirname(target) == str(destination):
+            raise PermissionError('test destination rejects hard links')
+        return link(source, target, **kwargs)
+
+    monkeypatch.setattr(os, 'link', deny_destination_link)
+    response = submit(b)
+    assert response.status_code == 202, response.text
+    b.pending.pop()()
+    state = job(b, response.json()['job_id'])
+    component = state['components'][0]
+    assert state['status'] == component['status'] == 'failed'
+    assert component['downloaded_bytes'] == 0
+    assert reads == []
+    assert state['error']['code'] == component['error']['code'] == 'civitai_download_failed'
+    assert 'write permission' in component['error']['hint']
+    assert 'hard links' in component['error']['hint']
+    assert list(destination.iterdir()) == [foreign]
+    assert foreign.read_bytes() == b'keep'
+    with database.SessionLocal() as db:
+        assert db.query(DownloadedResource).filter_by(status='installed').count() == 0
 
 
 def test_registered_admission_commits_job_and_owner_before_launch(boundary):

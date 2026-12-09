@@ -67,6 +67,12 @@ def build_audio_preserving_mux_command(
     ]
 
 
+class FilmWorkDirectoryError(RuntimeError):
+    """FILM could not prepare its temporary work area."""
+
+    hint = "Restore FILM_WORK_DIR as a writable directory, then submit a new video job."
+
+
 def interpolate_video_exact(*, input_path: Path, output_path: Path, target_frames: int, total_seconds: float, model_path: Path, work_root: Path, preserve_audio: bool = False, ffmpeg: str | None = None, ffprobe: str | None = None) -> dict[str, Any]:
     """Create exactly target_frames while preserving source frame 0/last and their span."""
     ffmpeg_exe = ffmpeg or shutil.which("ffmpeg")
@@ -74,12 +80,16 @@ def interpolate_video_exact(*, input_path: Path, output_path: Path, target_frame
         raise RuntimeError("ffmpeg is required for FILM post-processing")
     if not model_path.is_file():
         raise FileNotFoundError(f"FILM model not found: {model_path}")
-    work_root.mkdir(parents=True, exist_ok=True)
-    temp = Path(tempfile.mkdtemp(prefix="film_", dir=work_root))
-    source_dir, output_dir = temp / "source", temp / "output"
-    source_dir.mkdir()
-    output_dir.mkdir()
+    temp = None
     try:
+        try:
+            work_root.mkdir(parents=True, exist_ok=True)
+            temp = Path(tempfile.mkdtemp(prefix="film_", dir=work_root))
+            source_dir, output_dir = temp / "source", temp / "output"
+            source_dir.mkdir()
+            output_dir.mkdir()
+        except OSError as exc:
+            raise FilmWorkDirectoryError("Could not prepare FILM_WORK_DIR.") from exc
         subprocess.run([ffmpeg_exe, "-y", "-i", str(input_path), str(source_dir / "%06d.png")], check=True, capture_output=True)
         frames = sorted(source_dir.glob("*.png"))
         if len(frames) < 2:
@@ -156,4 +166,5 @@ def interpolate_video_exact(*, input_path: Path, output_path: Path, target_frame
             "timeline_contract": "first_to_last_span",
         }
     finally:
-        shutil.rmtree(temp, ignore_errors=True)
+        if temp is not None:
+            shutil.rmtree(temp, ignore_errors=True)

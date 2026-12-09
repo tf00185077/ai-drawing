@@ -1,0 +1,97 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "hnkblue",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " 1girl",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " orange hair",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " anime watercolor illustration",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " at a seaside promenade",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " clear blue sky",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    }
+  ],
+  "negative": [],
+  "positive_prompt": "hnkblue, 1girl, orange hair, anime watercolor illustration, at a seaside promenade, clear blue sky",
+  "negative_prompt": "",
+  "template": "gen_txt2img_anima_lora_model_only",
+  "resource_selection": {
+    "checkpoint_id": 86,
+    "loras": [
+      {
+        "resource_id": 97,
+        "strength_model": 0.8,
+        "strength_clip": null
+      }
+    ],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 86,
+      "sha256": "bd43b7cffe1ed1153d9c41e7beb2f18cb1273eafbaa3af3edd6a173dc90a006e"
+    },
+    {
+      "resource_id": 97,
+      "sha256": "65243460c503509be75901a33861f1065157204de391b82ecf13ae0e7eedf7e2"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "61212",
+    "sampler_name": "sa_solver_pece",
+    "scheduler": "simple",
+    "steps": 8,
+    "cfg": 4.5,
+    "denoise": 1.0,
+    "width": 512,
+    "height": 512
+  },
+  "schema_version": 1,
+  "id": "phase6-windows-exit-04",
+  "revision": 1,
+  "title": "Windows Phase 6 Exit 04",
+  "archived": false,
+  "kind": "image",
+  "legacy_source": null,
+  "source_artifact_id": null
+}

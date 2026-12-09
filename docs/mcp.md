@@ -89,6 +89,11 @@ To reuse a registered model, find it with `resource_records` and pass its ID to
 `generate`; do not download again. Rules for defaults and resource generation are in
 [Civitai](civitai.md#generating-from-resource-ids).
 
+When ComfyUI rejects a selected model as unavailable, follow the existing job
+ID. The failed job names the affected loader choice in its node diagnostics.
+Use the returned hint to restore the model in the configured loader directory
+or call `list_resources` and choose an available model for a new request.
+
 ## Generate from a saved recipe
 
 Call `generate_from_recipe(recipe_id=...)` with a saved image recipe ID from

@@ -293,3 +293,40 @@ def test_independent_children_with_same_source_filename_do_not_collide(
     assert all(artifact.source_node_type == "SaveImage" for artifact in artifacts)
     assert all(parent_id in Path(image.image_path).name for image in images)
     assert all((gallery_dir / image.image_path).is_file() for image in images)
+
+
+def test_film_work_directory_failure_keeps_recording_error_and_cleans_gallery(
+    client, tmp_path, monkeypatch,
+):
+    from app.services import film_postprocess
+
+    work_root = tmp_path / "film-work"
+    work_root.write_bytes(b"keep")
+    model = tmp_path / "film-model.pt"
+    model.touch()
+    gallery = tmp_path / "gallery"
+    monkeypatch.setattr(q, "get_settings", lambda: SimpleNamespace(
+        gallery_dir=str(gallery), film_model_path=str(model), film_work_dir=str(work_root),
+    ))
+    monkeypatch.setattr(film_postprocess.shutil, "which", lambda executable: "unused-ffmpeg")
+    job = _set_running(
+        workflow_json={"9": {"class_type": "VHS_VideoCombine"}},
+        film_postprocess={"target_frames": 49, "total_seconds": 3},
+    )
+    fake = _queue()
+    fake.get_history.return_value = {"pid": {
+        "status": {"status_str": "success"},
+        "outputs": {"9": {"gifs": [{"filename": "video.mp4", "type": "output"}]}},
+    }}
+    fake.fetch_image.return_value = b"video bytes"
+
+    q._check_running_complete(fake)
+
+    record = client.get(f"/api/generate/job/{job.job_id}").json()
+    assert record["job_id"] == job.job_id
+    assert record["status"] == "failed"
+    assert record["failure_code"] == "recording_failed"
+    assert record["recording_error"]["stage"] == "film_interpolation"
+    assert not list(gallery.rglob("*.mp4"))
+    assert work_root.read_bytes() == b"keep"
+    assert "FILM_WORK_DIR" in record.get("failure_hint", "")

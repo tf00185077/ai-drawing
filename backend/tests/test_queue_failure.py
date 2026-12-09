@@ -143,3 +143,58 @@ def test_job_status_api_passes_through_recording_error() -> None:
         "code": "no_supported_output_artifact",
         "message": "generation finished with no supported output artifact",
     }
+
+
+def test_missing_anima_model_reports_recovery_on_the_same_job(client, monkeypatch):
+    q._reset_for_test()
+    monkeypatch.setattr(q, "default_checkpoint", lambda settings: None)
+    response = client.post("/api/generate/", json={
+        "prompt": "A cup",
+        "template": "anima",
+        "execution_target": "local",
+        "diffusion_model": "anima_baseV10.safetensors",
+    })
+    assert response.status_code == 201
+    job_id = response.json()["job_id"]
+    assert response.json()["status"] == "queued"
+    comfy = MagicMock()
+    comfy.submit_prompt.side_effect = ComfyUIError("Prompt outputs failed validation", node_errors={
+        "1": {"errors": [None, {
+            "type": "value_not_in_list",
+            "message": "Value not in list",
+            "details": "unet_name: 'anima_baseV10.safetensors' not in []",
+            "extra_info": {"input_name": "unet_name"},
+        }]},
+    })
+
+    q._process_pending(comfy)
+
+    record = client.get(f"/api/generate/job/{job_id}").json()
+    assert record["job_id"] == job_id
+    assert record["status"] == "failed"
+    assert record["failure_code"] == "submission_failed"
+    assert record["node_errors"][0]["class_type"] == "UNETLoader"
+    assert "anima_baseV10.safetensors" in record["node_errors"][0]["reason"]
+    hint = record.get("failure_hint", "").lower()
+    assert "install" in hint and "select" in hint and "list_resources" in hint
+
+
+def test_sampler_selection_keeps_existing_failure_diagnostics():
+    q._reset_for_test()
+    job_id = q.submit_custom({"workflow": {"7": {"class_type": "KSampler"}}, "prompt": "x"})
+    comfy = MagicMock()
+    comfy.submit_prompt.side_effect = ComfyUIError("Prompt outputs failed validation", node_errors={
+        "7": {"class_type": "KSampler", "errors": [{
+            "type": "value_not_in_list",
+            "message": "Value not in list",
+            "details": "sampler_name: 'invalid' not in []",
+            "extra_info": {"input_name": "sampler_name"},
+        }]},
+    })
+
+    q._process_pending(comfy)
+
+    record = q.get_job_status(job_id)
+    assert record["failure_code"] == "submission_failed"
+    assert "sampler_name" in record["node_errors"][0]["reason"]
+    assert "failure_hint" not in record

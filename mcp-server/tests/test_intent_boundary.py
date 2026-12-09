@@ -454,3 +454,17 @@ async def test_lora_start_unknown_field_is_validated_before_http(monkeypatch):
         result = await call('lora_train_start', {**ARGUMENTS['lora_train_start'], 'unsupported_option': 'value'})
     assert not requests
     assert result['error']['code'] == 'request_validation_failed'
+
+async def test_lora_start_preserves_owned_prerequisite_hint(monkeypatch):
+    detail = {
+        "code": "trainer_python_unavailable",
+        "message": "private-interpreter-path",
+        "hint": "private-repair-path",
+    }
+    with transport(monkeypatch, status=400, body={"detail": detail}) as requests:
+        result = await call("lora_train_start", ARGUMENTS["lora_train_start"])
+
+    assert [req.url.path for req in requests] == ["/api/lora-train/start"]
+    assert not result["ok"] and result["error"]["code"] == "trainer_python_unavailable"
+    assert "SD_SCRIPTS_PYTHON" in result["error"]["hint"]
+    assert "private-" not in json.dumps(result)

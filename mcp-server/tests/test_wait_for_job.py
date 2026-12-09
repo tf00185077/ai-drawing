@@ -494,3 +494,20 @@ async def test_fresh_real_backend_route_exports_through_registered_wait(monkeypa
         assert data['artifacts'][0]['artifact_url'] == 'http://backend.invalid/gallery/run/%E6%97%85%20%E4%BA%BA.png'
     elif job == 'legacy-image-only':
         assert data['artifacts'] == [] and data['images'][0]['image_id'] == 901
+
+async def test_wait_preserves_owned_lora_publication_hint(monkeypatch):
+    payload = {
+        "status": "failed",
+        "stage": "registration_failed",
+        "error_code": "lora_publication_unavailable",
+        "error_message": "private-publication-path",
+        "error_details": {"phase": "registering", "hint": "private-repair-path"},
+    }
+    with backend(monkeypatch, lambda req: (404, {}) if req.url.path == GEN else payload) as requests:
+        result = await call()
+
+    assert [req.url.path for req in requests] == [GEN, TRAIN]
+    assert not result["ok"] and result["error"]["code"] == "lora_publication_unavailable"
+    assert "COMFYUI_LORA_DIR" in result["error"]["hint"] and "hard-link" in result["error"]["hint"]
+    assert result["error"]["details"]["job_id"] == JOB
+    assert "private-" not in json.dumps(result)

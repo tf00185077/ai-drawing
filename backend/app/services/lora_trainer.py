@@ -1145,6 +1145,27 @@ def build_training_argv(
     return argv
 
 
+def _validate_configured_trainer_python(python_executable: str | None) -> None:
+    configured = str(python_executable or "").strip()
+    if os.name != "nt" or not configured:
+        return
+    try:
+        python_path = Path(configured).expanduser().resolve()
+        subprocess.run(
+            [str(python_path), "--version"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=True,
+        )
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        raise TrainerServiceError(
+            "trainer_python_unavailable",
+            "The configured Windows trainer Python could not run.",
+        ) from None
+
+
 def select_accelerate_launcher(
     python_executable: str | None,
 ) -> tuple[tuple[str, ...], EvidenceValue]:
@@ -2134,6 +2155,7 @@ def enqueue(
                 exc.details,
             ) from exc
         _require_validated_dataset(validation)
+        _validate_configured_trainer_python(getattr(settings, "sd_scripts_python", ""))
 
         # Local import avoids the decision module's dependency on this service.
         from app.services.lora_training_decision import (

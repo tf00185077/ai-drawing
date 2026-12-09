@@ -55,10 +55,18 @@ under the same job ID.
 - Check CUDA in the Python environment selected by `SD_SCRIPTS_PYTHON` on Windows.
   Confirm the dataset, checkpoint, run output and ComfyUI LoRA directories resolve
   on that host. Verify the trainer device and the generation target separately.
-- For managed Windows services, bind the trainer and Anima components in the
-  Backend service configuration and grant the Backend service account read
-  access to the trainer, virtual environment and base Python. The publication
-  root must support hard links and appear in both Backend and ComfyUI LoRA roots.
+- The Windows Backend checks a configured `SD_SCRIPTS_PYTHON` when a
+  training job starts. A missing executable or broken virtual environment
+  returns `trainer_python_unavailable` before the job is created. Missing
+  configured Anima Qwen3, VAE and T5 tokenizer values produce their specific
+  dependency errors. The T5 setting can point to its existing tokenizer
+  directory.
+- Grant the Backend service SID read and execute access to the trainer
+  runtime. The publication root must support hard links and appear in both
+  Backend and ComfyUI LoRA roots. If publication returns
+  `lora_publication_unavailable`, check write permission and hard-link
+  support at `COMFYUI_LORA_DIR`. Preserve the verified run and check its
+  existing job ID.
 - The Backend checks the training output and publication paths for reparse
   points, including their ancestors. If a private ancestor blocks that metadata
   check, grant the Backend service SID non-inheriting `ReadAttributes` and
