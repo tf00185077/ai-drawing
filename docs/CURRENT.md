@@ -11,10 +11,19 @@ The [migration checklist](windows-local-migration.md) records the original
 Mac inventory, remaining transfer checks, and acceptance of Windows-local
 image generation and Gallery retrieval. Phase 4 functionality was accepted
 on 2026-12-08 after three consecutive real runs with zero manual fixes.
-The next work is [Phase 4.5 Windows migration and verification](roadmap/PHASE-4.5.md).
-Phase 5 LoRA training follows its exit. See the
+The managed Windows Backend runs Phase 6 release `fd06cc7` under the existing
+`AIDrawingBackend` service. The [production cutover evidence](tasks/p6-09-windows-production-exit/evidence.md)
+records the approved Git tree, the SQLite backup, and the updated MCP binding.
+The [Phase 6 recipe exit](roadmap/PHASE-6.md#exit-and-demo) met its technical
+gate with three consecutive production runs and zero manual fixes. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
+
+The [Phase 6.5 release deployment plan](roadmap/PHASE-6.5.md) passed
+[independent review](roadmap/reviews/PHASE-6.5.r3.md). CTY chose direct Windows
+switching through the existing service. The [First check](tasks/p65-00-windows-first-check/evidence.md)
+records the approved incumbent, the observed rollback and the remaining
+staging and activation proof.
 
 ## Worker work on hold
 

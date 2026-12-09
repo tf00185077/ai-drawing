@@ -37,6 +37,18 @@ LAN-worker work stays paused. See the [owner direction](docs/requests/2026-12-08
 
 Follow [docs/OPERATING-POLICY.md](docs/OPERATING-POLICY.md). In short: almost every operation is allowed by default, including generation, downloads, training, ComfyUI restart, node installs, worker PowerShell and pushing to `main`. Never commit secrets, never delete models/datasets/outputs/Gallery records as cleanup, never expose worker control beyond the LAN, and check a job ID before resubmitting after a timeout.
 
+## Workbench saves and Windows releases
+
+Workbench saves update recipe files for immediate use by the running Backend.
+A resulting Git diff is an ordinary recipe edit. Keep the running release and
+its Windows service registration in place when saving or committing recipes.
+
+Before proposing the next Backend deployment, export live recipe changes into
+the authoring checkout and include them in the Git commit presented for approval.
+Request approval only for an intended deployment of an exact revision. After
+the one-time setup, [Phase 6.5](docs/roadmap/PHASE-6.5.md) switches the existing
+Windows service to that approved revision.
+
 ## Verification
 
 ```powershell

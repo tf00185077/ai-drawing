@@ -180,11 +180,23 @@ exercised all 52 HTTP operations without MCP mappings on Windows fixtures. The
 [MCP catalog comparison](mcp-windows-audit.md#catalog-history) accounts for the
 public names. Implementation and real exit runs are pending.
 
-## Phases 5–6 — remaining roadmap
+## Phase 5 — Windows-local LoRA training
 
-- **Phase 5 LoRA:** datasets, captioning, preflight, recipe compiler, sd-scripts runner,
-  registration, smoke test, UI and MCP tools exist. The first real training run
-  and end-to-end verification are pending.
-- **Phase 6 dashboard:** Prompt Workbench, comma-atomic library, templates with
-  manifests, style presets exist. Missing: one recipe (prompts + template + models +
-  parameters), Workbench feedback, `generate_from_recipe`.
+The managed Windows Backend used Phase 5 LoRA release `8766df2` before
+Phase 6. Trained LoRA `97` supplied the production recipe acceptance runs.
+
+## Phase 6 — Prompt recipes (technical exit met 2026-12-09)
+
+The managed Windows Backend activated the approved recipe release `fd06cc7`
+through the existing boot service. Three consecutive real production runs
+saved Workbench recipes and used `generate_from_recipe`, `wait_for_job` and
+`gallery_get` with zero manual fixes. The canonical originals were artifacts
+`3956`, `3957` and `3958`. Workbench save and reload, named replay and base-only
+replay were verified separately. [Production exit evidence](tasks/p6-09-windows-production-exit/evidence.md)
+
+## Phase 6.5 — Approved Windows release deployment
+
+The [reviewed plan](roadmap/PHASE-6.5.md) opens its Windows First check after
+the Phase 6 exit. CTY chose direct use of the existing service. The
+[First check](tasks/p65-00-windows-first-check/evidence.md) records the managed
+incumbent and staging-failure recovery as the deployment baseline.

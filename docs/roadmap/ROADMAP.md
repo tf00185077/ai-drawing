@@ -15,7 +15,8 @@ Constraints: keep the FastAPI Backend, React/Vite UI, Python MCP server and host
 
 Order: Phase 2's resource and image flow and Phase 4's Windows-local video flow
 are accepted. Phase 4.5 finishes the Windows migration and direct Backend
-verification before Phase 5 LoRA training. Phase 6 follows Phase 5.
+verification before Phase 5 LoRA training. Phase 6 follows Phase 5. Phase 6.5
+follows Phase 6 acceptance and covers switching approved Windows releases.
 
 ## Phase rules
 
@@ -175,10 +176,12 @@ Exit: one real training yields a clearly named LoRA that an agent uses by name t
 Demo: show the Windows run folder, effective parameters, the local resource record
 and images from different prompts. CTY judges consistency.
 
-### Phase 6 — Prompt-combination dashboard
+### Phase 6 — Prompt-combination dashboard (technical exit met 2026-12-09)
 
 See the [Phase 6 implementation plan](PHASE-6.md) for the First check,
 recipe migration, Workbench and MCP delivery, and Windows acceptance.
+The [production exit evidence](../tasks/p6-09-windows-production-exit/evidence.md)
+records three consecutive runs with zero manual fixes on `fd06cc7`.
 
 Role: add-on. Depends on: Phase 2 (resource record, workflow selection), Phase 5 (LoRAs to combine).
 Scope: a recipe = prompt combination + workflow template + models/LoRAs + sampler parameters, unified with style presets; template parameters rendered from `.meta.json`; progress, errors and thumbnails on the Workbench; save a result as a recipe; MCP `generate_from_recipe`.
@@ -187,6 +190,36 @@ Unknowns, riskiest first: whether combinations and style presets can share one d
 First check: turn one saved style preset and one prompt combination into a recipe by hand and generate from it, before writing task specs.
 Exit: a recipe built in the UI, including a trained LoRA, is used by an agent through MCP to generate an image, in 3 consecutive real runs with zero manual fixes.
 Demo: CTY builds a recipe in the Workbench, then an agent generates from it by ID.
+
+### Phase 6.5 — Approved Windows release deployment
+
+See the [creation intent](../requests/2026-12-09-phase-6-5-approved-windows-releases.md#intent)
+and the [Phase 6.5 plan](PHASE-6.5.md).
+
+- **Role.** Deployment foundation. Carry a version from CTY's approval to the
+  same registered Windows Backend service and retain it across reboot.
+- **Depends on.** Phase 4.5 Windows service operation and the managed Phase 6
+  cutover and exit. The production Phase 6 technical exit met its gate on
+  2026-12-09.
+- **Scope.** One-time privileged installation, exact owner-approved releases,
+  automatic switch and recovery on the Windows host, and continuity of
+  persisted job, artifact and recipe data.
+- **Remove.** Retire one-off privileged Backend switch procedures from normal
+  operation once the versioned release path has passed acceptance.
+- **Unknowns.** Actual runtime and deployment permissions, approval proof
+  available on this host, and safe startup admission and recovery boundaries.
+- **First check.** Use the observed direct Windows switch and rollback to
+  qualify the existing service for adoption. Record remaining evidence for
+  staging and activation before writing implementation task specs.
+- **Exit.** Three consecutive real owner-approved Windows release switches
+  with zero manual fixes, each retaining the same registered service and
+  verified through MCP generation and original PNG retrieval. The direct
+  deployment path is one chat approval and one Codex submission. MCP
+  verification starts once that switch completes. Count all additional
+  interventions, retries, or out-of-path calls as manual fixes.
+- **Demo.** CTY approves one exact revision and observes the running revision
+  and its deployment result. The Backend starts from the accepted revision
+  after a Windows reboot.
 
 ## Not now
 

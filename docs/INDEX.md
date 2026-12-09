@@ -14,7 +14,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 
 | Document | Holds |
 |---|---|
-| [ROADMAP](roadmap/ROADMAP.md) | destination, phases, exits, [Phase 4 video](roadmap/PHASE-4.md), [Phase 4.5 Windows migration](roadmap/PHASE-4.5.md) and [Phase 5 LoRA training](roadmap/PHASE-5.md) |
+| [ROADMAP](roadmap/ROADMAP.md) | destination, phases and exits, including [Phase 6 recipes](roadmap/PHASE-6.md) and [Phase 6.5 Windows release deployment](roadmap/PHASE-6.5.md) |
 | [CURRENT](CURRENT.md) | Windows-local deployment, accepted milestones and paused worker work |
 | [PROGRESS](PROGRESS.md) | what each phase delivered, its source and verification evidence |
 | [decisions/](decisions/) | settled owner decisions: [roadmap](decisions/roadmap.md), [MCP](decisions/mcp.md), [Civitai](decisions/civitai.md), [verification](decisions/verification.md) |
