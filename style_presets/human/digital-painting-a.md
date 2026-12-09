@@ -1,7 +1,7 @@
 ---
 preset_id: digital-painting-a
 chinese_name: 暖粉日系電繪 Anima
-catalog_path: style_presets/agent/presets/digital-painting-a.json
+catalog_path: prompt_library/recipes/preset-digital-painting-a.json
 checkpoint:
 lora:
 source_url: https://civitai.com/models/929497/aesthetic-quality-modifiers-masterpiece

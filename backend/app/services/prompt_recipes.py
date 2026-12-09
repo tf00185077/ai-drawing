@@ -194,6 +194,15 @@ class RecipeStore:
                 ))
             return summaries
 
+    def list_migrated_presets(self) -> list[MigratedPreset]:
+        with self._storage() as store:
+            presets = []
+            for _, path in sorted(self._files().items()):
+                document = self._read(store, path).model
+                if isinstance(document, MigratedPreset) and not document.archived:
+                    presets.append(document)
+            return presets
+
     def read(self, recipe_id: str) -> StoredDocument[RecipeDocument]:
         with self._storage() as store:
             return self._find(store, recipe_id)

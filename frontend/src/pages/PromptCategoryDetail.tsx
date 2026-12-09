@@ -43,7 +43,6 @@ export default function PromptCategoryDetail() {
   const [loading, setLoading] = useState(validPolarity);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [retryGeneration, setRetryGeneration] = useState(0);
   const [entryFilter, setEntryFilter] = useState<"active" | "archived">("active");
   const [editor, setEditor] = useState<OpenEditor | null>(null);
@@ -63,7 +62,6 @@ export default function PromptCategoryDetail() {
     setCategory(null);
     setCategoryDraft(null);
     setError(null);
-    setNotice(null);
     setEditor(null);
     setBusy(false);
     if (!validPolarity || !categoryId) {
@@ -90,16 +88,15 @@ export default function PromptCategoryDetail() {
   }, [categoryId, polarity, retryGeneration, validPolarity]);
 
   async function mutate(
-    operation: () => Promise<{ affected_combinations: string[] }>,
-    options?: { closeEditor?: boolean; showAffectedCombinations?: boolean },
+    operation: () => Promise<unknown>,
+    options?: { closeEditor?: boolean },
   ) {
     if (busy) return;
     const operationId = ++operationGeneration.current;
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
-      const response = await operation();
+      await operation();
       if (operationGeneration.current !== operationId) return;
       const reloadId = ++requestGeneration.current;
       setLoading(true);
@@ -112,9 +109,6 @@ export default function PromptCategoryDetail() {
         setCategoryDraft(draftFrom(loadedCategory.category));
         setLoading(false);
         if (options?.closeEditor) setEditor(null);
-        setNotice(options?.showAffectedCombinations && response.affected_combinations.length > 0
-          ? `已同步更新 ${response.affected_combinations.length} 個組合：${response.affected_combinations.join("、")}`
-          : null);
         void getPromptCatalog()
           .then((data) => {
             if (operationGeneration.current === operationId && requestGeneration.current === reloadId) {
@@ -175,10 +169,7 @@ export default function PromptCategoryDetail() {
       value.categoryId && value.categoryId !== currentCategoryId
         ? () => moveEntry(currentPolarity, currentCategoryId, value.id, { to_category_id: value.categoryId, ...value.fields, ...token })
         : () => putPromptEntry(currentPolarity, currentCategoryId, value.id, { ...value.fields, ...token });
-    void mutate(operation, {
-      closeEditor: true,
-      showAffectedCombinations: true,
-    });
+    void mutate(operation, { closeEditor: true });
   }
   function archiveCategory() {
     if (!window.confirm(`確定要封存分類「${details.name_zh}」嗎？`)) return;
@@ -200,7 +191,6 @@ export default function PromptCategoryDetail() {
     <div className="max-w-4xl">
       <BackLink />
       {error && <div role="alert" className="mt-4 rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-red-200">{error}</div>}
-      {notice && <div role="status" className="mt-4 rounded-lg border border-emerald-500/50 bg-emerald-500/10 p-3 text-emerald-200">{notice}</div>}
       <header className="mt-4 rounded-xl border border-slate-700 bg-slate-900/60 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm text-emerald-400">{details.polarity === "positive" ? "正向分類" : "負向分類"}</p><h1 className="mt-1 text-2xl font-bold text-white">{details.name_zh}</h1></div><div className="flex gap-2 text-xs"><span className="rounded bg-slate-700 px-2 py-1 text-slate-200">Revision {details.revision}</span><span className={`rounded px-2 py-1 ${details.archived ? "bg-amber-700 text-amber-100" : "bg-emerald-700 text-emerald-100"}`}>{details.archived ? "已封存" : "使用中"}</span></div></div>
         {categories.length > 0 && (

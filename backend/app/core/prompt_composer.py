@@ -37,10 +37,6 @@ class PromptComposer:
     def compose(self, request: ComposeRequest) -> ComposeResponse:
         positive = self._copy_fragments(request.positive)
         negative = self._copy_fragments(request.negative)
-        if request.combination_id is not None:
-            combination = self.store.read_combination(request.combination_id).model
-            positive = [*self._copy_fragments(combination.positive), *positive]
-            negative = [*self._copy_fragments(combination.negative), *negative]
 
         category_documents, _ = self.store.scan_categories()
         categories = {
@@ -77,7 +73,6 @@ class PromptComposer:
             negative=resolved_negative,
             warnings=warnings,
             snapshot_repaired=repaired,
-            saved_combination=None,
         )
 
     def _atomize_compatibility(

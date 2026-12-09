@@ -2,17 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
-import secrets
-import tempfile
-from contextlib import contextmanager
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Generator
-
-from filelock import FileLock, Timeout
 
 from app.core.prompt_library_errors import PromptLibraryError
 from app.schemas.prompt_library_migration import (
@@ -22,40 +14,12 @@ from app.schemas.prompt_library_migration import (
 
 
 MARKER_NAME = ".comma-atomic-migration.json"
-LOCK_NAME = ".prompt-library.lock"
-LOCK_DIRECTORY = "ai-drawing-prompt-library-locks"
-
-
-@dataclass(frozen=True)
-class MigrationPrivilege:
-    """Opaque in-process capability created only by the local migration CLI."""
-
-    nonce: str
-
-
-def issue_local_migration_privilege() -> MigrationPrivilege:
-    return MigrationPrivilege(nonce=secrets.token_urlsafe(32))
 
 
 class CommaAtomicMigrationControl:
-    def __init__(self, root: Path, *, lock_timeout: float = 5.0) -> None:
+    def __init__(self, root: Path) -> None:
         self.root = root.resolve()
         self.marker_path = self.root / MARKER_NAME
-        root_digest = hashlib.sha256(
-            os.fsencode(self.root)
-        ).hexdigest()
-        self.lock_path = (
-            Path(tempfile.gettempdir())
-            / LOCK_DIRECTORY
-            / f"{root_digest}{LOCK_NAME}"
-        )
-        self.lock_timeout = lock_timeout
-        self._issued_privileges: set[str] = set()
-
-    def issue_privilege(self) -> MigrationPrivilege:
-        privilege = issue_local_migration_privilege()
-        self._issued_privileges.add(privilege.nonce)
-        return privilege
 
     def bootstrap(self) -> CommaAtomicMigrationStatus:
         """Create the marker before provider initialization for every legacy manifest."""
@@ -75,10 +39,7 @@ class CommaAtomicMigrationControl:
             manifest.get("comma_atomic_migration_required") is True
             or manifest.get("schema_version") == 1
         ):
-            self.write_marker(
-                CommaAtomicMarker(state="required"),
-                bootstrap=True,
-            )
+            self._write_marker(CommaAtomicMarker(state="required"))
             return self.status()
         ready = (
             manifest.get("schema_version") == 2
@@ -142,46 +103,12 @@ class CommaAtomicMigrationControl:
             raise PromptLibraryError(
                 code="comma_atomic_migration_control_invalid",
                 message="The comma-atomic migration control marker is invalid.",
-                hint="Use the privileged migration recovery command; ordinary access remains blocked.",
+                hint="Use the comma-atomic recovery tools from the pre-cutover revision.",
                 status_code=503,
                 details={"marker": MARKER_NAME},
             ) from exc
 
-    @contextmanager
-    def locked(
-        self, privilege: MigrationPrivilege
-    ) -> Generator[CommaAtomicMarker | None, None, None]:
-        if privilege.nonce not in self._issued_privileges:
-            raise PromptLibraryError(
-                code="migration_privilege_required",
-                message="Operator migration privilege is required.",
-                hint="Run the local comma-atomic migration CLI as an authorized operator.",
-                status_code=403,
-            )
-        self.lock_path.parent.mkdir(parents=True, exist_ok=True)
-        lock = FileLock(str(self.lock_path), timeout=self.lock_timeout)
-        try:
-            with lock:
-                marker = self.read_marker() if self.marker_path.exists() else None
-                yield marker
-        except Timeout as exc:
-            raise PromptLibraryError.lock_timeout(self.lock_timeout) from exc
-
-    def write_marker(
-        self,
-        marker: CommaAtomicMarker,
-        *,
-        privilege: MigrationPrivilege | None = None,
-        bootstrap: bool = False,
-    ) -> None:
-        if not bootstrap:
-            if privilege is None or privilege.nonce not in self._issued_privileges:
-                raise PromptLibraryError(
-                    code="migration_privilege_required",
-                    message="Operator migration privilege is required.",
-                    hint="Run the local comma-atomic migration CLI as an authorized operator.",
-                    status_code=403,
-                )
+    def _write_marker(self, marker: CommaAtomicMarker) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
         raw = (
             json.dumps(marker.model_dump(mode="json"), ensure_ascii=False, indent=2)

@@ -4,7 +4,7 @@ alias: 日系a
 alias_type: style
 source_image_id: 82973952
 registry_version: 3
-catalog_path: style_presets/agent/presets/japanese-a.json
+catalog_path: prompt_library/recipes/preset-japanese-a.json
 ---
 
 # [Illustrious] Japanese A

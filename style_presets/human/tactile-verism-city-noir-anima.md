@@ -1,7 +1,7 @@
 ---
 preset_id: tactile-verism-city-noir-anima
 chinese_name: 厚塗油彩城市夜景 Anima
-catalog_path: style_presets/agent/presets/tactile-verism-city-noir-anima.json
+catalog_path: prompt_library/recipes/preset-tactile-verism-city-noir-anima.json
 checkpoint:
 lora: Tactile_Verism-Anima-tcl-vrs-style.safetensors
 source_url: https://civitai.com/images/133592240

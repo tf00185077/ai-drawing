@@ -9,7 +9,7 @@ import inspect
 from typing import Any, Literal
 from pydantic import StrictBool, StrictInt
 
-from mcp_server.tools import generate as generation, gallery, prompt_library, style_presets, comfyui, comfyui_nodes
+from mcp_server.tools import generate as generation, gallery, prompt_library, comfyui, comfyui_nodes
 from mcp_server.tools.responses import error_payload
 from mcp_server.resource_selection import ResourceSelection
 
@@ -113,7 +113,7 @@ def gallery_get(image_id: StrictInt | None = None, artifact_id: StrictInt | None
 
 def prompt_write(
     action: Literal["save", "archive", "restore"],
-    resource_type: Literal["category", "entry", "combination"],
+    resource_type: Literal["category", "entry"],
     resource_id: str,
     payload: dict | None = None,
     expected_revision: int | None = None,
@@ -121,15 +121,10 @@ def prompt_write(
     polarity: str | None = None,
     category_id: str | None = None,
 ) -> Any:
-    """Save, archive or restore a Prompt Library resource with concurrency checks.
+    """Save, archive or restore a Prompt Library category or entry.
 
-    save accepts fields in payload plus explicit expected_revision/expected_etag.
-    To save composed combinations, carry positive/negative fragment arrays,
-    metadata and applicable context/provenance fields, never rendered strings.
-    Create uses revision 0; update uses current revision and ETag. Conflicts
-    are returned without overwrite/retry. archive/restore require both current
-    revision and ETag; restore supports category/entry only. This write and a
-    prior compose are separate calls without an atomic transaction.
+    Create uses revision 0. Update, archive and restore use the current
+    revision and ETag. Conflicts are returned for the caller to resolve.
     """
     if action == "save":
         if payload is None:
@@ -141,59 +136,6 @@ def prompt_write(
         return _invalid(f"{action} requires current expected_revision and expected_etag")
     fn = prompt_library.prompt_library_archive if action == "archive" else prompt_library.prompt_library_restore
     return fn(resource_type, resource_id, expected_revision, expected_etag, polarity, category_id)
-
-
-def style_preset_get(preset_id: str | None = None) -> Any:
-    """List lightweight preset summaries without preset_id; otherwise read a full recipe."""
-    return style_presets.list_style_presets() if preset_id is None else style_presets.get_style_preset(preset_id)
-
-
-def style_preset_save(
-    from_source: Literal["fields", "successful_job"],
-    preset_id: str,
-    name: str | None = None,
-    base_prompt: str = "",
-    negative_prompt: str = "",
-    template: str | None = None,
-    checkpoint: str | None = None,
-    lora: str | None = None,
-    lora_strength: float | None = None,
-    loras: list[dict] | None = None,
-    diffusion_model: str | None = None,
-    text_encoder: str | None = None,
-    vae: str | None = None,
-    default_params: dict | None = None,
-    profiles: dict | None = None,
-    overwrite: bool = False,
-    source: int | str | None = None,
-    prompt_keywords: str | list[str] | None = None,
-    negative_prompt_keywords: str | list[str] = "",
-    profile: str | None = None,
-) -> Any:
-    """Save a preset from fields or capture a successful server-owned workflow.
-
-    from_source=fields requires preset_id and name; optional recipe fields and
-    overwrite retain their existing meaning. successful_job requires source
-    (existing job/image locator) and prompt_keywords; profile/negative keywords
-    are optional. Call this capture only on an explicit request to save the
-    successful result. Backend owns the graph; replay via style_preset_test.
-    """
-    values = locals().copy()
-    if from_source == "fields":
-        if not name:
-            return _invalid("fields requires name")
-        if source is not None or prompt_keywords is not None or profile is not None or negative_prompt_keywords:
-            return _invalid("successful_job fields are unsupported in fields mode")
-        fn = style_presets.create_style_preset
-        values["id"] = preset_id
-    else:
-        if source is None or prompt_keywords is None:
-            return _invalid("successful_job requires source and prompt_keywords")
-        if any(value is not None for value in (name, template, checkpoint, lora, lora_strength, loras, diffusion_model, text_encoder, vae, default_params, profiles)) or base_prompt or negative_prompt or overwrite:
-            return _invalid("recipe fields are unsupported in successful_job mode")
-        fn = style_presets.save_successful_workflow_as_style_preset
-    allowed = set(inspect.signature(fn).parameters)
-    return fn(**{key: value for key, value in values.items() if key in allowed})
 
 
 def comfyui_admin(
@@ -218,15 +160,8 @@ def comfyui_admin(
 
 
 def prompt_compose(
-    combination_id: str | None = None,
     positive: list[dict] | None = None,
     negative: list[dict] | None = None,
 ) -> Any:
-    """Compose Prompt Library fragments without saving.
-
-    Use combination_id or positive/negative fragments. To persist the returned
-    arrays and metadata, call prompt_write(action=save) separately with existing
-    revision/ETag and provenance fields. Legacy save_as is rejected at the MCP
-    boundary, even when empty or null. No cross-call transaction is promised.
-    """
-    return prompt_library.prompt_library_compose(combination_id, positive, negative)
+    """Resolve and compose supplied positive and negative Prompt Library fragments."""
+    return prompt_library.prompt_library_compose(positive, negative)

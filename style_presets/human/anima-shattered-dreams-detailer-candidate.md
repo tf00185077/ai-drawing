@@ -1,6 +1,6 @@
 ---
 preset_id: anima-shattered-dreams-detailer-candidate
-catalog_path: style_presets/agent/presets/anima-shattered-dreams-detailer-candidate.json
+catalog_path: prompt_library/recipes/preset-anima-shattered-dreams-detailer-candidate.json
 checkpoint:
 lora:
 source_url:

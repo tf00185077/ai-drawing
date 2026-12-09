@@ -1,7 +1,7 @@
 ---
 preset_id: high-contrast-color-anima
 chinese_name: 高對比用色
-catalog_path: style_presets/agent/presets/high-contrast-color-anima.json
+catalog_path: prompt_library/recipes/preset-high-contrast-color-anima.json
 checkpoint:
 lora: anima-highres-aesthetic-boost.safetensors
 source_url: https://civitai.com/images/131966887

@@ -1,52 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GenerationForm, GenerationFormsResponse, RecipeComposition, RecipeComposeInput, RecipeDocument, RecipeResource, RecipeSummary, VersionedRecipe, PromptBlockingDocumentDiagnostic, PromptCombinationSummary, PromptEntryRef, PromptFragment, PromptPolarity, PromptProvenanceResolution, PromptVersionedCombination, PromptWarning } from "../../types/api";
-import { appendFragment, appendFragmentsDeduped, appendLiteralText, blankSegmentMessage, blankSegmentPreflight, buildLiteralLabelIndex, deserializeFragments, emptyComposition, materializeRawText, moveFragment, refreshEntrySnapshot, removeFragment, replaceDiagnosticFallback, resolveLiteralDisplayLabel, serializeFragments, setFragmentText, setFragmentWeight, sortFragmentsByRecommendation, tagDiagnosticFallback, type CompositionState, type LiteralLabelIndex, type WorkbenchFragment } from "./compositionState";
-import CombinationToolbar from "./CombinationToolbar";
+import type { GenerationForm, GenerationFormsResponse, RecipeComposition, RecipeComposeInput, RecipeDocument, RecipeResource, RecipeSummary, VersionedRecipe, PromptFragment, PromptPolarity } from "../../types/api";
+import { appendFragment, appendFragmentsDeduped, appendLiteralText, blankSegmentMessage, blankSegmentPreflight, buildLiteralLabelIndex, deserializeFragments, emptyComposition, materializeRawText, moveFragment, refreshEntrySnapshot, removeFragment, resolveLiteralDisplayLabel, serializeFragments, setFragmentText, setFragmentWeight, sortFragmentsByRecommendation, type CompositionState, type LiteralLabelIndex, type WorkbenchFragment } from "./compositionState";
 import GenerationPanel from "./GenerationPanel";
 import RecipeToolbar from "./RecipeToolbar";
 import { emptyRecipeGenerationEditor, generationEditorFromRecipe, recipeInputsFromEditor } from "./recipeGenerationForm";
 import PromptEntryBrowser, { promptEntryContent, promptEntryLabel, type BrowserCategory, type BrowserEntry } from "./PromptEntryBrowser";
 import PromptOverview from "./PromptOverview";
-import { acknowledgeLiteralConversion, composeAndSaveCombination, getPromptCatalog, getPromptCategory, getPromptCombination, getPromptLibraryMigrationStatus, putPromptEntry, composeRecipe, createRecipe, getGenerationForms, getRecipe, getRecipeResources, listRecipes, RecipeRequestError, updateRecipe } from "./promptLibraryApi";
+import { getPromptCatalog, getPromptCategory, getPromptLibraryMigrationStatus, putPromptEntry, composeRecipe, createRecipe, getGenerationForms, getRecipe, getRecipeResources, listRecipes, RecipeRequestError, updateRecipe } from "./promptLibraryApi";
 import { slugifyEntryId } from "./entrySlug";
-
-interface DocumentState {
-  id: string | null;
-  revision: number | null;
-  etag: string | null;
-  repaired: boolean;
-  warnings: string[];
-  dirty: boolean;
-  blockingDiagnostics: PromptBlockingDocumentDiagnostic[];
-  documentContextToken: string | null;
-  literalConversionToken: string | null;
-  provenanceResolutions: PromptProvenanceResolution[];
-  metadata: {
-    nameZh: string;
-    descriptionZh: string;
-    aliases: string[];
-    keywords: string[];
-    order: number;
-    legacyTemplate: boolean;
-  } | null;
-}
-
-const blankDocument = (): DocumentState => ({
-  id: null,
-  revision: null,
-  etag: null,
-  repaired: false,
-  warnings: [],
-  dirty: false,
-  blockingDiagnostics: [],
-  documentContextToken: null,
-  literalConversionToken: null,
-  provenanceResolutions: [],
-  metadata: null,
-});
-const COMBINATION_ID_PATTERN = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u;
-const unsafeIdMessage = "組合 ID 只能使用 Unicode 字母、數字與連字號，例如 niji基礎瑟瑟";
-const combinationIdLengthMessage = "組合 ID 必須包含 1 到 128 個字元";
 
 function serializeRecipeFragments(state: CompositionState): PromptFragment[] {
   return serializeFragments(state).map((atom) => ({
@@ -54,7 +15,6 @@ function serializeRecipeFragments(state: CompositionState): PromptFragment[] {
   }));
 }
 
-const warningMessages = (warnings: readonly PromptWarning[]): string[] => warnings.map((warning) => warning.message);
 const categoryKey = (polarity: PromptPolarity, categoryId: string) => `${polarity}/${categoryId}`;
 const entryKey = (polarity: PromptPolarity, categoryId: string, entryId: string) => `${polarity}/${categoryId}/${entryId}`;
 
@@ -120,7 +80,6 @@ export default function PromptWorkbench() {
   const [readiness, setReadiness] = useState<"checking" | "blocked" | "ready">("checking");
   const [readinessMessage, setReadinessMessage] = useState("");
   const [categories, setCategories] = useState<BrowserCategory[]>([]);
-  const [combinations, setCombinations] = useState<PromptCombinationSummary[]>([]);
   const [forms, setForms] = useState<GenerationForm[]>([]);
   const [capabilitySource, setCapabilitySource] = useState<GenerationFormsResponse["capability_source"]>("fallback");
   const [resources, setResources] = useState<RecipeResource[]>([]);
@@ -152,11 +111,9 @@ export default function PromptWorkbench() {
   const [allEntries, setAllEntries] = useState<{ category: BrowserCategory; entry: BrowserEntry }[]>([]);
   const entryOrderByRef = useRef<Map<string, number>>(new Map());
   const categoryPathOrders = useRef<Map<string, number[]>>(new Map());
-  const [document, setDocument] = useState<DocumentState>(blankDocument);
-  const [selectedId, setSelectedId] = useState("");
-  const [targetId, setTargetId] = useState("");
+  const [dirty, setDirty] = useState(false);
+  const [sourceWarnings, setSourceWarnings] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
   const sequence = useRef(0);
   const operationId = useRef(0);
@@ -183,7 +140,6 @@ export default function PromptWorkbench() {
         const catalog = await getPromptCatalog();
         if (!active) return;
         setCategories(catalog.categories || []);
-        setCombinations(catalog.combinations || []);
         const meta = new Map<string, { order: number; nameZh: string }>();
         (catalog.categories || []).forEach((item) =>
           meta.set(`${item.polarity}/${item.id}`, { order: item.order, nameZh: item.name_zh }),
@@ -310,14 +266,14 @@ export default function PromptWorkbench() {
   }, []);
 
   useEffect(() => {
-    if (!document.dirty) return;
+    if (!dirty) return;
     const guardUnsavedDocument = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", guardUnsavedDocument);
     return () => window.removeEventListener("beforeunload", guardUnsavedDocument);
-  }, [document.dirty]);
+  }, [dirty]);
 
   function beginOperation() {
     const id = operationId.current + 1;
@@ -336,8 +292,7 @@ export default function PromptWorkbench() {
     setRecipeSuccess("");
     operationId.current += 1;
     setBusy(false);
-    setDocument((current) => ({ ...current, dirty: true }));
-    setSuccess("");
+    setDirty(true);
   }
 
   function nextId(prefix: string) {
@@ -377,8 +332,8 @@ export default function PromptWorkbench() {
   }
 
   function canReplace() {
-    if (!document.dirty) return true;
-    return window.confirm("目前組合有未儲存變更，確定要取代嗎？");
+    if (!dirty) return true;
+    return window.confirm("目前配方有未儲存變更，確定要取代嗎？");
   }
 
   async function openCategory(next: BrowserCategory) {
@@ -419,7 +374,6 @@ export default function PromptWorkbench() {
       sourceSnapshotRaw: promptText,
       snapshotRaw: promptText,
       weight: "",
-      userAddedSource: true,
     };
     const setter = sourceCategory.polarity === "positive" ? setPositive : setNegative;
     mutate(setter, (state) => {
@@ -512,84 +466,6 @@ export default function PromptWorkbench() {
     },
   });
 
-  function installCombination(saved: PromptVersionedCombination, labels: Map<string, string>, extraWarnings: string[]) {
-    const literalLabel = (snapshot: string) => resolveLiteralDisplayLabel(snapshot, literalLabelIndex.current);
-    let nextPositive = deserializeWithReferenceLabels(saved.combination.positive, "positive", () => nextId("loaded"), labels, literalLabel);
-    let nextNegative = deserializeWithReferenceLabels(saved.combination.negative, "negative", () => nextId("loaded"), labels, literalLabel);
-    for (const diagnostic of saved.blocking_diagnostics || []) {
-      if (diagnostic.polarity === "positive") {
-        nextPositive = tagDiagnosticFallback(
-          nextPositive,
-          diagnostic.id,
-          diagnostic.fallback_start_position,
-          diagnostic.fallback_count,
-        );
-      } else {
-        nextNegative = tagDiagnosticFallback(
-          nextNegative,
-          diagnostic.id,
-          diagnostic.fallback_start_position,
-          diagnostic.fallback_count,
-        );
-      }
-    }
-    setPositive(nextPositive);
-    setNegative(nextNegative);
-    setArrangement({ positive: "manual", negative: "manual" });
-    labelMap.current = labels;
-    setDocument({
-      id: saved.combination.id,
-      revision: saved.combination.revision,
-      etag: saved.etag,
-      repaired: saved.repaired,
-      warnings: [...warningMessages(saved.warnings), ...extraWarnings],
-      dirty: false,
-      blockingDiagnostics: saved.blocking_diagnostics || [],
-      documentContextToken: saved.document_context_token || null,
-      literalConversionToken: null,
-      provenanceResolutions: [],
-      metadata: {
-        nameZh: saved.combination.name_zh,
-        descriptionZh: saved.combination.description_zh,
-        aliases: [...saved.combination.aliases],
-        keywords: [...saved.combination.keywords],
-        order: saved.combination.order,
-        legacyTemplate: saved.combination.legacy_template,
-      },
-    });
-  }
-
-  async function appendCombination() {
-    if (!selectedId) return;
-    const id = beginOperation();
-    setSuccess("");
-    try {
-      const detail = await getPromptCombination(selectedId);
-      const names = await resolveEntryNames(
-        detail.combination.positive,
-        detail.combination.negative,
-        labelMap.current,
-      );
-      if (operationId.current !== id) return;
-      const literalLabel = (snapshot: string) => resolveLiteralDisplayLabel(snapshot, literalLabelIndex.current);
-      const loadedPositive = deserializeWithReferenceLabels(detail.combination.positive, "positive", () => nextId("loaded"), names.labels, literalLabel);
-      const loadedNegative = deserializeWithReferenceLabels(detail.combination.negative, "negative", () => nextId("loaded"), names.labels, literalLabel);
-      labelMap.current = names.labels;
-      setPositive((current) => {
-        const merged = appendFragmentsDeduped(current, loadedPositive.fragments);
-        return arrangement.positive === "auto" ? sortFragmentsByRecommendation(merged, rankOf) : merged;
-      });
-      setNegative((current) => {
-        const merged = appendFragmentsDeduped(current, loadedNegative.fragments);
-        return arrangement.negative === "auto" ? sortFragmentsByRecommendation(merged, rankOf) : merged;
-      });
-      setDocument({ ...blankDocument(), dirty: true, warnings: [...warningMessages(detail.warnings), ...names.warnings] });
-      setSuccess("已加入組合到目前工作區（未儲存草稿）");
-    } catch (reason) {
-      if (operationId.current === id) setError(reason instanceof Error ? reason.message : String(reason));
-    } finally { finishOperation(id); }
-  }
-
   function createBlank() {
     if (recipeWrite.current !== null || !canReplace()) return;
     resetRecipe();
@@ -598,186 +474,22 @@ export default function PromptWorkbench() {
     setPositive(emptyComposition());
     setNegative(emptyComposition());
     setArrangement({ positive: "auto", negative: "auto" });
-    setDocument(blankDocument());
-    setSuccess("");
+    setDirty(false);
+    setSourceWarnings([]);
     setError("");
     labelMap.current = new Map();
-  }
-
-  async function saveCombination(saveAs: boolean) {
-    const preflightError = runBlankPreflight();
-    if (preflightError) return;
-    const id = ((saveAs || !document.id ? targetId : document.id)?.trim() || "").normalize("NFC");
-    if (!id) return;
-    if (Array.from(id).length > 128) {
-      setError(combinationIdLengthMessage);
-      return;
-    }
-    if (!COMBINATION_ID_PATTERN.test(id)) {
-      setError(unsafeIdMessage);
-      return;
-    }
-    setTargetId(id);
-    const operation = beginOperation();
-    setSuccess("");
-    const positiveFragments = serializeFragments(positive);
-    const negativeFragments = serializeFragments(negative);
-    const expectedRevision = saveAs || !document.id ? 0 : document.revision ?? 0;
-    const expectedEtag = saveAs || !document.id ? undefined : document.etag ?? undefined;
-    const metadata = document.metadata ?? {
-      nameZh: id,
-      descriptionZh: "Prompt Workbench 儲存組合",
-      aliases: [],
-      keywords: [],
-      order: 10,
-      legacyTemplate: false,
-    };
-    try {
-      const data = await composeAndSaveCombination({
-        positive: positiveFragments,
-        negative: negativeFragments,
-        save_as: {
-          id,
-          name_zh: metadata.nameZh,
-          description_zh: metadata.descriptionZh,
-          aliases: [...metadata.aliases],
-          keywords: [...metadata.keywords],
-          order: metadata.order,
-          expected_revision: expectedRevision,
-          ...(expectedEtag ? { expected_etag: expectedEtag } : {}),
-          legacy_template: metadata.legacyTemplate,
-          positive: positiveFragments,
-          negative: negativeFragments,
-          ...(document.id ? { source_combination_id: document.id } : {}),
-          ...(document.documentContextToken
-            ? { document_context_token: document.documentContextToken }
-            : {}),
-          ...(document.literalConversionToken
-            ? { literal_conversion_token: document.literalConversionToken }
-            : {}),
-          ...(document.provenanceResolutions.length > 0
-            ? { provenance_resolutions: document.provenanceResolutions }
-            : {}),
-        },
-      });
-      if (!data.saved_combination) throw new Error("Backend 未回傳已儲存組合");
-      const saved = data.saved_combination;
-      if (
-        data.positive_prompt !== positive.text ||
-        data.negative_prompt !== negative.text
-      ) {
-        throw new Error("Backend canonical rendered atoms 與目前最終文字不一致；未清除未儲存狀態。");
-      }
-      const names = await resolveEntryNames(saved.combination.positive, saved.combination.negative, labelMap.current);
-      if (operationId.current !== operation) return;
-      installCombination(saved, names.labels, names.warnings);
-      setSelectedId(saved.combination.id);
-      setCombinations((items) => {
-        if (items.some((item) => item.id === saved.combination.id)) return items;
-        return [...items, {
-          id: saved.combination.id, name_zh: saved.combination.name_zh, description_zh: saved.combination.description_zh,
-          aliases: saved.combination.aliases, keywords: saved.combination.keywords, order: saved.combination.order,
-          revision: saved.combination.revision, archived: saved.combination.archived, legacy_template: saved.combination.legacy_template,
-          positive_prompt_snapshot: saved.combination.positive_prompt_snapshot, negative_prompt_snapshot: saved.combination.negative_prompt_snapshot,
-          etag: saved.etag,
-        }];
-      });
-      setSuccess("組合已儲存");
-    } catch (reason) {
-      if (operationId.current === operation) setError(reason instanceof Error ? reason.message : String(reason));
-    } finally { finishOperation(operation); }
   }
 
   function runBlankPreflight(): string | null {
     const invalid = blankSegmentPreflight(positive, negative);
     if (invalid.length === 0) return null;
     const message = blankSegmentMessage(invalid);
-    setError(message);
     const first = invalid[0];
     window.dispatchEvent(
       new CustomEvent("prompt-workbench-focus", { detail: first }),
     );
     return message;
   }
-
-  async function acknowledgeBlockedLiterals() {
-    if (!document.id || !document.documentContextToken) return;
-    const operation = beginOperation();
-    try {
-      const response = await acknowledgeLiteralConversion(
-        document.id,
-        document.documentContextToken,
-      );
-      if (operationId.current !== operation) return;
-      setDocument((current) => ({
-        ...current,
-        literalConversionToken: response.literal_conversion_token,
-      }));
-      setSuccess("已明示確認：儲存時把未知舊來源轉為自訂文字。");
-    } catch (reason) {
-      if (operationId.current === operation) {
-        setError(reason instanceof Error ? reason.message : String(reason));
-      }
-    } finally {
-      finishOperation(operation);
-    }
-  }
-
-  function resolveBlockedWithCurrentRefs(
-    diagnostic: PromptBlockingDocumentDiagnostic,
-  ) {
-    if (!document.documentContextToken) return;
-    const lane = diagnostic.polarity === "positive" ? positive : negative;
-    const candidates = lane.fragments.filter(
-      (fragment) =>
-        fragment.kind === "entry" &&
-        fragment.source &&
-        fragment.userAddedSource,
-    );
-    const refs = candidates.map((fragment): PromptEntryRef => ({
-        polarity: fragment.source!.polarity,
-        category_id: fragment.source!.categoryId,
-        entry_id: fragment.source!.entryId,
-      }));
-    if (refs.length === 0) {
-      setError("請先在此診斷的 prompt 側從詞庫加入至少一個新的替代來源詞條。");
-      return;
-    }
-    const replaced = replaceDiagnosticFallback(
-      lane,
-      diagnostic.id,
-      candidates.map((fragment) => fragment.id),
-    );
-    if (replaced === lane) {
-      setError("找不到此診斷對應的 fallback；請重新載入組合後再選擇替代來源。");
-      return;
-    }
-    if (diagnostic.polarity === "positive") {
-      setPositive(replaced);
-    } else {
-      setNegative(replaced);
-    }
-    operationId.current += 1;
-    setBusy(false);
-    setDocument((current) => ({
-      ...current,
-      dirty: true,
-      literalConversionToken: null,
-      provenanceResolutions: [
-        ...current.provenanceResolutions.filter(
-          (resolution) => resolution.diagnostic_id !== diagnostic.id,
-        ),
-        {
-          document_context_token: current.documentContextToken!,
-          diagnostic_id: diagnostic.id,
-          action: "replacement_entries",
-          replacement_refs: refs,
-        },
-      ],
-    }));
-    setSuccess("已用新選擇的詞庫來源取代此診斷的 fallback；下一次 Update/Save As 會由 Backend 驗證。");
-  }
-
 
   async function refreshRecipeList(selected?: string) {
     const request = ++recipeListRequest.current;
@@ -855,7 +567,7 @@ export default function PromptWorkbench() {
       if (append) {
         setPositive((previous) => appendFragmentsDeduped(previous, nextPositive.fragments));
         setNegative((previous) => appendFragmentsDeduped(previous, nextNegative.fragments));
-        setDocument((previous) => ({ ...previous, dirty: true }));
+        setDirty(true);
         setRecipeSuccess("已按原順序加入配方提示詞。");
         return;
       }
@@ -865,7 +577,8 @@ export default function PromptWorkbench() {
       setRecipeTitle(value.title);
       setRecipeProfile(null);
       setRecipeComposition(null);
-      setDocument({ ...blankDocument(), warnings: names.warnings });
+      setSourceWarnings(names.warnings);
+      setDirty(false);
       rememberRecipe(saved);
     } catch (reason) {
       if (operationId.current === operation) showRecipeError(reason);
@@ -933,7 +646,7 @@ export default function PromptWorkbench() {
       (saved, hasNewerEdits) => {
         if (!hasNewerEdits) {
           setRecipeTitle(saved.document.title);
-          setDocument((value) => ({ ...value, dirty: false }));
+          setDirty(false);
         }
         setNewRecipeId((value) => value.trim().normalize("NFC") === saved.document.id ? "" : value);
         setRecipeSuccess("已儲存配方 " + saved.document.id);
@@ -1016,7 +729,7 @@ export default function PromptWorkbench() {
         recipes={recipes} selected={selectedRecipeId} onSelect={setSelectedRecipeId}
         current={loadedRecipe?.document ?? null} id={newRecipeId} onId={setNewRecipeId}
         title={recipeTitle} onTitle={(title) => { setRecipeTitle(title); markDirty(); }}
-        busy={busy || recipeWriting} dirty={document.dirty} error={recipeError} conflict={recipeConflict} success={recipeSuccess}
+        busy={busy || recipeWriting} dirty={dirty} error={recipeError} conflict={recipeConflict} success={recipeSuccess}
         hasImageSettings={!!recipeInputsFromEditor(recipeEditor, forms, resources).inputs}
         onLoad={(id) => void readRecipe(id)} onAppend={(id) => void readRecipe(id, true)}
         onNew={createBlank} onSave={(copy, rebind) => void writeRecipe(copy, rebind)}
@@ -1029,40 +742,11 @@ export default function PromptWorkbench() {
           appendRecipeText(recipeComposition.generation?.negative_prompt ?? recipeComposition.negative_prompt ?? "", "negative");
         }}
       />
-      <CombinationToolbar
-        combinations={combinations}
-        selectedId={selectedId}
-        onSelectedIdChange={setSelectedId}
-        onLoad={appendCombination}
-        onBlank={createBlank}
-        document={document}
-        targetId={targetId}
-        onTargetIdChange={setTargetId}
-        onUpdate={() => saveCombination(false)}
-        onSaveAs={() => saveCombination(true)}
-        busy={busy || recipeWriting}
-        warnings={document.warnings}
-        success={success}
-        error={error}
-      />
-      {document.blockingDiagnostics.length > 0 && (
-        <section className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4">
-          <h2 className="font-semibold text-amber-100">舊來源尚未解決</h2>
-          <p className="mt-1 text-sm text-amber-200">普通內容編輯不代表同意失去來源。請明示選擇替代詞庫來源，或確認轉為自訂文字。</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {document.blockingDiagnostics.map((diagnostic) => (
-              <button
-                key={diagnostic.id}
-                type="button"
-                onClick={() => resolveBlockedWithCurrentRefs(diagnostic)}
-                className="rounded-md bg-sky-700 px-3 py-2 text-sm text-white"
-              >
-                使用目前加入的詞庫來源解決此診斷
-              </button>
-            ))}
-            <button type="button" onClick={acknowledgeBlockedLiterals} className="rounded-md bg-amber-700 px-3 py-2 text-sm text-white">明示轉為自訂文字</button>
-          </div>
-        </section>
+      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      {sourceWarnings.length > 0 && (
+        <ul className="space-y-1 text-sm text-amber-200">
+          {sourceWarnings.map((warning) => <li key={warning}>{warning}</li>)}
+        </ul>
       )}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.9fr)]">
         <PromptEntryBrowser categories={categories} activePolarity={activePolarity} onPolarityChange={changePolarity} selectedCategory={category} entries={entries} allEntries={allEntries} onOpenCategory={openCategory} onAddEntry={addEntry} onAddLiteral={addLiteral} onCreateEntry={createEntry} />

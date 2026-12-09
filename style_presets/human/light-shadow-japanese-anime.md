@@ -1,6 +1,6 @@
 ---
 preset_id: light-shadow-japanese-anime
-catalog_path: style_presets/agent/presets/light-shadow-japanese-anime.json
+catalog_path: prompt_library/recipes/preset-light-shadow-japanese-anime.json
 checkpoint: oneObsession_v23.safetensors
 lora:
 source_url: https://civitai.com/images/136374992

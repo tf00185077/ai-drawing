@@ -105,10 +105,6 @@ class ContractFastMCP(FastMCP):
         tool = self._tool_manager.get_tool(name)
         if tool is not None:
             unknown = sorted(set(arguments) - set(tool.parameters.get("properties", {})))
-            # The presence check is deliberate: null/empty save requests must
-            # never disappear into Pydantic's default extra-field handling.
-            if name == "prompt_compose" and "save_as" in arguments:
-                return self._validation_result(name, "Legacy save_as is not a composition input", "Compose then use prompt_write(action=save) with the returned positive/negative fragment arrays.", {"fields": ["save_as"]})
         if name == "lora_train_start":
             removed = sorted(
                 set(arguments).intersection(REMOVED_LORA_START_FIELDS)

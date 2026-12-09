@@ -28,7 +28,7 @@ function standardResponse(url: string): Response {
   if (url === "/api/prompt-library/migration-status") {
     return jsonResponse({ comma_atomic_ready: true, atomic_enforcement_active: true, marker_present: false });
   }
-  if (url === "/api/prompt-library/catalog") return jsonResponse({ categories: [], combinations: [] });
+  if (url === "/api/prompt-library/catalog") return jsonResponse({ categories: [] });
   if (url === "/api/workflow-catalog/generation-forms") return jsonResponse({ items: [], capability_source: "fallback" });
   if (url.startsWith("/api/resources?")) return jsonResponse({ items: [], total: 0 });
   throw new Error("Unexpected path " + url);

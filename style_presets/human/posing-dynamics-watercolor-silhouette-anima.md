@@ -1,7 +1,7 @@
 ---
 preset_id: posing-dynamics-watercolor-silhouette-anima
 chinese_name: 水彩剪影動態姿勢 Anima
-catalog_path: style_presets/agent/presets/posing-dynamics-watercolor-silhouette-anima.json
+catalog_path: prompt_library/recipes/preset-posing-dynamics-watercolor-silhouette-anima.json
 checkpoint: 
 lora: posing-dynamics-anima.safetensors
 source_url:

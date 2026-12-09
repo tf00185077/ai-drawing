@@ -66,3 +66,24 @@ def test_migrated_preset_replay_loads_original_base_graph_unchanged(client, tmp_
     assert response.json()["job_id"] == "replayed-job"
     assert submitted == [(json.loads(original_bytes), "local")]
     assert saved.read_bytes() == original_bytes
+
+
+def test_discord_preset_routes_use_the_migrated_record(client, tmp_path, monkeypatch):
+    _migrated(tmp_path, monkeypatch, {
+        "id": "palette", "name": "Palette", "base_prompt": "illustration",
+        "default_params": {"steps": 20, "cfg": 6},
+        "profiles": {"warm": {"prompt_prefix": "warm light", "params": {"cfg": 5}}},
+    })
+    summaries = client.get("/api/style-presets/").json()["items"]
+    assert [(item["id"], item["name"], item["profiles"]) for item in summaries] == [
+        ("palette", "Palette", ["warm"]),
+    ]
+    plain = client.post("/api/style-presets/palette/compose", json={"content_prompt": " "})
+    assert plain.status_code == 200
+    assert plain.json()["generation"] == {"prompt": "illustration", "steps": 20, "cfg": 6}
+
+    named = client.post("/api/style-presets/palette/compose", json={
+        "content_prompt": "a cup", "profile": "warm", "overrides": {"steps": 24},
+    })
+    assert named.status_code == 200
+    assert named.json()["generation"] == {"prompt": "illustration, warm light, a cup", "steps": 24, "cfg": 5}

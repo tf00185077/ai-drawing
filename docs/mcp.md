@@ -65,13 +65,9 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `gallery_get` | read | one image or artifact; optional PNG bytes |
 | `gallery_rerun` | mutate | replay recorded parameters; no revision lineage |
 | `comfyui_admin` | admin | restart, free_memory or install_node on the configured ComfyUI |
-| `style_preset_save` | mutate | save from fields or from a successful job |
-| `style_preset_get` | read | list presets or read one |
-| `style_preset_compose` | read | build generation fields without submitting |
-| `style_preset_test` | mutate | replay a saved graph verbatim |
-| `prompt_search` | read | prompt library catalog/category/query |
-| `prompt_write` | mutate | save, archive or restore |
-| `prompt_compose` | read | pure composition; never saves |
+| `prompt_search` | read | discover Prompt Library categories and entries |
+| `prompt_write` | mutate | save, archive or restore a Prompt Library category or entry |
+| `prompt_compose` | read | resolve and compose supplied Prompt Library fragments |
 | `caption_image` | mutate | caption via the configured LLM |
 | `lora_training_decision_preflight` | read | training readiness; starts nothing |
 | `lora_train_start` | mutate | start training with the preflight recipe |
@@ -129,10 +125,11 @@ when available.
 - **Revise, don't rerun.** A revision is a new `generate` with `revision_context`
   (same `request_ref`, new `brief_revision`, `parent_artifact_id`). `gallery_rerun`
   replays parameters and creates no lineage.
-- **Compose, then save.** `prompt_compose` never saves; save with
-  `prompt_write(action=save)` using the returned fragment arrays and the current
-  revision/ETag. A literal fragment uses `{"kind":"literal","snapshot":"a ceramic cup"}`.
-  The Backend validates the individual fragment schema.
+- **Compose supplied fragments.** Pass positive and negative fragment arrays
+  to `prompt_compose`. A literal fragment looks like
+  `{"kind":"literal","snapshot":"a ceramic cup"}`. Save recipes in the
+  Workbench. Use `prompt_write` to manage categories and entries with their
+  current revision and ETag.
 - **Health is reachability only.** It does not prove the loaded Backend version,
   worker model/node parity or that a generation will work.
 - **PNG bytes.** `gallery_get(artifact_id, include_content=true)` returns one static

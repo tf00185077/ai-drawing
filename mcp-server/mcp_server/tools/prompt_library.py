@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote
-import httpx
 
 from mcp_server.client import get_backend_client as _get_client
 from mcp_server.tools.responses import backend_error_payload
@@ -42,12 +41,10 @@ def _locator(resource_type: str, resource_id: str, polarity: str | None, categor
         return f"prompt-library/categories/{q(polarity)}/{q(resource_id)}", None
     if resource_type == "entry" and polarity and category_id:
         return f"prompt-library/categories/{q(polarity)}/{q(category_id)}/entries/{q(resource_id)}", None
-    if resource_type == "combination" and not polarity and not category_id:
-        return f"prompt-library/combinations/{q(resource_id)}", None
-    return None, {"ok": False, "error": {"code": "invalid_resource_locator", "message": "resource locator is incomplete", "hint": "category needs polarity; entry needs polarity and category_id; combination needs only resource_id", "details": {}}}
+    return None, {"ok": False, "error": {"code": "invalid_resource_locator", "message": "resource locator is incomplete", "hint": "category needs polarity; entry needs polarity and category_id", "details": {}}}
 
 
-def prompt_library_search(query: str = "", polarity: str | None = None, resource_types: list[str] | None = None, category_id: str | None = None, threshold: int = 45, limit: int = 50, include_archived: bool = False) -> dict[str, Any]:
+def prompt_library_search(query: str = "", polarity: str | None = None, resource_types: list[Literal["category", "entry"]] | None = None, category_id: str | None = None, threshold: int = 45, limit: int = 50, include_archived: bool = False) -> dict[str, Any]:
     tool = "prompt_library_search"
     try:
         client = _get_client(); query = query.strip()
@@ -67,7 +64,7 @@ def prompt_library_search(query: str = "", polarity: str | None = None, resource
 
 
 def prompt_library_save(resource_type: str, resource_id: str, payload: dict, expected_revision: int = 0, expected_etag: str | None = None, polarity: str | None = None, category_id: str | None = None) -> dict[str, Any]:
-    """建立或更新 Prompt Library 的 entry／category／combination。
+    """建立或更新 Prompt Library 的 entry／category。
 
     payload 內的 name_zh 必須是英文 prompt 的「有意義中文對照」（翻譯或說明），
     不是照抄英文、也不是機械拼接——這是給中文使用者日後用中文檢索、回想此詞
@@ -85,10 +82,8 @@ def prompt_library_save(resource_type: str, resource_id: str, payload: dict, exp
     except Exception as exc: return _error(tool, exc)
 
 
-def prompt_library_compose(combination_id: str | None = None, positive: list[dict] | None = None, negative: list[dict] | None = None, save_as: dict | None = None) -> dict[str, Any]:
+def prompt_library_compose(positive: list[dict] | None = None, negative: list[dict] | None = None) -> dict[str, Any]:
     tool = "prompt_library_compose"; body: dict[str, Any] = {"positive": positive or [], "negative": negative or []}
-    if combination_id: body["combination_id"] = combination_id
-    if save_as: body["save_as"] = save_as
     try:
         response = _get_client().post("prompt-library/compose", json=body)
         return {"ok": True, "tool": tool, **response, "generation": {"prompt": response.get("positive_prompt", ""), "negative_prompt": response.get("negative_prompt", "")}, "next": "call generate with generation"}
@@ -121,7 +116,7 @@ def prompt_library_restore(
             "error": {
                 "code": "invalid_resource_locator",
                 "message": "restore supports only category and entry resources",
-                "hint": "provide resource_type category or entry; combinations cannot be restored",
+                "hint": "provide resource_type category or entry",
                 "details": {"resource_type": resource_type},
             },
         }

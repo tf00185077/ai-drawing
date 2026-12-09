@@ -522,32 +522,10 @@ export interface TriggerCheckResponse {
   candidates: { folder: string; image_count: number }[];
 }
 
-// ---- 進階 / 分析（Prompt 模板、Analytics） ----
-
-export interface PromptTemplateItem {
-  id: string;
-  name: string;
-  template: string;
-  variables: string[];
-}
-
-export interface PromptTemplateListResponse {
-  items: PromptTemplateItem[];
-}
-
-export interface PromptTemplateApplyRequest {
-  template_id: string;
-  variables?: Record<string, string>;
-}
-
-export interface PromptTemplateApplyResponse {
-  prompt: string;
-}
-
 // ---- Prompt Library ----
 
 export type PromptPolarity = "positive" | "negative";
-export type PromptResourceType = "category" | "entry" | "combination";
+export type PromptResourceType = "category" | "entry";
 export type PromptRestoreResourceType = "category" | "entry";
 
 export interface PromptLibraryManifest {
@@ -581,12 +559,6 @@ export interface PromptFragment {
   source_revision: number | null;
   weight: number;
   order: number;
-}
-
-export interface PromptFragmentInput
-  extends Omit<PromptFragment, "ref" | "source_revision"> {
-  ref?: PromptEntryRef | null;
-  source_revision?: number | null;
 }
 
 export interface PromptEntry {
@@ -634,49 +606,9 @@ export interface PromptCategorySummary {
 /** @deprecated PromptCategorySummary is the exact catalog wire DTO. */
 export type PromptCatalogCategorySummary = PromptCategorySummary;
 
-export interface PromptCombinationSummary {
-  id: string;
-  name_zh: string;
-  description_zh: string;
-  aliases: string[];
-  keywords: string[];
-  order: number;
-  revision: number;
-  archived: boolean;
-  legacy_template: boolean;
-  positive_prompt_snapshot: string;
-  negative_prompt_snapshot: string;
-  etag: string;
-}
-
-export interface PromptCombination {
-  schema_version: 1;
-  id: string;
-  name_zh: string;
-  description_zh: string;
-  aliases: string[];
-  keywords: string[];
-  order: number;
-  revision: number;
-  archived: boolean;
-  legacy_template: boolean;
-  positive: PromptFragment[];
-  negative: PromptFragment[];
-  positive_prompt_snapshot: string;
-  negative_prompt_snapshot: string;
-}
-
 export interface PromptVersionedCategory {
   category: PromptCategory;
   etag: string;
-}
-
-export interface PromptWarning {
-  code: string;
-  message: string;
-  hint: string;
-  ref: PromptEntryRef | null;
-  details: Record<string, unknown>;
 }
 
 export interface PromptLibraryDiagnostic {
@@ -687,40 +619,9 @@ export interface PromptLibraryDiagnostic {
   details: Record<string, unknown>;
 }
 
-export interface PromptVersionedCombination {
-  combination: PromptCombination;
-  etag: string;
-  repaired: boolean;
-  warnings: PromptWarning[];
-  blocking_diagnostics: PromptBlockingDocumentDiagnostic[];
-  document_context_token: string | null;
-}
-
-export interface PromptBlockingDocumentDiagnostic {
-  id: string;
-  code: "legacy_reference_unresolved";
-  original_ref: PromptEntryRef;
-  combination_id: string;
-  revision: number;
-  etag: string;
-  polarity: PromptPolarity;
-  fallback_start_position: number;
-  fallback_count: number;
-  fallback_atom_hashes: string[];
-  blocking: true;
-}
-
-export interface PromptProvenanceResolution {
-  document_context_token: string;
-  diagnostic_id: string;
-  action: "reviewed_mapping" | "replacement_entries" | "acknowledge_convert_to_literals";
-  replacement_refs: PromptEntryRef[];
-}
-
 export interface PromptLibraryCatalogResponse {
   manifest: PromptLibraryManifest;
   categories: PromptCatalogCategorySummary[];
-  combinations: PromptCombinationSummary[];
   diagnostics: PromptLibraryDiagnostic[];
 }
 
@@ -746,20 +647,6 @@ export interface PromptMoveEntryRequest extends PromptEntryWriteRequest {
   to_category_id: string;
 }
 
-export interface PromptCombinationWriteRequest extends PromptCategoryWriteRequest {
-  legacy_template: boolean;
-  positive: PromptFragmentInput[];
-  negative: PromptFragmentInput[];
-  source_combination_id?: string;
-  document_context_token?: string;
-  literal_conversion_token?: string;
-  provenance_resolutions?: PromptProvenanceResolution[];
-}
-
-export interface PromptCombinationSaveIntent extends PromptCombinationWriteRequest {
-  id: string;
-}
-
 export interface PromptArchiveRequest extends PromptConcurrencyToken {
   resource_type: PromptResourceType;
   resource_id: string;
@@ -774,34 +661,10 @@ export interface PromptRestoreRequest extends PromptConcurrencyToken {
   category_id?: string;
 }
 
-export interface PromptComposeRequest {
-  combination_id?: string;
-  positive: PromptFragmentInput[];
-  negative: PromptFragmentInput[];
-  save_as?: PromptCombinationSaveIntent;
-}
-
-export interface PromptComposeResponse {
-  positive_prompt: string;
-  negative_prompt: string;
-  positive: PromptFragment[];
-  negative: PromptFragment[];
-  warnings: PromptWarning[];
-  snapshot_repaired: boolean;
-  saved_combination: PromptVersionedCombination | null;
-}
-
 export interface PromptLibraryWriteResponse {
   category: PromptVersionedCategory | null;
-  combination: PromptVersionedCombination | null;
   entry: PromptEntry | null;
   entry_revision: number | null;
-  affected_combinations: string[];
-}
-
-export interface PromptLiteralConversionAcknowledgeResponse {
-  literal_conversion_token: string;
-  diagnostic_ids: string[];
 }
 
 export interface PromptLibraryErrorDetail {

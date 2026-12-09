@@ -11,17 +11,13 @@ import type {
   CommaAtomicMigrationStatus,
   PromptArchiveRequest,
   PromptCategoryWriteRequest,
-  PromptComposeRequest,
-  PromptComposeResponse,
   PromptEntryWriteRequest,
   PromptMoveEntryRequest,
   PromptLibraryCatalogResponse,
   PromptLibraryWriteResponse,
-  PromptLiteralConversionAcknowledgeResponse,
   PromptPolarity,
   PromptRestoreRequest,
   PromptVersionedCategory,
-  PromptVersionedCombination,
 } from "../../types/api";
 
 const API_ROOT = "/api/prompt-library";
@@ -172,66 +168,6 @@ export function restorePromptResource(
   };
   return requestJson<PromptLibraryWriteResponse>(
     `${API_ROOT}/restore`,
-    jsonWrite("POST", body),
-  );
-}
-
-export function getPromptCombination(combinationId: string): Promise<PromptVersionedCombination> {
-  return requestJson<PromptVersionedCombination>(
-    `${API_ROOT}/combinations/${segment(combinationId)}`,
-  );
-}
-
-export function acknowledgeLiteralConversion(
-  combinationId: string,
-  documentContextToken: string,
-): Promise<PromptLiteralConversionAcknowledgeResponse> {
-  return requestJson<PromptLiteralConversionAcknowledgeResponse>(
-    `${API_ROOT}/combinations/${segment(combinationId)}/acknowledge-literal-conversion`,
-    jsonWrite("POST", { document_context_token: documentContextToken }),
-  );
-}
-
-export function composeAndSaveCombination(
-  input: PromptComposeRequest,
-): Promise<PromptComposeResponse> {
-  const saveAs = input.save_as
-    ? {
-        id: input.save_as.id,
-        name_zh: input.save_as.name_zh,
-        description_zh: input.save_as.description_zh,
-        aliases: input.save_as.aliases,
-        keywords: input.save_as.keywords,
-        order: input.save_as.order,
-        expected_revision: input.save_as.expected_revision,
-        ...(input.save_as.expected_etag !== undefined
-          ? { expected_etag: input.save_as.expected_etag }
-          : {}),
-        legacy_template: input.save_as.legacy_template,
-        positive: input.save_as.positive,
-        negative: input.save_as.negative,
-        ...(input.save_as.source_combination_id !== undefined
-          ? { source_combination_id: input.save_as.source_combination_id }
-          : {}),
-        ...(input.save_as.document_context_token !== undefined
-          ? { document_context_token: input.save_as.document_context_token }
-          : {}),
-        ...(input.save_as.literal_conversion_token !== undefined
-          ? { literal_conversion_token: input.save_as.literal_conversion_token }
-          : {}),
-        ...(input.save_as.provenance_resolutions !== undefined
-          ? { provenance_resolutions: input.save_as.provenance_resolutions }
-          : {}),
-      }
-    : undefined;
-  const body: PromptComposeRequest = {
-    ...(input.combination_id !== undefined ? { combination_id: input.combination_id } : {}),
-    positive: input.positive,
-    negative: input.negative,
-    ...(saveAs !== undefined ? { save_as: saveAs } : {}),
-  };
-  return requestJson<PromptComposeResponse>(
-    `${API_ROOT}/compose`,
     jsonWrite("POST", body),
   );
 }

@@ -19,10 +19,7 @@ ARGUMENTS = {
     'generate': {'mode': 'template', 'prompt': 'cup', 'loras': [], 'execution_target': 'local'},
     'gallery_get': {'image_id': 44},
     'gallery_rerun': {'image_id': 44},
-    'style_preset_save': {'from_source': 'fields', 'preset_id': 'cup', 'name': 'Cup'},
-    'style_preset_test': {'preset_id': 'cup'},
-    'style_preset_compose': {'preset_id': 'cup', 'content_prompt': 'cup'},
-    'prompt_write': {'action': 'save', 'resource_type': 'combination', 'resource_id': 'cup', 'payload': {}},
+    'prompt_write': {'action': 'save', 'resource_type': 'category', 'resource_id': 'objects', 'polarity': 'positive', 'payload': {'name_zh': '物件'}},
     'comfyui_admin': {'action': 'free_memory'},
     'lora_train_start': {'folder': 'character/cup', 'output_name': 'Cup', 'expected_dataset_hash': 'd', 'expected_profile_hash': 'p', 'recipe': {}},
     'lora_training_decision_preflight': {'folder': 'character/cup', 'output_name': 'Cup'},
@@ -134,15 +131,6 @@ async def test_pre_body_validation_is_enveloped_and_no_http(monkeypatch, name, a
     assert payload['ok'] is False
     assert payload['error']['code'] == 'request_validation_failed'
     assert payload['error']['hint']
-
-
-@pytest.mark.parametrize('value', [{}, '', None, {'id': 'cup'}])
-async def test_prompt_compose_legacy_save_presence_rejected_before_http(monkeypatch, value):
-    with transport(monkeypatch) as requests:
-        payload = await call('prompt_compose', {'save_as': value})
-    assert not requests
-    assert payload['error']['code'] == 'request_validation_failed'
-    assert 'prompt_write(action=save)' in payload['error']['hint']
 
 
 async def test_generate_from_recipe_submits_one_job_by_recipe_id(monkeypatch):
@@ -271,13 +259,8 @@ MODES = [
     ('generate', {'mode': 'custom_workflow', 'workflow': '{"1":{"class_type":"SaveImage"}}', 'prompt': 'cup', 'image': 'a.png', 'image_pose': 'p.png', 'mask': 'm.png', 'loras': [], 'execution_target': 'worker'}, 'POST', '/api/generate/custom', {'workflow': {'1': {'class_type': 'SaveImage'}}, 'prompt': 'cup', 'image': 'a.png', 'image_pose': 'p.png', 'mask': 'm.png', 'loras': [], 'execution_target': 'worker'}),
     ('gallery_get', {'image_id': 44}, 'GET', '/api/gallery/44', None),
     ('gallery_get', {'artifact_id': 9}, 'GET', '/api/gallery/artifacts/9', None),
-    ('prompt_write', {'action': 'save', 'resource_type': 'combination', 'resource_id': 'cup', 'payload': {'positive': [], 'negative': []}, 'expected_revision': 0}, 'PUT', '/api/prompt-library/combinations/cup', {'positive': [], 'negative': [], 'expected_revision': 0}),
     ('prompt_write', {'action': 'archive', 'resource_type': 'entry', 'resource_id': 'cup', 'expected_revision': 2, 'expected_etag': 'e', 'polarity': 'positive', 'category_id': 'objects'}, 'POST', '/api/prompt-library/archive', {'resource_type': 'entry', 'resource_id': 'cup', 'expected_revision': 2, 'expected_etag': 'e', 'polarity': 'positive', 'category_id': 'objects'}),
     ('prompt_write', {'action': 'restore', 'resource_type': 'entry', 'resource_id': 'cup', 'expected_revision': 2, 'expected_etag': 'e', 'polarity': 'positive', 'category_id': 'objects'}, 'POST', '/api/prompt-library/restore', {'resource_type': 'entry', 'resource_id': 'cup', 'expected_revision': 2, 'expected_etag': 'e', 'polarity': 'positive', 'category_id': 'objects'}),
-    ('style_preset_get', {}, 'GET', '/api/style-presets/', None),
-    ('style_preset_get', {'preset_id': 'cup'}, 'GET', '/api/style-presets/cup', None),
-    ('style_preset_save', {'from_source': 'fields', 'preset_id': 'cup', 'name': 'Cup', 'loras': []}, 'POST', '/api/style-presets/', {'id': 'cup', 'name': 'Cup', 'base_prompt': '', 'negative_prompt': '', 'template': None, 'checkpoint': None, 'lora': None, 'lora_strength': None, 'loras': [], 'diffusion_model': None, 'text_encoder': None, 'vae': None, 'default_params': {}, 'profiles': {}, 'overwrite': False}),
-    ('style_preset_save', {'from_source': 'successful_job', 'preset_id': 'cup', 'source': 'job-1', 'prompt_keywords': ['cup'], 'negative_prompt_keywords': ['blur'], 'profile': 'portrait'}, 'POST', '/api/style-presets/cup/workflow/save', {'source': 'job-1', 'prompt_keywords': ['cup'], 'negative_prompt_keywords': ['blur'], 'profile': 'portrait'}),
     ('comfyui_admin', {'action': 'restart'}, 'POST', '/manager/reboot', {}),
     ('comfyui_admin', {'action': 'free_memory', 'unload_models': False}, 'POST', '/free', {'unload_models': False, 'free_memory': True}),
     ('comfyui_admin', {'action': 'install_node', 'node_class_names': ['ExampleNode']}, 'POST', '/manager/queue/install', {'id': 'example-pack', 'version': 'latest', 'selected_version': 'latest', 'channel': 'default', 'mode': 'cache', 'ui_id': 'example-pack'}),
@@ -299,32 +282,25 @@ async def test_merged_modes_forward_exact_requests(monkeypatch, name, args, meth
             assert 'health' in payload['data']['next']
 
 
-async def test_compose_then_write_preserves_fragments_metadata_provenance_and_conflict(monkeypatch):
-    fragments = {'positive': [{'ref': {'polarity': 'positive', 'category_id': 'objects', 'entry_id': 'cup'}, 'snapshot': 'cup', 'weight': 1.2}, {'text': 'on table', 'weight': 0.9}], 'negative': [{'text': 'blur'}]}
-    composed = {**fragments, 'positive_prompt': '(cup:1.2), (on table:0.9)', 'negative_prompt': 'blur'}
+async def test_prompt_compose_forwards_supplied_fragments_and_returns_generation_prompts(monkeypatch):
+    fragments = {
+        'positive': [
+            {'kind': 'entry', 'ref': {'polarity': 'positive', 'category_id': 'objects', 'entry_id': 'cup'},
+             'snapshot': 'cup', 'weight': 1.2, 'order': 10},
+            {'kind': 'literal', 'snapshot': 'on table', 'weight': 0.9, 'order': 20},
+        ],
+        'negative': [{'kind': 'literal', 'snapshot': 'blur', 'order': 10}],
+    }
+    composed = {**fragments, 'positive_prompt': '(cup:1.2),(on table:0.9)', 'negative_prompt': 'blur'}
     with transport(monkeypatch, body=composed) as requests:
         result = await call('prompt_compose', fragments)
     assert result['ok'] is True
-    assert len(requests) == 1
-    assert json.loads(requests[0].content) == fragments
-    assert 'save_as' not in json.loads(requests[0].content)
-    saved = {key: result['data'][key] for key in ('positive', 'negative')}
-    saved.update(name_zh='茶杯', description_zh='桌上的杯子', tags=['cup'], source_combination_id='source', document_context_token='ctx', literal_conversion_token='literal', provenance_resolutions=[{'ref': 'original'}])
-    args = {'action': 'save', 'resource_type': 'combination', 'resource_id': 'cup', 'payload': saved, 'expected_revision': 7, 'expected_etag': 'etag-7'}
-    for conflict in (None, 'revision_conflict', 'external_change'):
-        detail = {'code': conflict, 'message': 'Changed', 'hint': 'Reload before saving.', 'details': {'expected_revision': 7, 'actual_revision': 8}}
-        with transport(monkeypatch, status=409 if conflict else 200, body={'detail': detail} if conflict else {'revision': 8, 'etag': 'etag-8'}) as requests:
-            result = await call('prompt_write', args)
-        assert len(requests) == 1  # No overwrite or retry on conflict.
-        assert requests[0].method == 'PUT'
-        assert json.loads(requests[0].content) == {**saved, 'expected_revision': 7, 'expected_etag': 'etag-7'}
-        if conflict:
-            assert result['ok'] is False
-            assert result['error']['code'] == conflict
-            assert result['error']['hint'] == detail['hint']
-            assert result['error']['details']['actual_revision'] == 8
-        else:
-            assert result['data']['revision'] == 8
+    request, = requests
+    assert (request.method, request.url.path) == ('POST', '/api/prompt-library/compose')
+    assert json.loads(request.content) == fragments
+    assert result['data']['generation'] == {
+        'prompt': composed['positive_prompt'], 'negative_prompt': composed['negative_prompt'],
+    }
 
 
 @pytest.mark.parametrize('mode', ['template', 'custom_workflow'])
@@ -351,8 +327,6 @@ async def test_generate_preserves_omitted_empty_ordered_loras_and_graph_defaults
     ('generate', {'mode': 'template', 'workflow': '{}'}),
     ('gallery_get', {}), ('gallery_get', {'image_id': 1, 'artifact_id': 1}),
     ('prompt_write', {'action': 'archive', 'resource_type': 'entry', 'resource_id': 'x'}),
-    ('prompt_write', {'action': 'restore', 'resource_type': 'combination', 'resource_id': 'x', 'expected_revision': 1, 'expected_etag': 'e'}),
-    ('style_preset_save', {'from_source': 'successful_job', 'preset_id': 'x', 'source': 1, 'prompt_keywords': 'cup', 'overwrite': True}),
     ('comfyui_admin', {'action': 'install_node'}),
 ])
 async def test_invalid_merged_inputs_fail_before_http(monkeypatch, name, args):
@@ -396,7 +370,7 @@ async def test_gallery_keeps_namespaces_locators_metadata_and_lineage(monkeypatc
         assert data['workflow_metadata']['workflow_json'] == '{}'
 
 
-@pytest.mark.parametrize('name,args', [('generate', {'mode': 'template'}), ('prompt_search', {}), ('style_preset_get', {}), ('style_preset_save', {'from_source': 'fields', 'preset_id': 'x', 'name': 'X'})])
+@pytest.mark.parametrize('name,args', [('generate', {'mode': 'template'}), ('prompt_search', {})])
 async def test_structured_backend_code_hint_details_preserved(monkeypatch, name, args):
     detail = {'code': 'revision_conflict', 'message': 'Changed', 'hint': 'Reload exact revision.', 'details': {'actual_revision': 3}}
     with transport(monkeypatch, status=409, body={'detail': detail}) as requests:
@@ -417,18 +391,6 @@ async def test_lora_uncertain_admission_keeps_canonical_job_and_no_resubmit(monk
     assert result['error']['details']['job_id'] == 'train-123'
     assert result['error']['details']['classification'] == 'admission_uncertain'
     assert 'do not resubmit' in result['error']['hint']
-
-
-async def test_saved_graph_replay_forwards_only_locator_profile_target(monkeypatch):
-    with transport(monkeypatch) as requests:
-        result = await call('style_preset_test', {'preset_id': 'cup', 'profile': 'portrait', 'execution_target': 'worker'})
-    assert result['data']['job_id'] == 'job-1'
-    assert len(requests) == 1
-    assert requests[0].url.path == '/api/style-presets/cup/workflow/test'
-    assert json.loads(requests[0].content) == {'profile': 'portrait', 'execution_target': 'worker'}
-    with transport(monkeypatch) as requests:
-        result = await call('style_preset_test', {'preset_id': 'cup', 'overrides': {'seed': 3}})
-    assert not requests and result['error']['code'] == 'request_validation_failed'
 
 
 async def test_discord_forwards_alias_force_and_preserves_dedup_and_rejection(monkeypatch):

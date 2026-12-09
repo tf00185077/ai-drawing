@@ -10,7 +10,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_valida
 
 SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 Polarity = Literal["positive", "negative"]
-ResourceType = Literal["category", "entry", "combination"]
+ResourceType = Literal["category", "entry"]
 Slug = Annotated[str, Field(pattern=SLUG_PATTERN)]
 
 
@@ -127,20 +127,3 @@ class PromptFragment(StrictModel):
         if not self.snapshot.strip():
             raise ValueError("fragment snapshot cannot be empty")
         return self
-
-
-class PromptCombination(StrictModel):
-    schema_version: Literal[1] = 1
-    id: CombinationId
-    name_zh: str = Field(min_length=1)
-    description_zh: str = Field(min_length=1)
-    aliases: list[str] = Field(default_factory=list)
-    keywords: list[str] = Field(default_factory=list)
-    order: int = Field(default=10, ge=0)
-    revision: int = Field(default=1, ge=1)
-    archived: bool = False
-    legacy_template: bool = False
-    positive: list[PromptFragment] = Field(default_factory=list)
-    negative: list[PromptFragment] = Field(default_factory=list)
-    positive_prompt_snapshot: str = ""
-    negative_prompt_snapshot: str = ""

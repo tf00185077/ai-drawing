@@ -22,9 +22,7 @@ from app.core.prompt_library_models import (
     SLUG_PATTERN,
     Polarity,
     PromptCategory,
-    PromptCombination,
     PromptLibraryManifest,
-    validate_combination_id,
 )
 from app.schemas.prompt_library import PromptLibraryDiagnostic
 
@@ -78,15 +76,6 @@ class PromptLibraryStore:
             raise PromptLibraryError.invalid_locator(str(polarity))
         return self._confined(self.root / polarity, category_id)
 
-    def combination_path(self, combination_id: str) -> Path:
-        try:
-            normalized_id = validate_combination_id(combination_id)
-        except ValueError as exc:
-            raise PromptLibraryError.invalid_locator(combination_id) from exc
-        return self._confined(
-            self.root / "combinations", normalized_id, require_slug=False
-        )
-
     def read_manifest(self) -> PromptLibraryManifest:
         return self._domain_read(self.root / "manifest.json", PromptLibraryManifest).model
 
@@ -97,15 +86,6 @@ class PromptLibraryStore:
         try:
             document = self.read_document(path, PromptCategory)
             self._validate_category_location(document.model, path, polarity)
-            return document
-        except DocumentIssue as issue:
-            raise self._as_domain_error(issue) from issue
-
-    def read_combination(self, combination_id: str) -> StoredDocument[PromptCombination]:
-        path = self.combination_path(combination_id)
-        try:
-            document = self.read_document(path, PromptCombination)
-            self._validate_combination_location(document.model, path)
             return document
         except DocumentIssue as issue:
             raise self._as_domain_error(issue) from issue
@@ -128,25 +108,6 @@ class PromptLibraryStore:
                     diagnostics.append(self._diagnostic(problem))
                 else:
                     documents.append(document)
-        return documents, diagnostics
-
-    def scan_combinations(
-        self,
-    ) -> tuple[list[StoredDocument[PromptCombination]], list[PromptLibraryDiagnostic]]:
-        documents: list[StoredDocument[PromptCombination]] = []
-        diagnostics: list[PromptLibraryDiagnostic] = []
-        for path, issue in self._enumerate_json(self.root / "combinations"):
-            if issue is not None:
-                diagnostics.append(self._diagnostic(issue))
-                continue
-            assert path is not None
-            try:
-                document = self.read_document(path, PromptCombination)
-                self._validate_combination_location(document.model, path)
-            except DocumentIssue as problem:
-                diagnostics.append(self._diagnostic(problem))
-            else:
-                documents.append(document)
         return documents, diagnostics
 
     @contextmanager
@@ -285,10 +246,8 @@ class PromptLibraryStore:
             return [(None, DocumentIssue("io_error", locator, str(exc), {}))]
         return [(path, None) for path in files]
 
-    def _confined(
-        self, parent: Path, resource_id: str, *, require_slug: bool = True
-    ) -> Path:
-        if require_slug and re.fullmatch(SLUG_PATTERN, resource_id) is None:
+    def _confined(self, parent: Path, resource_id: str) -> Path:
+        if re.fullmatch(SLUG_PATTERN, resource_id) is None:
             raise PromptLibraryError.invalid_locator(resource_id)
         candidate = parent / f"{resource_id}.json"
         try:
@@ -314,17 +273,6 @@ class PromptLibraryStore:
                 self._locator(path),
                 "document polarity does not match its directory",
                 {"document_polarity": category.polarity, "directory_polarity": polarity},
-            )
-
-    def _validate_combination_location(
-        self, combination: PromptCombination, path: Path
-    ) -> None:
-        if combination.id != path.stem:
-            raise DocumentIssue(
-                "id_filename_mismatch",
-                self._locator(path),
-                "document id does not match its filename",
-                {"document_id": combination.id, "filename_id": path.stem},
             )
 
     def _assert_safe_write_path(self, path: Path) -> None:

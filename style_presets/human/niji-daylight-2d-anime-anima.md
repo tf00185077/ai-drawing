@@ -1,6 +1,6 @@
 ---
 preset_id: niji-daylight-2d-anime-anima
-catalog_path: style_presets/agent/presets/niji-daylight-2d-anime-anima.json
+catalog_path: prompt_library/recipes/preset-niji-daylight-2d-anime-anima.json
 checkpoint:
 lora: anima-highres-aesthetic-boost.safetensors
 source_url:

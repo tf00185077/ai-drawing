@@ -20,10 +20,6 @@ export interface WorkbenchFragment {
   /** Derived exact visible atom. Never persisted as a separate field. */
   renderedRaw: string;
   range: { start: number; end: number };
-  /** Presentation-only linkage for an unresolved legacy fallback. */
-  blockingDiagnosticId?: string;
-  /** True only for a genuine source entry added by the current user. */
-  userAddedSource?: boolean;
 }
 
 export type NewWorkbenchFragment = Omit<
@@ -173,7 +169,7 @@ export function materializeRawText(
     .map((fragment) => ({ ...fragment }));
   const changedAtoms = editedAtoms.slice(prefix, editedAtoms.length - suffix);
   const changedPrevious = previous.slice(prefix, previous.length - suffix);
-  changedAtoms.forEach((snapshotRaw, index) => {
+  changedAtoms.forEach((snapshotRaw) => {
     const reusable =
       changedAtoms.length === 1 &&
       changedPrevious.length === 1 &&
@@ -189,10 +185,6 @@ export function materializeRawText(
       weight: "",
       renderedRaw: snapshotRaw,
       range: { start: 0, end: 0 },
-      blockingDiagnosticId:
-        changedAtoms.length === changedPrevious.length
-          ? changedPrevious[index]?.blockingDiagnosticId
-          : undefined,
     });
   });
   if (suffix > 0) {
@@ -229,7 +221,6 @@ export function setFragmentText(
         id: index === 0 ? fragment.id : idFactory(),
         kind: "literal",
         source: undefined,
-        userAddedSource: false,
         displayName: literalLabel(atom),
         snapshotRaw: atom,
         sourceSnapshotRaw: atom,
@@ -352,57 +343,6 @@ export function serializeFragments(
     }
     return base;
   });
-}
-
-export function tagDiagnosticFallback(
-  state: CompositionState,
-  diagnosticId: string,
-  startPosition: number,
-  count: number,
-): CompositionState {
-  const startIndex = startPosition - 1;
-  return rebuild(
-    state.fragments.map((fragment, index) =>
-      index >= startIndex && index < startIndex + count
-        ? { ...fragment, blockingDiagnosticId: diagnosticId }
-        : fragment,
-    ),
-  );
-}
-
-export function replaceDiagnosticFallback(
-  state: CompositionState,
-  diagnosticId: string,
-  replacementIds: readonly string[],
-): CompositionState {
-  const fallbackIndexes = state.fragments.flatMap((fragment, index) =>
-    fragment.blockingDiagnosticId === diagnosticId ? [index] : [],
-  );
-  if (fallbackIndexes.length === 0) return state;
-  const replacementSet = new Set(replacementIds);
-  const replacements = state.fragments
-    .filter((fragment) => replacementSet.has(fragment.id))
-    .map((fragment) => ({
-      ...fragment,
-      blockingDiagnosticId: undefined,
-      userAddedSource: false,
-    }));
-  if (replacements.length === 0) return state;
-  const firstFallback = fallbackIndexes[0];
-  const insertionIndex = state.fragments
-    .slice(0, firstFallback)
-    .filter(
-      (fragment) =>
-        fragment.blockingDiagnosticId !== diagnosticId &&
-        !replacementSet.has(fragment.id),
-    ).length;
-  const remaining = state.fragments.filter(
-    (fragment) =>
-      fragment.blockingDiagnosticId !== diagnosticId &&
-      !replacementSet.has(fragment.id),
-  );
-  remaining.splice(insertionIndex, 0, ...replacements);
-  return rebuild(remaining);
 }
 
 export function normalizeDisplayMatch(value: string | undefined | null): string {
