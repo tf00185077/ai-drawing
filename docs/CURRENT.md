@@ -13,8 +13,8 @@ image generation and Gallery retrieval. Phase 4 functionality was accepted
 on 2026-12-08 after three consecutive real runs with zero manual fixes.
 Phase 5 [production verification](tasks/p5-01-windows-production-exit/task.md)
 recorded three consecutive technical runs with five retrieved originals.
-The managed Windows Backend runs Phase 6 release `fd06cc7` under the existing
-`AIDrawingBackend` service. The [production cutover evidence](tasks/p6-09-windows-production-exit/evidence.md)
+The Phase 6 release `fd06cc7` ran under the existing `AIDrawingBackend` service.
+The [production cutover evidence](tasks/p6-09-windows-production-exit/evidence.md)
 records the approved Git tree, the SQLite backup, the updated MCP binding and
 delayed automatic service startup after reboot.
 The [Phase 6 recipe exit](roadmap/PHASE-6.md#exit-and-demo) met its technical
@@ -33,7 +33,7 @@ Backend admission and installation-time staging. The
 adds recipe handoff, an approved bootstrap and journaled routine activation.
 Installation and Windows runtime verification remain pending.
 
-## Phase 7 started
+## Phase 7 technical exit met
 
 The [Phase 7 plan](roadmap/PHASE-7.md) follows CTY's decision to check service
 readiness at startup and defer model and workflow resource checks to the
@@ -41,14 +41,24 @@ operations that use them. The Windows ComfyUI service now runs from
 `E:\AI-Drawing-Service\ComfyUI` on NTFS, and model publication uses
 `E:\AI-Drawing-Service\ModelPublication`. The migration passed Windows
 service restart, MCP health, authenticated Civitai download, CUDA generation
-on the RTX 4070 Ti, and Gallery PNG readback. Windows host reboot verification
-remains pending. CTY approved proceeding on the installed Windows service path
+on the RTX 4070 Ti, and Gallery PNG readback. The Phase 7 reboot verified
+E: readiness ahead of delayed automatic service startup. CTY approved
+proceeding on the installed Windows service path
 while Phase 6.5 verification is pending. The plan passed
 [Claude review round 2](roadmap/reviews/PHASE-7.r2.md). The
 [First check](tasks/p7-00-windows-first-check/evidence.md) confirmed the active
 legacy bindings, reproduced the old pre-launch gate and started the isolated
 stack with empty model roots. The [implementation plan](../plans/phase-7-implementation.md)
 uses the gaps observed on Windows.
+
+CTY approved exact release `75418e7818b880e99357a87bd57ee2544f03330c`.
+The existing Windows Backend and the fresh Codex MCP registration now use
+that revision. The [production acceptance record](tasks/p7-06-windows-production-exit/evidence.md)
+covers activation and the registered-service demonstration. The three
+production verification runs passed with zero manual fixes and retrieved
+canonical Gallery originals `3964`, `3965` and `3966`. The check also
+verified a fresh Civitai publication to E: and confirmed the approved
+Backend revision, CUDA and original Gallery bytes after reboot.
 
 ## Worker work on hold
 

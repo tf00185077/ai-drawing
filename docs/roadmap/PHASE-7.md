@@ -23,10 +23,13 @@ installation and verification can remain pending. Use the current
 administrator-approved Windows service procedure while the legacy binding is
 active and the approved release procedure if Phase 6.5 is already active.
 
-**Status.** Started. [Claude review round 2](reviews/PHASE-7.r2.md) approved
-the plan. CTY confirmed the E: handoff. See the
-[First check evidence](../tasks/p7-00-windows-first-check/evidence.md) and the
-[implementation plan](../../plans/phase-7-implementation.md).
+**Status.** Technical exit met 2026-12-09. CTY approved the exact Windows
+Backend revision `75418e7`. The
+[production acceptance](../tasks/p7-06-windows-production-exit/evidence.md)
+records the registered-service demonstration, fresh NTFS publication, three
+consecutive production runs and post-reboot readiness. See the
+[First check](../tasks/p7-00-windows-first-check/evidence.md) and the
+[reviewed implementation plan](../../plans/phase-7-implementation.md).
 
 ## Scope
 

@@ -17,9 +17,9 @@ Order: Phase 2's resource and image flow and Phase 4's Windows-local video flow
 are accepted. Phase 4.5 finishes the Windows migration and direct Backend
 verification before Phase 5 LoRA training. Phase 6 follows Phase 5. Phase 6.5
 follows Phase 6 acceptance and covers switching approved Windows releases.
-The owner will initialize E: and move the ComfyUI service before Phase 7
-implementation. Phase 7 may proceed on the existing Windows service deployment
-path while Phase 6.5 installation and verification are pending.
+The owner initialized E: and moved the ComfyUI service before Phase 7
+implementation. Phase 7 used the existing Windows service deployment path
+while Phase 6.5 installation and verification remained pending.
 
 ## Phase rules
 
@@ -224,7 +224,7 @@ and the [Phase 6.5 plan](PHASE-6.5.md).
   and its deployment result. The Backend starts from the accepted revision
   after a Windows reboot.
 
-### Phase 7 — Windows service startup and job resources (started 2026-12-09)
+### Phase 7 — Windows service startup and job resources (technical exit met 2026-12-09)
 
 See the [Phase 7 plan](PHASE-7.md) and the
 [owner direction](../requests/2026-12-09-phase-7-service-startup.md).

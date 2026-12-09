@@ -209,3 +209,18 @@ The [release foundation](tasks/p65-01-release-foundation/task.md) and
 [managed activation](tasks/p65-02-managed-activation/task.md) are implemented.
 The one-time installation, Windows service activation and live generation
 verification remain pending.
+
+## Phase 7 — Windows service startup (technical exit met 2026-12-09)
+
+CTY approved and deployed `75418e7` to the existing Windows Backend service
+and Codex MCP registration. The registered-service demo started with empty
+model roots and an unavailable optional utility, returned the expected Anima
+dependency error, and generated an SDXL image after adding the model during the
+same service lifetime. Civitai resource `106` completed a fresh verified
+publication to E:.
+
+All three consecutive production runs had zero manual fixes and retrieved
+Gallery originals `3964`, `3965` and `3966`. E: was available before the
+services started automatically after reboot. The new MCP session opened
+the approved release and retrieved artifact `3966` with the same SHA-256.
+[Production acceptance evidence](tasks/p7-06-windows-production-exit/evidence.md)
