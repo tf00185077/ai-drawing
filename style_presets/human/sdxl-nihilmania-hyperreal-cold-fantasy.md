@@ -1,6 +1,6 @@
 ---
 preset_id: sdxl-nihilmania-hyperreal-cold-fantasy
-catalog_path: style_presets/agent/presets/sdxl-nihilmania-hyperreal-cold-fantasy.json
+catalog_path: prompt_library/recipes/preset-sdxl-nihilmania-hyperreal-cold-fantasy.json
 checkpoint: sdxlUnstableDiffusers_nihilmania.safetensors
 lora: 
 source_url:

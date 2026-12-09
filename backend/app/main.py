@@ -10,7 +10,9 @@ else:
     """
     AI 自動化出圖系統 - FastAPI 入口
     """
+    import asyncio
     import logging
+    import threading
     from pathlib import Path
 
     from contextlib import asynccontextmanager
@@ -18,14 +20,24 @@ else:
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.staticfiles import StaticFiles
 
+    from app.maintenance import (
+        ReleaseAdmissionMiddleware,
+        ReleaseConfiguration,
+        ReleaseControl,
+        ReleaseWorkers,
+    )
+
+    release_configuration = ReleaseConfiguration.from_environment()
+
     from app.config import get_settings
+    from app.core import queue as _queue
     from app.core.queue import (
         QueueFullError,
         start_worker as start_queue_worker,
         stop_worker as stop_queue_worker,
         submit as queue_submit,
     )
-    from app.services import lora_trainer
+    from app.services import comfyui_history_watcher as _history, lora_trainer, watcher as _caption
     from app.services.comfyui_history_watcher import start_watcher as start_comfyui_watcher
     from app.services.comfyui_history_watcher import stop_watcher as stop_comfyui_watcher
     from app.services.watcher import start_watching, stop_watching
@@ -38,27 +50,116 @@ else:
         logger.info("LoRA 訓練完成：folder=%s, path=%s", folder, output_lora_path)
 
 
+    def _start_managed_consumers() -> None:
+        from app.db import database
+        from app.services.download_jobs import owner_for
+
+        owner_for(database.engine)
+        lora_trainer.register_on_complete(_on_lora_complete)
+        lora_trainer.ensure_worker()
+        start_queue_worker()
+
+
+    def _start_managed_autonomous() -> None:
+        _caption.resume_watching()
+        start_comfyui_watcher(preserve_baseline=True)
+
+
+    def _stop_managed_consumers() -> bool:
+        _queue.request_stop()
+        lora_trainer.request_stop()
+        queue_stopped = stop_queue_worker(timeout=0)
+        trainer_stopped = lora_trainer.stop_worker(timeout=0)
+        return queue_stopped and trainer_stopped
+
+
+    def _stop_managed_autonomous() -> bool:
+        _history.request_stop()
+        history_stopped = stop_comfyui_watcher(timeout=0)
+        captions_drained = _caption.pause_watching()
+        return history_stopped and captions_drained
+
+
+    def _managed_writers_idle() -> bool:
+        from sqlalchemy import select
+
+        from app.db.database import SessionLocal
+        from app.db.models import DownloadJob, GenerationBatch, GenerationBatchMember, ResourceRegistrationJob
+
+        if any(_queue.get_status().values()):
+            return False
+        training = lora_trainer.get_status()
+        durable_training = training["durable"]
+        if (
+            training["status"] != "idle" or durable_training.get("availability") != "available"
+            or durable_training.get("nonterminal_total") != 0
+        ):
+            return False
+        if any(
+            thread.name.startswith(("civitai-acquire-", "resource-registration-"))
+            for thread in threading.enumerate()
+        ):
+            return False
+        tracked_jobs = (
+            (DownloadJob, ("completed", "failed")),
+            (ResourceRegistrationJob, ("completed", "failed", "interrupted")),
+            (GenerationBatch, ("completed", "failed")),
+            (GenerationBatchMember, ("completed", "failed")),
+        )
+        with SessionLocal() as session:
+            for model, terminal in tracked_jobs:
+                status = model.status
+                active = select(status).where(status.is_(None) | status.not_in(terminal)).limit(1)
+                if session.execute(active).first() is not None:
+                    return False
+        return True
+
+
+    release_control = None
+    if release_configuration is not None:
+        release_control = ReleaseControl(
+            release_configuration,
+            ReleaseWorkers(
+                start_consumers=_start_managed_consumers,
+                start_autonomous=_start_managed_autonomous,
+                stop_consumers=_stop_managed_consumers,
+                stop_autonomous=_stop_managed_autonomous,
+                idle=_managed_writers_idle,
+            ),
+        )
+
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         """應用生命週期：啟動時建表/補欄、開始監聽與佇列 worker，關閉時停止"""
+        release_task = None
         try:
-            from app.db.database import init_db
-            init_db()
-            from app.db import database as _database
-            from app.services.download_jobs import owner_for
-            owner_for(_database.engine)
-            lora_trainer.register_on_complete(_on_lora_complete)
-            lora_trainer.ensure_worker()
-            start_watching()
-            start_queue_worker()
-            start_comfyui_watcher()
+            # Managed releases prove unchanged DDL on a private copy before
+            # they see the live database. Live startup can use that schema as-is.
+            if release_configuration is None or release_configuration.trial_database:
+                from app.db.database import init_db
+                init_db()
+            if release_control is not None:
+                release_task = await release_control.start()
+            else:
+                from app.db import database as _database
+                from app.services.download_jobs import owner_for
+                owner_for(_database.engine)
+                lora_trainer.register_on_complete(_on_lora_complete)
+                lora_trainer.ensure_worker()
+                start_watching()
+                start_queue_worker()
+                start_comfyui_watcher()
 
             yield
         finally:
-            import asyncio
+            if release_task is not None:
+                release_control.stop()
+                try:
+                    await release_task
+                except Exception:
+                    logger.exception("Managed release control stopped unexpectedly")
             # Fence every producer before waiting on any one worker.
-            from app.core import queue as _queue
-            from app.services import watcher as _caption, comfyui_history_watcher as _history
             for producer in (_queue, _caption, _history, lora_trainer):
                 producer.request_stop()
             results = {}
@@ -84,6 +185,9 @@ else:
         version="0.1.0",
     )
 
+    if release_control is not None:
+        app.add_middleware(ReleaseAdmissionMiddleware, gate=release_control.gate)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -103,7 +207,7 @@ else:
         lora_docs,
         lora_train,
         prompt_library,
-        prompt_templates,
+        prompt_recipes,
         style_presets,
         system,
         workflow_catalog,
@@ -119,7 +223,7 @@ else:
     app.include_router(lora_docs.router)
     app.include_router(lora_train.router)
     app.include_router(prompt_library.router)
-    app.include_router(prompt_templates.router)
+    app.include_router(prompt_recipes.router)
     app.include_router(analytics.router)
     app.include_router(style_presets.router)
     app.include_router(comfyui.router)

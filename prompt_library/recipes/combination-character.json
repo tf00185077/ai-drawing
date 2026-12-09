@@ -1,0 +1,46 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "{trigger} {人物}",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " {風格}",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    }
+  ],
+  "negative": [],
+  "positive_prompt": "{trigger} {人物}, {風格}",
+  "negative_prompt": "",
+  "schema_version": 1,
+  "id": "combination-character",
+  "revision": 2,
+  "title": "角色模板",
+  "archived": false,
+  "kind": "draft",
+  "legacy_source": {
+    "kind": "combination",
+    "id": "character",
+    "legacy_template": true,
+    "positive_prompt_snapshot": "{trigger} {人物}, {風格}",
+    "negative_prompt_snapshot": "",
+    "description_zh": "提示詞組合。",
+    "aliases": [
+      "角色模板"
+    ],
+    "keywords": [
+      "legacy",
+      "template"
+    ],
+    "order": 30
+  },
+  "next_action": "Only the prompts were saved. Choose a workflow and bind resources and generation settings."
+}

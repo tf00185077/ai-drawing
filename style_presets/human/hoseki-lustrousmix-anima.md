@@ -1,7 +1,7 @@
 ---
 preset_id: hoseki-lustrousmix-anima
 chinese_name: 寶石抽象插畫 Anima
-catalog_path: style_presets/agent/presets/hoseki-lustrousmix-anima.json
+catalog_path: prompt_library/recipes/preset-hoseki-lustrousmix-anima.json
 checkpoint:
 lora:
 source_url: https://civitai.com/images/132048670

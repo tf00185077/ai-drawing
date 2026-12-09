@@ -6,5 +6,6 @@
   "io": [
     "text"
   ],
-  "description": "Basic checkpoint-based SDXL-style text-to-image graph with checkpoint CLIP/VAE and EmptyLatentImage. Use only compatible model families/resources; split diffusion-model families require their own loader graphs. Current output effect needs re-verification."
+  "description": "Basic checkpoint-based SDXL-style text-to-image graph with checkpoint CLIP/VAE and EmptyLatentImage. Use only compatible model families/resources; split diffusion-model families require their own loader graphs. Current output effect needs re-verification.",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
 }

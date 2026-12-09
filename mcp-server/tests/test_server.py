@@ -156,12 +156,11 @@ async def test_stdio_envelope_success_and_non_lora_validation_before_http() -> N
                 assert set(data) == {'backend', 'comfyui', 'worker'}
                 assert all(entry['reachable'] for entry in data.values())
                 assert json.loads(result.content[0].text) == result.structuredContent
-                for name, args in [('job_status', {}), ('prompt_compose', {'save_as': None})]:
-                    result = await session.call_tool(name, args)
-                    assert result.isError is False
-                    assert set(result.structuredContent) == {'ok', 'error'}
-                    assert result.structuredContent['error']['code'] == 'request_validation_failed'
-                    assert json.loads(result.content[0].text) == result.structuredContent
+                result = await session.call_tool('job_status', {})
+                assert result.isError is False
+                assert set(result.structuredContent) == {'ok', 'error'}
+                assert result.structuredContent['error']['code'] == 'request_validation_failed'
+                assert json.loads(result.content[0].text) == result.structuredContent
         assert requests == ['/health', '/api/system/status', '/api/workers/status']
     finally:
         backend.shutdown()

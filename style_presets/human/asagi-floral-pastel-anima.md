@@ -1,7 +1,7 @@
 ---
 preset_id: asagi-floral-pastel-anima
 chinese_name: 淺蔥花境粉彩 Anima
-catalog_path: style_presets/agent/presets/asagi-floral-pastel-anima.json
+catalog_path: prompt_library/recipes/preset-asagi-floral-pastel-anima.json
 checkpoint:
 lora:
 source_url: https://civitai.com/images/130992277

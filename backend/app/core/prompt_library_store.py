@@ -22,9 +22,7 @@ from app.core.prompt_library_models import (
     SLUG_PATTERN,
     Polarity,
     PromptCategory,
-    PromptCombination,
     PromptLibraryManifest,
-    validate_combination_id,
 )
 from app.schemas.prompt_library import PromptLibraryDiagnostic
 
@@ -46,7 +44,7 @@ class StoredDocument(Generic[DocumentModel]):
 
 
 @dataclass(frozen=True)
-class _DocumentIssue(Exception):
+class DocumentIssue(Exception):
     code: str
     path: str
     message: str
@@ -55,6 +53,12 @@ class _DocumentIssue(Exception):
 
 def sha256_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def is_reparse_point(path: Path, status: os.stat_result) -> bool:
+    return path.is_symlink() or bool(
+        getattr(status, "st_file_attributes", 0) & _REPARSE_POINT
+    )
 
 
 class PromptLibraryStore:
@@ -72,15 +76,6 @@ class PromptLibraryStore:
             raise PromptLibraryError.invalid_locator(str(polarity))
         return self._confined(self.root / polarity, category_id)
 
-    def combination_path(self, combination_id: str) -> Path:
-        try:
-            normalized_id = validate_combination_id(combination_id)
-        except ValueError as exc:
-            raise PromptLibraryError.invalid_locator(combination_id) from exc
-        return self._confined(
-            self.root / "combinations", normalized_id, require_slug=False
-        )
-
     def read_manifest(self) -> PromptLibraryManifest:
         return self._domain_read(self.root / "manifest.json", PromptLibraryManifest).model
 
@@ -89,19 +84,10 @@ class PromptLibraryStore:
     ) -> StoredDocument[PromptCategory]:
         path = self.category_path(polarity, category_id)
         try:
-            document = self._read_document(path, PromptCategory)
+            document = self.read_document(path, PromptCategory)
             self._validate_category_location(document.model, path, polarity)
             return document
-        except _DocumentIssue as issue:
-            raise self._as_domain_error(issue) from issue
-
-    def read_combination(self, combination_id: str) -> StoredDocument[PromptCombination]:
-        path = self.combination_path(combination_id)
-        try:
-            document = self._read_document(path, PromptCombination)
-            self._validate_combination_location(document.model, path)
-            return document
-        except _DocumentIssue as issue:
+        except DocumentIssue as issue:
             raise self._as_domain_error(issue) from issue
 
     def scan_categories(
@@ -116,31 +102,12 @@ class PromptLibraryStore:
                     continue
                 assert path is not None
                 try:
-                    document = self._read_document(path, PromptCategory)
+                    document = self.read_document(path, PromptCategory)
                     self._validate_category_location(document.model, path, polarity)
-                except _DocumentIssue as problem:
+                except DocumentIssue as problem:
                     diagnostics.append(self._diagnostic(problem))
                 else:
                     documents.append(document)
-        return documents, diagnostics
-
-    def scan_combinations(
-        self,
-    ) -> tuple[list[StoredDocument[PromptCombination]], list[PromptLibraryDiagnostic]]:
-        documents: list[StoredDocument[PromptCombination]] = []
-        diagnostics: list[PromptLibraryDiagnostic] = []
-        for path, issue in self._enumerate_json(self.root / "combinations"):
-            if issue is not None:
-                diagnostics.append(self._diagnostic(issue))
-                continue
-            assert path is not None
-            try:
-                document = self._read_document(path, PromptCombination)
-                self._validate_combination_location(document.model, path)
-            except _DocumentIssue as problem:
-                diagnostics.append(self._diagnostic(problem))
-            else:
-                documents.append(document)
         return documents, diagnostics
 
     @contextmanager
@@ -152,11 +119,13 @@ class PromptLibraryStore:
         except Timeout as exc:
             raise PromptLibraryError.lock_timeout(self.lock_timeout) from exc
 
-    def replace_json(self, path: Path, model: BaseModel) -> str:
+    def replace_json(
+        self, path: Path, model: BaseModel, *, temp_prefix: str | None = None
+    ) -> str:
         path = Path(path).absolute()
         try:
             self._assert_safe_write_path(path)
-        except _DocumentIssue as issue:
+        except DocumentIssue as issue:
             raise self._as_domain_error(issue) from issue
         raw = (
             json.dumps(model.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
@@ -174,7 +143,7 @@ class PromptLibraryStore:
                 with tempfile.NamedTemporaryFile(
                     mode="wb",
                     dir=path.parent,
-                    prefix=f".{path.name}.",
+                    prefix=temp_prefix if temp_prefix is not None else f".{path.name}.",
                     suffix=".tmp",
                     delete=False,
                 ) as temporary:
@@ -197,11 +166,11 @@ class PromptLibraryStore:
         self, path: Path, model_type: type[DocumentModel]
     ) -> StoredDocument[DocumentModel]:
         try:
-            return self._read_document(path, model_type)
-        except _DocumentIssue as issue:
+            return self.read_document(path, model_type)
+        except DocumentIssue as issue:
             raise self._as_domain_error(issue) from issue
 
-    def _read_document(
+    def read_document(
         self, path: Path, model_type: type[DocumentModel]
     ) -> StoredDocument[DocumentModel]:
         path = Path(path).absolute()
@@ -235,9 +204,9 @@ class PromptLibraryStore:
                 self._assert_safe_file(path, locator)
                 after = path.stat()
             except FileNotFoundError as exc:
-                raise _DocumentIssue("not_found", locator, "document was not found", {}) from exc
+                raise DocumentIssue("not_found", locator, "document was not found", {}) from exc
             except OSError as exc:
-                raise _DocumentIssue("io_error", locator, str(exc), {}) from exc
+                raise DocumentIssue("io_error", locator, str(exc), {}) from exc
             if (
                 first_raw == second_raw
                 and before.st_mtime_ns == middle.st_mtime_ns == after.st_mtime_ns
@@ -245,7 +214,7 @@ class PromptLibraryStore:
                 and after.st_size == len(second_raw)
             ):
                 return second_raw, after.st_mtime_ns, after.st_size
-        raise _DocumentIssue(
+        raise DocumentIssue(
             "unstable_snapshot",
             locator,
             "file changed while it was being read; retry the operation",
@@ -262,31 +231,29 @@ class PromptLibraryStore:
                 error["type"] == "json_invalid" for error in exc.errors()
             ) else "invalid_document"
             message = "invalid JSON" if code == "invalid_json" else str(exc)
-            raise _DocumentIssue(code, self._locator(path), message, {}) from exc
+            raise DocumentIssue(code, self._locator(path), message, {}) from exc
 
-    def _enumerate_json(self, parent: Path) -> list[tuple[Path | None, _DocumentIssue | None]]:
+    def _enumerate_json(self, parent: Path) -> list[tuple[Path | None, DocumentIssue | None]]:
         locator = self._locator(parent)
         try:
             self._assert_safe_directory(parent, locator)
             if not parent.exists():
                 return []
             files = sorted(parent.glob("*.json"), key=lambda item: item.name)
-        except _DocumentIssue as issue:
+        except DocumentIssue as issue:
             return [(None, issue)]
         except OSError as exc:
-            return [(None, _DocumentIssue("io_error", locator, str(exc), {}))]
+            return [(None, DocumentIssue("io_error", locator, str(exc), {}))]
         return [(path, None) for path in files]
 
-    def _confined(
-        self, parent: Path, resource_id: str, *, require_slug: bool = True
-    ) -> Path:
-        if require_slug and re.fullmatch(SLUG_PATTERN, resource_id) is None:
+    def _confined(self, parent: Path, resource_id: str) -> Path:
+        if re.fullmatch(SLUG_PATTERN, resource_id) is None:
             raise PromptLibraryError.invalid_locator(resource_id)
         candidate = parent / f"{resource_id}.json"
         try:
             self._assert_safe_directory(parent, self._locator(parent))
             self._assert_lexically_within_root(candidate)
-        except _DocumentIssue as issue:
+        except DocumentIssue as issue:
             raise self._as_domain_error(issue) from issue
         return candidate.absolute()
 
@@ -294,29 +261,18 @@ class PromptLibraryStore:
         self, category: PromptCategory, path: Path, polarity: Polarity
     ) -> None:
         if category.id != path.stem:
-            raise _DocumentIssue(
+            raise DocumentIssue(
                 "id_filename_mismatch",
                 self._locator(path),
                 "document id does not match its filename",
                 {"document_id": category.id, "filename_id": path.stem},
             )
         if category.polarity != polarity:
-            raise _DocumentIssue(
+            raise DocumentIssue(
                 "polarity_mismatch",
                 self._locator(path),
                 "document polarity does not match its directory",
                 {"document_polarity": category.polarity, "directory_polarity": polarity},
-            )
-
-    def _validate_combination_location(
-        self, combination: PromptCombination, path: Path
-    ) -> None:
-        if combination.id != path.stem:
-            raise _DocumentIssue(
-                "id_filename_mismatch",
-                self._locator(path),
-                "document id does not match its filename",
-                {"document_id": combination.id, "filename_id": path.stem},
             )
 
     def _assert_safe_write_path(self, path: Path) -> None:
@@ -330,19 +286,19 @@ class PromptLibraryStore:
         try:
             status = path.lstat()
         except FileNotFoundError as exc:
-            raise _DocumentIssue("not_found", locator, "document was not found", {}) from exc
+            raise DocumentIssue("not_found", locator, "document was not found", {}) from exc
         except OSError as exc:
-            raise _DocumentIssue("io_error", locator, str(exc), {}) from exc
-        if self._is_reparse_point(path, status):
-            raise _DocumentIssue("unsafe_path", locator, "symbolic links are not allowed", {})
+            raise DocumentIssue("io_error", locator, str(exc), {}) from exc
+        if is_reparse_point(path, status):
+            raise DocumentIssue("unsafe_path", locator, "symbolic links are not allowed", {})
         try:
             if not path.is_file():
-                raise _DocumentIssue("not_found", locator, "document was not found", {})
+                raise DocumentIssue("not_found", locator, "document was not found", {})
             path.resolve(strict=True).relative_to(self._resolved_root)
-        except _DocumentIssue:
+        except DocumentIssue:
             raise
         except (OSError, ValueError) as exc:
-            raise _DocumentIssue("unsafe_path", locator, "path escapes the Prompt Library root", {}) from exc
+            raise DocumentIssue("unsafe_path", locator, "path escapes the Prompt Library root", {}) from exc
 
     def _assert_safe_directory(self, path: Path, locator: str) -> None:
         path = Path(path).absolute()
@@ -350,7 +306,7 @@ class PromptLibraryStore:
         try:
             relative_parts = path.relative_to(self.root).parts
         except ValueError as exc:  # pragma: no cover - guarded above
-            raise _DocumentIssue("unsafe_path", locator, "path escapes the Prompt Library root", {}) from exc
+            raise DocumentIssue("unsafe_path", locator, "path escapes the Prompt Library root", {}) from exc
 
         current = self.root
         for part in relative_parts:
@@ -361,38 +317,32 @@ class PromptLibraryStore:
                 try:
                     current.resolve(strict=False).relative_to(self._resolved_root)
                 except (OSError, ValueError) as exc:
-                    raise _DocumentIssue(
+                    raise DocumentIssue(
                         "unsafe_path", locator, "path escapes the Prompt Library root", {}
                     ) from exc
                 continue
             except OSError as exc:
-                raise _DocumentIssue("io_error", locator, str(exc), {}) from exc
-            if self._is_reparse_point(current, status):
-                raise _DocumentIssue(
+                raise DocumentIssue("io_error", locator, str(exc), {}) from exc
+            if is_reparse_point(current, status):
+                raise DocumentIssue(
                     "unsafe_path", locator, "linked directories are not allowed", {}
                 )
             try:
                 if not current.is_dir():
-                    raise _DocumentIssue("unsafe_path", locator, "expected a directory", {})
+                    raise DocumentIssue("unsafe_path", locator, "expected a directory", {})
                 current.resolve(strict=True).relative_to(self._resolved_root)
-            except _DocumentIssue:
+            except DocumentIssue:
                 raise
             except (OSError, ValueError) as exc:
-                raise _DocumentIssue(
+                raise DocumentIssue(
                     "unsafe_path", locator, "path escapes the Prompt Library root", {}
                 ) from exc
-
-    @staticmethod
-    def _is_reparse_point(path: Path, status: os.stat_result) -> bool:
-        return path.is_symlink() or bool(
-            getattr(status, "st_file_attributes", 0) & _REPARSE_POINT
-        )
 
     def _assert_lexically_within_root(self, path: Path) -> None:
         try:
             path.absolute().relative_to(self.root)
         except ValueError as exc:
-            raise _DocumentIssue(
+            raise DocumentIssue(
                 "unsafe_path", self._locator(path), "path escapes the Prompt Library root", {}
             ) from exc
 
@@ -403,7 +353,7 @@ class PromptLibraryStore:
             return path.name
 
     @staticmethod
-    def _as_domain_error(issue: _DocumentIssue) -> PromptLibraryError:
+    def _as_domain_error(issue: DocumentIssue) -> PromptLibraryError:
         if issue.code == "not_found":
             return PromptLibraryError.not_found("document", issue.path)
         error = PromptLibraryError.invalid_document(issue.path, issue.message)
@@ -412,7 +362,7 @@ class PromptLibraryStore:
         return error
 
     @staticmethod
-    def _diagnostic(issue: _DocumentIssue) -> PromptLibraryDiagnostic:
+    def _diagnostic(issue: DocumentIssue) -> PromptLibraryDiagnostic:
         return PromptLibraryDiagnostic(
             code=issue.code,
             message=issue.message,

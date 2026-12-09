@@ -61,9 +61,81 @@ opened. The broader migration checklist remains open.
   Use the existing local resource-selection path for `generate`. See
   [MCP setup](mcp.md) and [Civitai credentials](civitai.md#credentials).
 - [ ] Review the effective Windows launch settings for remaining `/Volumes`
-  paths. The Homebrew/tmux launcher, hard-coded Mac Anima helper scripts and
-  Apple Silicon Argus MLX recipe remain platform-specific. Windows LoRA
-  training and the optional Discord bot's file locking need their own checks.
+  paths. Phase 4.5 retires the Homebrew/tmux launcher and Mac smoke driver.
+  Use the native Windows startup and registered MCP tools. The hard-coded Mac
+  Anima helpers and the Apple Silicon Argus MLX recipe remain platform-specific.
+  Confirm the Windows trainer and Discord configuration separately.
+
+## Phase 4.5 candidate verification
+
+The native Windows candidate runs on loopback with its own Backend and ComfyUI
+listeners, the RTX 4070 Ti and a separate SQLite database. The existing service
+ports and original database remain in place. The candidate uses NTFS model
+publication roots and keeps the existing model folders in ComfyUI's search path.
+The candidate Backend restarted and reopened its database successfully. The
+production restart and cutover are pending.
+
+### Database and storage
+
+- SQLite backup and candidate both passed `PRAGMA quick_check`. The current
+  database and backup matched across all 22 tables before the changes.
+- The inventory checked all 95 imported resource IDs by role and hash. It
+  rebound 25 unique matches on the candidate, verified 2 existing bindings,
+  and reported 63 missing or hash-mismatched rows and 5 ambiguous matches.
+  The existing 96th record stayed intact. Resource IDs, hashes and all
+  Gallery/provenance rows were verified unchanged before new acceptance jobs.
+- Existing Gallery paths resolved under the configured host root. The inventory
+  found 287 absent image files and 91 absent canonical artifact files. Their
+  records were retained.
+- The exFAT source drive rejected hard links. Isolated NTFS probes passed
+  publication, directory placement and SHA-256 verification for all eight
+  Civitai download roles and trained LoRA delivery. The candidate points new
+  publications to NTFS and uses the exFAT model roots for existing files.
+
+### Offline and service checks
+
+- Windows Backend candidate had 629 passes and 1 skip. The same 82 test IDs
+  failed on unchanged `2f2da838`, which had 627 passes and 1 skip.
+- All 52 direct Backend operations passed with isolated fixtures. Windows MCP
+  had 356 passes and 2 existing skips. Frontend had 27 passes and built.
+- The native Discord suite passed 10 tests. An isolated Windows console start,
+  Ctrl+C drain and ledger reopen passed. An in-process delivery fixture verified
+  the allowlist and duplicate protection. Live Discord login and remote delivery
+  were outside those checks.
+- The Windows batch launcher discovered all 34 registered MCP tools.
+  Backend health, OpenAPI, ffprobe and CUDA passed on the candidate.
+  The caption endpoint reported that no caption provider URL is configured.
+
+### Real GPU runs and artifact retrieval
+
+| Run | Generation job | Gallery image | Canonical PNG | Linked MP4 |
+|---|---|---:|---:|---:|
+| 1 | `47f730de-2b91-482d-a230-d7ff2f6d678e` | 4486 | 3905 | 3906 |
+| 2 | `96fa5488-76f4-43ca-8116-4cab765104f3` | 4488 | 3908 | — |
+
+Both fresh Codex MCP sessions finished without manual job corrections. The
+video job `5c2e59f4-8718-4393-86ca-38094184bcb5` finished after same-ID waits.
+The original PNG bytes matched the saved files and decoded, including migrated
+artifact 3886. The linked MP4 opened from Gallery. ffprobe decoded 49 frames
+at 512 × 512 and 16 FPS, and the recorded source was PNG artifact 3905.
+Direct JSON and CSV exports passed for both fresh Gallery image IDs.
+
+The Civitai version for installed LoRA 75 requires explicit mature metadata
+handling. The default request was refused after reading the complete file.
+The explicit public-version lookup completed registration
+`reg_02686edb96b44f098a6f4be8fcbce4be`, confirmed the existing LoRA identity
+and SHA-256 through `resource_records`, and reused the job on replay.
+
+### Phase 5 readiness
+
+The candidate read the owner's `first_test` dataset of 20 images with 20 valid
+captions and an Anima character profile. The dedicated Windows Python 3.10.11
+environment used sd-scripts revision `c162e9039cc3228057b3fc6ae64ce770b87ab9bf`,
+PyTorch 2.6.0+cu124 and Accelerate 1.6.0. The local Qwen3 and T5 tokenizers and
+trainer imports passed. A CUDA tensor operation and BF16 support check passed on
+the RTX 4070 Ti. The registered preflight returned a compiled recipe, the
+`train` recommendation and zero blockers or warnings. The training queue
+remained idle.
 
 ## Windows acceptance
 

@@ -9,7 +9,6 @@ from difflib import SequenceMatcher
 from app.core.prompt_library_models import (
     Polarity,
     PromptCategory,
-    PromptCombination,
     ResourceType,
 )
 from app.core.prompt_library_store import PromptLibraryStore
@@ -20,8 +19,6 @@ FIELD_WEIGHTS = {
     "name_zh": 1.0,
     "prompt": 1.0,
     "aliases": 1.0,
-    "positive_prompt_snapshot": 0.9,
-    "negative_prompt_snapshot": 0.9,
     "keywords": 0.9,
     "description_zh": 0.75,
     "category_context": 0.6,
@@ -85,7 +82,6 @@ class PromptSearchIndex:
         all_resource_types: set[ResourceType] = {
             "category",
             "entry",
-            "combination",
         }
         selected_types = set(resource_types) if resource_types else all_resource_types
         for candidate in self._candidates(
@@ -128,7 +124,6 @@ class PromptSearchIndex:
         include_archived: bool,
     ) -> list[_Candidate]:
         category_documents, _ = self.store.scan_categories()
-        combination_documents, _ = self.store.scan_combinations()
         candidates: list[_Candidate] = []
         for document in category_documents:
             category = document.model
@@ -144,12 +139,6 @@ class PromptSearchIndex:
                 candidates.extend(
                     self._entry_candidates(category, include_archived=include_archived)
                 )
-        if category_id is None and polarity is None and "combination" in resource_types:
-            candidates.extend(
-                self._combination_candidate(document.model)
-                for document in combination_documents
-                if include_archived or not document.model.archived
-            )
         return candidates
 
     @staticmethod
@@ -216,31 +205,6 @@ class PromptSearchIndex:
             for entry in category.entries
             if include_archived or not (category.archived or entry.archived)
         ]
-
-    @staticmethod
-    def _combination_candidate(combination: PromptCombination) -> _Candidate:
-        return _Candidate(
-            hit=SearchHit(
-                resource_type="combination",
-                id=combination.id,
-                name_zh=combination.name_zh,
-                description_zh=combination.description_zh,
-                aliases=combination.aliases,
-                keywords=combination.keywords,
-                archived=combination.archived,
-                score=0,
-            ),
-            category_order=combination.order,
-            resource_order=combination.order,
-            fields={
-                "name_zh": [combination.name_zh],
-                "aliases": combination.aliases,
-                "keywords": combination.keywords,
-                "description_zh": [combination.description_zh],
-                "positive_prompt_snapshot": [combination.positive_prompt_snapshot],
-                "negative_prompt_snapshot": [combination.negative_prompt_snapshot],
-            },
-        )
 
     @staticmethod
     def _score(

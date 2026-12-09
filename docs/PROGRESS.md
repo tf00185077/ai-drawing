@@ -200,3 +200,8 @@ The [reviewed plan](roadmap/PHASE-6.5.md) opens its Windows First check after
 the Phase 6 exit. CTY chose direct use of the existing service. The
 [First check](tasks/p65-00-windows-first-check/evidence.md) records the managed
 incumbent and staging-failure recovery as the deployment baseline.
+
+The [release foundation](tasks/p65-01-release-foundation/task.md) and
+[managed activation](tasks/p65-02-managed-activation/task.md) are implemented.
+The one-time installation, Windows service activation and live generation
+verification remain pending.

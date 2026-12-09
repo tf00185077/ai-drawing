@@ -1,6 +1,6 @@
 ---
 preset_id: replace-with-kebab-case-id
-catalog_path: style_presets/agent/presets/replace-with-kebab-case-id.json
+catalog_path: prompt_library/recipes/preset-replace-with-kebab-case-id.json
 checkpoint:
 lora:
 source_url:

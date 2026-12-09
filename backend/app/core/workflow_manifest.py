@@ -50,6 +50,7 @@ class WorkflowManifest:
     io: tuple[str, ...] = ()
     description: str = ""
     deprecated: bool = False  # 版本化淘汰：不再被 reuse 匹配，但檔案保留供追溯
+    recipe_fields: tuple[str, ...] | None = None
 
     def tags(self) -> dict[str, Any]:
         """供索引輸出的標籤（不含 description 的決策語意，但一併附給人看）。"""
@@ -70,6 +71,13 @@ def parse_manifest(template_id: str, raw: Mapping[str, Any]) -> WorkflowManifest
             return (v,)
         return tuple(str(x) for x in v)
 
+    fields = raw.get("recipe_fields")
+    recipe_fields = None
+    if (isinstance(fields, list) and fields
+            and all(isinstance(name, str) for name in fields)
+            and len(fields) == len(set(fields))):
+        recipe_fields = tuple(fields)
+
     return WorkflowManifest(
         id=str(raw.get("id", template_id)),
         modality=str(raw.get("modality", "")),
@@ -78,6 +86,7 @@ def parse_manifest(template_id: str, raw: Mapping[str, Any]) -> WorkflowManifest
         io=_as_tuple(raw.get("io")),
         description=str(raw.get("description", "")),
         deprecated=bool(raw.get("deprecated", False)),
+        recipe_fields=recipe_fields,
     )
 
 
@@ -181,7 +190,7 @@ class LoadedManifest:
         return not self.problems and self.workflow_exists
 
 
-def load_manifests(workflows_dir: Path | None = None) -> list[LoadedManifest]:
+def load_manifests(workflows_dir: Path | None = None, *, template_id: str | None = None) -> list[LoadedManifest]:
     """
     掃描 workflows 目錄下所有 *.meta.json，解析、驗證，並檢查對應 <name>.json 是否存在。
     僅讀小的 meta 檔，不讀完整 workflow JSON（滿足索引「不展開 workflow」要求）。
@@ -192,14 +201,21 @@ def load_manifests(workflows_dir: Path | None = None) -> list[LoadedManifest]:
     if not wf_dir.exists():
         return results
     for meta_path in sorted(wf_dir.glob("*.meta.json")):
-        template_id = meta_path.name[: -len(".meta.json")]
-        with meta_path.open(encoding="utf-8") as f:
-            raw = json.load(f)
-        manifest = parse_manifest(template_id, raw)
-        problems = validate_manifest(manifest, expected_id=template_id)
-        workflow_exists = (wf_dir / f"{template_id}.json").exists()
+        file_id = meta_path.name[: -len(".meta.json")]
+        if template_id is not None and file_id != template_id:
+            continue
+        try:
+            with meta_path.open(encoding="utf-8") as f:
+                raw = json.load(f)
+            manifest = parse_manifest(file_id, raw)
+        except (OSError, ValueError, AttributeError, TypeError):
+            if template_id is not None:
+                return []
+            raise
+        problems = validate_manifest(manifest, expected_id=file_id)
+        workflow_exists = (wf_dir / f"{file_id}.json").exists()
         if not workflow_exists:
-            problems = problems + [f"workflow file missing: {template_id}.json"]
+            problems = problems + [f"workflow file missing: {file_id}.json"]
         results.append(
             LoadedManifest(
                 manifest=manifest, problems=problems, workflow_exists=workflow_exists

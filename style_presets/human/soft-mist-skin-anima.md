@@ -1,6 +1,6 @@
 ---
 preset_id: soft-mist-skin-anima
-catalog_path: style_presets/agent/presets/soft-mist-skin-anima.json
+catalog_path: prompt_library/recipes/preset-soft-mist-skin-anima.json
 checkpoint:
 lora:
 source_url:

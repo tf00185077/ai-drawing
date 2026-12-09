@@ -6,6 +6,7 @@ interface PanelActions {
   onWeightChange: (id: string, weight: string) => void;
   onMove: (id: string, direction: -1 | 1) => void;
   onRemove: (id: string) => void;
+  onRefreshEntry?: (id: string) => void;
   onFinalTextChange: (text: string) => void;
   onReapplySort: () => void;
 }

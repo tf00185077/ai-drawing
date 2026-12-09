@@ -54,6 +54,14 @@ from app.core.generation_batches import (
 )
 from app.core.recording import save as recording_save, save_artifact as recording_save_artifact
 from app.core.revision_context import canonical_snapshot
+from app.schemas.prompt_recipes import RecipeJobSource
+from app.services.recipe_capture import (
+    RECIPE_SOURCE_KEY,
+    canonical_recipe_output,
+    capture_effective_recipe_source,
+    snapshot_recipe_source,
+    validate_recipe_png,
+)
 from app.services.resource_generation import binding_snapshot
 from app.core.resources import default_checkpoint
 from app.core.workflow import (
@@ -113,6 +121,7 @@ class GenerateParams(TypedDict, total=False):
     resource_selection: dict[str, Any]
     resource_binding: dict[str, Any]
     resolved_resource_workflow: dict[str, Any]
+    prompt_recipe_source: RecipeJobSource | dict[str, Any]
     execution_engine: str  # comfyui (default) | argus_mlx_i2v
     argus_mlx_i2v: dict[str, Any]
     workflow: dict[str, Any]  # 自訂 workflow，若有則跳過 template 載入
@@ -527,6 +536,15 @@ def submit(params: GenerateParams) -> str:
     # Snapshot before publishing any job/batch: callers and siblings own no
     # mutable references into the canonical annotation.
     params = dict(params)
+    recipe_source = params.get(RECIPE_SOURCE_KEY)
+    if recipe_source is not None:
+        if (
+            params.get("execution_target", "local") != "local"
+            or params.get("batch_seed_mode", "shared") != "shared"
+            or params.get("batch_size", 1) != 1
+        ):
+            raise ValueError("Recipe capture requires a local single-image job.")
+        params[RECIPE_SOURCE_KEY] = snapshot_recipe_source(recipe_source)
     if params.get("phase4_resource_bindings") is not None:
         for key in ("phase4_resource_bindings", "workflow", "staged_input_paths", "fixed_video_input_bindings"):
             params[key] = copy.deepcopy(params[key])
@@ -1245,6 +1263,7 @@ def _save_job_outputs(
     out_dir = gallery_path / date_str
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    recipe_source = job.params.get(RECIPE_SOURCE_KEY)
     saved_infos: list[tuple[str, dict[str, Any], int]] = []
     created_paths: list[Path] = []
     try:
@@ -1257,6 +1276,8 @@ def _save_job_outputs(
                     ftype=artifact.get("type", "output"),
                 ),
             )
+            if recipe_source is not None:
+                _run_recording_stage("recipe_png_validation", lambda: validate_recipe_png(data))
             out_name = gallery_output_filename(
                 artifact["filename"],
                 job.public_job_id,
@@ -1347,6 +1368,7 @@ def _save_job_outputs(
                     ),
                     revision_context=job.params.get("revision_context"),
                     resource_binding=job.params.get("resource_binding"),
+                    prompt_recipe_source=recipe_source,
                     db=db,
                 )
             else:
@@ -1690,7 +1712,8 @@ def _record_terminal_result(
             )
             return
 
-    if not artifacts_info:
+    recipe_source = job.params.get(RECIPE_SOURCE_KEY)
+    if not artifacts_info and recipe_source is None:
         message = "generation finished with no supported output artifact"
         _record_failure(
             job,
@@ -1704,6 +1727,10 @@ def _record_terminal_result(
         return
 
     try:
+        if recipe_source is not None:
+            workflow = job.params["workflow_json"]
+            artifacts_info = [canonical_recipe_output(workflow, artifacts_info)]
+            job.params[RECIPE_SOURCE_KEY] = capture_effective_recipe_source(recipe_source, workflow)
         n = _save_job_outputs(comfy, job, artifacts_info)
         _cleanup_staged_inputs(job)
         _record_success(job)

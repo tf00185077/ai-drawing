@@ -4,5 +4,6 @@
   "conditioning": [],
   "io": ["text"],
   "model_family": "anima",
-  "description": "Text-to-image for the Anima diffusion-model family (UNETLoader/CLIPLoader/VAELoader)."
+  "description": "Text-to-image for the Anima diffusion-model family (UNETLoader/CLIPLoader/VAELoader).",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
 }

@@ -133,8 +133,8 @@ class PromptLibraryError(Exception):
             code="comma_atomic_migration_unavailable",
             message="Prompt Library is unavailable while comma-atomic migration is incomplete.",
             hint=(
-                "Wait for an operator to finish, resume, or roll back the migration. "
-                "Do not retry catalog-dependent operations until readiness is true."
+                "An operator can recover the library with the comma-atomic tools from the "
+                "pre-cutover revision. Retry when readiness is true."
             ),
             status_code=503,
             details={
@@ -174,7 +174,7 @@ class PromptLibraryError(Exception):
         return cls(
             code="legacy_reference_unresolved",
             message="A legacy Prompt Library reference has no reviewed atomic expansion.",
-            hint="Resolve it with a reviewed mapping, replacement entries, or explicit literal conversion.",
+            hint="Replace the reference with active entries or supply its text as literal fragments.",
             status_code=409,
             details={"ref": ref},
         )

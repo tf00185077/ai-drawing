@@ -2,7 +2,9 @@
 
 **Role.** Qualify the permanent Windows RTX 4070 Ti deployment before the first
 Phase 5 training run. **Depends on** the accepted Phase 4 Windows flow.
-**Status.** Baseline recorded. Implementation and exit runs are pending.
+**Status.** Implemented and verified on a Windows-local candidate. See the
+[candidate record](../windows-local-migration.md#phase-45-candidate-verification)
+for the verified runs and open deployment checks.
 
 The [owner direction](../requests/2026-12-08-phase-4-5.md) calls for direct
 Backend verification and an intent-based MCP surface. The
@@ -13,8 +15,8 @@ records 33 public tools after p2-14 and 34 after Phase 4 added
 `resource_register` name, and qualifies registration for use. The owner also
 requires native Windows Discord, retirement of the two historical scripts
 listed below, and two image acceptance runs with change-triggered video tests.
-The [original request and decisions](../../plans/PHASE-4.5.req.md) record the
-review inputs.
+The [owner direction](../requests/2026-12-08-phase-4-5.md) records the
+request and acceptance decisions.
 
 ## 1. Record the Windows baseline and verify deployment paths
 
@@ -48,9 +50,11 @@ review inputs.
   `storage_root` before applying any rebinding. Apply only those verified
   bindings on the restored candidate in a transaction and confirm the row
   counts, IDs, hashes, Gallery paths and provenance. Trial the candidate
-  through a private database override. A failed check rolls back the candidate
-  transaction or restores the previous database binding with the Backend
-  stopped. Missing, conflicting and historical Gallery records stay intact.
+  through a private database override. Use the candidate as the active Windows
+  database for both exit runs once it passes the checks, and keep the previous
+  database in place. A failed check rolls back the candidate transaction or
+  restores the previous database binding with the Backend stopped. Missing,
+  conflicting and historical Gallery records stay intact.
   This phase does not use cleanup deletes, overwrite originals or modify
   production Gallery rows.
 
@@ -182,7 +186,8 @@ review inputs.
   [migration checklist](../windows-local-migration.md) to identify the
   supported route. Close the legacy smoke-driver backlog entry when the
   script is removed. Preserve historical Phase 2 logs, evidence and task
-  records as recorded runs. Keep unrelated cross-platform launchers.
+  records as recorded runs. Keep `scripts/run-mcp-server.sh` for macOS and
+  Linux clients. It launches the stdio server with Bash and uv.
 - Historical Mac Anima helpers stay archived on the Mac path. Legacy
   `/Volumes` video staging settings, FILM MPS/CPU selection and Argus MLX
   remain scoped to the frozen legacy video callers. Phase 3 and 3.5

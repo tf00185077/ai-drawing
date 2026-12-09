@@ -4,23 +4,47 @@ Slash commands that call the Backend directly (no LLM), plus an operator endpoin
 
 ## Setup
 
-Settings are read only from the process environment or an absolute `DISCORD_CONFIG_FILE`; `.env` is not searched.
+Run from the same `discord-bot` directory each time. Supply settings in the process environment or an absolute private dotenv file named by `DISCORD_CONFIG_FILE`. Process variables take precedence.
 
 | Setting | Purpose |
 |---|---|
 | `DISCORD_TOKEN` | Bot token |
 | `GUILD_ID` | Server ID |
-| `BACKEND_BASE_URL` | Backend URL (default `http://localhost:8000`) |
+| `BACKEND_BASE_URL` | Set to `http://127.0.0.1:8001` for the native Windows Backend. The application default is `http://localhost:8000`. |
 | `DISCORD_DELIVERY_LEDGER_PATH` | Absolute path to an already provisioned delivery ledger |
 
-The bot needs the `applications.commands` scope. Ledger rules: [Discord bot config and ledger](../docs/memory/discord-bot-config-and-ledger.md).
+The bot needs the `applications.commands` scope. Use a private local NTFS state directory with restricted access and a direct path free of junctions or symbolic links.
 
-```bash
-cd discord-bot
-python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m bot.main
+```powershell
+Set-Location discord-bot
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DISCORD_CONFIG_FILE = 'E:\private\ai-drawing\discord.env'
 ```
+
+For a **fresh delivery history only**, create the private state directory first, then run this command with the intended production configuration, interpreter and working directory. Provisioning refuses to overwrite a ledger or checkpoint.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from bot.config import load_config, ledger_binding; from bot.delivery import DeliveryLedger; c=load_config(); DeliveryLedger.provision(c.delivery_ledger_path, binding=ledger_binding(c))"
+```
+
+For an existing installation, stop its owner first. Back up the ledger and its adjacent `.checkpoint` together, verify the SHA-256 of each copy against its source, and keep the originals. The checkpoint records the ledger file's SHA-256. The binding covers the working directory, state root, source, runtime and public configuration. When moving hosts or updating these inputs, review any rebind on an isolated copy against the backup and preserve the ledger ID, attempts, receipts and holds. Startup validates the existing binding and checkpoint. A mismatched binding or uncertain send keeps delivery closed until the owner reconciles the history. [Ledger recovery rules](../docs/memory/discord-bot-config-and-ledger.md)
+
+With the owner stopped, validate the intended pair and inspect its unfinished attempt count.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from bot.config import load_config, ledger_binding; from bot.delivery import DeliveryLedger; c=load_config(); store=DeliveryLedger(c.delivery_ledger_path,binding=ledger_binding(c)); print('Unfinished attempts:',store.uncertain_count); store.close()"
+```
+
+With a validated ledger and zero unfinished attempts, start the bot in the foreground. For a closed startup set `AI_DRAWING_MAINTENANCE=closed` in the environment or config file. This skips Discord login and exposes the authenticated loopback status and drain routes when configured.
+
+```powershell
+.\.venv\Scripts\python.exe -m bot.main
+```
+
+Press **Ctrl+C** in that PowerShell window to close admission and drain active deliveries. If the 30-second drain expires, the process keeps ownership. Check its maintenance status and press Ctrl+C again once the active deliveries have finished. Keep the `.owner` file in place between runs.
+
+If initial command synchronization or operator listener startup fails, the bot drains admitted work, closes the gateway, releases its ledger and reports the startup error in the console.
 
 ## Commands
 
@@ -30,7 +54,7 @@ python -m bot.main
 
 ## Operator / MCP result delivery (optional)
 
-With `DISCORD_OPERATOR_TOKEN` and `DISCORD_DESTINATION_ALIASES` set, the bot serves an authenticated endpoint on `127.0.0.1:8765` that posts a completed `job_id` to an allowlisted alias. MCP calls it through `deliver_generation_result_to_discord` with the same token in `MCP_DISCORD_OPERATOR_TOKEN`. Deliveries are de-duplicated per job and channel.
+With `DISCORD_OPERATOR_TOKEN` and `DISCORD_DESTINATION_ALIASES` set, the bot serves an authenticated endpoint on `127.0.0.1:8765` that posts a completed `job_id` to an allowlisted alias. Set `MCP_DISCORD_OPERATOR_URL` to the bot's loopback URL and `MCP_DISCORD_OPERATOR_TOKEN` to the same operator token for the registered `deliver_to_discord` tool. Deliveries are de-duplicated per job and channel.
 
 ## Known limits
 

@@ -37,6 +37,7 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('civitai_inspect', 'mcp_server.tools.civitai', 'civitai_inspect', 'read', ('GET /api/civitai/inspect',)),
     ToolCatalogEntry('civitai_resource_acquire', 'mcp_server.tools.civitai', 'civitai_resource_acquire', 'mutate', ('POST /api/civitai/resources/acquire',)),
     ToolCatalogEntry('generate', 'mcp_server.tools.intents', 'generate', 'mutate', ('POST /api/generate/', 'POST /api/generate/custom')),
+    ToolCatalogEntry('generate_from_recipe', 'mcp_server.tools.prompt_recipes', 'generate_from_recipe', 'mutate', ('POST /api/recipes/generate',)),
     ToolCatalogEntry('image_to_video', 'mcp_server.tools.generate', 'image_to_video', 'mutate', ('POST /api/generate/video/from-image',)),
     ToolCatalogEntry('job_status', 'mcp_server.tools.generate', 'get_generation_status', 'read', ('GET /api/generate/job/{job_id}',)),
     ToolCatalogEntry('wait_for_job', 'mcp_server.tools.wait_for_job', 'wait_for_job', 'read', ('GET /api/generate/job/{job_id}', 'GET /api/lora-train/jobs/{job_id}', 'GET /api/civitai/download-jobs/{job_id}', 'GET /api/resources/registration-jobs/{job_id}', 'GET /api/gallery/artifacts/{artifact_id}', 'GET /api/gallery/{image_id}')),
@@ -49,12 +50,8 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('gallery_get', 'mcp_server.tools.intents', 'gallery_get', 'read', ('GET /api/gallery/{image_id}', 'GET /api/gallery/artifacts/{artifact_id}')),
     ToolCatalogEntry('gallery_rerun', 'mcp_server.tools.gallery', 'gallery_rerun', 'mutate', ('POST /api/gallery/{image_id}/rerun',)),
     ToolCatalogEntry('comfyui_admin', 'mcp_server.tools.intents', 'comfyui_admin', 'admin', ('POST <ComfyUI>/free', 'GET <ComfyUI>/customnode/getmappings', 'POST <ComfyUI>/manager/queue/install', 'POST <ComfyUI>/manager/queue/start', 'GET <ComfyUI>/manager/queue/status', 'POST <ComfyUI>/manager/reboot')),
-    ToolCatalogEntry('style_preset_save', 'mcp_server.tools.intents', 'style_preset_save', 'mutate', ('POST /api/style-presets/', 'POST /api/style-presets/{preset_id}/workflow/save')),
-    ToolCatalogEntry('style_preset_get', 'mcp_server.tools.intents', 'style_preset_get', 'read', ('GET /api/style-presets/', 'GET /api/style-presets/{preset_id}')),
-    ToolCatalogEntry('style_preset_compose', 'mcp_server.tools.style_presets', 'compose_style_preset', 'read', ('POST /api/style-presets/{preset_id}/compose',)),
-    ToolCatalogEntry('style_preset_test', 'mcp_server.tools.style_presets', 'test_saved_style_preset_workflow', 'mutate', ('POST /api/style-presets/{preset_id}/workflow/test',)),
     ToolCatalogEntry('prompt_search', 'mcp_server.tools.prompt_library', 'prompt_library_search', 'read', ('GET /api/prompt-library/catalog', 'GET /api/prompt-library/categories/{polarity}/{category_id}', 'GET /api/prompt-library/search')),
-    ToolCatalogEntry('prompt_write', 'mcp_server.tools.intents', 'prompt_write', 'mutate', ('PUT /api/prompt-library/categories/{polarity}/{category_id}', 'PUT /api/prompt-library/categories/{polarity}/{category_id}/entries/{entry_id}', 'PUT /api/prompt-library/combinations/{combination_id}', 'POST /api/prompt-library/archive', 'POST /api/prompt-library/restore')),
+    ToolCatalogEntry('prompt_write', 'mcp_server.tools.intents', 'prompt_write', 'mutate', ('PUT /api/prompt-library/categories/{polarity}/{category_id}', 'PUT /api/prompt-library/categories/{polarity}/{category_id}/entries/{entry_id}', 'POST /api/prompt-library/archive', 'POST /api/prompt-library/restore')),
     ToolCatalogEntry('prompt_compose', 'mcp_server.tools.intents', 'prompt_compose', 'read', ('POST /api/prompt-library/compose',)),
     ToolCatalogEntry('caption_image', 'mcp_server.tools.lora_train', 'caption_image', 'mutate', ('POST /api/lora-docs/caption-llm/{image_path}',)),
     ToolCatalogEntry('lora_training_decision_preflight', 'mcp_server.tools.lora_train', 'lora_training_decision_preflight', 'read', ('POST /api/lora-train/datasets/training-decision-preflight',)),
@@ -64,7 +61,6 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('lora_train_cancel', 'mcp_server.tools.lora_train', 'lora_train_cancel', 'mutate', ('POST /api/lora-train/jobs/{job_id}/cancel',)),
     ToolCatalogEntry('lora_dataset_list', 'mcp_server.tools.lora_train', 'lora_dataset_list', 'read', ('GET /api/lora-train/datasets',)),
     ToolCatalogEntry('lora_dataset_inspect', 'mcp_server.tools.lora_train', 'lora_dataset_inspect', 'read', ('GET /api/lora-train/datasets/{folder}/agent-inspect',)),
-    ToolCatalogEntry('lora_train_smoke_test', 'mcp_server.tools.lora_train', 'lora_train_smoke_test', 'mutate', ('POST /api/lora-train/jobs/{job_id}/smoke-test',)),
 )
 
 

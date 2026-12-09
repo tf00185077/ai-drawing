@@ -1,0 +1,217 @@
+import { useState } from "react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, it, expect, vi } from "vitest";
+import GenerationPanel from "./GenerationPanel";
+import type { GenerationForm, RecipeResource, RecipeResourceHash } from "../../types/api";
+import { emptyRecipeGenerationEditor } from "./recipeGenerationForm";
+
+
+const forms: GenerationForm[] = [{
+  id: "anima",
+  display_name: "Anima",
+  model_family: "anima",
+  recipe: {
+    fields: [
+      { name: "seed", kind: "seed", default: "9223372036854775807" },
+      { name: "sampler_name", kind: "select", default: "euler", options: ["euler"] },
+      { name: "scheduler", kind: "select", default: "normal", options: ["normal"] },
+      { name: "steps", kind: "number", default: 20 },
+      { name: "cfg", kind: "number", default: 4 },
+      { name: "denoise", kind: "number", default: 1 },
+      { name: "width", kind: "number", default: 512 },
+      { name: "height", kind: "number", default: 512 },
+    ],
+    min_loras: 0,
+    max_loras: 0,
+    lora_strength_fields: [],
+    fixed_components: { text_encoder: "anima-encoder", vae: "anima-vae" },
+  },
+}];
+const resources: RecipeResource[] = [{
+  resource_id: 86,
+  resource_name: "Anima v1.0",
+  resource_type: "diffusion_model",
+  model_family: "anima",
+  status: "installed",
+  path_available: true,
+  trigger_words: [],
+  sha256: "a".repeat(64),
+}, {
+  resource_id: 87, resource_name: "Alternate Anima", resource_type: "diffusion_model", model_family: "anima",
+  status: "installed", path_available: true, trigger_words: [], sha256: "c".repeat(64),
+}];
+
+function PanelHarness({ prompt, savedResourcePins }: { prompt: string; savedResourcePins?: RecipeResourceHash[] }) {
+  const [editor, onEditorChange] = useState(emptyRecipeGenerationEditor);
+  return (
+    <GenerationPanel
+
+      savedResourcePins={savedResourcePins}
+      forms={forms}
+      resources={resources}
+      capabilitySource="live"
+      editor={editor}
+      onEditorChange={onEditorChange}
+      positive={[{kind: "literal", ref: null, snapshot: prompt, source_revision: null, weight: 1, order: 10}]}
+      negative={[]}
+      onInsertTrigger={() => {}}
+      onRecipeSaved={() => {}}
+      preflight={preflight}
+    />
+  );
+}
+const preflight = () => null;
+
+function response(data: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => data,
+  } as Response;
+}
+
+function beginGeneration() {
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "anima" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "86" } });
+  fireEvent.change(screen.getByLabelText("Seed 模式"), { target: { value: "fixed" } });
+  fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+it("recovers a status read using the accepted job ID without resubmitting", async () => {
+  vi.useFakeTimers();
+  const statuses = [
+    response({ detail: "Unavailable" }, 503),
+    response({ job_id: "job-recovery", status: "running" }),
+    response({
+      job_id: "job-recovery",
+      status: "failed",
+      failure_code: "recording_failed",
+      error: "無法存入圖庫",
+      failure_hint: "請檢查圖庫的寫入權限",
+    }),
+  ];
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url === "/api/recipes/generate") return response({ job_id: "job-recovery", status: "queued" }, 202);
+    if (url === "/api/generate/job/job-recovery" && statuses.length) return statuses.shift()!;
+    throw new Error("Unexpected request: " + url);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<PanelHarness prompt="garden" />);
+  beginGeneration();
+
+  await act(async () => {});
+  expect(screen.getByText(/重試/)).toBeInTheDocument();
+  expect(screen.getByText(/job-recovery/)).toBeInTheDocument();
+
+  await act(async () => { await vi.advanceTimersByTimeAsync(10000); });
+  expect(screen.getByRole("alert")).toHaveTextContent("recording_failed");
+  expect(screen.getByRole("alert")).toHaveTextContent("請檢查圖庫的寫入權限");
+  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+    "/api/recipes/generate",
+    "/api/generate/job/job-recovery",
+    "/api/generate/job/job-recovery",
+    "/api/generate/job/job-recovery",
+  ]);
+});
+
+it("saves the completed canonical PNG after the editor changes", async () => {
+  let finishJob!: (data: Response) => void;
+  const jobStatus = new Promise<Response>((resolve) => { finishJob = resolve; });
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (url === "/api/recipes/generate") return response({ job_id: "job-capture", status: "queued" }, 202);
+    if (url === "/api/generate/job/job-capture") return jobStatus;
+    if (url === "/api/gallery/artifacts/303") {
+      return response({
+        id: 303,
+        job_id: "job-capture",
+        artifact_type: "image",
+        mime_type: "image/png",
+        source_node_type: "SaveImage",
+        artifact_url: "/gallery/canonical-original.png",
+        can_save_as_recipe: true,
+      });
+    }
+    if (url === "/api/recipes/from-artifact") return response({ id: "garden-recipe" }, 201);
+    throw new Error("Unexpected request: " + url);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const { rerender } = render(
+    <PanelHarness prompt="original garden" />,
+  );
+  beginGeneration();
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/generate/job/job-capture", expect.anything()));
+
+  rerender(<PanelHarness prompt="changed editor" />);
+  await act(async () => finishJob(response({
+    job_id: "job-capture",
+    status: "completed",
+    image_id: 501,
+    artifacts: [
+      { id: 302, artifact_type: "image", mime_type: "image/png", source_node_type: "PreviewImage" },
+      { id: 303, artifact_type: "image", mime_type: "image/png", source_node_type: "SaveImage" },
+    ],
+  })));
+
+  expect(await screen.findByRole("link", { name: "開啟原圖" })).toHaveAttribute("href", "/gallery/canonical-original.png");
+  expect(screen.getByRole("img")).toHaveAttribute("src", "/gallery/canonical-original.png");
+  fireEvent.change(screen.getByLabelText("配方 ID"), { target: { value: "garden-recipe" } });
+  fireEvent.change(screen.getByLabelText("配方名稱"), { target: { value: "Garden" } });
+  fireEvent.click(screen.getByRole("button", { name: "另存配方" }));
+
+  await screen.findByText(/已儲存配方/);
+  const submitCall = fetchMock.mock.calls.find(([url]) => url === "/api/recipes/generate");
+  expect(JSON.parse(String(submitCall?.[1]?.body))).toEqual({
+    draft: {
+      positive: [{ kind: "literal", ref: null, snapshot: "original garden", source_revision: null, weight: 1, order: 10 }],
+      negative: [],
+      template: "anima",
+      resource_selection: {
+        checkpoint_id: 86,
+        loras: [],
+        apply_trigger_words: false,
+        apply_recommended_parameters: false,
+      },
+      sampling: {
+        seed_policy: "fixed", seed: "9223372036854775807", sampler_name: "euler", scheduler: "normal",
+        steps: 20, cfg: 4, denoise: 1, width: 512, height: 512,
+      },
+    },
+  });
+  const saveCalls = fetchMock.mock.calls.filter(([url]) => url === "/api/recipes/from-artifact");
+  expect(saveCalls).toHaveLength(1);
+  expect(saveCalls[0][1]?.method).toBe("POST");
+  expect(JSON.parse(String(saveCalls[0][1]?.body))).toEqual({
+    id: "garden-recipe",
+    title: "Garden",
+    source_artifact_id: 303,
+  });
+  expect(fetchMock.mock.calls.filter(([url]) => url.includes("/api/gallery/")).map(([url]) => url)).toEqual([
+    "/api/gallery/artifacts/303",
+  ]);
+});
+
+it("uses the stored digest for matching IDs and drops the pin on a changed selection", async () => {
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => response({
+    detail: { code: "recipe_resource_mismatch", message: "The stored model differs." },
+  }, 409));
+  vi.stubGlobal("fetch", fetchMock);
+  const pins = [{ resource_id: 86, sha256: "b".repeat(64) }];
+  render(<PanelHarness prompt="edited prompt" savedResourcePins={pins} />);
+  beginGeneration();
+  await screen.findByRole("alert");
+
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "87" } });
+  fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+  const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).draft);
+  expect(first.resource_hashes).toEqual(pins);
+  expect(first.positive[0].snapshot).toBe("edited prompt");
+  expect(second.resource_selection.checkpoint_id).toBe(87);
+  expect(second.resource_hashes).toBeUndefined();
+});

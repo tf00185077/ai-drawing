@@ -18,7 +18,29 @@ The Backend reads the private `.env` in the repository root. Keep the existing d
 | `NVIDIA_WORKER_URL` | Empty for same-host execution |
 | `CIVITAI_API_KEY_FILE` | Private host path readable by the Backend, if needed. See [Civitai credentials](civitai.md#credentials). |
 
+For recipe writes, run the Backend from the intended Git checkout. The
+imported application code determines the checkout root. Give the Backend
+account read and execute access to the checkout and write access to
+`prompt_library/recipes/`. A managed deployment can precreate that directory
+and grant its service account access there. On Windows, use an NTFS checkout
+when the service SID needs scoped write access to that directory. `PROMPT_LIBRARY_DIR` continues to
+locate the separate library of entries and categories.
+
+Keep the recipe JSON, generation workflow templates and preset sidecars in
+the checkout alongside the deployed version of the source. Preserve the
+configured Prompt Library, runtime DB, model files and Gallery media with the
+deployment so saved IDs and artifact references resolve. Stop Backend writers
+before switching Git revisions, restoring files, or performing other Git
+operations that change the recipe directory.
+
 For fixed image-to-video, install FFmpeg with `ffprobe`, verify `ffprobe -version` in the shell that starts the Backend and provision the pinned weights using the [Phase 4 instructions](tasks/p4-01-local-video-workflow/task.md#provisioning). The Backend image also includes the probe for Compose setups.
+
+Put new model downloads on NTFS. For each download role, list the NTFS
+publication directory first in its comma-separated `COMFYUI_*_DIR` setting and
+keep the existing model roots later in the list. Add the same NTFS folders to
+ComfyUI's extra model paths. Use the NTFS LoRA directory for `COMFYUI_LORA_DIR`.
+The download and trainer publishers create their staging files beside the
+destination and require same-volume hard links.
 
 From the repository root, prepare the Backend environment and start it on loopback port `8001`.
 
@@ -38,6 +60,53 @@ npm run dev
 ```
 
 [Register the MCP server in Codex](mcp.md#install-and-connect) against the same Backend port. Check `http://127.0.0.1:8001/health`, the live `/openapi.json`, and the CUDA device reported by `http://127.0.0.1:8188/system_stats`. Verify a persisted MCP generation and original Gallery retrieval on this host. For fixed video, use the [Phase 4 live checks](tasks/p4-03-windows-local-exit/task.md#before-the-live-series).
+
+### Windows service release setup
+
+Phase 6.5 keeps the existing `AIDrawingBackend` registration and Windows
+service identity. Its [release foundation](tasks/p65-01-release-foundation/task.md)
+adds a one-time installer and a local approval inbox. The service retains
+the current release while the installation probe checks Git staging and
+directory access.
+
+During an authorized installation window, place the reviewed
+`Install-WindowsRelease.ps1`, `service_runtime.py` and all six
+`release_*.py` files from `scripts/windows-release` in the existing service
+directory's administrator-managed `release-bootstrap` folder. Run the
+packaged `Install-WindowsRelease.ps1` with elevated PowerShell 7, the intended
+`-OperatorAccount`, `-ExpectedCommit` and `-ExpectedTree`. The installer
+verifies the current release binding, keeps a backup of the trusted launcher,
+and restarts the existing service to load the new launcher. From a checkout
+containing the incumbent commit, the
+operator runs `Submit-WindowsRelease.ps1 -CheckInstallation` to submit the
+exact local Git commit for the running service account to stage. Use the
+returned ID with `Submit-WindowsRelease.ps1 -Status -RequestId <id>` and verify
+`installation_verified`. Private settings live in the existing administrator-managed
+service directory. The operator reads results in the installation's `status` folder.
+
+The attended first transition requires an exact admission-capable Git commit,
+tree and approval reference. Supply those with `-BootstrapCommit`,
+`-BootstrapTree` and `-BootstrapApprovalRef` during the one-time installation.
+After the ordinary-account installation probe succeeds, run
+`Submit-WindowsRelease.ps1 -Bootstrap -Expected <incumbent-sha> -Commit <bootstrap-sha> -Tree <bootstrap-tree> -ApprovalRef <reference>`
+using the same bootstrap approval. Pause new work during this legacy
+transition. The launcher verifies the held candidate before confirming it and
+opening admission.
+
+For later releases, use `-Current` for the confirmed binding. Request
+`-ExportRecipes -Expected <active-sha>` before planning a release, and apply
+the returned request's `status/<request-id>.patch` to the authoring checkout.
+After approval, supply that request ID as `-ExportId` with the exact
+`-Expected`, `-Commit`, `-Tree` and `-ApprovalRef`. Read the deployment result
+with `-Status -RequestId <id>`. The launcher keeps the verified SQLite snapshot
+and restores the previous binding on a failed trial. See the
+[Phase 6.5 plan](roadmap/PHASE-6.5.md) for the Windows verification sequence.
+
+### Native Discord bot
+
+Run the bot from its own PowerShell window in `discord-bot` with Python 3.11. Set `BACKEND_BASE_URL=http://127.0.0.1:8001` and configure its token, guild and absolute ledger path in the process environment or an absolute `DISCORD_CONFIG_FILE`. An operator token and destination allowlist enable delivery on `127.0.0.1:8765`. Start with `.\.venv\Scripts\python.exe -m bot.main` and press Ctrl+C to drain and release ownership.
+
+Provision only a new history. For an existing history, stop the owner and verify a paired ledger/checkpoint backup before any migration. A held or invalid history keeps admission closed. See the [native install, provisioning and validation commands](../discord-bot/README.md#setup).
 
 ## Docker Compose launcher
 

@@ -11,19 +11,27 @@ The [migration checklist](windows-local-migration.md) records the original
 Mac inventory, remaining transfer checks, and acceptance of Windows-local
 image generation and Gallery retrieval. Phase 4 functionality was accepted
 on 2026-12-08 after three consecutive real runs with zero manual fixes.
+Phase 5 [production verification](tasks/p5-01-windows-production-exit/task.md)
+recorded three consecutive technical runs with five retrieved originals.
 The managed Windows Backend runs Phase 6 release `fd06cc7` under the existing
 `AIDrawingBackend` service. The [production cutover evidence](tasks/p6-09-windows-production-exit/evidence.md)
-records the approved Git tree, the SQLite backup, and the updated MCP binding.
+records the approved Git tree, the SQLite backup, the updated MCP binding and
+delayed automatic service startup after reboot.
 The [Phase 6 recipe exit](roadmap/PHASE-6.md#exit-and-demo) met its technical
 gate with three consecutive production runs and zero manual fixes. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
 
-The [Phase 6.5 release deployment plan](roadmap/PHASE-6.5.md) passed
-[independent review](roadmap/reviews/PHASE-6.5.r3.md). CTY chose direct Windows
-switching through the existing service. The [First check](tasks/p65-00-windows-first-check/evidence.md)
-records the approved incumbent, the observed rollback and the remaining
-staging and activation proof.
+After [independent review of the original Phase 6.5 plan](roadmap/reviews/PHASE-6.5.r3.md),
+CTY chose to switch releases through the existing Windows service and verify
+its Git and directory access during the one-time installation. The
+[First check](tasks/p65-00-windows-first-check/evidence.md) records the approved
+incumbent and observed rollback.
+The [release foundation](tasks/p65-01-release-foundation/task.md) adds held
+Backend admission and installation-time staging. The
+[managed activation implementation](tasks/p65-02-managed-activation/task.md)
+adds recipe handoff, an approved bootstrap and journaled routine activation.
+Installation and Windows runtime verification remain pending.
 
 ## Worker work on hold
 
@@ -122,9 +130,9 @@ delivery through the authorized direct conversation route.
 Phases 0–2 are complete. The [roadmap](roadmap/ROADMAP.md) retains the paused
 worker scope and exit criteria for reference.
 
-Frozen p2-09 `resource_register` WIP (`9460a62`) remains unreviewed/unaccepted;
-its three known MCP failures stay in the [backlog](tasks/BACKLOG.md). Keep the
-canonical `main` checkout, current stack, models/data/outputs/Gallery records and
-existing runtime lock. Verification and phase rules remain in
+`resource_register` handles Civitai-known local files. Phase 5 admits verified
+Anima output from its owned training job.
+Keep the canonical `main` checkout, current stack, models/data/outputs/Gallery
+records and existing runtime lock. Verification and phase rules remain in
 [AGENTS](../AGENTS.md), [verification](decisions/verification.md) and ROADMAP.
 History and detailed evidence live in [PROGRESS](PROGRESS.md) and the task links.

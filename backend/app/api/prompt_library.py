@@ -17,18 +17,13 @@ from app.schemas.prompt_library import (
     ArchiveRequest,
     CatalogResponse,
     CategoryWriteRequest,
-    CombinationSummary,
-    CombinationWriteRequest,
     ComposeRequest,
     ComposeResponse,
     EntryWriteRequest,
-    LiteralConversionAcknowledgeRequest,
-    LiteralConversionAcknowledgeResponse,
     MoveEntryRequest,
     RestoreRequest,
     SearchResponse,
     VersionedCategory,
-    VersionedCombination,
     WriteResponse,
 )
 from app.schemas.prompt_library_migration import CommaAtomicMigrationStatus
@@ -159,45 +154,3 @@ def compose(
     provider: PromptLibraryProvider = Depends(_provider),
 ) -> ComposeResponse:
     return _call(provider.compose, body)
-
-
-@router.get("/combinations", response_model=list[CombinationSummary])
-def list_combinations(
-    provider: PromptLibraryProvider = Depends(_provider),
-) -> list[CombinationSummary]:
-    return _call(provider.catalog).combinations
-
-
-@router.get(
-    "/combinations/{combination_id}", response_model=VersionedCombination
-)
-def get_combination(
-    combination_id: str,
-    provider: PromptLibraryProvider = Depends(_provider),
-) -> VersionedCombination:
-    return _call(provider.get_combination, combination_id)
-
-
-@router.put("/combinations/{combination_id}", response_model=WriteResponse)
-def save_combination(
-    combination_id: str,
-    body: CombinationWriteRequest,
-    provider: PromptLibraryProvider = Depends(_provider),
-) -> WriteResponse:
-    return _call(provider.save_combination, combination_id, body)
-
-
-@router.post(
-    "/combinations/{combination_id}/acknowledge-literal-conversion",
-    response_model=LiteralConversionAcknowledgeResponse,
-)
-def acknowledge_literal_conversion(
-    combination_id: str,
-    body: LiteralConversionAcknowledgeRequest,
-    provider: PromptLibraryProvider = Depends(_provider),
-) -> LiteralConversionAcknowledgeResponse:
-    return _call(
-        provider.acknowledge_literal_conversion,
-        combination_id,
-        body,
-    )

@@ -8,5 +8,6 @@
   "io": [
     "text"
   ],
-  "description": "Reusable Anima txt2img workflow with Qwen text encoder/VAE and model-only LoRA injection via LoraLoaderModelOnly before KSampler; verified from successful job 17aa6303-8f75-4f50-b790-d66340071c2b."
+  "description": "Reusable Anima txt2img workflow with Qwen text encoder/VAE and model-only LoRA injection via LoraLoaderModelOnly before KSampler; verified from successful job 17aa6303-8f75-4f50-b790-d66340071c2b.",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
 }

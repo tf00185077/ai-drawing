@@ -10,7 +10,7 @@ from typing import cast
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
-from app.services.resource_generation import ResourceSelectionError, resolve_selection, artifact_binding
+from app.services.resource_generation import ResourceSelectionError, ResourceVerifier, resolve_selection, artifact_binding
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import ValidationError
@@ -131,59 +131,76 @@ def _custom_request_params(body: GenerateCustomRequest) -> dict:
     return params
 
 
+def prepare_template_generation(
+    body: GenerateRequest,
+    db: Session,
+    *,
+    verify_resource: ResourceVerifier | None = None,
+) -> GenerateParams:
+    """Prepare the common template job using the existing admission rules."""
+    context = resolve_context(body.revision_context, db)
+    params = {"prompt": body.prompt, "negative_prompt": body.negative_prompt}
+    if context is not None:
+        params["revision_context"] = context
+    params["execution_target"] = body.execution_target
+    for key in ("checkpoint", "lora", "seed", "steps", "cfg"):
+        value = getattr(body, key)
+        if value is not None:
+            params[key] = value
+    if body.use_workflow_defaults:
+        params["use_workflow_defaults"] = True
+    if body.seed_mode is not None:
+        params["seed_mode"] = body.seed_mode
+    if "batch_seed_mode" in body.model_fields_set:
+        params["batch_seed_mode"] = body.batch_seed_mode
+    if body.template is not None:
+        params["template"] = body.template
+    if body.diffusion_model is not None:
+        params["diffusion_model"] = body.diffusion_model
+    if body.text_encoder is not None:
+        params["text_encoder"] = body.text_encoder
+    if body.vae is not None:
+        params["vae"] = body.vae
+    if body.width is not None:
+        params["width"] = body.width
+    if body.height is not None:
+        params["height"] = body.height
+    if body.batch_size is not None:
+        params["batch_size"] = body.batch_size
+    if body.sampler_name is not None:
+        params["sampler_name"] = body.sampler_name
+    if body.scheduler is not None:
+        params["scheduler"] = body.scheduler
+    if body.lora_strength is not None:
+        params["lora_strength"] = body.lora_strength
+    if body.denoise is not None:
+        params["denoise"] = body.denoise
+    if body.loras is not None:
+        params["loras"] = [lo.model_dump(exclude_none=True) for lo in body.loras]
+    if body.resource_selection is not None:
+        params.update(resolve_selection(
+            body.resource_selection, body.template, db, get_settings(),
+            params=params, verify_resource=verify_resource,
+        ))
+    return cast(GenerateParams, params)
+
+
+def submit_template_generation(params: GenerateParams) -> GenerateResponse:
+    job_id = submit(params)
+    return GenerateResponse(
+        job_id=job_id,
+        status="queued",
+        message="已加入生圖佇列",
+        revision_context=params.get("revision_context"),
+        resource_binding=params.get("resource_binding"),
+    )
+
+
 @router.post("/", response_model=GenerateResponse, status_code=201)
 async def trigger_generate(body: GenerateRequest, db: Session = Depends(get_db)):
     """觸發圖片生成"""
     try:
-        context = resolve_context(body.revision_context, db)
-        params = {"prompt": body.prompt, "negative_prompt": body.negative_prompt}
-        if context is not None:
-            params["revision_context"] = context
-        params["execution_target"] = body.execution_target
-        for key in ("checkpoint", "lora", "seed", "steps", "cfg"):
-            value = getattr(body, key)
-            if value is not None:
-                params[key] = value
-        if body.use_workflow_defaults:
-            params["use_workflow_defaults"] = True
-        if body.seed_mode is not None:
-            params["seed_mode"] = body.seed_mode
-        if "batch_seed_mode" in body.model_fields_set:
-            params["batch_seed_mode"] = body.batch_seed_mode
-        if body.template is not None:
-            params["template"] = body.template
-        if body.diffusion_model is not None:
-            params["diffusion_model"] = body.diffusion_model
-        if body.text_encoder is not None:
-            params["text_encoder"] = body.text_encoder
-        if body.vae is not None:
-            params["vae"] = body.vae
-        if body.width is not None:
-            params["width"] = body.width
-        if body.height is not None:
-            params["height"] = body.height
-        if body.batch_size is not None:
-            params["batch_size"] = body.batch_size
-        if body.sampler_name is not None:
-            params["sampler_name"] = body.sampler_name
-        if body.scheduler is not None:
-            params["scheduler"] = body.scheduler
-        if body.lora_strength is not None:
-            params["lora_strength"] = body.lora_strength
-        if body.denoise is not None:
-            params["denoise"] = body.denoise
-        if body.loras is not None:
-            params["loras"] = [lo.model_dump(exclude_none=True) for lo in body.loras]
-        if body.resource_selection is not None:
-            params.update(resolve_selection(body.resource_selection, body.template, db, get_settings(), params=params))
-        job_id = submit(params)
-        return GenerateResponse(
-            job_id=job_id,
-            status="queued",
-            message="已加入生圖佇列",
-            revision_context=context,
-            resource_binding=params.get("resource_binding"),
-        )
+        return submit_template_generation(prepare_template_generation(body, db))
     except ResourceSelectionError as e:
         raise HTTPException(e.status, e.detail) from None
     except RevisionParentError as e:

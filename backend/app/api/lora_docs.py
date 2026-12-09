@@ -117,16 +117,14 @@ def _resolve_image_and_caption(path: str, base_dir: Path) -> tuple[Path, Path, s
         raise HTTPException(400, "無效的 image 路徑")
     base_resolved = base_dir.resolve()
     full = (base_dir / cleaned).resolve()
-    if not str(full).startswith(str(base_resolved)):
-        raise HTTPException(400, "無效的 image 路徑")
     p = Path(cleaned)
     if p.suffix.lower() in IMAGE_EXTENSIONS:
-        stem = p.stem
-        parent = str(p.parent) if p.parent != Path(".") else ""
-        caption_rel = f"{parent}/{stem}.txt".strip("/") if parent else f"{stem}.txt"
+        caption_rel = p.with_suffix(".txt").as_posix()
     else:
         caption_rel = f"{cleaned}.txt" if not cleaned.endswith(".txt") else cleaned
     caption_full = (base_dir / caption_rel).resolve()
+    if not full.is_relative_to(base_resolved) or not caption_full.is_relative_to(base_resolved):
+        raise HTTPException(400, "無效的 image 路徑")
     return full, caption_full, caption_rel
 
 
@@ -145,10 +143,8 @@ async def list_folder_files(folder: str = Query(..., min_length=1)):
             continue
         if f.suffix.lower() not in IMAGE_EXTENSIONS:
             continue
-        rel = str(f.relative_to(base_dir)).replace("\\", "/")
-        p = Path(rel)
-        caption_rel = f"{p.parent}/{p.stem}.txt" if p.parent != Path(".") else f"{p.stem}.txt"
-        items.append({"path": rel, "caption_path": caption_rel})
+        rel = f.relative_to(base_dir)
+        items.append({"path": rel.as_posix(), "caption_path": rel.with_suffix(".txt").as_posix()})
     return {"items": items}
 
 

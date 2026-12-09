@@ -1,0 +1,70 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "1girl",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " {人物}",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " {風格}",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " solo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " {細節}",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    }
+  ],
+  "negative": [],
+  "positive_prompt": "1girl, {人物}, {風格}, solo, {細節}",
+  "negative_prompt": "",
+  "schema_version": 1,
+  "id": "combination-portrait-detail",
+  "revision": 2,
+  "title": "細節肖像",
+  "archived": false,
+  "kind": "draft",
+  "legacy_source": {
+    "kind": "combination",
+    "id": "portrait-detail",
+    "legacy_template": true,
+    "positive_prompt_snapshot": "1girl, {人物}, {風格}, solo, {細節}",
+    "negative_prompt_snapshot": "",
+    "description_zh": "提示詞組合。",
+    "aliases": [
+      "細節肖像"
+    ],
+    "keywords": [
+      "legacy",
+      "template"
+    ],
+    "order": 20
+  },
+  "next_action": "Only the prompts were saved. Choose a workflow and bind resources and generation settings."
+}

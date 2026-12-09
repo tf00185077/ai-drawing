@@ -51,9 +51,10 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `civitai_search` | read | one page of public model search |
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |
 | `civitai_resource_acquire` | mutate | start a download job for a model/LoRA |
-| `resource_records` | read | registered resources: list/filter/page or one `resource_id` |
-| `resource_register` | mutate | register a local file by hash (frozen p2-09 WIP, unreviewed) |
+| `resource_records` | read | registered resources: filter and page, including exact `resource_name`, or read one `resource_id` |
+| `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
+| `generate_from_recipe` | mutate | submit one local image from a saved recipe ID |
 | `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
 | `job_status` | read | generation job status, no wait |
 | `wait_for_job` | read | bounded wait for generation, training or download jobs |
@@ -64,22 +65,17 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `gallery_get` | read | one image or artifact; optional PNG bytes |
 | `gallery_rerun` | mutate | replay recorded parameters; no revision lineage |
 | `comfyui_admin` | admin | restart, free_memory or install_node on the configured ComfyUI |
-| `style_preset_save` | mutate | save from fields or from a successful job |
-| `style_preset_get` | read | list presets or read one |
-| `style_preset_compose` | read | build generation fields without submitting |
-| `style_preset_test` | mutate | replay a saved graph verbatim |
-| `prompt_search` | read | prompt library catalog/category/query |
-| `prompt_write` | mutate | save, archive or restore |
-| `prompt_compose` | read | pure composition; never saves |
+| `prompt_search` | read | discover Prompt Library categories and entries |
+| `prompt_write` | mutate | save, archive or restore a Prompt Library category or entry |
+| `prompt_compose` | read | resolve and compose supplied Prompt Library fragments |
 | `caption_image` | mutate | caption via the configured LLM |
 | `lora_training_decision_preflight` | read | training readiness; starts nothing |
 | `lora_train_start` | mutate | start training with the preflight recipe |
-| `lora_train_job_status` | read | training status |
+| `lora_train_job_status` | read | training status and the admitted LoRA resource ID |
 | `lora_train_logs` | read | bounded training logs |
 | `lora_train_cancel` | mutate | cancel training |
 | `lora_dataset_list` | read | list datasets |
 | `lora_dataset_inspect` | read | inspect a dataset |
-| `lora_train_smoke_test` | mutate | one smoke generation after training |
 <!-- MCP-CATALOG:END -->
 
 ## The one-sentence flow
@@ -92,6 +88,15 @@ resource_selection={checkpoint_id, loras:[{resource_id, strength_model, strength
 To reuse a registered model, find it with `resource_records` and pass its ID to
 `generate`; do not download again. Rules for defaults and resource generation are in
 [Civitai](civitai.md#generating-from-resource-ids).
+
+## Generate from a saved recipe
+
+Call `generate_from_recipe(recipe_id=...)` with a saved image recipe ID from
+the Workbench. The Backend resolves the current revision and checks its pinned
+resources before queuing. On acceptance, follow the returned `job_id` with
+`wait_for_job(job_id=...)`. Retrieve the original with
+`gallery_get(artifact_id=..., include_content=true)` using the completed job's
+canonical PNG artifact ID. If admission fails, follow the returned recovery hint.
 
 ## Animate a Gallery still
 
@@ -120,10 +125,11 @@ when available.
 - **Revise, don't rerun.** A revision is a new `generate` with `revision_context`
   (same `request_ref`, new `brief_revision`, `parent_artifact_id`). `gallery_rerun`
   replays parameters and creates no lineage.
-- **Compose, then save.** `prompt_compose` never saves; save with
-  `prompt_write(action=save)` using the returned fragment arrays and the current
-  revision/ETag. A literal fragment uses `{"kind":"literal","snapshot":"a ceramic cup"}`.
-  The Backend validates the individual fragment schema.
+- **Compose supplied fragments.** Pass positive and negative fragment arrays
+  to `prompt_compose`. A literal fragment looks like
+  `{"kind":"literal","snapshot":"a ceramic cup"}`. Save recipes in the
+  Workbench. Use `prompt_write` to manage categories and entries with their
+  current revision and ETag.
 - **Health is reachability only.** It does not prove the loaded Backend version,
   worker model/node parity or that a generation will work.
 - **PNG bytes.** `gallery_get(artifact_id, include_content=true)` returns one static
@@ -132,14 +138,13 @@ when available.
 ## Changing the tool list
 
 Add the intent and risk to `tool_catalog.py`; `server.py` registers it. Update this
-catalog block and the legacy Mac smoke driver's expected tool count and names
-(it also checks the Gallery content contract from discovery). Offline tests call
+catalog block and verify tool discovery with the registered MCP server. Offline tests call
 the real registered wrappers and mock only transport or services below them.
 See [AGENTS.md](../AGENTS.md#verification) for test commands.
 
 Run real-machine checks through the registered Codex MCP server against the
 Windows-local Backend and Gallery. The [Phase 4 live record](tasks/p4-03-windows-local-exit/task.md)
 documents the image, short video and original artifact retrieval checks.
-`scripts/mcp_smoke_mac.py` remains the Mac driver used for the Phase 2 evidence.
+Phase 2 evidence records calls made by the retired Mac driver.
 See the [Windows audit](mcp-windows-audit.md) for per-tool checks and for product
 checks that require another entry point.

@@ -165,13 +165,17 @@ def validate_final(path: Path, artifacts: Path) -> str:
             header=json.loads(f.read(n), object_pairs_hook=unique)
         if not isinstance(header, dict): raise ValueError('header')
         offsets=[]; names=[]
+        scalar_alphas: set[str] = set()
         sizes={'BOOL':1,'U8':1,'I8':1,'F8_E4M3':1,'F8_E5M2':1,'I16':2,'U16':2,'F16':2,'BF16':2,'I32':4,'U32':4,'F32':4,'F64':8,'I64':8,'U64':8}
         for name, tensor in header.items():
             if name == '__metadata__':
                 if not isinstance(tensor,dict) or not all(isinstance(k,str) and isinstance(v,str) for k,v in tensor.items()): raise ValueError('metadata')
                 continue
             shape=tensor['shape']; start,end=tensor['data_offsets']; width=sizes[tensor['dtype']]
-            if not shape or any(type(x) is not int or x<=0 for x in shape): raise ValueError('shape')
+            if shape == [] and name.endswith('.alpha'):
+                scalar_alphas.add(name)
+            elif not shape or any(type(x) is not int or x <= 0 for x in shape):
+                raise ValueError('shape')
             if type(start) is not int or type(end) is not int or start<0 or end-start != math.prod(shape)*width or end>size-8-n: raise ValueError('tensor bounds')
             offsets.append((start,end));names.append(name)
         cursor=0
@@ -184,6 +188,9 @@ def validate_final(path: Path, artifacts: Path) -> str:
         for name in down:
             other=name.replace('.lora_down.weight','.lora_up.weight').replace('.lora_A.weight','.lora_B.weight')
             if other not in header or len(header[name]['shape']) < 2 or len(header[other]['shape']) < 2 or header[name]['shape'][0] != header[other]['shape'][1]: raise ValueError('LoRA pair')
+            scalar_alphas.discard(name.rsplit('.', 2)[0] + '.alpha')
+        if scalar_alphas:
+            raise ValueError('scalar alpha without a LoRA pair')
     except (OSError, ValueError, KeyError, TypeError, struct.error, OverflowError) as exc:
         raise DeliveryError('invalid_lora_output', 'final file is not a nonempty valid safetensors LoRA container') from exc
     return digest(path)

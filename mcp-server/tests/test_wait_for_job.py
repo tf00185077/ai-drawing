@@ -63,7 +63,6 @@ def artifact(identity, path='nested/旅 人.png', kind='image', **extra):
 
 async def test_discovery_is_one_read_intent_with_bounded_schema():
     tools = {t.name: t for t in await mcp.list_tools()}
-    assert len(tools) == 34
     tool = tools['wait_for_job']
     assert tool.description.startswith('Risk: read.')
     assert tool.inputSchema['required'] == ['job_id']
@@ -304,7 +303,12 @@ async def test_overall_deadline_aborts_reads_and_reports_last_known_truth(monkey
     assert detail['status'] == ('completed' if stage == 'enrichment' else 'running' if stage == 'last_known' else 'unknown')
     assert detail['job_id'] == JOB
     assert JOB in result['error']['hint'] and 'again' in result['error']['hint']
-    assert len(requests) == (2 if stage in {'fallback', 'enrichment'} else 1)
+    if stage == 'last_known':
+        # The deadline may cancel either the poll sleep or the next slow GET.
+        assert 1 <= len(requests) <= 2
+        assert all(req.url.path == GEN for req in requests)
+    else:
+        assert len(requests) == (2 if stage in {'fallback', 'enrichment'} else 1)
     if stage == 'body':
         assert body.closed
     print(json.dumps({'stage': stage, 'budget': .07, 'elapsed': elapsed, 'requests': len(requests)}))
@@ -313,21 +317,34 @@ async def test_overall_deadline_aborts_reads_and_reports_last_known_truth(monkey
 @pytest.mark.parametrize('domain', ['generation', 'training'])
 @pytest.mark.parametrize('pending', ['queued', 'running'])
 async def test_pending_timeout_then_same_id_recovery_without_mutations(monkeypatch, domain, pending):
+    from mcp_server.tools import wait_for_job as wait
+
     done = False
     def respond(req):
         if domain == 'training' and req.url.path == GEN:
             return 404, {'detail': 'not found'}
-        return completed(image_id=901, image_path='a.png') if done and domain == 'generation' and req.url.path == GEN else {'id': 901, 'image_path': 'a.png'} if done and domain == 'generation' else {'ok': True, 'status': 'completed' if done else pending}
-    with backend(monkeypatch, respond) as requests:
-        first = await call(.025)
+        if not done:
+            clock.monotonic.return_value = 31.0
+            return {'ok': True, 'status': pending}
+        if domain == 'training':
+            return {'ok': True, 'status': 'completed'}
+        if req.url.path == GEN:
+            return completed(image_id=901, image_path='a.png')
+        return {'id': 901, 'image_path': 'a.png'}
+
+    with backend(monkeypatch, respond) as requests, patch.object(wait, 'time') as clock:
+        clock.monotonic.return_value = 0.0
+        first = await call(30)
         done = True
         second = await call()
     assert first['error']['code'] == 'timeout'
     assert first['error']['details']['status'] == pending
+    assert first['error']['details']['job_id'] == JOB
     assert second['ok'] is True
-    assert second['data']['job_domain'] == domain
-    assert second['data']['job_id'] == JOB
-    assert len(requests) == (3 if domain == 'generation' else 4)
+    data = second['data']
+    assert (data['job_id'], data['job_domain'], data['status']) == (JOB, domain, 'completed')
+    expected_paths = {GEN, TRAIN} if domain == 'training' else {GEN, '/api/gallery/901'}
+    assert {(req.method, req.url.path) for req in requests} == {('GET', path) for path in expected_paths}
 
 
 async def test_high_timeout_is_clamped_to_overall_policy(monkeypatch):

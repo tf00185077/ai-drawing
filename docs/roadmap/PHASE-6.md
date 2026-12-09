@@ -20,9 +20,12 @@ and [owner-approved direction](../../plans/PHASE-6.req.md).
 **Depends on.** Phase 2 resource records and workflow selection, the
 [Phase 5 exit](PHASE-5.md#exit-and-demo) and its installed trained LoRA.
 
-**Status.** Phase-level plan. The First check precedes implementation task
-specs under `docs/tasks/`. The sections below set the scope and proposed
-interfaces for those specs. Adjust them using the First check evidence.
+**Status.** The [Windows First check](../tasks/p6-00-windows-first-check/task.md)
+verified legacy compose and replay and retrieved a real candidate PNG.
+The [Windows candidate](../tasks/p6-08-windows-candidate/task.md) verified
+recipe generation through Workbench and MCP, original retrieval, replay and
+conversion on copied sources. Prepare and review the retirement diff before
+production cutover. The formal exit series follows cutover.
 
 ## Constraints and unknowns
 
@@ -41,7 +44,7 @@ interfaces for those specs. Adjust them using the First check evidence.
 
 ## 1. First check on the accepted Windows deployment
 
-- [ ] Record the deployed revision, the accepted Phase 5 LoRA and its base
+- [x] Record the deployed revision, the accepted Phase 5 LoRA and its base
   resource IDs, and the effective DB, `PROMPT_LIBRARY_DIR`, preset and workflow
   locations. If the library uses the checkout default, task specs use that
   path without an external-root branch. If it is external, read its inventoried
@@ -52,20 +55,20 @@ interfaces for those specs. Adjust them using the First check evidence.
   listing can reindex. Inventory both source types, legacy variable templates,
   profile overrides, unpublished or archived items, and unresolved resources.
   Record whether the comma-atomic migration is finalized on that library.
-- [ ] Record the registered SHA-256 and projected `sha256_verified` for both
+- [x] Record the registered SHA-256 and projected `sha256_verified` for both
   the Phase 5 LoRA and its base. For an unknown verification state, measure
   the exact selected local file with `services/file_digest_cache.py::sha256_for`
   and compare it with the recorded SHA-256. Record the time of an uncached
   measurement of the base checkpoint. Record any missing digest, changed file
   or unresolved binding and the correction needed to make the accepted pair
   usable before task specs are written.
-- [ ] Choose a saved, runnable preset and an existing prompt combination with
+- [x] Choose a saved, runnable preset and an existing prompt combination with
   a compatible local generation target. Hand-convert the two inputs into one
   candidate recipe on a copy. Record the ordered prompts, selected profile,
   workflow, exact resource IDs and strengths, sampler/scheduler, steps, CFG,
   size and seed policy. Record which legacy fields cannot map directly, with
   particular attention to filename bindings and split-model components.
-- [ ] Run the existing preset compose and replay operations for the selected
+- [x] Run the existing preset compose and replay operations for the selected
   sample where it has saved graphs. Check the composed override order and
   the unchanged replay graph against the source. Submit the hand-built recipe
   with the current `POST /api/generate/` using resource IDs if its settings can
@@ -73,7 +76,7 @@ interfaces for those specs. Adjust them using the First check evidence.
   supported pair for the candidate. Use the known job ID, follow it to a
   terminal state, retrieve the original PNG, and compare the saved workflow
   and resource binding against the recipe. Record the baseline manual-fix count.
-- [ ] Compare text-only `generation-forms` output, each eligible `.meta.json`,
+- [x] Compare text-only `generation-forms` output, each eligible `.meta.json`,
   the actual graph and the Phase 2 exact-ID resolver. Record which templates
   and fields can round-trip, including SDXL and Anima where supported. Record
   gaps, conflicts, and the smallest corrections needed for the phase. Require

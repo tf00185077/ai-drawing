@@ -18,6 +18,7 @@ interface Props {
   onWeightChange: (id: string, weight: string) => void;
   onMove: (id: string, direction: -1 | 1) => void;
   onRemove: (id: string) => void;
+  onRefreshEntry?: (id: string) => void;
 }
 
 export default function PromptComposerPanel({
@@ -31,6 +32,7 @@ export default function PromptComposerPanel({
   onWeightChange,
   onMove,
   onRemove,
+  onRefreshEntry,
 }: Props) {
   const polarity = title === "Positive Prompt" ? "positive" : "negative";
   const [filterKey, setFilterKey] = useState<string>(ALL_KEY);
@@ -202,6 +204,9 @@ export default function PromptComposerPanel({
                       className="rounded-md bg-slate-700 px-2 py-1.5 text-xs disabled:opacity-40"
                     >下移</button>
                   </div>
+                  {fragment.source && onRefreshEntry && (
+                    <button type="button" onClick={() => onRefreshEntry(fragment.id)} className="rounded-md bg-sky-950 px-2 py-1.5 text-xs text-sky-200">更新來源快照</button>
+                  )}
                   <button type="button" onClick={() => onRemove(fragment.id)} className="rounded-md bg-red-950 px-2 py-1.5 text-xs text-red-300">刪除</button>
                 </div>
               </div>

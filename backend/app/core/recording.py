@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.db.models import GeneratedArtifact, GeneratedImage
 from app.core.revision_context import canonical_snapshot
+from app.schemas.prompt_recipes import RecipeJobSource
+from app.services.recipe_capture import RECIPE_SOURCE_KEY, snapshot_recipe_source
 from app.services.resource_generation import binding_snapshot
 
 
@@ -17,6 +19,16 @@ def _json_or_none(value: dict[str, Any] | str | None) -> str | None:
     if isinstance(value, dict):
         return json.dumps(value, ensure_ascii=False)
     return value
+
+
+def _reject_recipe_metadata(value: dict[str, Any] | str | None) -> None:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return
+    if isinstance(value, dict) and RECIPE_SOURCE_KEY in value:
+        raise ValueError(f"{RECIPE_SOURCE_KEY} is a reserved artifact metadata key")
 
 
 def save_artifact(
@@ -41,6 +53,7 @@ def save_artifact(
     commit: bool = True,
 ) -> GeneratedArtifact:
     """Write a generic generated artifact record, optionally in the caller's transaction."""
+    _reject_recipe_metadata(metadata)
     record = GeneratedArtifact(
         job_id=job_id,
         artifact_type=artifact_type,
@@ -91,6 +104,7 @@ def save(
     artifact_metadata: dict[str, Any] | str | None = None,
     revision_context: dict[str, Any] | None = None,
     resource_binding: dict[str, Any] | None = None,
+    prompt_recipe_source: RecipeJobSource | None = None,
     db: Session,
 ) -> GeneratedImage:
     """
@@ -101,6 +115,7 @@ def save(
     Returns:
         新增的 GeneratedImage 實例
     """
+    _reject_recipe_metadata(artifact_metadata)
     workflow_json = _json_or_none(workflow_json)
     context = canonical_snapshot(revision_context)
     # The reserved key comes only from validated canonical context. Preserve all
@@ -124,6 +139,19 @@ def save(
         metadata = json.loads(artifact_metadata) if isinstance(artifact_metadata, str) else artifact_metadata
         if isinstance(metadata, dict) and "resource_binding" in metadata:
             raise ValueError("resource_binding is a reserved artifact metadata key")
+    recipe = None
+    if prompt_recipe_source is not None:
+        recipe = snapshot_recipe_source(prompt_recipe_source)
+        if (
+            recipe.sampling.seed_policy != "fixed"
+            or (artifact_mime_type, artifact_source_node_type) != ("image/png", "SaveImage")
+        ):
+            raise ValueError("A recipe source requires a completed canonical PNG and its fixed seed.")
+        metadata = json.loads(artifact_metadata) if isinstance(artifact_metadata, str) else artifact_metadata
+        if metadata is not None and not isinstance(metadata, dict):
+            raise ValueError("artifact metadata must be an object")
+        artifact_metadata = {**(metadata or {}), RECIPE_SOURCE_KEY: recipe.model_dump(mode="json")}
+
     record = GeneratedImage(
         image_path=image_path,
         job_id=job_id,

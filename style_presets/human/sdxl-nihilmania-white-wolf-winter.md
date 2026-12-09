@@ -1,6 +1,6 @@
 ---
 preset_id: sdxl-nihilmania-white-wolf-winter
-catalog_path: style_presets/agent/presets/sdxl-nihilmania-white-wolf-winter.json
+catalog_path: prompt_library/recipes/preset-sdxl-nihilmania-white-wolf-winter.json
 checkpoint: sdxlUnstableDiffusers_nihilmania.safetensors
 lora: 
 source_url:

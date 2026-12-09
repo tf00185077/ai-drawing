@@ -109,6 +109,7 @@ class ArtifactDetail(ArtifactSummary):
     prompt: str | None = None
     negative_prompt: str | None = None
     metadata_json: str | None = None
+    can_save_as_recipe: bool = False
     fps: float | None = None
     frame_count: int | None = None
     duration: float | None = None

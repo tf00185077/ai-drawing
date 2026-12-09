@@ -33,15 +33,24 @@ from app.core.comfyui import ComfyUIClient
 router = APIRouter(prefix="/api/workflow-catalog", tags=["Workflow 模板目錄"])
 
 
+def generation_object_info():
+    if get_settings().comfyui_mode == "disabled":
+        return {}
+    try:
+        return ComfyUIClient().get_object_info()
+    except Exception:
+        return {}
+
+
 @router.get("/generation-forms", response_model=GenerationFormsResponse)
 async def generation_forms():
     settings = get_settings()
     resources = {"checkpoints": list_checkpoints(settings), "loras": list_loras(settings), "diffusion_models": list_diffusion_models(settings), "text_encoders": list_text_encoders(settings), "vaes": list_vaes(settings)}
-    try:
-        object_info = ComfyUIClient().get_object_info()
-    except Exception:
-        object_info = {}
-    return build_generation_forms(Path(__file__).resolve().parent.parent.parent / "workflows", resources=resources, object_info=object_info)
+    return build_generation_forms(
+        Path(__file__).resolve().parent.parent.parent / "workflows",
+        resources=resources,
+        object_info=generation_object_info(),
+    )
 
 
 class BackfillRequest(BaseModel):

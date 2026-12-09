@@ -7,9 +7,10 @@ reuse it by name to generate images of the same character across prompts.
 Phase 2 resource record and workflow selection, and accepted Windows-local
 [image generation and Gallery retrieval](../windows-local-migration.md#accept-the-windows-image-flow).
 
-**Status.** Phase plan. The first training run and the implementation task specs
-follow the Phase 4.5 exit. The [review input](../../plans/PHASE-5.req.md) records
-the request.
+**Status.** The [production verification](../tasks/p5-01-windows-production-exit/task.md)
+completed the technical series. Owner assessment of character fidelity is
+pending. The [Windows first check](../tasks/p5-00-windows-first-check/task.md)
+records the selected Anima profile and demonstrated blockers.
 
 ## Scope and unknowns
 
@@ -53,7 +54,7 @@ the request.
    Backend's `COMFYUI_LORAS_DIR` and ComfyUI's effective LoRA search roots.
 3. Use `lora_dataset_inspect(folder)` and `lora_training_decision_preflight`
    with a readable output name, the dataset trigger and the selected recipe.
-   On a `train` decision, pass `suggested_params.params` unchanged to
+   On a `train` decision, pass `data.start_payload` unchanged to
    `lora_train_start`. Save the training job ID,
    follow it with `lora_train_job_status` and use bounded `lora_train_logs` for
    diagnosis. On a timeout, reconcile the known job before any new submission.

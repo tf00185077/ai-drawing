@@ -23,6 +23,7 @@ _recorded_prompt_ids: set[str] = set()
 _lock = threading.Lock()
 _worker_thread: threading.Thread | None = None
 _stop_event = threading.Event()
+_history_initialized = False
 
 
 def _should_skip_prompt_id(prompt_id: str) -> bool:
@@ -128,8 +129,9 @@ def _poll_once(comfy) -> None:
                 _recorded_prompt_ids.discard(prompt_id)
 
 
-def _worker_loop() -> None:
+def _worker_loop(*, preserve_baseline: bool = False) -> None:
     """背景 worker：定期輪詢 ComfyUI history"""
+    global _history_initialized
     try:
         comfy = get_comfy_client()
         settings = get_settings()
@@ -138,22 +140,24 @@ def _worker_loop() -> None:
         logger.exception("History watcher 初始化失敗: %s", e)
         return
 
-    # 啟動時將既有 history 標記為已見過，不記錄舊圖
-    try:
-        full_history = comfy.get_full_history()
-        if isinstance(full_history, dict):
-            with _lock:
-                _recorded_prompt_ids.update(full_history.keys())
-            logger.info("ComfyUI history watcher: 已略過 %d 筆既有記錄", len(full_history))
-    except Exception as e:
-        logger.debug("初始化時取得 history 失敗: %s", e)
+    if not preserve_baseline or not _history_initialized:
+        # A managed reopen keeps the previous watermark and sees work completed during the pause.
+        try:
+            full_history = comfy.get_full_history()
+            if isinstance(full_history, dict):
+                with _lock:
+                    _recorded_prompt_ids.update(full_history)
+                logger.info("ComfyUI history watcher: 已略過 %d 筆既有記錄", len(full_history))
+        except Exception as e:
+            logger.debug("初始化時取得 history 失敗: %s", e)
+        _history_initialized = True
 
     while not _stop_event.is_set():
         _poll_once(comfy)
         _stop_event.wait(interval)
 
 
-def start_watcher() -> None:
+def start_watcher(*, preserve_baseline: bool = False) -> None:
     """啟動 ComfyUI history 監聽"""
     global _worker_thread
     settings = get_settings()
@@ -162,7 +166,7 @@ def start_watcher() -> None:
     if _worker_thread and _worker_thread.is_alive():
         return
     _stop_event.clear()
-    _worker_thread = threading.Thread(target=_worker_loop, daemon=True)
+    _worker_thread = threading.Thread(target=_worker_loop, kwargs={"preserve_baseline": preserve_baseline}, daemon=True)
     _worker_thread.start()
     logger.info("ComfyUI history watcher 已啟動（外部生成自動記錄）")
 
