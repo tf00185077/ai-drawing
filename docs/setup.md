@@ -61,6 +61,47 @@ npm run dev
 
 [Register the MCP server in Codex](mcp.md#install-and-connect) against the same Backend port. Check `http://127.0.0.1:8001/health`, the live `/openapi.json`, and the CUDA device reported by `http://127.0.0.1:8188/system_stats`. Verify a persisted MCP generation and original Gallery retrieval on this host. For fixed video, use the [Phase 4 live checks](tasks/p4-03-windows-local-exit/task.md#before-the-live-series).
 
+### Windows service release setup
+
+Phase 6.5 keeps the existing `AIDrawingBackend` registration and Windows
+service identity. Its [release foundation](tasks/p65-01-release-foundation/task.md)
+adds a one-time installer and a local approval inbox. The service retains
+the current release while the installation probe checks Git staging and
+directory access.
+
+During an authorized installation window, place the reviewed
+`Install-WindowsRelease.ps1`, `service_runtime.py` and all six
+`release_*.py` files from `scripts/windows-release` in the existing service
+directory's administrator-managed `release-bootstrap` folder. Run the
+packaged `Install-WindowsRelease.ps1` with elevated PowerShell 7, the intended
+`-OperatorAccount`, `-ExpectedCommit` and `-ExpectedTree`. The installer
+verifies the current release binding, keeps a backup of the trusted launcher,
+and restarts the existing service to load the new launcher. From a checkout
+containing the incumbent commit, the
+operator runs `Submit-WindowsRelease.ps1 -CheckInstallation` to submit the
+exact local Git commit for the running service account to stage. Use the
+returned ID with `Submit-WindowsRelease.ps1 -Status -RequestId <id>` and verify
+`installation_verified`. Private settings live in the existing administrator-managed
+service directory. The operator reads results in the installation's `status` folder.
+
+The attended first transition requires an exact admission-capable Git commit,
+tree and approval reference. Supply those with `-BootstrapCommit`,
+`-BootstrapTree` and `-BootstrapApprovalRef` during the one-time installation.
+After the ordinary-account installation probe succeeds, run
+`Submit-WindowsRelease.ps1 -Bootstrap -Expected <incumbent-sha> -Commit <bootstrap-sha> -Tree <bootstrap-tree> -ApprovalRef <reference>`
+using the same bootstrap approval. Pause new work during this legacy
+transition. The launcher verifies the held candidate before confirming it and
+opening admission.
+
+For later releases, use `-Current` for the confirmed binding. Request
+`-ExportRecipes -Expected <active-sha>` before planning a release, and apply
+the returned request's `status/<request-id>.patch` to the authoring checkout.
+After approval, supply that request ID as `-ExportId` with the exact
+`-Expected`, `-Commit`, `-Tree` and `-ApprovalRef`. Read the deployment result
+with `-Status -RequestId <id>`. The launcher keeps the verified SQLite snapshot
+and restores the previous binding on a failed trial. See the
+[Phase 6.5 plan](roadmap/PHASE-6.5.md) for the Windows verification sequence.
+
 ### Native Discord bot
 
 Run the bot from its own PowerShell window in `discord-bot` with Python 3.11. Set `BACKEND_BASE_URL=http://127.0.0.1:8001` and configure its token, guild and absolute ledger path in the process environment or an absolute `DISCORD_CONFIG_FILE`. An operator token and destination allowlist enable delivery on `127.0.0.1:8765`. Start with `.\.venv\Scripts\python.exe -m bot.main` and press Ctrl+C to drain and release ownership.

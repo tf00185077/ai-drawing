@@ -9,7 +9,7 @@ import time
 from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
-from threading import Lock, Timer, current_thread
+from threading import Lock, Thread, Timer, current_thread
 
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
@@ -35,9 +35,12 @@ WATCHDOG_STATUS_FILE = "status.json"
 NON_RETRYABLE_ERROR_CODES = {"empty_image", "invalid_image", "unreadable_image"}
 
 _observer: Observer | None = None
+_observer_stop_worker: Thread | None = None
 _debounce_timers: dict[Path, Timer] = {}
 _caption_threads: set[Timer] = set()
+_deferred_images: dict[Path, Path] = {}
 _closing = False
+_finish_pending = False
 _debounce_lock = Lock()
 
 
@@ -335,7 +338,7 @@ def on_new_image(image_path: Path, *, _lock_retry_attempt: int = 0) -> None:
         retry_locked = False
         try:
             with _debounce_lock:
-                if _closing:
+                if _closing and not _finish_pending:
                     return
             retry_locked = _process_caption_folder(parent_dir)
         except Exception:
@@ -348,7 +351,9 @@ def on_new_image(image_path: Path, *, _lock_retry_attempt: int = 0) -> None:
             on_new_image(path, _lock_retry_attempt=_lock_retry_attempt + 1)
 
     with _debounce_lock:
-        if _closing:
+        if _closing and not (_finish_pending and _lock_retry_attempt > 0):
+            if _finish_pending:
+                _deferred_images[parent_dir] = path
             return
         # Retain all live timers, even one superseded while already executing.
         _caption_threads.difference_update(t for t in tuple(_caption_threads) if not t.is_alive())
@@ -394,11 +399,16 @@ def start_watching() -> None:
     啟動 watchdog 監聽 config.watch_dirs。
     新圖寫入時觸發 on_new_image。
     """
-    global _observer, _closing
+    global _observer, _closing, _finish_pending
     with _debounce_lock:
+        if _observer_stop_worker is not None and _observer_stop_worker.is_alive():
+            raise RuntimeError("watch observer shutdown incomplete")
+        if _observer is not None and _observer.is_alive():
+            return
         if any(t.is_alive() for t in _caption_threads):
             raise RuntimeError("caption drain incomplete")
         _closing = False
+        _finish_pending = False
     settings = get_settings()
     dirs_str = settings.watch_dirs
     watch_paths = [p.strip() for p in dirs_str.split(",") if p.strip()]
@@ -420,32 +430,67 @@ def start_watching() -> None:
     _observer.start()
 
 
-def request_stop() -> None:
-    global _closing
+def request_stop(*, finish_pending: bool = False) -> None:
+    global _closing, _finish_pending
     with _debounce_lock:
         _closing = True
-        for timer in _caption_threads:
-            timer.cancel()
+        _finish_pending = finish_pending
+        if not finish_pending:
+            for timer in _caption_threads:
+                timer.cancel()
 
 
-def stop_watching(timeout: float = 5.0) -> bool:
-    """Fence callbacks and verify observer plus all queued/active timers exit."""
-    global _observer, _closing
-    deadline = time.monotonic() + max(0, timeout)
+def pause_watching() -> bool:
+    """Leave the observer attached while accepted caption work finishes."""
+    request_stop(finish_pending=True)
     with _debounce_lock:
-        _closing = True
-        timers = tuple(_caption_threads)
-        for timer in timers:
-            timer.cancel()  # pending timers only; active callbacks are joined
-    if _observer:
-        _observer.stop()
-        _observer.join(timeout=max(0, deadline-time.monotonic()))
-        if not _observer.is_alive():
+        return not any(timer.is_alive() for timer in _caption_threads)
+
+
+def resume_watching() -> None:
+    """Replay folders observed while this incumbent was paused."""
+    global _closing, _finish_pending
+    start_watching()
+    with _debounce_lock:
+        _closing = _finish_pending = False
+        deferred = tuple(_deferred_images.values())
+        _deferred_images.clear()
+    for path in deferred:
+        on_new_image(path)
+
+
+def _stop_observer(observer: Observer) -> None:
+    global _observer
+    try:
+        # Watchdog joins its emitter threads inside stop() itself.
+        observer.stop()
+        observer.join()
+    except Exception:
+        logger.exception("watch observer shutdown failed")
+        return
+    with _debounce_lock:
+        if _observer is observer:
             _observer = None
+
+
+def stop_watching(timeout: float = 5.0, *, finish_pending: bool = False) -> bool:
+    """Fence callbacks and verify observer plus all queued/active timers exit."""
+    global _observer_stop_worker
+    deadline = time.monotonic() + max(0, timeout)
+    request_stop(finish_pending=finish_pending)
+    with _debounce_lock:
+        timers = tuple(_caption_threads)
+        stopper = _observer_stop_worker
+        if _observer is not None and (stopper is None or not stopper.is_alive()):
+            stopper = Thread(target=_stop_observer, args=(_observer,), daemon=True)
+            _observer_stop_worker = stopper
+            stopper.start()
+    if stopper is not None:
+        stopper.join(timeout=max(0, deadline-time.monotonic()))
     for timer in timers:
         timer.join(timeout=max(0, deadline-time.monotonic()))
     with _debounce_lock:
         _caption_threads.difference_update(t for t in timers if not t.is_alive())
         for path, timer in tuple(_debounce_timers.items()):
             if not timer.is_alive(): del _debounce_timers[path]
-        return _observer is None and not _caption_threads
+        return _observer is None and not _caption_threads and (stopper is None or not stopper.is_alive())

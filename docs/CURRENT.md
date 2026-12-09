@@ -11,15 +11,19 @@ The [migration checklist](windows-local-migration.md) records the original
 Mac inventory, remaining transfer checks, and acceptance of Windows-local
 image generation and Gallery retrieval. Phase 4 functionality was accepted
 on 2026-12-08 after three consecutive real runs with zero manual fixes.
-The production Windows Backend runs the Phase 5 release `8766df2`.
-Its [production verification](tasks/p5-01-windows-production-exit/task.md)
+Phase 5 [production verification](tasks/p5-01-windows-production-exit/task.md)
 recorded three consecutive technical runs with five retrieved originals.
-Owner assessment of character fidelity is pending. Phase 6 is active.
-The [Windows First check](tasks/p6-00-windows-first-check/task.md) verified
-legacy composition and replay, then generated from a hand-built recipe
-on the same host. The [Phase 6 candidate](tasks/p6-08-windows-candidate/task.md)
-verified real Workbench and MCP generation, original retrieval and preset
-replay. Production cutover and the formal exit series remain pending.
+The production Windows Backend now runs Phase 6 `fd06cc7`. Its
+[technical exit and restart evidence](tasks/p6-09-windows-production-exit/evidence.md)
+records three zero-fix runs and delayed automatic service startup.
+
+The [Phase 6.5 plan](roadmap/PHASE-6.5.md) uses the existing service and
+verifies Git and directory access during the one-time installation. The
+[release foundation](tasks/p65-01-release-foundation/task.md) adds held Backend
+admission and installation-time staging. The [managed activation implementation](tasks/p65-02-managed-activation/task.md)
+adds recipe handoff, an approved bootstrap and journaled routine activation.
+Installation and Windows runtime verification remain pending. Production
+retains `fd06cc7`.
 
 ## Worker work on hold
 

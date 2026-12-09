@@ -60,8 +60,11 @@ def _resolve_path_list(paths: str) -> str:
 if os.environ.get("AI_DRAWING_TEST_ROOT") and os.environ.get("AI_DRAWING_TEST_CONFIGURED") != os.environ["AI_DRAWING_TEST_ROOT"]:
     raise RuntimeError("test Settings imported before test bootstrap")
 
-# 最早載入 .env 至 os.environ，確保不論從何處啟動都能讀到
-if not os.environ.get("AI_DRAWING_TEST_ROOT"):
+# Managed releases receive their configuration from the Windows service manifest.
+_load_project_env = not (
+    os.environ.get("AI_DRAWING_TEST_ROOT") or "AI_DRAWING_RELEASE_CONTROL_DIR" in os.environ
+)
+if _load_project_env:
     load_dotenv(_ENV_PATH)
 
 
@@ -282,7 +285,7 @@ class Settings(BaseSettings):
         return self
 
     class Config:
-        env_file = None if os.environ.get("AI_DRAWING_TEST_ROOT") else str(_ENV_PATH)
+        env_file = str(_ENV_PATH) if _load_project_env else None
         env_file_encoding = "utf-8"
         extra = "ignore"  # 允許 .env 有未對應欄位（如 MCP_BACKEND_API_URL）
 

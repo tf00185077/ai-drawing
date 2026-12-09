@@ -37,6 +37,18 @@ LAN-worker work stays paused. See the [owner direction](docs/requests/2026-12-08
 
 Follow [docs/OPERATING-POLICY.md](docs/OPERATING-POLICY.md). In short: almost every operation is allowed by default, including generation, downloads, training, ComfyUI restart, node installs, worker PowerShell and pushing to `main`. Never commit secrets, never delete models/datasets/outputs/Gallery records as cleanup, never expose worker control beyond the LAN, and check a job ID before resubmitting after a timeout.
 
+## Workbench saves and Windows releases
+
+Workbench saves update recipe files for immediate use by the running Backend.
+A resulting Git diff is an ordinary recipe edit. Keep the running release and
+its Windows service registration in place when saving or committing recipes.
+
+Before proposing the next Backend deployment, export live recipe changes into
+the authoring checkout and include them in the Git commit presented for approval.
+Request approval only for an intended deployment of an exact revision. After
+the one-time setup, [Phase 6.5](docs/roadmap/PHASE-6.5.md) switches the existing
+Windows service to that approved revision.
+
 ## Verification
 
 ```powershell
@@ -49,6 +61,10 @@ python -m pytest -c pytest.ini mcp-server/tests -q --timeout=60
 npm --prefix frontend test
 npm --prefix frontend run build
 ```
+
+When Windows release launcher verification is in scope, run
+`python -m pytest -c pytest.ini scripts/windows-release/tests -q --timeout=60`
+from the repository root. These focused tests use their own scratch storage.
 
 Run from the repository root with the test dependencies and `pytest-timeout`
 installed. Adjust `MCP_TEST_PYTHON` if the MCP venv lives elsewhere. The scratch
@@ -65,7 +81,7 @@ with their respective platforms. Existing failures do not require unrelated repa
 Keep business-logic tests for the accepted MCP, image, Gallery and Civitai flows,
 including resource selection, recording, revisions, key secrecy and download bounds.
 
-- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. Worker, Discord and launcher tests stay outside the active scope.
+- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. The [Phase 6.5 scope](docs/roadmap/PHASE-6.5.md#verification-exit-and-demo) governs approved Windows release intake, exact Git staging, recovery and admission tests. Worker, Discord and unrelated launcher tests stay outside the active scope.
 - Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
 - Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.
 
