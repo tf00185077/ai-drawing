@@ -49,6 +49,11 @@ On conflict, report the existing recipe if it
 matches the source and style. Use a fresh ID for a different preset. A request
 to review first stops before saving.
 
+**The owner decides what to keep. The agent only finds what can be removed
+while everything the owner listed still holds.** Never decide on your own that
+an aspect is or is not part of the style, and never drop a resource or atom
+because of its type (character LoRA, outfit tag, scene word) without testing.
+
 1. **Acquire and read the source.** Use section 1 and the draft rules in
    section 2. Credit the published prompt, model version, LoRA weights and
    registered trigger metadata separately. Read the original prompt for
@@ -59,125 +64,81 @@ to review first stops before saving.
    published trigger tokens distinct from additional triggers recommended by
    the resource metadata. Note any unmatched resources the source lists.
    Missing generation data allows a labeled approximation from visual
-   evidence and registered triggers. Ask for the missing evidence if it
-   prevents a useful candidate.
-2. **Extract a portable style.** Keep medium, visual treatment, quality,
-   style-specific palette and lighting, style triggers and general negative
-   constraints. Also keep the source's shot and framing (for example
-   `full body`, `cowboy shot`), lighting, background treatment and colour
-   mood (for example `stage lights`, `sparkle`, `bokeh`, `purple lighting`):
-   these are style, not scene. Set aside only character identity, clothing,
-   hair and eye colour, pose, specific props, narrative and named places
-   unless the owner requests them.
-   **Model-required tags are kept, never ablated.** These are the tags a
-   checkpoint family needs for quality, such as Pony `score_9`,
-   `score_8_up`, `score_7_up` and `source_anime`, or tags the checkpoint
-   page recommends.
-   For a mixed prose atom, extract the style phrase in clean language without
-   carrying over the source subject.
-   **Character and clothing LoRAs are left out by default.** A LoRA whose
-   Civitai name, description or `trigger_words` identify a specific
-   character, outfit or uniform is removed from the shared style together
-   with its trigger atoms; report each removal. Keep the checkpoint and any
-   style, medium, lighting or detail LoRA with its triggers. When the type is
-   unclear, keep it and label it uncertain. Keep a character LoRA only when
-   the owner asks for a style bound to that character.
+   evidence and registered triggers.
    **Refinements a recipe cannot carry** (external VAE, Hires fix, ADetailer
    or other detailers, clip skip, embeddings) are listed in the report as
    "not carried by the preset" and do not stop the flow. Use Path B only when
    the owner asks for it.
-3. **Reference, baseline, then shrink to the minimal style prompt.** This is the default
-   for every style preset request; the owner does not need to ask for it.
-   Hold the fixed seed, resources, weights, size and sampling constant.
-   Every style judgment below compares medium, line, shading, palette,
-   lighting and rendering **with the reference**, never only with the
-   previous step.
-   1. *Reference.* Generate the source reproduction once with the full
-      source resource stack, including the LoRAs removed above (section 2
-      draft rules). Reuse a reproduction artifact of the same source and
-      settings if one already exists. Compare it with the source image when
-      the source is viewable; otherwise say the source could not be viewed
-      and use the reference alone.
-   2. *Baseline.* Generate the portable draft: all candidate style atoms
-      plus a neutral subject whose fragments are the exact strings in
-      `replaceable_snapshots`. The neutral subject replaces only identity and
-      outfit: use the supplied subject, or a plain one such as `1girl`,
-      `solo`, `brown hair`, `short hair`, `brown eyes`, `white dress`, with
-      no age, body or expression words. Give the subject explicit neutral
-      hair, eye and clothing colours so palette atoms tint the light and
-      background instead of recolouring the subject. Keep the source's shot, framing, lighting and background
-      treatment atoms outside `replaceable_snapshots`, so the baseline and
-      the reference share composition. Compare with the reference.
-   3. *Recover drift.* If the baseline visibly differs from the reference
-      (often because a removed LoRA carried the style), name the difference
-      by category and try atoms for each category that differs, one atom or
-      a small group at a time:
-      - line and shading: `cel shading`, `flat color`, `thick outlines`,
-        `soft shading`
-      - lighting: `stage lighting`, `rim light`, `backlighting`,
-        `glowing particles`
-      - background: `bokeh`, `sparkle`, `detailed background`,
-        `gradient background`
-      - palette: a colour mood such as `pastel colors` or
-        `purple and pink theme`
-      - eyes and highlights: `detailed eyes`, `sparkling eyes`,
-        `glossy highlights`, `anime coloring`
-      Keep an addition only when it moves the image toward the reference and
-      does not change the subject's stated colours or outfit (for example a
-      colour word that recolours the white dress or brown hair is rejected). Spend up to 6 recovery generations and stop
-      early only when no visible gap remains.
-   4. *Search a style LoRA.* If a clear gap remains, search Civitai
-      (`civitai_search`) for a style LoRA of the same franchise, artist or
-      look on the checkpoint's family. Inspect up to three candidates; acquire
-      a supported one, add it at its recommended strength with its style
-      triggers (with none published, use 0.8 and no trigger, then try 0.5
-      once if 0.8 imposes a character or look), and repeat the baseline
-      comparison. Keep it only when it
-      closes the gap without imposing the source character.
-      If the gap still remains, continue with the closest draft, label the
-      title as approximate, and report that the style depends on the removed
-      LoRA, naming it and describing the gap. Never describe such a preset as
-      matching the source.
-   5. *Ablate.* Remove one source style atom, or one related group,
-      generate, and compare with the reference. Model-required tags are not
-      ablated.
-      If the image stays as close to the reference, the atom stays removed;
-      otherwise restore it. Recovery atoms kept singly are already tested;
-      atoms kept as a group are ablated one at a time. Try the
-      atoms whose effect is least certain first. Spend at most 8 ablation
-      generations; label atoms left untested as candidates and keep them.
-   6. *Confirm.* Generate the minimal draft with a second fixed seed and
-      compare it with the reference. If it drifts, restore the last removed
-      atom and confirm again. Then generate the minimal draft once more with
-      a different subject in `replaceable_snapshots` (for example
-      `1boy`, `solo`, `black hair`, `grey jacket`). If its framing, lighting,
-      palette or rendering drifts from the reference, add the style atom that
-      explains it (for example the shot type) and repeat this check once.
-      Save only after this check, because `recipe_save` cannot add a
-      revision to an existing ID.
-   Keep general negative constraints as they are; do not ablate the negative.
-4. **Save and verify.** Save the confirmed minimal draft's first-seed
-   artifact with `recipe_save(shared_style=true)` and retain the returned
-   ID and revision. Read back the shared style when available. Verify subject
-   replacement with `generate_from_recipe(recipe_id=..., character=...)`
-   using a different character and retrieve the canonical PNG. Its prompt
-   should contain the new subject and the kept style fragments, and its
-   framing, lighting, palette and rendering should still match the
-   reference. Report any remaining drift.
-   Report Workbench and Discord availability only as verified. If any stage
-   is blocked, report what was acquired or extracted and whether a preset
-   actually exists.
-5. **Report briefly** in the owner's language:
-   - preset `recipe_id`, revision, title, checkpoint and kept LoRAs
-   - kept style prompt; added recovery atoms; any style LoRA added from
-     search; removed atoms with their reason
-     (ablation result, character or scene content, or removed LoRA trigger)
-   - removed LoRAs, any remaining style gap they cause, and settings not
-     carried by the preset
-   - whether the source image itself was viewed
-   - artifact IDs of the reference, baseline, minimal, second-seed and
-     new-character images, with one line each on how the style compares to
-     the reference
+2. **Reference.** Generate the source reproduction with the full source
+   resource stack and prompt (section 2 draft rules) and a fixed seed.
+   Compare it with the source image when viewable; otherwise say so. Every
+   later judgment compares with this reference.
+3. **Get the keep list from the owner.**
+   - Use what the owner said to keep (for example "保留卡面質感、紫粉色舞台光、
+     服裝華麗度"). Each item becomes an acceptance check, worded as the owner
+     worded it.
+   - If the request names nothing to keep, show the source and the reference
+     and ask once which aspects to keep. Offer what is visible in the
+     reference as options (finish and detail level, line art, shading,
+     palette, lighting, background, framing, costume detail, face and eye
+     drawing) and let the owner add their own. Wait for the answer. In an
+     unattended run, stop here and report that a keep list is needed.
+   - Never add, drop or reinterpret an item. Anything not on the list may
+     change.
+   - The character's identity (face, hair, eyes) is what gets replaced.
+     Clothing is replaced too unless the owner keeps it.
+4. **Find the minimal stack that keeps the list.** Hold the checkpoint,
+   sampling, size, negative prompt and seed fixed.
+   - *Test subject.* Replace the identity atoms (and clothing atoms unless
+     clothing is kept) with a test subject that clearly differs from the
+     source, with explicit colours, for example `1girl`, `solo`,
+     `black hair`, `short hair`, `blue eyes` plus `white dress` when clothing
+     is replaced. These fragments are the exact `replaceable_snapshots`.
+   - *Two checks for every image.* (a) Each keep-list item holds compared
+     with the reference. (b) The test subject shows as written, without the
+     source character's features. Write the result of both checks for every
+     generation.
+   - *Start from the full stack.* Generate the full source stack with the
+     test subject. If (b) fails, reduce the LoRA that imposes the source
+     character, usually its character LoRA and trigger, through 0.7, 0.5,
+     0.3 and removal. Stop at the highest strength where (b) passes and (a)
+     still holds. If no strength passes both, keep the strength where (b)
+     passes and report which keep-list items it loses.
+   - *Remove one item at a time.* Try removing each remaining source atom,
+     trigger and LoRA in turn, and lowering kept LoRA strengths. A removal
+     stays only if (a) and (b) still pass; otherwise restore it.
+     Model-required tags (such as Pony `score_9`, `score_8_up`,
+     `score_7_up`, `source_anime`) and the negative prompt are never removed.
+     Spend at most 12 removal generations; items left untested stay and are
+     labeled untested.
+   - *Recover only for a lost item.* When a keep-list item cannot be held by
+     restoring something removed, add descriptive atoms aimed at that item
+     only, or search Civitai for a style LoRA of the same family. Reject any
+     addition that makes (b) fail or brings in another character or outfit.
+     A LoRA without a published strength starts at 0.8, then 0.5.
+   - *Confirm.* Generate the minimal draft with a second fixed seed and with
+     a second test subject of a different sex and colours. If either fails
+     (a) or (b), restore the last removal or add the atom that explains it,
+     then regenerate the first-seed image of the changed draft and confirm
+     again.
+5. **Save and verify.** Save the confirmed draft's first-seed artifact with
+   `recipe_save(shared_style=true)`; `recipe_save` cannot add a revision to
+   an existing ID, so save only after confirming. Verify with
+   `generate_from_recipe(recipe_id=..., character=...)` using a third subject
+   different from both test subjects, and apply checks (a) and (b). Report
+   Workbench and Discord availability only as verified. If any stage is
+   blocked, report what was acquired and whether a preset exists.
+6. **Report briefly** in the owner's language:
+   - preset `recipe_id`, revision, title, checkpoint, kept LoRAs with their
+     strengths, and any source-character features a kept LoRA may still
+     carry
+   - the keep list as a table: item, held / partly held / lost, and the
+     artifact that shows it
+   - kept prompt; removed items with the generation that justified each
+     removal; any added atoms or LoRAs and why
+   - settings not carried by the preset, and whether the source was viewed
+   - artifact IDs of the reference, the minimal draft, the second seed, the
+     second test subject and the saved-recipe swap
 
 ## Confirmation points for reproduction and character templates
 
