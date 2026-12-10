@@ -3,7 +3,8 @@
 欄位：圖片路徑、checkpoint、LoRA、seed、steps、prompt、生成時間
 """
 from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint, Column, Integer, String, Text, DateTime, Float, BigInteger, ForeignKey, UniqueConstraint
+from sqlalchemy.orm import relationship
+from sqlalchemy import Boolean, CheckConstraint, Column, Integer, String, Text, DateTime, Float, BigInteger, ForeignKey, UniqueConstraint
 
 from app.db.database import Base
 
@@ -464,3 +465,55 @@ class LoraOutputReservation(Base):
     resolved_key = Column(String(256), nullable=False, unique=True)
     serial = Column(Integer, nullable=False)
     run_locator = Column(String(512), nullable=False, unique=True)
+
+
+class PublishApproval(Base):
+    """An image the owner approved for Patreon publishing."""
+    __tablename__ = "publish_approvals"
+
+    image_id = Column(Integer, ForeignKey("generated_images.id"), primary_key=True)
+    approved_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    approved_via = Column(String(32), nullable=False)
+
+
+class PublishBatch(Base):
+    """One future Patreon post."""
+    __tablename__ = "publish_batches"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(256), nullable=True)
+    status = Column(String(16), nullable=False, default="draft", index=True)
+    queue_position = Column(Integer, nullable=True)
+    tier_override = Column(String(128), nullable=True)
+    post_url = Column(String(512), nullable=True)
+    published_at = Column(DateTime, nullable=True)
+    last_error_code = Column(String(64), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    members = relationship(
+        "PublishBatchMember",
+        cascade="all, delete-orphan",
+        order_by="PublishBatchMember.position",
+    )
+
+
+class PublishBatchMember(Base):
+    """An image in a batch; the primary key keeps an image in at most one batch."""
+    __tablename__ = "publish_batch_members"
+
+    image_id = Column(Integer, ForeignKey("generated_images.id"), primary_key=True)
+    batch_id = Column(Integer, ForeignKey("publish_batches.id"), nullable=False, index=True)
+    position = Column(Integer, nullable=False)
+
+
+class PublishSettings(Base):
+    """Single-row publishing settings (id=1)."""
+    __tablename__ = "publish_settings"
+
+    id = Column(Integer, primary_key=True)
+    publish_time = Column(String(5), nullable=False, default="20:00")
+    default_tier = Column(String(128), nullable=True)
+    min_images = Column(Integer, nullable=False, default=10)
+    max_images = Column(Integer, nullable=False, default=60)
+    paused = Column(Boolean, nullable=False, default=False)
