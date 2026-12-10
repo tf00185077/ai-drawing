@@ -102,8 +102,10 @@ to review first stops before saving.
       plus a neutral subject whose fragments are the exact strings in
       `replaceable_snapshots`. The neutral subject replaces only identity and
       outfit: use the supplied subject, or a plain one such as `1girl`,
-      `solo`, `short hair`, `casual dress`, with no age, body or expression
-      words. Keep the source's shot, framing, lighting and background
+      `solo`, `brown hair`, `short hair`, `brown eyes`, `white dress`, with
+      no age, body or expression words. Give the subject explicit neutral
+      hair, eye and clothing colours so palette atoms tint the light and
+      background instead of recolouring the subject. Keep the source's shot, framing, lighting and background
       treatment atoms outside `replaceable_snapshots`, so the baseline and
       the reference share composition. Compare with the reference.
    3. *Recover drift.* If the baseline visibly differs from the reference
@@ -121,14 +123,16 @@ to review first stops before saving.
       - eyes and highlights: `detailed eyes`, `sparkling eyes`,
         `glossy highlights`, `anime coloring`
       Keep an addition only when it moves the image toward the reference and
-      does not change the subject (for example a colour word that recolours
-      the clothing is rejected). Spend up to 6 recovery generations and stop
+      does not change the subject's stated colours or outfit (for example a
+      colour word that recolours the white dress or brown hair is rejected). Spend up to 6 recovery generations and stop
       early only when no visible gap remains.
    4. *Search a style LoRA.* If a clear gap remains, search Civitai
       (`civitai_search`) for a style LoRA of the same franchise, artist or
       look on the checkpoint's family. Inspect up to three candidates; acquire
       a supported one, add it at its recommended strength with its style
-      triggers, and repeat the baseline comparison once. Keep it only when it
+      triggers (with none published, use 0.8 and no trigger, then try 0.5
+      once if 0.8 imposes a character or look), and repeat the baseline
+      comparison. Keep it only when it
       closes the gap without imposing the source character.
       If the gap still remains, continue with the closest draft, label the
       title as approximate, and report that the style depends on the removed
@@ -138,7 +142,8 @@ to review first stops before saving.
       generate, and compare with the reference. Model-required tags are not
       ablated.
       If the image stays as close to the reference, the atom stays removed;
-      otherwise restore it. Atoms kept in recovery are already tested. Try the
+      otherwise restore it. Recovery atoms kept singly are already tested;
+      atoms kept as a group are ablated one at a time. Try the
       atoms whose effect is least certain first. Spend at most 8 ablation
       generations; label atoms left untested as candidates and keep them.
    6. *Confirm.* Generate the minimal draft with a second fixed seed and
@@ -150,7 +155,11 @@ to review first stops before saving.
    ID and revision. Read back the shared style when available. Verify subject
    replacement with `generate_from_recipe(recipe_id=..., character=...)`
    using a different character and retrieve the canonical PNG. Its prompt
-   should contain the new subject and the kept style fragments.
+   should contain the new subject and the kept style fragments, and its
+   framing, lighting, palette and rendering should still match the
+   reference. If the swap drifts, report how; when a missing style atom
+   explains it (for example framing), add that atom, save a new revision
+   from a fresh fixed-seed draft and swap again once.
    Report Workbench and Discord availability only as verified. If any stage
    is blocked, report what was acquired or extracted and whether a preset
    actually exists.
