@@ -53,3 +53,8 @@ def test_newer_a1111_keys_and_schedule_type_are_applied():
     assert (data["steps"], data["cfg"], data["width"]) == (28, 5.0, 1024) and data["unapplied"] == {}
     unknown = normalize_generation_data({"prompt": "a", "sampler": "Euler a", "Schedule type": "Align Your Steps"})
     assert unknown["scheduler"] is None and unknown["unapplied"] == {"Schedule type": "Align Your Steps"}
+
+
+def test_separate_width_and_height_keys_are_applied():
+    data = normalize_generation_data({"prompt": "a", "width": 832, "height": 1024})
+    assert (data["width"], data["height"]) == (832, 1024) and data["unapplied"] == {}

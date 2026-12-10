@@ -3,6 +3,19 @@
 Reference for [SKILL.md](SKILL.md). Explain codes to the owner in the owner's
 language; quote the code itself unchanged.
 
+## Reading image metadata
+
+Prefer `generation_data` and `items` from image-page acquisition. When
+acquisition cannot expand a valid image URL or returns only family details,
+the image page's generation data and resource cards can supply the prompt and
+exact model versions. If the page is inaccessible from chat and an authorized
+local Backend runtime is available, its read-only
+[`resolve_image_page(image_id)`](../../../backend/app/services/civitai_resource_acquire.py)
+uses the configured Civitai provider and returns `generation_data` and
+`resources` without admitting downloads. Use the Backend's configured
+credential file path through its normal provider. Keep key contents and
+authorization headers out of tool arguments, file edits and reports.
+
 ## Acquire errors
 
 Codes come in `error.code` of the acquire call, of an `items[]` entry, or of a
@@ -10,7 +23,7 @@ failed download job read with `wait_for_job`.
 
 | Code | Tell the owner | Next step |
 |---|---|---|
-| `civitai_family_unsupported` | These resources use a base model family the system has no generation template for. Nothing was downloaded. | Confirmation C1; path B only on a yes. |
+| `civitai_family_unsupported` | The source uses a family with no matching workflow. Acquisition stopped before starting jobs. | Extract published style candidates if available. Path B requires a request for a preview and explicit consent at C1. |
 | `unauthorized` | Civitai refused the request (HTTP 401/403): the API key is missing or expired, or the model needs sign-in, early access or a purchase. | Owner checks the key file and account access. Never ask for or show the key. |
 | `civitai_byte_limit_exceeded` | The file is larger than the per-file cap (`CIVITAI_DOWNLOAD_MAX_BYTES`, default 40 GiB) or the stream exceeded the published size. | Do not retry; the owner decides whether to raise the cap. |
 | `virus_scan_not_clean` | Civitai's virus/pickle scan did not pass, so the file is refused for safety. | No override. Pick another version or model. |
@@ -18,7 +31,7 @@ failed download job read with `wait_for_job`.
 | `civitai_insufficient_space` | The model disk would drop below the free-space floor (`CIVITAI_DOWNLOAD_FREE_SPACE_FLOOR_BYTES`, default 20 GiB). | Owner frees space; then acquire again explicitly. |
 | `civitai_image_resources_unavailable` | Civitai did not return this image's resource list (its undocumented route changed or was blocked). The system does not guess. | Owner opens the image page, follows each resource card to its model page and gives those links; acquire each. |
 | `civitai_image_has_no_resources` | The creator published no resource list for this image. | Find the models with `civitai_search` / `civitai_inspect` and ask the owner which to use. |
-| `locator_is_not_a_model` | A post page or unsupported link was given. | Ask for one image page (`/images/<id>`) or a model page. |
+| `locator_is_not_a_model` | A post page was given, or the running deployment does not expand image links. | Use an individual image page for a post. For a valid image page on an older deployment, resolve the exact model version cards or report what is inaccessible. |
 | `civitai_timeout` | Civitai stalled or the download ran past its deadline (900 s plus the file size at 5 MiB/s, so only a very slow link hits it). Files were kept. | Read the same job first; then acquire again explicitly, which reuses verified files. |
 | `download_interrupted` | The Backend restarted during the download; files were kept, nothing resumes. | Acquire again explicitly (it reuses verified files). |
 | other (`not_found`, `civitai_api_error`, `civitai_file_changed`, `civitai_download_failed`, ...) | Quote the `message` and `hint`. | Follow the hint; read the same job before any new request. |
@@ -63,7 +76,7 @@ rejected.
 | `resource_selection` | `{checkpoint_id, loras:[{resource_id, strength_model, strength_clip?}]}`. Strengths 0–2. `apply_trigger_words` / `apply_recommended_parameters` can only be `false`: recipes never add trigger words for you, so they must be fragments. |
 | `resource_hashes` | `[{resource_id, sha256}]` in selection order (checkpoint, then LoRAs), from `resource_records` `sha256`. Empty list = the Backend pins the registered hashes. A wrong or reordered list fails with `recipe_resource_mismatch`. |
 | `sampling` | `seed_policy:"fixed"`, `seed` (decimal string, 0 – 9223372036854775807; a larger published seed is refused, so state a fixed seed instead), `sampler_name`, `scheduler`, `steps` 1–150, `cfg` 1–30, `denoise` 0–1, `width`/`height` 256–2048. A random seed cannot be saved. |
-| `replaceable_snapshots` | Exact `snapshot` strings of the character fragments (Adapt only). |
+| `replaceable_snapshots` | Exact `snapshot` strings of the replaceable subject fragments. Use for the style preview or Adapt. Omit for plain reproduction. |
 
 Example (SDXL, one LoRA, Adapt step with a new character):
 

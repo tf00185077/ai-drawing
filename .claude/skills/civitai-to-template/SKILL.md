@@ -1,6 +1,6 @@
 ---
 name: civitai-to-template
-description: Turn a Civitai page (civitai.com or civitai.red image or model link) into a reusable image template, then reuse it with another character. Use when the owner gives a Civitai link together with words like template, 模板, reusable, 複用, 重現 or "make this reusable", or says "use template X with character Y" / "用模板 X 畫角色 Y".
+description: Use when the owner gives a Civitai image or model link to extract its visual style, identify the prompts that preserve it, save a reusable style preset, or reproduce it as a template. Triggers include 畫風, 風格預設, style preset, 模板, 複用, 重現, and requests to reuse a saved template with another character.
 ---
 
 Read and follow `.agents/skills/civitai-to-template/SKILL.md`.

@@ -24,6 +24,9 @@ _KEYS = {
     "steps": ("steps", "Steps"),
     "cfg": ("cfgScale", "CFG scale", "cfg_scale"),
     "size": ("Size", "size"),
+    # Civitai's own generator writes the size as separate numbers.
+    "width": ("width",),
+    "height": ("height",),
 }
 _CONSUMED = {"prompt", "negativePrompt", "negative_prompt", *(key for keys in _KEYS.values() for key in keys)}
 # Identity and provenance, not settings: resource lists, hashes, model names and
@@ -195,6 +198,12 @@ def normalize_generation_data(meta: dict | None) -> dict | None:
         else:
             candidates["width"] = (raw_size, int(size.group(1)))
             candidates["height"] = (raw_size, int(size.group(2)))
+    for name in ("width", "height"):
+        key, raw = _first(meta, name)
+        if key is None or name in candidates:  # "Size" wins when both are present
+            continue
+        number = _number(raw)
+        candidates[name] = (raw, int(number) if number is not None and number == int(number) else None)
     for name, (original, value) in candidates.items():
         low, high = _LIMITS[name]
         if value is None or not low <= value <= high:
