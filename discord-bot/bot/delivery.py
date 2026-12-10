@@ -7,6 +7,7 @@ import json
 import os
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 from urllib.parse import unquote, urlsplit
@@ -149,7 +150,7 @@ class ResultDeliveryService:
         send: SendMessage,
         *,
         force_resend: bool = False,
-        destination_age_restricted: bool | None = None,
+        destination_age_restricted: Callable[[], bool] | None = None,
     ) -> DeliveryReceipt:
         # Registration includes collection, lock waiters and every chunk send.
         try:
@@ -184,8 +185,24 @@ class ResultDeliveryService:
             raise DeliveryError("backend_unavailable", "後端連不上，請確認 backend 有啟動", status_code=502) from exc
 
         attempt = None
-        async def recorded_send(*args, **kwargs):
+
+        def require_age_restriction():
+            if callable(destination_age_restricted) and destination_age_restricted() is True:
+                return
+            if attempt is not None:
+                self.admission.set_hold("delivery_attempt", 1)
+                raise DeliveryError(
+                    "delivery_uncertain", "頻道年齡限制已變更，部分結果已送出；請先核對，勿重送。",
+                    status_code=409,
+                )
+            raise DeliveryError(
+                "age_restriction_required", "請在已設定年齡限制的伺服器頻道交付圖片。", status_code=403,
+            )
+
+        async def recorded_send(*args, require_nsfw: bool = False, **kwargs):
             nonlocal attempt
+            if require_nsfw:
+                require_age_restriction()
             if attempt is None:
                 attempt = self._ledger.begin(key,job_id=job_id,destination=destination,
                                              epoch=self.admission.epoch,force=force_resend)
@@ -197,7 +214,7 @@ class ResultDeliveryService:
             self._ledger.receipt(attempt,str(mid))
             return message
         messages, artifact_count = await self._deliver_outcome(
-            outcome, recorded_send, job_id=job_id, destination_age_restricted=destination_age_restricted,
+            outcome, recorded_send, job_id=job_id, require_age_restriction=require_age_restriction,
         )
         message_ids = tuple(str(message.id) for message in messages)
         if attempt is None:raise StoreError('missing attempt; hold')
@@ -205,7 +222,7 @@ class ResultDeliveryService:
         return DeliveryReceipt(job_id,destination,message_ids,artifact_count,False)
 
     async def _deliver_outcome(
-        self, outcome: dict, send: SendMessage, *, job_id: str, destination_age_restricted: bool | None,
+        self, outcome: dict, send: SendMessage, *, job_id: str, require_age_restriction: Callable[[], None],
     ) -> tuple[list[object], int]:
         status = outcome.get("status")
         if status in ("queued", "running"):
@@ -230,10 +247,10 @@ class ResultDeliveryService:
 
         video_extensions = (".mp4", ".webm", ".mov")
         has_images = any(not name.lower().endswith(video_extensions) for name, _ in artifacts)
-        if self._owner_user_id is not None and has_images and destination_age_restricted is not True:
-            raise DeliveryError(
-                "age_restriction_required", "請在已設定年齡限制的伺服器頻道交付圖片。", status_code=403,
-            )
+        media_send = send
+        if self._owner_user_id is not None and has_images:
+            require_age_restriction()
+            media_send = partial(send, require_nsfw=True)
         if not has_images:
             count_text = f"{len(artifacts)} 支影片"
         elif all(not name.lower().endswith(video_extensions) for name, _ in artifacts):
@@ -251,12 +268,12 @@ class ResultDeliveryService:
             for url in urls:
                 line = f"\n{url}"
                 if len(current) + len(line) > DISCORD_MESSAGE_LIMIT:
-                    sent.append(await send(current))
+                    sent.append(await media_send(current))
                     current = url
                 else:
                     current += line
             if current:
-                sent.append(await send(current))
+                sent.append(await media_send(current))
         else:
             attachments = [(name, data, ordinal) for ordinal, (name, data) in enumerate(artifacts, 1)]
             matches, state = {}, None
@@ -267,7 +284,7 @@ class ResultDeliveryService:
                 content = f"✅ 完成，共 {count_text}"
                 matched = [(ordinal, matches[ordinal]) for _, _, ordinal in chunk if ordinal in matches]
                 if not matched:
-                    sent.append(await send(content, files=files))
+                    sent.append(await media_send(content, files=files))
                     continue
                 ids = [row["image_id"] for _, row in matched]
                 ordinals = [ordinal for ordinal, _ in matched]
@@ -280,7 +297,7 @@ class ResultDeliveryService:
                 )
                 image_labels = " ".join(f"#{image_id}" for image_id in ids)
                 content += f"\njob {job_id}  ·  Gallery {image_labels}"
-                sent.append(await send(content, files=files, view=view))
+                sent.append(await media_send(content, files=files, view=view))
 
         warning = mixed_batch_warning(outcome)
         if warning:

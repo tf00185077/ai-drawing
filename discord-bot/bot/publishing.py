@@ -140,7 +140,9 @@ class NotificationPoller:
 
         options = {"allowed_mentions": NO_MENTIONS, "suppress_embeds": True}
         if self.owner_user_id is not None and outcome in {"failed_before_publish", "unknown_after_publish"}:
-            view = NotificationView(outcome, batch_id, self.owner_user_id, api=self.api, guild_id=self.guild_id)
+            view = NotificationView(
+                outcome, batch_id, attempt_id, self.owner_user_id, api=self.api, guild_id=self.guild_id,
+            )
             if view.children:
                 options["view"] = view
         try:

@@ -55,7 +55,11 @@ async def check_publishing_permission(interaction, owner_user_id: int, guild_id:
         return False
     interaction_guild = getattr(interaction, "guild_id", None)
     expected_guild = guild_id if guild_id is not None else interaction_guild
-    if interaction_guild != expected_guild or not is_age_restricted(interaction.channel, expected_guild):
+    destination = interaction.channel
+    resolve_channel = getattr(getattr(interaction, "client", None), "get_channel", None)
+    if callable(resolve_channel) and interaction.channel_id is not None:
+        destination = resolve_channel(interaction.channel_id)
+    if interaction_guild != expected_guild or not is_age_restricted(destination, expected_guild):
         await interaction.response.send_message("請在已設定年齡限制的伺服器頻道使用此功能。", ephemeral=True)
         return False
     return True
@@ -160,9 +164,9 @@ class PublishingView(discord.ui.View):
     def add_action(self, item, handler):
         @guarded("callback", resolve=lambda *_: self.admission)
         async def callback(interaction):
-            if not await self.permitted(interaction):
-                return
             async with self.lock:
+                if not await self.permitted(interaction):
+                    return
                 if self.is_finished():
                     await interaction.response.send_message("這則訊息已處理。", ephemeral=True)
                     return
@@ -211,10 +215,10 @@ class ApprovalView(PublishingView):
     ):
         super().__init__(owner_user_id, api, guild_id, admission=admission)
         self.image_ids = image_ids
+        self.min_images = min_images
         self.selected: set[int] = set()
         self.target = "unbatched"
         self.new_name: str | None = None
-        self.finished = False
         self.image_menu = discord.ui.Select(
             placeholder="選擇要核准的圖（可多選）", row=0, min_values=1, max_values=len(image_ids),
             options=[
@@ -279,40 +283,27 @@ class ApprovalView(PublishingView):
         await self.approve(interaction, self.image_ids)
 
     async def approve(self, interaction, image_ids: list[int]):
-        if self.finished:
-            await interaction.response.send_message("這則訊息已處理。", ephemeral=True)
-            return
         await interaction.response.defer()
-        state = await self.api.state()
-        batches = state["batches"]
-        target_id = int(self.target) if self.target.isdecimal() else None
-        if target_id is not None and not any(
-            batch["id"] == target_id and batch["status"] == "draft" for batch in batches
-        ):
-            await interaction.followup.send("此批次已不是草稿，請在電腦上查看。", ephemeral=True)
-            return
-        if any(
-            batch["id"] != target_id and set(image_ids).intersection(batch["image_ids"])
-            for batch in batches
-        ):
-            await interaction.followup.send("請在電腦上移動已分批的圖片。", ephemeral=True)
-            return
-
-        await self.api.approve(image_ids)
         if self.target == "new":
-            batch = await self.api.create_batch(self.new_name, image_ids)
-        elif target_id is not None:
-            batch = await self.api.append(target_id, image_ids)
+            approved = await self.api.approve(image_ids, new_batch_name=self.new_name)
+        elif self.target.isdecimal():
+            approved = await self.api.approve(image_ids, batch_id=int(self.target))
         else:
-            batch = None
+            approved = await self.api.approve(image_ids)
 
-        image_text = " ".join(f"#{image_id}" for image_id in image_ids)
+        image_text = " ".join(f"#{image_id}" for image_id in approved["image_ids"])
+        batch = approved.get("batch")
         if batch is None:
-            count = len(set(state["pool"]).union(image_ids))
-            destination = f"「未分批」現在 {count} 張"
+            destination = "「未分批」"
+            try:
+                state = await self.api.state()
+            except PublishingRequestError:
+                # The approval response is authoritative even if the follow-up read fails.
+                pass
+            else:
+                destination += f"現在 {len(state['pool'])} 張"
         else:
-            destination = f"「{display_name(batch)}」現在 {image_count(batch)}/{state['settings']['min_images']} 張"
-        self.finished = True
+            destination = f"「{display_name(batch)}」現在 {image_count(batch)}/{self.min_images} 張"
         await interaction.edit_original_response(
             content=f"✅ 已核准 {image_text} → {destination}", view=None, allowed_mentions=NO_MENTIONS,
         )
@@ -383,9 +374,13 @@ def patreon_post_url(value) -> bool:
 
 
 class NotificationView(PublishingView):
-    def __init__(self, outcome: str, batch_id: int | None, owner_user_id: int, *, api: PublishingApi, guild_id: int):
+    def __init__(
+        self, outcome: str, batch_id: int | None, attempt_id: int, owner_user_id: int,
+        *, api: PublishingApi, guild_id: int,
+    ):
         super().__init__(owner_user_id, api, guild_id)
         self.batch_id = batch_id
+        self.attempt_id = attempt_id
         if outcome == "failed_before_publish":
             if batch_id is not None:
                 self.add_action(discord.ui.Button(label="🔁 重試"), self.retry)
@@ -396,7 +391,7 @@ class NotificationView(PublishingView):
 
     async def retry(self, interaction):
         await interaction.response.defer()
-        await self.api.retry(self.batch_id)
+        await self.api.retry(self.batch_id, expected_attempt_id=self.attempt_id)
         await self.confirm(interaction, "✅ 已重新排入發布佇列。")
 
     async def pause(self, interaction):
@@ -414,12 +409,14 @@ class NotificationView(PublishingView):
             await interaction.response.send_message("請貼上 Patreon 文章網址。", ephemeral=True)
             return
         await interaction.response.defer()
-        await self.api.resolve(self.batch_id, published=True, post_url=post_url)
+        await self.api.resolve(
+            self.batch_id, expected_attempt_id=self.attempt_id, published=True, post_url=post_url,
+        )
         await self.confirm(interaction, f"✅ 已確認發出：<{post_url}>")
 
     async def return_to_queue(self, interaction):
         await interaction.response.defer()
-        await self.api.resolve(self.batch_id, published=False)
+        await self.api.resolve(self.batch_id, expected_attempt_id=self.attempt_id, published=False)
         await self.confirm(interaction, "✅ 已退回發布佇列。")
 
     async def confirm(self, interaction, text: str):

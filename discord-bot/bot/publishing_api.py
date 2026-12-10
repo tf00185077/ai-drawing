@@ -55,14 +55,15 @@ class PublishingApi:
     async def job_images(self, job_id: str):
         return await self._request("GET", f"/job-images/{quote(job_id, safe='')}")
 
-    async def approve(self, image_ids: list[int]):
-        return await self._request("POST", "/approvals", {"image_ids": image_ids, "via": "discord"})
-
-    async def create_batch(self, name: str, image_ids: list[int]):
-        return await self._request("POST", "/batches", {"name": name, "image_ids": image_ids})
-
-    async def append(self, batch_id: int, image_ids: list[int]):
-        return await self._request("POST", f"/batches/{batch_id}/images", {"image_ids": image_ids})
+    async def approve(
+        self, image_ids: list[int], *, batch_id: int | None = None, new_batch_name: str | None = None,
+    ):
+        body = {"image_ids": image_ids, "via": "discord"}
+        if batch_id is not None:
+            body["batch_id"] = batch_id
+        if new_batch_name is not None:
+            body["new_batch_name"] = new_batch_name
+        return await self._request("POST", "/approvals", body)
 
     async def mark_ready(self, batch_id: int):
         return await self._request("POST", f"/batches/{batch_id}/ready")
@@ -70,11 +71,13 @@ class PublishingApi:
     async def set_paused(self, paused: bool):
         return await self._request("PATCH", "/settings", {"paused": paused})
 
-    async def retry(self, batch_id: int):
-        return await self._request("POST", f"/batches/{batch_id}/retry")
+    async def retry(self, batch_id: int, *, expected_attempt_id: int):
+        return await self._request("POST", f"/batches/{batch_id}/retry", {"expected_attempt_id": expected_attempt_id})
 
-    async def resolve(self, batch_id: int, *, published: bool, post_url: str | None = None):
-        body = {"published": published}
+    async def resolve(
+        self, batch_id: int, *, expected_attempt_id: int, published: bool, post_url: str | None = None,
+    ):
+        body = {"published": published, "expected_attempt_id": expected_attempt_id}
         if post_url is not None:
             body["post_url"] = post_url
         return await self._request("POST", f"/batches/{batch_id}/resolve", body)
