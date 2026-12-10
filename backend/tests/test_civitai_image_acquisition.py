@@ -1,0 +1,46 @@
+"""An image page acquires each listed resource; only missing files download."""
+import httpx
+
+from tests.civitai_support import boundary
+
+
+def test_image_page_acquires_listed_resources_and_isolates_failures(boundary, monkeypatch):
+    b = boundary
+    listed = {'result': {'data': {'json': {'resources': [
+        {'modelVersionId': 21, 'modelId': 10, 'modelName': 'Listed LoRA', 'modelType': 'LORA'},
+        {'modelVersionId': 21, 'modelId': 10, 'modelName': 'Listed LoRA', 'modelType': 'LORA'},
+        {'modelVersionId': 99, 'modelId': 98, 'modelName': 'Removed', 'modelType': 'Checkpoint'},
+    ]}}}}
+    seen = []
+
+    def wire(request):
+        seen.append((request.url.host, request.url.path))
+        if request.url.path == '/api/trpc/image.getGenerationData':
+            return httpx.Response(200, json=listed)
+        if request.url.path.endswith('/model-versions/99'):
+            return httpx.Response(404)
+        if '/model-versions/' in request.url.path: return httpx.Response(200, json=b.version)
+        if '/api/v1/models/' in request.url.path: return httpx.Response(200, json=b.model)
+        return httpx.Response(200, content=b.body)
+    original = httpx._client.AsyncClient
+    monkeypatch.setattr(httpx, 'AsyncClient', lambda **kw: original(transport=httpx.MockTransport(wire), **kw))
+
+    def acquire():
+        response = b.client.post('/api/civitai/resources/acquire',
+                                 json={'locator': 'https://civitai.red/images/555'})
+        assert response.status_code == 202
+        return response.json()
+
+    first = acquire()
+    assert first['source_kind'] == 'image' and first['source_url'] == 'https://civitai.com/images/555'
+    assert [item['model_version_id'] for item in first['items']] == [21, 99]
+    lora, missing = first['items']
+    assert lora['ok'] is True and lora['status'] == 'downloading' and lora['job_id'].startswith('dl_')
+    assert missing['ok'] is False and missing['error']['code'] == 'not_found'
+    assert all(host == 'civitai.com' for host, _ in seen)
+
+    assert len(b.pending) == 1
+    b.pending.pop()()
+    again = acquire()
+    assert again['items'][0]['status'] == 'already_installed' and not b.pending
+    assert again['summary'] == {'already_installed': 1, 'failed': 1}

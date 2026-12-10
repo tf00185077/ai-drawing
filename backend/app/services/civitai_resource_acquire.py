@@ -17,7 +17,9 @@ instead of blocking a personal-use download.
 from __future__ import annotations
 
 from datetime import datetime
+import hashlib
 import json
+from urllib.parse import urlencode
 import re
 import os
 from pathlib import Path
@@ -157,7 +159,7 @@ def _resolve_version_metadata(locator, *, transport, headers):
             raise AcquireError(
                 "locator_is_not_a_model",
                 "這是圖片/貼文連結，不是模型頁",
-                hint="要下載模型請提供 civitai.com/models/… 連結（圖片頁右側資源卡可連到模型頁），"
+                hint="要下載模型請提供 civitai.com/models/… 或 civitai.com/images/… 連結（貼文頁請改貼其中一張圖片頁），"
                      "使用 civitai_search 尋找模型，然後以 civitai_inspect 檢查版本",
             )
         model_id, version_id = parsed.model_id, parsed.model_version_id
@@ -173,6 +175,95 @@ def _resolve_version_metadata(locator, *, transport, headers):
     if not isinstance(versions, list) or not versions or not isinstance(versions[0], dict):
         raise AcquireError("no_versions", "此模型沒有可用版本")
     return {"version": versions[0], "model": model_payload}
+
+
+# Civitai's public image API omits resources for many images (meta is null and
+# modelVersionIds is empty); the site's own generation-data route lists them.
+# It is undocumented, so any shape change fails closed with a stable code.
+_IMAGE_GENERATION_DATA_URL = "https://civitai.com/api/trpc/image.getGenerationData"
+
+
+def resolve_image_resources(image_id: int, *, transport: Any | None = None) -> list[dict[str, Any]]:
+    """Return the distinct model versions one Civitai image lists, in page order."""
+    with ProviderOperation('metadata', settings=get_settings()) as operation:
+        query = urlencode({"input": json.dumps({"json": {"id": image_id}}, separators=(",", ":"))})
+        payload = _fetch_json(transport or _JsonTransport(operation), f"{_IMAGE_GENERATION_DATA_URL}?{query}", operation.headers)
+        return operation.metadata(_image_resources(payload))
+
+
+def _image_resources(payload: Any) -> list[dict[str, Any]]:
+    try:
+        listed = payload["result"]["data"]["json"]["resources"]
+        if not isinstance(listed, list):
+            raise TypeError
+    except (KeyError, TypeError):
+        raise AcquireError(
+            "civitai_image_resources_unavailable",
+            "Civitai did not return this image's resource list",
+            hint="Open the image page signed in, follow each resource card to its model page, and acquire those model pages.",
+        ) from None
+    resources: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for item in listed:
+        if not isinstance(item, dict):
+            continue
+        version_id = item.get("modelVersionId") or item.get("versionId")
+        if not isinstance(version_id, int) or isinstance(version_id, bool) or version_id <= 0 or version_id in seen:
+            continue
+        seen.add(version_id)
+        resources.append({"model_version_id": version_id, "model_id": item.get("modelId"),
+                          "model_name": item.get("modelName"), "model_type": item.get("modelType")})
+    return resources
+
+
+def _image_locator(locator: int | str):
+    """Only image page URLs expand; bare numbers stay model/version IDs."""
+    if not isinstance(locator, str) or locator.strip().isdecimal():
+        return None
+    try:
+        parsed = parse_civitai_locator(locator.strip())
+    except AcquisitionError:
+        return None
+    return parsed if parsed.kind == "image" else None
+
+
+def _acquire_image(parsed: Any, *, db: Session, idempotency_key: str | None, **options: Any) -> dict[str, Any]:
+    """Acquire every resource an image lists, one ordinary acquisition per version.
+
+    Each version keeps the normal dedupe: installed files report
+    ``already_installed`` and nothing is downloaded twice. One failing resource
+    does not stop the others; its error is reported on its own item.
+    """
+    resources = resolve_image_resources(parsed.image_id, transport=options.get("metadata_transport"))
+    if not resources:
+        raise AcquireError("civitai_image_has_no_resources", "This Civitai image lists no model resources",
+                           hint="The creator published no resource list; find the models with civitai_search instead.")
+    key_root = hashlib.sha256(idempotency_key.encode()).hexdigest()[:32] if idempotency_key else None
+    items: list[dict[str, Any]] = []
+    for resource in resources:
+        version_id = resource["model_version_id"]
+        sub_key = f"img:{key_root}:v{version_id}" if key_root else None
+        try:
+            # A bare number may fall back to a model ID; this locator is version-only.
+            outcome = start_acquisition(f"https://civitai.com/api/download/models/{version_id}",
+                                        db=db, idempotency_key=sub_key, **options)
+            items.append({**resource, "ok": True, **outcome})
+        except AcquireError as exc:
+            db.rollback()
+            error = exc.to_dict()
+            for name in ("job_id", "resource_id"):
+                if getattr(exc, name, None) is not None:
+                    error[name] = getattr(exc, name)
+            items.append({**resource, "ok": False, "error": error})
+    counts: dict[str, int] = {}
+    for item in items:
+        label = item.get("status") if item["ok"] else "failed"
+        counts[label] = counts.get(label, 0) + 1
+    return safe_evidence({
+        "source_kind": "image", "image_id": parsed.image_id, "source_url": parsed.canonical_url,
+        "items": items, "summary": counts,
+        "next_step": "Wait on each item's job_id with wait_for_job; already_installed items need no wait.",
+    })
 
 
 def _maybe_fetch_model(transport: Any, model_id: Any, headers: dict[str, str]) -> dict[str, Any] | None:
@@ -353,6 +444,12 @@ def start_acquisition(
     Commit a durable job and resource IDs before launching the background
     thread. Legacy resource summaries remain available to retained callers.
     """
+    image = _image_locator(locator)
+    if image is not None:
+        return _acquire_image(image, db=db, idempotency_key=idempotency_key,
+                              metadata_transport=metadata_transport, download_transport=download_transport,
+                              thread_factory=thread_factory, run_in_background=run_in_background,
+                              session_factory=session_factory)
     key = durable.key_digest(idempotency_key)
     settings = get_settings()
     policy = DownloadPolicy.from_settings(settings)

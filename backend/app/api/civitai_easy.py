@@ -37,7 +37,7 @@ router = APIRouter(prefix="/api/civitai", tags=["civitai-acquisition"], route_cl
 
 
 class AcquireRequest(BaseModel):
-    locator: int | str = Field(description="Civitai 模型頁連結、模型 ID 或 model-version ID")
+    locator: int | str = Field(description="Civitai 模型頁或圖片頁連結（civitai.com / civitai.red）、模型 ID 或 model-version ID")
     idempotency_key: str | None = Field(default=None, strict=True, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")
 
 

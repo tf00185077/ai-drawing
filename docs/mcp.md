@@ -50,7 +50,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `list_workers` | read | the configured worker, configuration separate from observation |
 | `civitai_search` | read | one page of public model search |
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |
-| `civitai_resource_acquire` | mutate | start a download job for a model/LoRA |
+| `civitai_resource_acquire` | mutate | start a download job for a model/LoRA, or one per resource an image page lists |
 | `resource_records` | read | registered resources: filter and page, including exact `resource_name`, or read one `resource_id` |
 | `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |

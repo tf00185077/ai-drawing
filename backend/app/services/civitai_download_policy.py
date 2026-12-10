@@ -7,6 +7,11 @@ from app.config import get_settings
 from app.services.civitai_provider import CivitaiProviderError
 
 
+# float64 sizeKB is accurate to ~1e-5 bytes even at 40 GiB; 0.001 byte leaves
+# a wide margin while real fractions such as 2.75 bytes stay invalid.
+_SIZE_KB_FLOAT_NOISE = Decimal('0.001')
+
+
 def download_error(code: str, message: str) -> CivitaiProviderError:
     return CivitaiProviderError(code, message, 'Inspect the same resource ID and destination policy before retrying; do not submit a duplicate download.')
 
@@ -14,8 +19,12 @@ def download_error(code: str, message: str) -> CivitaiProviderError:
 def selected_size(file: Mapping[str, Any]) -> int | None:
     """Provider size is bytes, otherwise sizeKB is exactly 1024 bytes per unit.
 
-    Fractional *bytes* are invalid: never round or truncate a provider identity.
+    Fractional *bytes* are invalid: never truncate a provider identity.
     Decimal from the numeric spelling avoids binary multiplication rounding.
+    Civitai publishes large files' sizeKB as a float whose last digit makes
+    ``sizeKB * 1024`` miss an integer by far less than a byte (13.2 GB:
+    ``13178432.83496094``). Only that float noise is snapped to the nearest
+    byte; the download still has to match this size and the SHA-256 exactly.
     """
     raw = file.get('size')
     factor = 1
@@ -25,8 +34,11 @@ def selected_size(file: Mapping[str, Any]) -> int | None:
         return None
     try:
         size = Decimal(str(raw)) * factor
-        if size.is_finite() and size > 0 and size == size.to_integral_value():
-            return int(size)
+        if not size.is_finite() or size <= 0:
+            return None
+        nearest = size.to_integral_value()
+        if size == nearest or (factor == 1024 and abs(size - nearest) <= _SIZE_KB_FLOAT_NOISE and nearest > 0):
+            return int(nearest)
     except (InvalidOperation, ValueError, OverflowError):
         pass
     return None

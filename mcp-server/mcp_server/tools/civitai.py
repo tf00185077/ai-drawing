@@ -63,7 +63,11 @@ def civitai_resource_acquire(source: str, idempotency_key: Annotated[str | None,
     """Download a Civitai model/LoRA to the local model library (external disk).
 
     source: a civitai.com/models/<id> URL (optionally with modelVersionId), a
-    bare model ID, or a model-version ID. The download runs in the background
+    bare model ID, or a model-version ID. civitai.red links are accepted too.
+    A civitai.com/images/<id> page acquires every resource that image lists and
+    returns source_kind="image" with one item per model version (its own job_id,
+    status already_installed/downloading/installed, or an error), so only
+    missing resources download. The download runs in the background
     and is verified against the published SHA-256; virus-scan failures are
     refused. Incomplete license metadata is recorded as a warning, not a
     blocker. Files are routed to the right ComfyUI directory automatically;

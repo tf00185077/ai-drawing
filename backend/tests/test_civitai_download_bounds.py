@@ -127,6 +127,13 @@ def test_selected_size_is_exact_and_shared_across_acquisition_and_snapshot():
     assert provider_snapshot({'files':[file]},None,file).declared_size_bytes is None
 
 
+def test_float_noise_in_large_size_kb_snaps_to_the_published_byte_size():
+    from app.services.civitai_download_policy import selected_size
+    # Observed on Civitai version 3400188 (13.2 GB checkpoint), 2026-12-10.
+    assert selected_size({'sizeKB': 13178432.83496094}) == 13494715223
+    assert selected_size({'sizeKB': 2.75/1024}) is None
+
+
 def associated_part(target, data=b'abcdef'):
     """Real interruption leaves the helper's proof; no test invents its inode/hash."""
     proof=[]; association={'provider':'civitai','model_id':'8','version_id':'7','file_id':'11','resource_id':42,'sha256':metadata(data).sha256,'size':len(data)}
@@ -219,7 +226,7 @@ def test_configured_environment_supplies_exact_effective_positive_policy(monkeyp
     from app.services.civitai_download_policy import DownloadPolicy
     assert DownloadPolicy.from_settings()==DownloadPolicy(32,10)
     monkeypatch.delenv('CIVITAI_DOWNLOAD_MAX_BYTES');monkeypatch.delenv('CIVITAI_DOWNLOAD_FREE_SPACE_FLOOR_BYTES');get_settings.cache_clear()
-    assert DownloadPolicy.from_settings()==DownloadPolicy(8589934592,21474836480)
+    assert DownloadPolicy.from_settings()==DownloadPolicy(42949672960,21474836480)
     from app.services.civitai_provider import CivitaiProviderError
     with pytest.raises(CivitaiProviderError) as error:DownloadPolicy.from_settings(SimpleNamespace())
     assert error.value.code=='civitai_download_policy_unavailable'

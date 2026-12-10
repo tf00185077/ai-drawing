@@ -51,7 +51,10 @@ Code: `backend/app/services/civitai_discovery.py`.
   because a checkpoint (about 6.5 GB for SDXL) cannot finish inside one MCP call.
 - Checkpoints and LoRAs: `.safetensors` only, never a pickle fallback. Size and
   SHA-256 are verified before an atomic publish that never overwrites an existing file.
-- Limits: `CIVITAI_DOWNLOAD_MAX_BYTES` (default 8 GiB per file) and
+- A published `sizeKB` whose byte value misses an integer only by float noise
+  (at most 0.001 byte, seen on large checkpoints) is snapped to that byte; any
+  real fraction is still refused. The download must still match it exactly.
+- Limits: `CIVITAI_DOWNLOAD_MAX_BYTES` (default 40 GiB per file) and
   `CIVITAI_DOWNLOAD_FREE_SPACE_FLOOR_BYTES` (default 20 GiB free on the destination).
   The floor is observed, not reserved; there is no total disk budget.
 - Optional `idempotency_key` replays the same job; a changed selection under the same
@@ -61,6 +64,17 @@ Code: `backend/app/services/civitai_discovery.py`.
   again explicitly. A matching filename never proves an interrupted job finished.
 - Acquiring an already installed, verified file reuses the same resource ID without
   downloading it again.
+- Page links from `civitai.red` (Civitai's mature-content site) are accepted and
+  canonicalized to `civitai.com`; requests never go to `civitai.red`.
+- An image page (`/images/<id>`) acquires every resource the image lists: one
+  ordinary acquisition per model version, each with its own job and the dedupe
+  above, so only missing files download. One failing resource is reported on its
+  own item and does not stop the others. Post pages are still refused.
+- The resource list comes from the site's undocumented
+  `api/trpc/image.getGenerationData` route, because the public image API returns
+  `meta: null` and no `modelVersionIds` for many images (observed 2026-12-10 on
+  image 151680824, with and without a key). A shape change fails closed with
+  `civitai_image_resources_unavailable`.
 
 Code: `backend/app/services/civitai_resource_acquire.py`, `civitai_safe_download.py`,
 `download_jobs.py`, `civitai_download_policy.py`.

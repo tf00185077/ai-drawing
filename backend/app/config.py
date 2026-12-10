@@ -88,7 +88,7 @@ class Settings(BaseSettings):
     # CIV-V-D backend-only resource installation settings. Never accepted from MCP.
     civitai_api_key_file: str | None = None
     civitai_authorization: str | None = None
-    civitai_download_max_bytes: int = 8589934592
+    civitai_download_max_bytes: int = 42949672960  # 40 GiB
     civitai_download_free_space_floor_bytes: int = 21474836480
 
     @field_validator("civitai_download_max_bytes", "civitai_download_free_space_floor_bytes", mode="before")

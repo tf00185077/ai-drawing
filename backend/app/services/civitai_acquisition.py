@@ -6,7 +6,9 @@ import re
 from typing import Any, Mapping
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse, unquote_plus
 
-_BROWSER_HOSTS = frozenset({"civitai.com", "www.civitai.com"})
+# civitai.red is Civitai's mature-content site; its pages share civitai.com IDs
+# and are canonicalized to civitai.com, the only host the provider calls.
+_BROWSER_HOSTS = frozenset({"civitai.com", "www.civitai.com", "civitai.red", "www.civitai.red"})
 
 
 _CDN_HOSTS = frozenset({"image.civitai.com", "images.civitai.com"})
