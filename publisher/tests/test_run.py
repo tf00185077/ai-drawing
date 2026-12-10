@@ -204,7 +204,7 @@ _FAKE_EDITOR = """
 <meta charset="utf-8">
 <input aria-label="標題">
 <div role="textbox" contenteditable="true"></div>
-<button id="upload">圖片</button>
+<button id="upload" aria-controls="media">圖片</button>
 <input id="input" type="file" accept="image/png" multiple hidden>
 <section id="media"></section>
 <label><input type="radio" name="audience" checked>公開</label>
@@ -222,11 +222,11 @@ _FAKE_EDITOR = """
 </section>
 <div role="status">已儲存</div>
 <button id="publish" disabled>發佈</button>
-<div role="dialog" aria-label="你的文章已經發佈並可供分享！" hidden><h2>你的文章已經發佈並可供分享！</h2></div>
+<div role="dialog" aria-label="你的文章已經發佈並可供分享！" hidden><h2>你的文章已經發佈並可供分享！</h2><a href="/creator">Creator profile</a></div>
 <script>
 const input = document.querySelector('#input');
 const title = document.querySelector('[aria-label="標題"]');
-const controls = document.querySelectorAll('[aria-controls]');
+const controls = document.querySelectorAll('[aria-controls]:not(#upload)');
 const status = document.querySelector('[role=status]');
 const notify = document.querySelector('[role=switch]');
 const publish = document.querySelector('#publish');
@@ -408,3 +408,85 @@ def test_editor_deadline_bounds_click_actionability_wait(editor):
     assert not isinstance(failure.value, PublishNotAttempted)
     browser.wait_for_function("!document.querySelector('#publish').disabled")
     assert browser.evaluate("window.clicked") == 0
+
+
+@pytest.mark.parametrize("change", [
+    "history.replaceState(null, '', '/creator/posts/43/edit')",
+    "history.replaceState(null, '', '/other/posts/42/edit')",
+    "document.querySelector('[role=switch]').setAttribute('aria-checked', 'true')",
+    "document.querySelector('#paid').checked = false",
+    "document.querySelectorAll('[type=checkbox]')[1].checked = true",
+])
+def test_editor_click_guard_refuses_a_changed_draft_or_post_policy(editor, change):
+    from publisher.patreon.page import PageError, PublishNotAttempted
+
+    page, browser, files = editor
+    page.prepare("Daily test", "TOP", files)
+    browser.evaluate(
+        f"""() => window.addEventListener('pointerdown', event => {{
+            if (event.target.id === 'publish') {{ {change}; }}
+        }}, {{capture: true, once: true}})"""
+    )
+    with pytest.raises(PageError) as failure:
+        page.publish(in_future())
+    assert not isinstance(failure.value, PublishNotAttempted)
+    assert browser.evaluate("window.clicked") == 0
+
+
+@pytest.mark.parametrize("change", [
+    "notify.setAttribute('aria-checked', 'true')",
+    "document.querySelector('#notifications').remove()",
+])
+def test_editor_refuses_notification_state_lost_on_panel_dismissal(editor, change):
+    from publisher.patreon.page import PageError
+
+    page, browser, files = editor
+    browser.add_init_script(
+        f"""window.addEventListener('keydown', event => {{
+            if (event.key === 'Escape' && !document.querySelector('#notifications').hidden) {{
+                queueMicrotask(() => {{ {change}; }});
+            }}
+        }}, true);"""
+    )
+    with pytest.raises(PageError):
+        page.prepare("Daily test", "TOP", files)
+    assert browser.evaluate("window.clicked") == 0
+
+
+def test_editor_refuses_unexpected_image_in_the_post_media_region(editor):
+    from publisher.patreon.page import PageError
+
+    page, browser, files = editor
+    browser.add_init_script("""document.addEventListener('change', event => {
+        if (event.target.id === 'input') {
+            const extra = document.querySelector('#media img').cloneNode();
+            extra.alt = 'unclaimed.png';
+            document.querySelector('#media').prepend(extra);
+        }
+    });""")
+    with pytest.raises(PageError, match="upload_failed"):
+        page.prepare("Daily test", "TOP", files)
+    assert browser.evaluate("window.clicked") == 0
+
+
+def test_bare_published_route_requires_creator_in_the_share_dialog(editor):
+    from publisher.patreon.page import PageError
+
+    page, browser, files = editor
+    browser.add_init_script("window.publishedPath = '/posts/daily-42?pr=true';")
+    page.prepare("Daily test", "TOP", files)
+    browser.evaluate("document.querySelector('[role=dialog] a').href = '/another-creator'")
+    with pytest.raises(PageError, match="layout_changed"):
+        page.publish(in_future())
+    assert browser.evaluate("window.clicked") == 1
+
+
+def test_confirmation_text_outside_share_dialog_cannot_confirm_publication(editor):
+    from publisher.patreon.page import PageError
+
+    page, browser, files = editor
+    page.prepare("Daily test", "TOP", files)
+    browser.evaluate("const dialog = document.querySelector('[role=dialog]'); dialog.before(dialog.querySelector('h2'))")
+    with pytest.raises(PageError):
+        page.publish(in_future())
+    assert browser.evaluate("window.clicked") == 1

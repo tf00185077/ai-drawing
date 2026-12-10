@@ -6,10 +6,10 @@ from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Protocol
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from uuid import uuid4
 
-from playwright.sync_api import Error, Page, TimeoutError, expect, sync_playwright
+from playwright.sync_api import Error, Locator, Page, TimeoutError, expect, sync_playwright
 
 from .config import PublisherConfig
 
@@ -21,6 +21,69 @@ _POST_ROUTE = re.compile(r"(?:/(?P<creator>[\w-]+))?/posts/(?:[^/]+-)?(?P<id>[1-
 _NOTIFY = "允許會員在此文章發佈時收到通知"
 _SHARE = "你的文章已經發佈並可供分享！"
 _log = logging.getLogger(__name__)
+
+_CONTROL_LABEL = r"""node => JSON.stringify([
+    node.getAttribute('role'), node.getAttribute('aria-label'), node.textContent.trim(),
+    Array.from(node.labels ?? [], label => label.textContent.trim()),
+    (node.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent.trim() ?? null),
+])"""
+_MEDIA_MATCHES = """({region, names}) => {
+    if (!region.isConnected) return false;
+    const media = Array.from(region.querySelectorAll('img, video, audio, iframe, object, embed'));
+    return media.length === names.length && media.every((node, index) =>
+        node instanceof HTMLImageElement && node.alt === names[index] &&
+        node.getClientRects().length && node.complete && node.naturalWidth > 0);
+}"""
+_EDITOR_CHECK = """state => {
+    const readLabel = """ + _CONTROL_LABEL + """;
+    const mediaMatches = """ + _MEDIA_MATCHES + """;
+    const expected = new URL(state.draftUrl);
+    const checkLabel = ({node, label}) => node.isConnected && readLabel(node) === label;
+    const checked = node => node instanceof HTMLInputElement
+        ? node.checked
+        : {true: true, false: false}[node.getAttribute('aria-checked')];
+    return () => {
+        const {paid, selected, tierPanel, options, notifications, notifyPanel, saved} = state;
+        if (location.origin !== expected.origin || location.pathname !== expected.pathname ||
+                ![paid, selected, notifications].every(checkLabel) ||
+                !tierPanel.isConnected || !tierPanel.contains(selected.node) ||
+                !notifyPanel.isConnected || !notifyPanel.contains(notifications.node)) {
+            return 'layout_changed';
+        }
+        if (notifications.node.getAttribute('aria-checked') === 'true') return 'notify_switch_on';
+        if (notifications.node.getAttribute('aria-checked') !== 'false') return 'layout_changed';
+        const current = Array.from(tierPanel.querySelectorAll('[role="checkbox"], input[type="checkbox"]'));
+        if (checked(paid.node) !== true || !current.includes(selected.node) ||
+                current.length !== options.length ||
+                !current.every(node => options.includes(node) && checked(node) === (node === selected.node))) {
+            return 'layout_changed';
+        }
+        if (!mediaMatches(state.media)) return 'upload_failed';
+        if (!saved.isConnected || !saved.getClientRects().length ||
+                saved.textContent.trim() !== '已儲存') return 'timeout';
+        return null;
+    };
+}"""
+_CLICK_GUARD = """(button, {checkEditor, deadline}) => {
+    const validate = () => Date.now() >= deadline ? 'timeout' :
+        !button.isConnected || button.ownerDocument !== document ? 'layout_changed' : checkEditor();
+    let failure = validate();
+    if (!failure) {
+        const guard = event => {
+            if (!event.composedPath().includes(button)) return;
+            failure ||= validate();
+            if (failure) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        };
+        for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+            window.addEventListener(type, guard, true);
+        }
+    }
+    return () => failure;
+}"""
 
 
 class PageError(RuntimeError):
@@ -65,7 +128,7 @@ class ChromePatreonPage:
         self.draft_url = None
         self._draft_id = None
         self._attempted = False
-        self._prepared = False
+        self._check_editor = None
 
     def _button(self, label: str):
         button = self.page.get_by_role("button", name=label, exact=True)
@@ -96,21 +159,29 @@ class ChromePatreonPage:
         if self.page.get_by_text("正在儲存", exact=True).is_visible():
             raise PageError("timeout")
 
-    def _controlled_panel(self, trigger, *, name: str | None = None):
-        panel_id = trigger.get_attribute("aria-controls", timeout=_WAIT_MS)
-        if panel_id and re.fullmatch(r"[\w:-]+", panel_id):
-            panel = self.page.locator(f'[id="{panel_id}"]')
-        elif name:
+    def _control_target(self, trigger: Locator) -> Locator | None:
+        target = trigger.get_attribute("aria-controls", timeout=_WAIT_MS)
+        if target and re.fullmatch(r"[\w:-]+", target):
+            return self.page.locator(f'[id="{target}"]')
+        return None
+
+    def _controlled_panel(self, trigger: Locator, *, name: str | None = None) -> Locator:
+        panel = self._control_target(trigger)
+        if panel is None and name:
             panel = self.page.get_by_role("dialog", name=name, exact=True).or_(
                 self.page.get_by_role("region", name=name, exact=True)
             )
-        else:
+        if panel is None:
             raise PageError("layout_changed")
         trigger.click(timeout=_WAIT_MS)
         expect(panel).to_be_visible(timeout=_WAIT_MS)
         return panel
 
-    def _select_tier(self, tier: str) -> None:
+    def _bind_control(self, control: Locator) -> dict:
+        node = control.element_handle(timeout=_WAIT_MS)
+        return {"node": node, "label": node.evaluate(_CONTROL_LABEL)}
+
+    def _select_tier(self, tier: str) -> dict:
         paid = self.page.get_by_role("radio", name="付費瀏覽", exact=True)
         expect(paid).to_be_visible(timeout=_WAIT_MS)
         if not paid.is_checked():
@@ -133,10 +204,17 @@ class ChromePatreonPage:
         expect(target).to_be_checked(timeout=_WAIT_MS)
         if sum(choice.is_checked() for choice in choices.all()) != 1:
             raise PageError("layout_changed")
+        state = {
+            "paid": self._bind_control(paid),
+            "selected": self._bind_control(target),
+            "tierPanel": panel.element_handle(timeout=_WAIT_MS),
+            "options": choices.element_handles(),
+        }
         self.page.keyboard.press("Escape")
         panel.wait_for(state="hidden", timeout=_WAIT_MS)
+        return state
 
-    def _disable_notifications(self) -> None:
+    def _disable_notifications(self) -> dict:
         panel = self._controlled_panel(self._button("電郵和通知"), name="電郵和通知")
         switch = panel.get_by_role("switch", name=_NOTIFY, exact=True)
         expect(switch).to_be_visible(timeout=_WAIT_MS)
@@ -156,21 +234,20 @@ class ChromePatreonPage:
         self._saved()
         if switch.get_attribute("aria-checked", timeout=_WAIT_MS) != "false":
             raise PageError("notify_switch_on")
+        state = {
+            "notifications": self._bind_control(switch),
+            "notifyPanel": panel.element_handle(timeout=_WAIT_MS),
+        }
         self.page.keyboard.press("Escape")
         panel.wait_for(state="hidden", timeout=_WAIT_MS)
+        return state
 
-    def _verify_media(self, names: list[str]) -> None:
-        # Fail closed if the rendered previews cannot identify the files in order.
-        self.page.wait_for_function(
-            """names => {
-                const previews = Array.from(document.images).filter(
-                    image => names.includes(image.alt) && image.getClientRects().length);
-                return previews.length === names.length && previews.every(
-                    (image, i) => image.alt === names[i] && image.complete && image.naturalWidth > 0);
-            }""", arg=names, timeout=_UPLOAD_MS,
-        )
-        removes = self.page.get_by_role("button", name="關閉媒體按鈕", exact=True)
+    def _verify_media(self, region: Locator, names: list[str]) -> dict:
+        media = {"region": region.element_handle(timeout=_WAIT_MS), "names": names}
+        self.page.wait_for_function(_MEDIA_MATCHES, arg=media, timeout=_UPLOAD_MS)
+        removes = region.get_by_role("button", name="關閉媒體按鈕", exact=True)
         expect(removes).to_have_count(len(names) - 1, timeout=_WAIT_MS)
+        return media
 
     def _verify_body(self, title_field) -> None:
         editable = self.page.locator('textarea:visible, [contenteditable="true"]:visible')
@@ -197,46 +274,48 @@ class ChromePatreonPage:
                 raise self._error("layout_changed")
             self._draft_id = draft["id"]
             self.draft_url = self.page.url
-            self._button("圖片").click(timeout=_WAIT_MS)
+            images = self._button("圖片")
+            media_region = self._control_target(images)
+            if media_region is None:
+                raise PageError("layout_changed")
+            images.click(timeout=_WAIT_MS)
             try:
                 upload = self.page.locator("input[type=file][accept*='image'][multiple]")
                 upload.set_input_files(files, timeout=_WAIT_MS)
-                self._verify_media(names)
+                self._verify_media(media_region, names)
             except (Error, AssertionError) as exc:
                 raise self._error("upload_failed") from exc
             title_field = self.page.get_by_role("textbox", name="標題", exact=True)
             expect(title_field).to_be_visible(timeout=_WAIT_MS)
             self._save_edit(lambda: title_field.fill(title, timeout=_WAIT_MS))
-            self._select_tier(tier)
-            self._disable_notifications()
+            state = self._select_tier(tier) | self._disable_notifications()
             self._verify_body(title_field)
-            self._verify_media(names)
+            media = self._verify_media(media_region, names)
             self._saved()
-            self._prepared = True
+            saved = self.page.get_by_text("已儲存", exact=True).element_handle(timeout=_WAIT_MS)
+            check_editor = self.page.evaluate_handle(
+                _EDITOR_CHECK, state | {"draftUrl": self.draft_url, "media": media, "saved": saved}
+            )
+            failure = check_editor.evaluate("check => check()")
+            if failure:
+                raise PageError(failure)
+            self._check_editor = check_editor
         except (Error, AssertionError) as exc:
             raise self._error("timeout" if isinstance(exc, TimeoutError) else "layout_changed") from exc
 
     def publish(self, publish_before: datetime) -> str:
         try:
-            if self._attempted or not self._prepared or self.page.url != self.draft_url:
+            if self._attempted or self._check_editor is None or self.page.url != self.draft_url:
                 raise PageError("layout_changed")
             self._saved()
             button = self._button("發佈").element_handle(timeout=_remaining_ms(publish_before))
-            # Bind the checked element, and block expired events even during Playwright's
-            # actionability checks. A new document cannot reuse this element handle.
-            button.evaluate(
-                """(button, deadline) => {
-                    const stopExpired = event => {
-                        if (Date.now() >= deadline && event.composedPath().includes(button)) {
-                            event.preventDefault();
-                            event.stopImmediatePropagation();
-                        }
-                    };
-                    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
-                        window.addEventListener(type, stopExpired, true);
-                    }
-                }""", publish_before.timestamp() * 1000,
-            )
+            # Bind the checked element and keep checking through Playwright's actionability wait.
+            guard = button.evaluate_handle(_CLICK_GUARD, {
+                "checkEditor": self._check_editor, "deadline": publish_before.timestamp() * 1000,
+            })
+            failure = guard.evaluate("blocked => blocked()")
+            if failure:
+                raise PublishNotAttempted(failure)
             click_timeout = _remaining_ms(publish_before)
         except (PageError, Error, AssertionError) as exc:
             if isinstance(exc, PageError):
@@ -248,18 +327,34 @@ class ChromePatreonPage:
         self._attempted = True
         try:
             button.click(timeout=click_timeout)
-            self.page.get_by_text(_SHARE, exact=True).or_(
-                self.page.get_by_role("dialog", name=_SHARE, exact=True)
-            ).first.wait_for(timeout=_WAIT_MS)
-            post_url = self.page.url
-            post = _trusted_route(post_url, _POST_ROUTE)
-            if not post or post["id"] != self._draft_id or post["creator"] not in {
-                None, self.creator_slug,
-            }:
-                raise PageError("layout_changed")
-            return post_url
+            # A successful full navigation can dispose the guard with its document.
+            with suppress(Error):
+                failure = guard.evaluate("blocked => blocked()")
+                if failure:
+                    raise PageError(failure)
+            return self._confirm_publication()
         except Error as exc:
             raise self._error("timeout" if isinstance(exc, TimeoutError) else "layout_changed") from exc
+
+    def _confirm_publication(self) -> str:
+        confirmation = self.page.get_by_text(_SHARE, exact=True)
+        dialog = self.page.get_by_role("dialog").filter(has=confirmation)
+        dialog.get_by_text(_SHARE, exact=True).wait_for(timeout=_WAIT_MS)
+        post_url = self.page.url
+        post = _trusted_route(post_url, _POST_ROUTE)
+        if not post or post["id"] != self._draft_id or post["creator"] not in {
+            None, self.creator_slug,
+        }:
+            raise PageError("layout_changed")
+        if post["creator"] is None:
+            creator_route = re.compile(rf"/(?:c/)?{re.escape(self.creator_slug)}/?")
+            for link in dialog.get_by_role("link").all():
+                href = link.get_attribute("href", timeout=_WAIT_MS)
+                if href and link.is_visible() and _trusted_route(urljoin(post_url, href), creator_route):
+                    break
+            else:
+                raise PageError("layout_changed")
+        return post_url
 
     def screenshot_failure(self) -> None:
         if self.failure_dir.is_dir():

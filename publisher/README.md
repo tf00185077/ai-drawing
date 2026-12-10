@@ -55,9 +55,11 @@ one draft with its URL recorded. A verified login loss or CAPTCHA needs the
 profile owner. A busy profile needs the manual Chrome window closed.
 If the editor cannot prove the image order, empty body, exact paid tier,
 notification switch off, or saved status, the attempt stops before publishing.
-The preview filenames, body editor and panel relationships require an authorized
-Patreon rehearsal because the First check recorded the visible labels and flow
-but did not capture those DOM relationships.
+The publisher rechecks the draft identity, complete media region, paid tier,
+notification switch and saved state at the click. A bare post URL also needs
+a matching creator profile link inside the share dialog. An authorized
+Patreon rehearsal must verify the live editor's media region and filenames,
+the body editor, the controls after their panels close, and the share dialog.
 
 After a click with an ambiguous result, check the draft and published posts
 before resolving the batch. If the report response is lost, let the Backend
