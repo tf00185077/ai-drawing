@@ -435,17 +435,34 @@ async def test_notification_mutations_include_the_original_attempt_id(result, bu
     assert calls == [("POST", f"/api/publishing/batches/1/{path}", body)]
 
 
-async def test_approval_rechecks_age_restriction_after_waiting_for_another_component():
+async def test_approval_rechecks_age_restriction_after_acquiring_action_lock():
     from bot.publishing_views import ApprovalView
 
-    api = SimpleNamespace(approve=AsyncMock(), state=AsyncMock(return_value=state()))
+    api = SimpleNamespace(
+        approve=AsyncMock(return_value={"image_ids": [101]}), state=AsyncMock(return_value=state()),
+    )
     view = ApprovalView([101], [], OWNER, api=api, guild_id=GUILD, min_images=2)
     destination = channel()
+    verified = iter([True, False])
+    destination.is_nsfw = lambda: next(verified)
     click = interaction(destination=destination)
-    async with view.lock:
-        callback = asyncio.create_task(view.children[-1].callback(click))
-        await asyncio.sleep(0)
-        destination.is_nsfw = lambda: False
-    await callback
+    await view.children[-1].callback(click)
     api.approve.assert_not_awaited()
     assert "年齡限制" in click.response.send_message.await_args.args[0]
+
+
+@pytest.mark.parametrize("user_id,expected", [(OWNER, "正在處理"), (42, "沒有權限")])
+async def test_concurrent_approval_click_gets_an_ephemeral_response_while_view_is_busy(user_id, expected):
+    from bot.publishing_views import ApprovalView
+
+    admission = Admission(owner="fixture", epoch="test", version="test")
+    api = SimpleNamespace(admission=admission, approve=AsyncMock())
+    view = ApprovalView([101], [], OWNER, api=api, guild_id=GUILD, min_images=2)
+    click = interaction(user_id=user_id)
+    async with view.lock:
+        await asyncio.wait_for(view.children[-1].callback(click), timeout=0.5)
+        reply = click.response.send_message.await_args
+        assert expected in reply.args[0]
+        assert reply.kwargs["ephemeral"] is True
+    assert admission.status()["state"] == "open"
+    api.approve.assert_not_awaited()

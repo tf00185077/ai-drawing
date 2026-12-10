@@ -164,19 +164,27 @@ class PublishingView(discord.ui.View):
     def add_action(self, item, handler):
         @guarded("callback", resolve=lambda *_: self.admission)
         async def callback(interaction):
-            async with self.lock:
-                if not await self.permitted(interaction):
-                    return
-                if self.is_finished():
-                    await interaction.response.send_message("這則訊息已處理。", ephemeral=True)
-                    return
-                try:
-                    await handler(interaction)
-                except PublishingRequestError as exc:
-                    await reply_request_error(interaction, exc)
+            await self.run_action(interaction, handler)
 
         item.callback = callback
         self.add_item(item)
+
+    async def run_action(self, interaction, handler):
+        if not await self.permitted(interaction):
+            return
+        if self.lock.locked():
+            await interaction.response.send_message("這則訊息正在處理，請稍後再試。", ephemeral=True)
+            return
+        async with self.lock:
+            if not await self.permitted(interaction):
+                return
+            if self.is_finished():
+                await interaction.response.send_message("這則訊息已處理。", ephemeral=True)
+                return
+            try:
+                await handler(interaction)
+            except PublishingRequestError as exc:
+                await reply_request_error(interaction, exc)
 
     async def permitted(self, interaction) -> bool:
         return await check_publishing_permission(interaction, self.owner_user_id, self.guild_id)
@@ -193,17 +201,14 @@ class PublishingInputModal(discord.ui.Modal):
 
     @guarded("callback")
     async def on_submit(self, interaction: discord.Interaction):
-        async with self.view.lock:
-            if not await self.view.permitted(interaction):
-                return
-            value = self.value.value.strip()
-            if not value:
-                await interaction.response.send_message("請填寫內容。", ephemeral=True)
-                return
-            try:
-                await self.submit_value(interaction, value)
-            except PublishingRequestError as exc:
-                await reply_request_error(interaction, exc)
+        await self.view.run_action(interaction, self._submit)
+
+    async def _submit(self, interaction):
+        value = self.value.value.strip()
+        if not value:
+            await interaction.response.send_message("請填寫內容。", ephemeral=True)
+            return
+        await self.submit_value(interaction, value)
 
 
 class ApprovalView(PublishingView):
