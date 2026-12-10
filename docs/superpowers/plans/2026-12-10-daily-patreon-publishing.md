@@ -471,6 +471,8 @@ Runs after Task 7. Task 8 runs last, after this task.
 
 ### Task 8: Release and exit runs (last)
 
+See the [production cutover and acceptance checklist](../../tasks/p10-production-cutover/task.md) for the observed Windows binding, rehearsal, exact rollout order and remaining gates.
+
 **Files:**
 - Modify: `docs/CURRENT.md`, `docs/PROGRESS.md`, `docs/roadmap/PHASE-10.md`
 - Create: `docs/tasks/p10-exit/evidence.md`
