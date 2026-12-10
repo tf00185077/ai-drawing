@@ -142,7 +142,7 @@ it("authors a shared image recipe and edits the same ID with its version", async
   fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "" } });
   expect(screen.getByRole("checkbox", { name: "分享至 Discord /draw" })).toBeChecked();
   fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: String(checkpoint.resource_id) } });
-  fireEvent.click(screen.getByRole("button", { name: "儲存新生圖配方" }));
+  fireEvent.click(screen.getByRole("button", { name: "另存為新風格預設" }));
   await screen.findByText("已儲存配方 woodcut");
   expect(JSON.parse(String(writes[0].body))).toMatchObject({
     id: "woodcut", kind: "image", shared_style: true,
@@ -207,4 +207,38 @@ it("refreshes the shared catalog and lets an unavailable style be unshared indep
   });
   expect(title).toHaveValue("Unsaved woodcut edit");
   expect(screen.queryByRole("option", { name: /Woodcut/ })).not.toBeInTheDocument();
+});
+
+it("saves an edited style preset as a new preset that keeps its character slot", async () => {
+  const style: RecipeImageDocument = { ...imageStyle, shared_style: true, replaceable_snapshots: ["trees", "gone"] };
+  const creates: RequestInit[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === LIST_URL) return jsonResponse({ items: [style] });
+    if (url === "/api/recipes/woodcut") return jsonResponse(style, '"first"');
+    if (url === "/api/recipes" && init?.method === "POST") {
+      creates.push(init);
+      return jsonResponse({ ...JSON.parse(String(init.body)), revision: 1 }, '"copy"');
+    }
+    if (url === "/api/workflow-catalog/generation-forms") return jsonResponse({ items: [form], capability_source: "live" });
+    if (url.startsWith("/api/resources?")) return jsonResponse({ items: [checkpoint], total: 1 });
+    return standardResponse(url);
+  }));
+
+  render(<PromptWorkbench />);
+  await screen.findByRole("option", { name: "SDXL" });
+  await loadRecipe("woodcut");
+  await waitFor(() => expect(screen.getByLabelText("編輯中配方名稱")).toHaveValue("Woodcut"));
+  fireEvent.change(screen.getByLabelText("自由文字"), { target: { value: "night sky" } });
+  fireEvent.click(screen.getByRole("button", { name: "加入目前正向" }));
+  fireEvent.change(screen.getByLabelText("新配方 ID"), { target: { value: "woodcut-night" } });
+  fireEvent.change(screen.getByLabelText("編輯中配方名稱"), { target: { value: "Woodcut night" } });
+  fireEvent.click(screen.getByRole("button", { name: "另存為新風格預設" }));
+
+  await screen.findByText("已儲存配方 woodcut-night");
+  expect(creates).toHaveLength(1);
+  expect(JSON.parse(String(creates[0].body))).toMatchObject({
+    id: "woodcut-night", title: "Woodcut night", kind: "image", shared_style: true, template: form.id,
+    positive: [{ snapshot: "trees" }, { snapshot: "night sky" }],
+    replaceable_snapshots: ["trees"],
+  });
 });

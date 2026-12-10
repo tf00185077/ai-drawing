@@ -14,7 +14,7 @@ type FinishedRun = {
   job: GenerateResponse;
   error?: string;
   notice?: string;
-  original?: OriginalPng;
+  originals?: OriginalPng[];
 };
 
 export type GenerationRun =
@@ -33,7 +33,7 @@ interface ActiveRun {
   controller: AbortController;
   submitting: boolean;
   saving: boolean;
-  original?: OriginalPng;
+  originals?: OriginalPng[];
 }
 
 const POLL_DELAY_MS = 1500;
@@ -80,20 +80,29 @@ function isCanonicalPng(artifact: GenerationArtifactSummary): boolean {
     && artifact.artifact_type === "image" && artifact.mime_type === "image/png";
 }
 
-async function readOriginal(job: GenerationJobStatus, signal: AbortSignal): Promise<Pick<FinishedRun, "original" | "notice">> {
-  const candidates = job.artifacts?.filter(isCanonicalPng) ?? [];
-  if (candidates.length !== 1) {
-    return { notice: "此工作沒有唯一的 SaveImage PNG 原圖，無法另存為配方。" };
-  }
-  const artifactId = candidates[0].id;
+async function readOriginal(job: GenerationJobStatus, artifactId: number, signal: AbortSignal): Promise<OriginalPng | null> {
   const detail = await requestJson<GalleryArtifactDetail>("/api/gallery/artifacts/" + artifactId, signal);
   if (
     detail?.id !== artifactId || detail.job_id !== job.job_id || !isCanonicalPng(detail)
     || typeof detail.artifact_url !== "string" || !detail.artifact_url.trim()
   ) {
-    return { notice: "圖庫沒有提供這個工作的 PNG 原圖連結。" };
+    return null;
   }
-  return { original: { ...detail, artifact_url: detail.artifact_url } };
+  return { ...detail, artifact_url: detail.artifact_url };
+}
+
+async function readOriginals(job: GenerationJobStatus, signal: AbortSignal): Promise<Pick<FinishedRun, "originals" | "notice">> {
+  const candidates = job.artifacts?.filter(isCanonicalPng) ?? [];
+  if (candidates.length === 0) {
+    return { notice: "此工作沒有 SaveImage PNG 原圖，無法另存為配方。" };
+  }
+  const read = await Promise.all(candidates.map((artifact) => readOriginal(job, artifact.id, signal)));
+  const originals = read.filter((original): original is OriginalPng => original !== null);
+  if (originals.length === 0) return { notice: "圖庫沒有提供這個工作的 PNG 原圖連結。" };
+  return {
+    originals,
+    ...(originals.length < candidates.length ? { notice: "圖庫沒有提供部分原圖的連結。" } : {}),
+  };
 }
 
 export function useGenerationJob() {
@@ -138,9 +147,9 @@ export function useGenerationJob() {
 
       setRun({ phase: "finished", job, notice: "正在讀取圖庫原圖…" });
       try {
-        const result = await readOriginal(job, signal);
+        const result = await readOriginals(job, signal);
         if (signal.aborted) return;
-        operation.original = result.original;
+        operation.originals = result.originals;
         setRun({ phase: "finished", job, ...result });
       } catch (error) {
         if (signal.aborted) return;
@@ -183,14 +192,15 @@ export function useGenerationJob() {
     await followJob(job, operation);
   }
 
-  async function saveOriginalAsRecipe(id: string, title: string, sharedStyle: boolean) {
+  async function saveOriginalAsRecipe(artifactId: number, id: string, title: string, sharedStyle: boolean) {
     const operation = active.current;
-    if (operation?.original?.can_save_as_recipe !== true || operation.saving) return;
+    const original = operation?.originals?.find((item) => item.id === artifactId);
+    if (!operation || original?.can_save_as_recipe !== true || operation.saving) return;
 
     operation.saving = true;
     const signal = operation.controller.signal;
     const body: RecipeFromArtifactRequest = {
-      id, title, source_artifact_id: operation.original.id, shared_style: sharedStyle,
+      id, title, source_artifact_id: original.id, shared_style: sharedStyle,
     };
     setSaveResult({ status: "saving" });
     try {

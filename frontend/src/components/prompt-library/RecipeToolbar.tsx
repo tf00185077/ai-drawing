@@ -120,7 +120,7 @@ export default function RecipeToolbar(props: RecipeToolbarProps) {
         <label className="text-sm text-slate-400">新配方 ID<input className={INPUT} value={props.id} onChange={(event) => props.onId(event.target.value)} /></label>
         <label className="text-sm text-slate-400">編輯中配方名稱<input className={INPUT} value={props.title} onChange={(event) => props.onTitle(event.target.value)} /></label>
         <button className={ACTION} type="button" disabled={busy || !current || current.archived || !props.title.trim()} onClick={() => props.onSave(false)}>更新配方</button>
-        <button className={ACTION} type="button" disabled={busy || !props.id.trim() || !props.title.trim()} onClick={() => props.onSave(true)}>{authoringImage ? "儲存新生圖配方" : "儲存新草稿"}</button>
+        <button className={ACTION} type="button" disabled={busy || !props.id.trim() || !props.title.trim()} onClick={() => props.onSave(true)}>{props.sharedStyle ? "另存為新風格預設" : authoringImage ? "儲存新生圖配方" : "儲存新草稿"}</button>
       </div>
       {(current?.kind === "image" || authoringImage) && (
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-300">

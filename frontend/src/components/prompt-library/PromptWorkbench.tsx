@@ -643,8 +643,15 @@ export default function PromptWorkbench() {
       schema_version: 1 as const, id, title, revision: active?.document.revision ?? 1, archived: false,
       positive: serializeRecipeFragments(positive), negative: serializeRecipeFragments(negative),
     };
+    const present = new Set(common.positive.map((fragment) => fragment.snapshot));
+    const keptReplaceable = newCopy && loadedImage?.replaceable_snapshots
+      ? loadedImage.replaceable_snapshots.filter((snapshot) => present.has(snapshot))
+      : undefined;
     const next: RecipeDocument = inputs
-      ? { ...common, ...inputs, kind: "image", shared_style: sharedStyle }
+      ? {
+        ...common, ...inputs, kind: "image", shared_style: sharedStyle,
+        ...(keptReplaceable?.length ? { replaceable_snapshots: keptReplaceable } : {}),
+      }
       : { ...common, kind: "draft" };
     const previous = active?.document.kind === "image" ? active.document.resource_selection : null;
     const selection = next.kind === "image" ? next.resource_selection : null;

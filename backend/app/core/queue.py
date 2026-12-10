@@ -538,7 +538,7 @@ def submit(params: GenerateParams) -> str:
 
 
 def submit_shared_style_batch(params: GenerateParams, count: int) -> str:
-    """Admit independent draws from one already-bound local image recipe."""
+    """Admit independent draws from one already-bound local image recipe or Workbench draft."""
     if type(count) is not int or not 2 <= count <= 8:
         raise ValueError("A shared style batch contains two to eight images.")
     return _submit(params, shared_style_count=count)
@@ -560,11 +560,11 @@ def _submit(params: GenerateParams, *, shared_style_count: int | None = None) ->
     if shared_style_count is not None:
         source = params.get(RECIPE_SOURCE_KEY)
         if (
-            source is None or source.recipe_id is None or source.sampling.seed_policy != "random"
+            source is None or source.sampling.seed_policy != "random"
             or params.get("seed_mode") != "random" or params.get("seed") is not None
             or not params.get("resource_binding") or not params.get("resolved_resource_workflow")
         ):
-            raise ValueError("A shared style batch requires a verified local recipe and random seeds.")
+            raise ValueError("A recipe batch requires verified local resources and random seeds.")
     if params.get("phase4_resource_bindings") is not None:
         for key in ("phase4_resource_bindings", "workflow", "staged_input_paths", "fixed_video_input_bindings"):
             params[key] = copy.deepcopy(params[key])

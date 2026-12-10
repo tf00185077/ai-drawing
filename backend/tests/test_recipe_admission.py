@@ -354,3 +354,25 @@ def test_shared_draw_batch_records_an_original_and_effective_seed_per_child(clie
         assert all(source["resource_hashes"] == saved.json()["resource_hashes"] for source in sources)
     finally:
         queue._reset_for_test()
+
+
+def test_workbench_draft_count_admits_independent_random_children(client, recipe_generation, monkeypatch):
+    document, _, submitted = recipe_generation
+    monkeypatch.setattr(queue, "SessionLocal", database.SessionLocal)
+    draft = {key: value for key, value in document.items() if key not in {"id", "kind", "title"}}
+    draft["resource_hashes"] = client.post("/api/recipes", json=document).json()["resource_hashes"]
+    rejected = client.post("/api/recipes/generate", json={"draft": draft, "count": 2})
+    assert rejected.json()["detail"]["code"] == "recipe_invalid"
+
+    draft["sampling"] = {**draft["sampling"], "seed_policy": "random", "seed": None}
+    queue._reset_for_test()
+    try:
+        response = client.post("/api/recipes/generate", json={"draft": draft, "count": 3})
+        assert response.status_code == 201, response.text
+        children = list(queue._pending)
+        assert len(children) == 3 and {child.public_job_id for child in children} == {response.json()["job_id"]}
+        assert len({child.params["seed"] for child in children}) == 3
+        assert all(child.params["prompt_recipe_source"].recipe_id is None for child in children)
+        assert submitted == []
+    finally:
+        queue._reset_for_test()

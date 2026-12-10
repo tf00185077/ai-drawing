@@ -171,6 +171,7 @@ class SavedRecipeSubmit(StrictModel):
 
 class DraftRecipeSubmit(StrictModel):
     draft: ImageRecipeInputs
+    count: StrictInt = Field(default=1, ge=1, le=8)
 
 
 class SharedStyleDrawOverrides(StrictModel):

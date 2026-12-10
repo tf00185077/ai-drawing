@@ -16,6 +16,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const INPUT_STYLE = "mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-2 text-white";
 const ERROR_STYLE = "mt-3 text-sm text-red-300";
+const MAX_IMAGES = 8;
 
 function SaveRecipeForm({
   result,
@@ -75,8 +76,9 @@ function GenerationResult({
 }: {
   run: GenerationRun;
   saveResult: RecipeSaveResult;
-  onSave: (id: string, title: string, sharedStyle: boolean) => void;
+  onSave: (artifactId: number, id: string, title: string, sharedStyle: boolean) => void;
 }) {
+  const [chosenId, setChosenId] = useState<number | null>(null);
   if (run.phase === "idle") return null;
   if (run.phase === "submitting") return <p role="status" className="mt-3 text-sm text-slate-300">正在提交生圖…</p>;
   if (run.phase === "submission_failed") return <p role="alert" className={ERROR_STYLE}>{run.error}</p>;
@@ -92,19 +94,36 @@ function GenerationResult({
       {run.phase === "finished" && run.notice && (
         <p role="status" className="mt-2 text-sm text-slate-300">{run.notice}</p>
       )}
-      {run.phase === "finished" && run.original && (
-        <div className="mt-3">
-          <img
-            alt="生成的 PNG 原圖"
-            className="mb-2 max-h-64 max-w-full rounded-lg object-contain"
-            src={run.original.artifact_url}
-          />
-          <a href={run.original.artifact_url} target="_blank" rel="noreferrer" className="text-sm text-sky-300">開啟原圖</a>
-          {run.original.can_save_as_recipe === true
-            ? <SaveRecipeForm key={run.original.id} result={saveResult} onSave={onSave} />
-            : <p className="mt-2 text-sm text-slate-300">此原圖沒有可用的配方設定，無法另存為配方。</p>}
-        </div>
-      )}
+      {run.phase === "finished" && run.originals && run.originals.length > 0 && (() => {
+        const originals = run.originals;
+        const chosen = originals.find((item) => item.id === chosenId) ?? originals[0];
+        return (
+          <div className="mt-3">
+            <div className="flex flex-wrap gap-3">
+              {originals.map((original, index) => (
+                <div key={original.id} className={"rounded-lg p-1 " + (originals.length > 1 && original.id === chosen.id ? "ring-2 ring-violet-500" : "")}>
+                  <img
+                    alt={originals.length > 1 ? "生成的 PNG 原圖 " + (index + 1) : "生成的 PNG 原圖"}
+                    className="mb-2 max-h-64 max-w-full rounded-lg object-contain"
+                    src={original.artifact_url}
+                  />
+                  <div className="flex gap-3 text-sm">
+                    <a href={original.artifact_url} target="_blank" rel="noreferrer" className="text-sky-300">開啟原圖</a>
+                    {originals.length > 1 && (
+                      <button type="button" className="text-violet-300" onClick={() => setChosenId(original.id)}>
+                        {original.id === chosen.id ? "已選此張" : "選此張另存"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {chosen.can_save_as_recipe === true
+              ? <SaveRecipeForm key={chosen.id} result={saveResult} onSave={(id, title, shared) => onSave(chosen.id, id, title, shared)} />
+              : <p className="mt-2 text-sm text-slate-300">此原圖沒有可用的配方設定，無法另存為配方。</p>}
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -154,13 +173,19 @@ export default function GenerationPanel({
   onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, savedReplaceableSnapshots,
 }: GenerationPanelProps) {
   const [preflightError, setPreflightError] = useState("");
+  const [count, setCount] = useState("1");
   const { run, submit, saveResult, saveOriginalAsRecipe } = useGenerationJob();
   const selectableForms = forms.filter((form) => !!form.recipe);
   const form = selectableForms.find((item) => item.id === editor.template);
   const recipe = form?.recipe;
   const availableLoras = form ? resourcesFor(form, resources, "lora") : [];
   const { inputs, error } = recipeInputsFromEditor(editor, forms, resources);
-  const blocked = disabledReason ?? error;
+  const fixedSeed = editor.sampling.seed_policy === "fixed";
+  const parsedCount = Number(count);
+  const imageCount = fixedSeed ? 1 : parsedCount;
+  const countError = !fixedSeed && !(Number.isInteger(parsedCount) && parsedCount >= 1 && parsedCount <= MAX_IMAGES)
+    ? "張數須為 1 至 " + MAX_IMAGES + " 的整數。" : null;
+  const blocked = disabledReason ?? error ?? countError;
   const triggerWords = [...new Set(
     editor.loras.flatMap((lora) => availableLoras.find((entry) => entry.resource_id === lora.resource_id)?.trigger_words ?? []),
   )];
@@ -193,11 +218,12 @@ export default function GenerationPanel({
         ...(pinsMatch ? { resource_hashes: savedResourcePins } : {}),
         ...(replaceable ? { replaceable_snapshots: replaceable } : {}),
       },
+      ...(imageCount > 1 ? { count: imageCount } : {}),
     });
   }
 
-  async function saveRecipe(id: string, title: string, sharedStyle: boolean) {
-    const saved = await saveOriginalAsRecipe(id, title, sharedStyle);
+  async function saveRecipe(artifactId: number, id: string, title: string, sharedStyle: boolean) {
+    const saved = await saveOriginalAsRecipe(artifactId, id, title, sharedStyle);
     if (saved) onRecipeSaved(saved);
   }
 
@@ -320,13 +346,24 @@ export default function GenerationPanel({
       )}
       {blocked && <p className="mt-3 text-sm text-amber-200">{blocked}</p>}
       {preflightError && <p role="alert" className={ERROR_STYLE}>{preflightError}</p>}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="w-28 text-sm text-slate-400">
+          張數
+          <input
+            type="number" min={1} max={MAX_IMAGES} step={1}
+            className={INPUT_STYLE}
+            disabled={fixedSeed}
+            value={fixedSeed ? "1" : count}
+            onChange={(event) => setCount(event.target.value)}
+          />
+        </label>
         <button
           type="button"
           disabled={!!blocked || !positive.length || run.phase === "submitting"}
           onClick={generate}
           className="rounded-lg bg-violet-600 px-5 py-2.5 font-medium text-white disabled:bg-slate-700"
         >開始生圖</button>
+        {fixedSeed && <p className="text-sm text-slate-400">固定 Seed 時每次只生成 1 張；要多張請改用隨機 Seed。</p>}
       </div>
       <GenerationResult run={run} saveResult={saveResult} onSave={saveRecipe} />
     </section>

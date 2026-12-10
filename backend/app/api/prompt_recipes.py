@@ -404,6 +404,9 @@ def generate_from_recipe(
             image = _with_character(image, request.character)
     else:
         image = request.draft
+        count = request.count
+        if count > 1 and image.sampling.seed_policy != "random":
+            raise RecipeError("recipe_invalid", hint="Use a random seed to generate more than one image.")
     params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes, inventory=inventory)
     params["prompt_recipe_source"] = source.model_dump(mode="json")
     return submit_template_generation(params, shared_style_count=count)

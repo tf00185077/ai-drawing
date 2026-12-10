@@ -274,3 +274,45 @@ it("uses the stored digest for matching IDs and drops the pin on a changed selec
   expect(second.resource_selection.checkpoint_id).toBe(87);
   expect(second.resource_hashes).toBeUndefined();
 });
+
+it("submits the chosen image count and saves the picked image from the batch", async () => {
+  const original = (id: number) => response({
+    id, job_id: "job-batch", artifact_type: "image", mime_type: "image/png", source_node_type: "SaveImage",
+    artifact_url: "/gallery/" + id + ".png", can_save_as_recipe: true,
+  });
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (url === "/api/recipes/generate") return response({ job_id: "job-batch", status: "queued" }, 202);
+    if (url === "/api/generate/job/job-batch") {
+      return response({
+        job_id: "job-batch", status: "completed",
+        artifacts: [401, 402, 403].map((id) => ({ id, artifact_type: "image", mime_type: "image/png", source_node_type: "SaveImage" })),
+      });
+    }
+    if (url === "/api/gallery/artifacts/401") return original(401);
+    if (url === "/api/gallery/artifacts/402") return original(402);
+    if (url === "/api/gallery/artifacts/403") return original(403);
+    if (url === "/api/recipes/from-artifact") return response({ id: "picked" }, 201);
+    throw new Error("Unexpected request: " + url);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<PanelHarness prompt="harbor" />);
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "anima" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "86" } });
+  fireEvent.change(screen.getByLabelText("張數"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
+
+  expect(await screen.findAllByRole("link", { name: "開啟原圖" })).toHaveLength(3);
+  const submitCall = fetchMock.mock.calls.find(([url]) => url === "/api/recipes/generate");
+  const body = JSON.parse(String(submitCall?.[1]?.body));
+  expect(body.count).toBe(3);
+  expect(body.draft.sampling.seed_policy).toBe("random");
+
+  expect(screen.getByRole("button", { name: "已選此張" })).toBeInTheDocument();
+  fireEvent.click(screen.getAllByRole("button", { name: "選此張另存" })[0]);
+  fireEvent.change(screen.getByLabelText("配方 ID"), { target: { value: "picked" } });
+  fireEvent.change(screen.getByLabelText("配方名稱"), { target: { value: "Picked" } });
+  fireEvent.click(screen.getByRole("button", { name: "另存配方" }));
+  await screen.findByText(/已儲存配方/);
+  const save = fetchMock.mock.calls.find(([url]) => url === "/api/recipes/from-artifact");
+  expect(JSON.parse(String(save?.[1]?.body)).source_artifact_id).toBe(402);
+});

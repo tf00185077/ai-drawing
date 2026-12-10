@@ -6,6 +6,11 @@ ID, and generate. The Workbench follows the job and links its canonical
 Gallery PNG. A compatible original can be saved as another recipe using
 the settings the Backend recorded at generation time.
 
+With a random seed, choose 1 to 8 images per run. Workbench sends the editor
+draft with `count`, and each image gets its own seed and canonical Gallery PNG
+under one job ID. Pick any result to save it as a recipe. A fixed seed always
+generates one image; the Backend rejects `count` above 1 with `recipe_invalid`.
+
 ## Prompt Library
 
 The configured Prompt Library holds categories and entries in versioned
@@ -76,6 +81,11 @@ including from a compatible result. Sharing makes the recipe available to
 users permitted to run Discord `/draw` in the configured guild. Use the
 shared-style filter and refresh the recipe list to see new saves. An agent can
 save the same kind of recipe with `recipe_save(shared_style=true)` through MCP.
+
+To derive a new style from an existing one, load it, edit the prompt or
+settings, enter a new recipe ID and choose **另存為新風格預設**. The copy keeps
+sharing on and the source's `replaceable_snapshots` that are still in its
+positive fragments, so character swaps keep working.
 
 Discord reads ready shared styles from `GET /api/recipes?shared_styles=true`
 on each invocation. A shared style must be unarchived and have compatible,
