@@ -4,6 +4,7 @@
 - [Model family loaders](model-family-loader-compatibility.md) — before matching models, LoRAs and workflows, or adding a base-model family.
 - [Resource-ID loader resolution](resource-id-loader-resolution.md) — before turning a selected resource row into a ComfyUI locator.
 - [Registered MCP validation boundary](registered-mcp-validation-boundary.md) — before specifying errors for resource selectors or extending the `generate` schema.
+- [Owner expectation for MCP actions](mcp-resource-style-expectation.md) — before handling resource acquisition, generation from resources, or saving a shareable style preset.
 - [Compute target and resource scope](compute-target-and-resource-scope.md) — before judging where a job or training ran, or what models a worker has.
 - [Video frames and FILM](video-frame-and-film-rules.md) — before touching image-to-video or interpolation.
 - [Media identities and locators](gallery-artifact-identity-and-locators.md) — before assuming a completed image has an artifact ID or usable path/URL.

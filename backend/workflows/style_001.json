@@ -1,0 +1,80 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "kroma-v0.3.1-turbo-opd-W8A8.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": { "title": "Kroma Turbo OPD W8A8 (Civitai version 3400188)" }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "_meta": { "title": "Krea 2 text encoder" }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "qwen_image_vae.safetensors" }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": ["1", 0],
+      "lora_name": "Capitan01R_Krea2_TextFusion_Refusal_Reduction_v2_updated.safetensors",
+      "strength_model": 1.0
+    },
+    "_meta": { "title": "Capitan01R TextFusion v2 (Civitai version 3416236)" }
+  },
+  "5": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": ["4", 0],
+      "lora_name": "Amionstyle Krea2.safetensors",
+      "strength_model": 1.0
+    },
+    "_meta": { "title": "AMIONSTYLE Krea2 v1.0 (Civitai version 3502385)" }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 0],
+      "text": "Kremion, highly detailed polished anime illustration, crisp fine ink linework, smooth layered cel shading, richly saturated colors, deep violet and indigo shadows, electric violet and magenta backlight, hot-pink starburst bloom, cool cyan edge highlights, pink and cyan reflections on detailed surfaces, glossy highlights and delicate eye details"
+    },
+    "_meta": { "title": "001 style prompt — append the subject and scene" }
+  },
+  "7": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": { "conditioning": ["6", 0] }
+  },
+  "8": {
+    "class_type": "EmptyLatentImage",
+    "inputs": { "width": 832, "height": 1248, "batch_size": 1 }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["5", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["8", 0],
+      "seed": 151680824,
+      "steps": 10,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["10", 0], "vae": ["3", 0] }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": { "images": ["11", 0], "filename_prefix": "style_001" }
+  }
+}

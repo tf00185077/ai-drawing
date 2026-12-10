@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "id": "preset-soft-mist-skin-anima",
-  "revision": 1,
+  "revision": 2,
   "title": "[Anima] 柔霧肌膚",
-  "archived": false,
+  "archived": true,
   "kind": "preset",
   "legacy_source": {
     "kind": "preset",

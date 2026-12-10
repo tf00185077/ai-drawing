@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "id": "preset-anima-shattered-dreams-detailer-candidate",
-  "revision": 1,
+  "revision": 2,
   "title": "[Anima] Shattered Dreams + Detailer Style (Candidate)",
-  "archived": false,
+  "archived": true,
   "kind": "preset",
   "legacy_source": {
     "kind": "preset",
