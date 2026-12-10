@@ -268,8 +268,10 @@ See the [Phase 8 plan](PHASE-8.md).
   name. See the [design](../superpowers/specs/2026-12-10-civitai-template-skill-design.md#changes).
 - **Remove.** Replace the image-page refusal advice in the
   [docs/mcp.md](../mcp.md) one-sentence flow with the skill for Civitai
-  templates (Task 6 replaces it). The `locator_is_not_a_model` hint for images
-  is already gone from code.
+  templates (Task 6 replaces it). Since commit 7acff48, acquisition no longer
+  refuses image pages: `start_acquisition` intercepts image-page locators before
+  `resolve_version_metadata`. The `locator_is_not_a_model` refusal remains for
+  post pages and CDN links, and its hint now points to model or image pages.
 - **Unknowns.** Whether published generation data reproduces the source image on
   our templates; which unapplied settings (expected: clip skip) break the match;
   whether agents follow the playbook order.
