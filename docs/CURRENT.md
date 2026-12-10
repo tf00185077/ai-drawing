@@ -60,6 +60,12 @@ canonical Gallery originals `3964`, `3965` and `3966`. The check also
 verified a fresh Civitai publication to E: and confirmed the approved
 Backend revision, CUDA and original Gallery bytes after reboot.
 
+## Phase 8 in implementation
+
+Phase 8 (the [civitai-to-template skill](roadmap/PHASE-8.md)) is in
+implementation on branch `phase-8-civitai-template`. The
+[First check](tasks/p8-00-first-check/evidence.md) is pending on the Windows host.
+
 ## Worker work on hold
 
 - Corrected preparation `752b0b65` from [AID-303](/AID/issues/AID-303) passed

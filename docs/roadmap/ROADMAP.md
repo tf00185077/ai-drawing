@@ -253,6 +253,36 @@ See the [Phase 7 plan](PHASE-7.md) and the
   the affected job's error, then add a model and generate and retrieve a PNG
   without restarting the services.
 
+### Phase 8 — Civitai-to-template skill
+
+See the [Phase 8 plan](PHASE-8.md).
+
+- **Role.** Agent workflow. One sentence turns the resources on a Civitai page
+  into a reusable image template, with the agent stopping only for the owner's
+  judgment.
+- **Depends on.** The Phase 7 Windows-local stack and the committed Task 1
+  baseline (image-page acquisition, `civitai.red` support, 40 GiB cap).
+- **Scope.** A playbook skill for Codex and Claude Code, source generation data
+  on image-page acquisition, a family check before download, generation from a
+  draft template, saving a template with its keep/replace split, and reuse by
+  name. See the [design](../superpowers/specs/2026-12-10-civitai-template-skill-design.md#changes).
+- **Remove.** Replace the image-page refusal advice in the
+  [docs/mcp.md](../mcp.md) one-sentence flow with the skill for Civitai
+  templates (Task 6 replaces it). The `locator_is_not_a_model` hint for images
+  is already gone from code.
+- **Unknowns.** Whether published generation data reproduces the source image on
+  our templates; which unapplied settings (expected: clip skip) break the match;
+  whether agents follow the playbook order.
+- **First check.** Hand-run three Civitai image pages of supported families
+  through MCP and record which published settings the templates cannot apply
+  before writing task specs. See the [evidence](../tasks/p8-00-first-check/evidence.md).
+- **Exit.** Three consecutive real Windows runs through MCP with zero manual
+  fixes, on supported families only. Owner confirmations and Adapt iterations
+  are designed steps, not manual fixes.
+- **Demo.** CTY gives one sentence with a Civitai page, confirms the match and
+  the keep/replace split, names a character, and later reuses the saved
+  template by name.
+
 ## Not now
 
 - LAN-worker development, additional compute hosts and paid cloud compute.
