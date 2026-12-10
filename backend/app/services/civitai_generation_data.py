@@ -6,60 +6,101 @@ under ``unapplied`` so nothing out of recipe limits is ever sent silently.
 """
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
 from app.services.civitai_sampling import split_sampler_scheduler
 
 _LIMITS = {"width": (256, 2048), "height": (256, 2048), "steps": (1, 150), "cfg": (1.0, 30.0)}
-_WEIGHTED = re.compile(r"^\((.*):\s*(-?\d+(?:\.\d+)?)\)$", re.DOTALL)
+_TRAILING_WEIGHT = re.compile(r"^(.*):\s*(-?\d+(?:\.\d+)?)\s*$", re.DOTALL)
 _SIZE = re.compile(r"^\s*(\d+)\s*[xX×]\s*(\d+)\s*$")
 _CONSUMED = {"prompt", "negativePrompt", "negative_prompt", "seed", "sampler", "steps", "cfgScale", "CFG scale", "cfg_scale", "Size"}
 
 
-def _top_level_split(text: str) -> list[str]:
-    parts: list[str] = []
-    depth = 0
-    current: list[str] = []
-    for char in text:
-        if char in "([{":
-            depth += 1
-        elif char in ")]}":
-            depth = max(0, depth - 1)
-        if char == "," and depth == 0:
-            parts.append("".join(current))
-            current = []
-        else:
-            current.append(char)
-    parts.append("".join(current))
-    return [part.strip() for part in parts]
+def _parse_parts(text: str):
+    """Split on top-level commas into parts of ("t", text) / ("g", open_char, inner) pieces.
+
+    Backslash escapes are literal; returns None when brackets are unbalanced.
+    """
+    parts: list[list[tuple]] = [[]]
+    stack: list[tuple[int, str]] = []
+    run_start = 0
+    i = 0
+
+    def flush(end: int) -> None:
+        if end > run_start:
+            parts[-1].append(("t", text[run_start:end]))
+
+    while i < len(text):
+        char = text[i]
+        if char == "\\":
+            i += 2
+            continue
+        if char in "([":
+            if not stack:
+                flush(i)
+            stack.append((i, char))
+        elif char in ")]":
+            if not stack or ("([".index(stack[-1][1]) != ")]".index(char)):
+                return None
+            start, opener = stack.pop()
+            if not stack:
+                parts[-1].append(("g", opener, text[start + 1:i]))
+                run_start = i + 1
+        elif char == "," and not stack:
+            flush(i)
+            parts.append([])
+            run_start = i + 1
+        i += 1
+    if stack:
+        return None
+    flush(len(text))
+    return parts
+
+
+def _flatten(text: str, kind: str | None, weight: str | None) -> list[str]:
+    parts = _parse_parts(text)
+    if parts is None:
+        return [item.strip() for item in re.split(r"(?<!\\),", text) if item.strip() and item.strip() != "BREAK"]
+    atoms: list[str] = []
+    for part in parts:
+        for piece in part:
+            if piece[0] == "t":
+                leaf = piece[1].strip()
+                if not leaf or leaf == "BREAK":
+                    continue
+                if kind == "(":
+                    atoms.append(f"({leaf}:{weight})" if weight else f"({leaf})")
+                elif kind == "[":
+                    atoms.append(f"[{leaf}]")
+                else:
+                    atoms.append(leaf)
+                continue
+            _, opener, inner = piece
+            inner_weight = weight
+            explicit = _TRAILING_WEIGHT.match(inner) if opener == "(" else None
+            if explicit is not None:
+                inner, inner_weight = explicit.group(1), explicit.group(2)
+            atoms.extend(_flatten(inner, opener, inner_weight))
+    return atoms
 
 
 def split_prompt_atoms(prompt: str) -> list[str]:
-    """Split a prompt into comma-free atoms; weighted groups spread their weight."""
-    atoms: list[str] = []
-    for part in _top_level_split(prompt or ""):
-        if not part or part == "BREAK":
-            continue
-        weighted = _WEIGHTED.match(part)
-        if weighted is None:
-            atoms.append(part)
-            continue
-        inner = [item for item in _top_level_split(weighted.group(1)) if item and item != "BREAK"]
-        atoms.extend(f"({item}:{weighted.group(2)})" for item in inner)
-    return atoms
+    """Split a prompt into comma-free atoms; group brackets and weights distribute to each inner atom."""
+    return _flatten(prompt or "", None, None)
 
 
 def _number(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
-    if isinstance(value, (int, float)):
-        return float(value)
     if isinstance(value, str):
         try:
-            return float(value.strip())
+            value = float(value.strip())
         except ValueError:
             return None
+    if isinstance(value, (int, float)) and math.isfinite(value):
+        return float(value)
     return None
 
 
@@ -108,7 +149,7 @@ def normalize_generation_data(meta: dict | None) -> dict | None:
     for name, (original, value) in candidates.items():
         low, high = _LIMITS[name]
         if value is None or not low <= value <= high:
-            unapplied[name] = original if name in {"steps", "cfg"} else value if value is not None else original
+            unapplied[name] = original
         else:
             values[name] = float(value) if name == "cfg" else int(value)
 
