@@ -70,7 +70,10 @@ because of its type (character LoRA, outfit tag, scene word) without testing.
    "not carried by the preset" and do not stop the flow. Use Path B only when
    the owner asks for it.
 2. **Reference.** Generate the source reproduction with the full source
-   resource stack and prompt (section 2 draft rules) and a fixed seed.
+   resource stack and prompt (section 2 draft rules) and a fixed seed. An
+   existing reproduction artifact of this source may be reused when its
+   checkpoint, LoRAs and strengths, prompt, seed, sampler, scheduler, steps,
+   CFG and size match those rules; say that it was reused.
    Compare it with the source image when viewable; otherwise say so. Every
    later judgment compares with this reference.
 3. **Get the keep list from the owner.**
@@ -99,24 +102,34 @@ because of its type (character LoRA, outfit tag, scene word) without testing.
      source character's features. Write the result of both checks for every
      generation.
    - *Start from the full stack.* Generate the full source stack with the
-     test subject. If (b) fails, reduce the LoRA that imposes the source
+     test subject. This image is the **baseline**. A keep-list item that
+     already differs from the reference here changed because of the subject
+     swap itself: record it once as such, and from then on judge that item
+     against the baseline, not the reference. If (b) fails, reduce the LoRA that imposes the source
      character, usually its character LoRA and trigger, through 0.7, 0.5,
      0.3 and removal. Stop at the highest strength where (b) passes and (a)
      still holds. If no strength passes both, keep the strength where (b)
      passes and report which keep-list items it loses.
    - *Remove one item at a time.* Try removing each remaining source atom,
      trigger and LoRA in turn, and lowering kept LoRA strengths. A removal
-     stays only if (a) and (b) still pass; otherwise restore it.
+     stays only if (a) and (b) still pass; otherwise restore it. Removals
+     accumulate, so judge every result against both the reference and the
+     baseline: reject a removal that is no worse than the previous step but
+     has drifted visibly from the baseline (for example a palette slowly
+     turning from purple to blue).
      Model-required tags (such as Pony `score_9`, `score_8_up`,
      `score_7_up`, `source_anime`) and the negative prompt are never removed.
-     Spend at most 12 removal generations; items left untested stay and are
-     labeled untested.
+     Spend at most 12 removal generations on atoms, triggers and LoRA
+     removal; LoRA strength steps (0.7, 0.5, 0.3) have their own budget of
+     up to 3 generations per LoRA. Items left untested stay and are labeled
+     untested.
    - *Recover only for a lost item.* When a keep-list item cannot be held by
      restoring something removed, add descriptive atoms aimed at that item
      only, or search Civitai for a style LoRA of the same family. Reject any
      addition that makes (b) fail or brings in another character or outfit.
      A LoRA without a published strength starts at 0.8, then 0.5.
-   - *Confirm.* Generate the minimal draft with a second fixed seed and with
+   - *Confirm.* Generate two images of the minimal draft: one with a second
+     fixed seed and the first test subject, and one with the first seed and
      a second test subject of a different sex and colours. If either fails
      (a) or (b), restore the last removal or add the atom that explains it,
      then regenerate the first-seed image of the changed draft and confirm
