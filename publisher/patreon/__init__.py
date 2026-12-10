@@ -1,0 +1,1 @@
+"""Windows-local Patreon publisher."""
