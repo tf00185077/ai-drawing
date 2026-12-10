@@ -517,3 +517,19 @@ class PublishSettings(Base):
     min_images = Column(Integer, nullable=False, default=10)
     max_images = Column(Integer, nullable=False, default=60)
     paused = Column(Boolean, nullable=False, default=False)
+    active_attempt_id = Column(Integer, nullable=True)  # claim lock: set while a publish run is open
+
+
+class PublishAttempt(Base):
+    """One publish run, or a skipped day, for the daily publisher."""
+    __tablename__ = "publish_attempts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    batch_id = Column(Integer, ForeignKey("publish_batches.id"), nullable=True, index=True)
+    started_at = Column(DateTime, nullable=False)  # host local time
+    finished_at = Column(DateTime, nullable=True)
+    outcome = Column(String(32), nullable=True)
+    error_code = Column(String(64), nullable=True)
+    post_url = Column(String(512), nullable=True)
+    draft_url = Column(String(512), nullable=True)
+    notified_at = Column(DateTime, nullable=True)

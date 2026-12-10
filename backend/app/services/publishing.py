@@ -1,12 +1,17 @@
-"""Approvals, batches and the publish queue for daily Patreon publishing."""
-from datetime import datetime
+"""Approvals, batches, the publish queue and publish runs for daily Patreon publishing."""
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Iterable
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
+from app.config import get_settings as get_app_settings
 from app.db.models import (
     GeneratedImage,
     PublishApproval,
+    PublishAttempt,
     PublishBatch,
     PublishBatchMember,
     PublishSettings,
@@ -18,6 +23,13 @@ PUBLISHING = "publishing"
 PUBLISHED = "published"
 FAILED = "failed"
 NEEDS_CHECK = "needs_check"
+
+OUTCOME_PUBLISHED = "published"
+OUTCOME_FAILED = "failed_before_publish"
+OUTCOME_UNKNOWN = "unknown_after_publish"
+OUTCOME_SKIPPED_NOTHING = "skipped_nothing_ready"
+OUTCOME_SKIPPED_PAUSED = "skipped_paused"
+REPORTABLE = (OUTCOME_PUBLISHED, OUTCOME_FAILED, OUTCOME_UNKNOWN)
 
 EDITABLE = (DRAFT, READY, FAILED)
 QUEUED = (READY, FAILED)
@@ -224,6 +236,9 @@ def update_batch(db: Session, batch_id: int, *, name: Any = UNSET, tier_override
         batch.name = name
     if tier_override is not UNSET:
         batch.tier_override = tier_override
+    if batch.status == READY and not (batch.tier_override or get_settings(db).default_tier):
+        _demote(batch)
+        _renumber_queue(db)
     db.commit()
     db.refresh(batch)
     return batch
@@ -310,3 +325,236 @@ def publish_state_for(db: Session, image_ids: list[int]) -> dict[int, dict]:
         }
         for image_id in ids
     }
+
+
+# ---------------------------------------------------------------------------
+# Publish runs: claims, reports, expiry and notifications.
+# "Today" is the local date of the `now` argument; callers pass host local time.
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Claim:
+    attempt_id: int
+    batch_id: int
+    title: str
+    tier: str
+    files: list[str]
+
+
+def _day_bounds(now: datetime) -> tuple[datetime, datetime]:
+    start = datetime(now.year, now.month, now.day)
+    return start, start + timedelta(days=1)
+
+
+def _attempts_today(db: Session, now: datetime, *outcomes: str):
+    start, end = _day_bounds(now)
+    return db.query(PublishAttempt).filter(
+        PublishAttempt.started_at >= start,
+        PublishAttempt.started_at < end,
+        PublishAttempt.outcome.in_(outcomes),
+    )
+
+
+def _record_skip(db: Session, now: datetime, outcome: str) -> None:
+    if _attempts_today(db, now, outcome).first() is None:
+        db.add(PublishAttempt(started_at=now, finished_at=now, outcome=outcome))
+        db.commit()
+
+
+def _resolve_files(db: Session, batch: PublishBatch) -> list[str]:
+    root = Path(get_app_settings().gallery_dir).resolve()
+    files: list[str] = []
+    for member in batch.members:
+        image = db.get(GeneratedImage, member.image_id)
+        path = (root / image.image_path).resolve() if image is not None else None
+        if path is None or not path.is_relative_to(root) or not path.is_file():
+            raise PublishingError(
+                "image_file_missing",
+                f"Image {member.image_id} has no file inside the Gallery folder; "
+                "restore it or remove the image from the batch.",
+            )
+        files.append(str(path))
+    return files
+
+
+def claim_next(db: Session, now: datetime) -> Claim:
+    expire_stale_claims(db, now)
+    settings = get_settings(db)
+    if now.strftime("%H:%M") < settings.publish_time:
+        raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
+    if settings.active_attempt_id is not None:
+        raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
+    if _attempts_today(db, now, OUTCOME_PUBLISHED, OUTCOME_UNKNOWN).first() is not None:
+        raise PublishingError(
+            "not_due", "Today already has a post (or one that needs checking); the next claim is tomorrow."
+        )
+    if settings.paused:
+        _record_skip(db, now, OUTCOME_SKIPPED_PAUSED)
+        raise PublishingError("paused", "Publishing is paused; resume it in publishing settings.")
+    batch = (
+        db.query(PublishBatch)
+        .filter(PublishBatch.status == READY)
+        .order_by(PublishBatch.queue_position.is_(None), PublishBatch.queue_position, PublishBatch.id)
+        .first()
+    )
+    if batch is None:
+        _record_skip(db, now, OUTCOME_SKIPPED_NOTHING)
+        raise PublishingError("nothing_ready", "Mark a batch ready to queue it for publishing.")
+    tier = batch.tier_override or settings.default_tier
+    if not tier:
+        raise PublishingError(
+            "tier_not_set", "Set a default tier in publishing settings or a tier override on the batch."
+        )
+    files = _resolve_files(db, batch)
+    batch_id, title = batch.id, batch.name or now.strftime("%Y-%m-%d")
+
+    attempt = PublishAttempt(batch_id=batch_id, started_at=now)
+    db.add(attempt)
+    db.flush()
+    locked = db.execute(
+        update(PublishSettings)
+        .where(PublishSettings.id == 1, PublishSettings.active_attempt_id.is_(None))
+        .values(active_attempt_id=attempt.id)
+    )
+    if locked.rowcount != 1:
+        db.rollback()
+        raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
+    batch.status = PUBLISHING
+    db.commit()
+    return Claim(attempt_id=attempt.id, batch_id=batch_id, title=title, tier=tier, files=files)
+
+
+def _release_lock(db: Session, attempt_id: int) -> None:
+    db.execute(
+        update(PublishSettings)
+        .where(PublishSettings.id == 1, PublishSettings.active_attempt_id == attempt_id)
+        .values(active_attempt_id=None)
+    )
+
+
+def report_attempt(
+    db: Session,
+    attempt_id: int,
+    outcome: str,
+    *,
+    post_url: str | None = None,
+    error_code: str | None = None,
+    draft_url: str | None = None,
+) -> PublishBatch:
+    attempt = db.get(PublishAttempt, attempt_id)
+    if attempt is None or attempt.batch_id is None or attempt.finished_at is not None:
+        raise PublishingError(
+            "attempt_not_open", "Claim the next batch again; this attempt is unknown or already reported."
+        )
+    if outcome not in REPORTABLE:
+        raise PublishingError("invalid_outcome", f"Report one of: {', '.join(REPORTABLE)}.")
+    if outcome == OUTCOME_PUBLISHED and not post_url:
+        raise PublishingError("post_url_required", "Report the Patreon post URL with a published outcome.")
+    batch = _get_batch(db, attempt.batch_id)
+    attempt.outcome = outcome
+    attempt.finished_at = datetime.now()
+    attempt.error_code = error_code
+    attempt.post_url = post_url
+    attempt.draft_url = draft_url
+    if outcome == OUTCOME_PUBLISHED:
+        batch.status = PUBLISHED
+        batch.post_url = post_url
+        batch.published_at = datetime.utcnow()
+        batch.queue_position = None
+        batch.last_error_code = None
+    elif outcome == OUTCOME_FAILED:
+        batch.status = FAILED
+        batch.last_error_code = error_code
+        batch.queue_position = 0  # renumbering puts it first
+    else:
+        batch.status = NEEDS_CHECK
+        batch.queue_position = None
+        batch.last_error_code = error_code
+    _release_lock(db, attempt_id)
+    _renumber_queue(db)
+    db.commit()
+    db.refresh(batch)
+    return batch
+
+
+def expire_stale_claims(db: Session, now: datetime, lease: timedelta = timedelta(minutes=30)) -> list[int]:
+    stale = (
+        db.query(PublishAttempt)
+        .filter(
+            PublishAttempt.finished_at.is_(None),
+            PublishAttempt.batch_id.isnot(None),
+            PublishAttempt.started_at <= now - lease,
+        )
+        .order_by(PublishAttempt.id)
+        .all()
+    )
+    for attempt in stale:
+        attempt.outcome = OUTCOME_UNKNOWN
+        attempt.error_code = "claim_lost"
+        attempt.finished_at = now
+        batch = db.get(PublishBatch, attempt.batch_id)
+        batch.status = NEEDS_CHECK
+        batch.queue_position = None
+        batch.last_error_code = "claim_lost"
+        _release_lock(db, attempt.id)
+    if stale:
+        _renumber_queue(db)
+        db.commit()
+    return [a.id for a in stale]
+
+
+def retry_batch(db: Session, batch_id: int) -> PublishBatch:
+    batch = _get_batch(db, batch_id)
+    if batch.status != FAILED:
+        raise PublishingError(
+            "batch_not_failed", f"Batch {batch.id} is {batch.status}; only failed batches can be retried."
+        )
+    batch.status = READY
+    batch.last_error_code = None
+    db.commit()
+    db.refresh(batch)
+    return batch
+
+
+def resolve_needs_check(
+    db: Session, batch_id: int, *, published: bool, post_url: str | None = None
+) -> PublishBatch:
+    batch = _get_batch(db, batch_id)
+    if batch.status != NEEDS_CHECK:
+        raise PublishingError(
+            "batch_not_needs_check", f"Batch {batch.id} is {batch.status}, not waiting for a manual check."
+        )
+    if published:
+        if not post_url:
+            raise PublishingError("post_url_required", "Give the Patreon post URL when the post exists.")
+        batch.status = PUBLISHED
+        batch.post_url = post_url
+        batch.published_at = datetime.utcnow()
+        batch.queue_position = None
+    else:
+        batch.status = READY
+        batch.queue_position = 0  # renumbering puts it first
+    batch.last_error_code = None
+    _renumber_queue(db)
+    db.commit()
+    db.refresh(batch)
+    return batch
+
+
+def pending_notifications(db: Session) -> list[PublishAttempt]:
+    return (
+        db.query(PublishAttempt)
+        .filter(PublishAttempt.finished_at.isnot(None), PublishAttempt.notified_at.is_(None))
+        .order_by(PublishAttempt.id)
+        .all()
+    )
+
+
+def ack_notification(db: Session, attempt_id: int) -> None:
+    attempt = db.get(PublishAttempt, attempt_id)
+    if attempt is None:
+        raise PublishingError("attempt_not_found", "List pending notifications and use an existing attempt id.")
+    if attempt.notified_at is None:
+        attempt.notified_at = datetime.utcnow()
+        db.commit()
