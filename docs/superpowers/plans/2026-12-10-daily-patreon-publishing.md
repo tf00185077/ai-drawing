@@ -82,7 +82,7 @@ git commit -m "Record Phase 10 publishing first check"
   - `PublishApproval(image_id: int PK/FK generated_images.id, approved_at, approved_via: str)`
   - `PublishBatch(id, name: str|None, status: str, queue_position: int|None, tier_override: str|None, post_url: str|None, published_at, last_error_code: str|None, created_at, updated_at)`
   - `PublishBatchMember(batch_id FK, image_id unique FK, position: int)`
-  - `PublishSettings(id=1, publish_time: str "HH:MM" default "20:00", default_tier: str|None, min_images: int 10, max_images: int <from Task 0>, paused: bool False)`
+  - `PublishSettings(id=1, publish_time: str "HH:MM" default "20:00", default_tier: str|None, min_images: int 10, max_images: int 60 (Task 0 evidence), paused: bool False)`
 - Produces (in `publishing.py`):
   - `class PublishingError(Exception)` with `.code: str`, `.hint: str`
   - Status constants `DRAFT, READY, PUBLISHING, PUBLISHED, FAILED, NEEDS_CHECK`
@@ -130,11 +130,11 @@ def test_locked_and_published_are_immutable(): ...
 **Interfaces:**
 - Consumes: Task 1 models and functions.
 - Produces:
-  - `PublishAttempt(id, batch_id: int|None, started_at, finished_at, outcome: str|None, error_code: str|None, post_url: str|None, notified_at)` — outcomes `published`, `failed_before_publish`, `unknown_after_publish`, `skipped_nothing_ready`, `skipped_paused`
+  - `PublishAttempt(id, batch_id: int|None, started_at, finished_at, outcome: str|None, error_code: str|None, post_url: str|None, draft_url: str|None, notified_at)` — `draft_url` is the Patreon draft left behind by a failure before publish — outcomes `published`, `failed_before_publish`, `unknown_after_publish`, `skipped_nothing_ready`, `skipped_paused`
   - `@dataclass Claim(attempt_id: int, batch_id: int, title: str, tier: str, files: list[str])` — `files` are absolute paths resolved inside `gallery_dir`, in batch order
   - `claim_next(db, now: datetime) -> Claim` — raises `PublishingError` `not_due` (before today's `publish_time`, or today already published / claim open / unknown; records nothing), `paused` / `nothing_ready` (records a skipped attempt at most once per local date)
   - `PublishSettings` gains `active_attempt_id: int|None` (claim lock)
-  - `report_attempt(db, attempt_id: int, outcome: str, *, post_url: str | None = None, error_code: str | None = None) -> PublishBatch`
+  - `report_attempt(db, attempt_id: int, outcome: str, *, post_url: str | None = None, error_code: str | None = None, draft_url: str | None = None) -> PublishBatch`
   - `expire_stale_claims(db, now: datetime, lease: timedelta = timedelta(minutes=30)) -> list[int]`
   - `retry_batch(db, batch_id: int) -> PublishBatch` (`FAILED` → `READY`, keeps position)
   - `resolve_needs_check(db, batch_id: int, *, published: bool, post_url: str | None = None) -> PublishBatch`
@@ -306,8 +306,8 @@ def test_notification_acked_only_after_send(): ...
 **Interfaces:**
 - Consumes: `POST /api/publishing/claims`, `POST /api/publishing/attempts/{id}/report`.
 - Produces:
-  - `config.load() -> PublisherConfig(backend_url: str, profile_dir: Path, headless: bool, failure_dir: Path)` from the file named by `PUBLISHER_CONFIG_FILE` (outside the repo).
-  - `class PatreonPage` protocol in `page.py`: `prepare(title: str, tier: str, files: list[str]) -> None` (everything up to, not including, the publish click), `publish() -> str` (clicks publish, returns post URL). Raises `PageError(code)` with codes `login_required`, `challenge_detected`, `layout_changed`, `upload_failed`, `timeout`. Selectors come from Task 0 evidence.
+  - `config.load() -> PublisherConfig(backend_url: str, profile_dir: Path, browsers_path: Path, headless: bool, failure_dir: Path)`; launches installed Chrome with `channel="chrome"` and sets `PLAYWRIGHT_BROWSERS_PATH` from `browsers_path` (Task 0: bundled Chromium cannot sign in) from the file named by `PUBLISHER_CONFIG_FILE` (outside the repo).
+  - `class PatreonPage` protocol in `page.py`: `prepare(title: str, tier: str, files: list[str]) -> None` (everything up to, not including, the publish click), `publish() -> str` (clicks publish, returns post URL). Raises `PageError(code)` with codes `login_required`, `challenge_detected`, `layout_changed`, `upload_failed`, `timeout`, `profile_in_use`, `notify_switch_on`. `prepare` exposes `draft_url`. Selectors and the step order come from the "Editor flow" in Task 0 evidence; `prepare` must turn off the switch labelled `允許會員在此文章發佈時收到通知` inside the `電郵和通知` panel, select only the batch tier, wait for `已儲存`, and raise `notify_switch_on` if the switch still reads on.
   - `run_once(api, page_factory) -> str` in `run.py`: claim → `prepare` → `publish` → report. Any error in claim/prepare → report `failed_before_publish` with the code. Any error once `publish()` was entered → report `unknown_after_publish`. `not_due` / `paused` / `nothing_ready` → exit 0 without opening a browser (the Backend records skips itself).
   - `register-task.ps1`: registers task `ai-drawing-patreon-publisher` to run every 15 minutes with `StartWhenAvailable`. The Backend decides whether a run is due, so changing `publish_time` in any interface needs no re-registration, a PC that slept through the time publishes on wake, and a retried batch publishes on the next tick.
 
