@@ -1,0 +1,306 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "masterpiece",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "highres",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "absurdres",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "newest",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "best quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_7",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "1 adult woman",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "solo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "short copper-red bob haircut",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "green eyes",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "pale yellow linen jacket",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "shadow",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 210
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bright blue daylight with warm reflected light and cool blue shadows",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 230
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "shiny skin",
+      "source_revision": null,
+      "weight": 1.1,
+      "order": 240
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "smooth satin shading with softly feathered small skin highlights",
+      "source_revision": null,
+      "weight": 1.15,
+      "order": 250
+    }
+  ],
+  "negative": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "worst quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "low quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "lowres",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_1",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_2",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_3",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "blurry",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "jpeg artifacts",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "sepia",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "long fingers",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bad anatomy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "missing fingers",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 120
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bad hands",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 130
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "watermark",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 140
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "artist name",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 150
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "belt",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 160
+    }
+  ],
+  "positive_prompt": "masterpiece,highres,absurdres,newest,best quality,score_7,1 adult woman,solo,short copper-red bob haircut,green eyes,pale yellow linen jacket,shadow,bright blue daylight with warm reflected light and cool blue shadows,(shiny skin:1.1),(smooth satin shading with softly feathered small skin highlights:1.15)",
+  "negative_prompt": "worst quality,low quality,lowres,score_1,score_2,score_3,blurry,jpeg artifacts,sepia,long fingers,bad anatomy,missing fingers,bad hands,watermark,artist name,belt",
+  "template": "gen_txt2img_anima_lora_model_only",
+  "resource_selection": {
+    "checkpoint_id": 125,
+    "loras": [
+      {
+        "resource_id": 127,
+        "strength_model": 1.0,
+        "strength_clip": null
+      }
+    ],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 125,
+      "sha256": "38694ed21a93dd425fd3bf5a8c7a9f15070c1ecf6e5ab5e2138989c334ceea26"
+    },
+    {
+      "resource_id": 127,
+      "sha256": "ba2a52bdaad0dbda94812d15cea5ef0e55a28994a4515f8ae17e72c76f0a5c5a"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "3851974610",
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "steps": 30,
+    "cfg": 4.0,
+    "denoise": 1.0,
+    "width": 832,
+    "height": 1216
+  },
+  "replaceable_snapshots": [
+    "1 adult woman",
+    "solo",
+    "short copper-red bob haircut",
+    "green eyes",
+    "pale yellow linen jacket"
+  ],
+  "schema_version": 1,
+  "id": "civitai-151112896-anima-daylight",
+  "revision": 2,
+  "title": "Anima 日光細線・分層陰影",
+  "archived": false,
+  "kind": "image",
+  "shared_style": true,
+  "legacy_source": null,
+  "source_artifact_id": 4095
+}

@@ -1,0 +1,378 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_9",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_8_up",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_7_up",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "source_anime",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "konoe kanata",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "1girl",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "solo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "black hair",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "short hair",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "blue eyes",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "hair ornament",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 160
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "looking at viewer",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 170
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "frills",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 180
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "stage",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 190
+    }
+  ],
+  "negative": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_1",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_2",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_3",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_4",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_5",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "score_6",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "watermark",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "signature",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "low quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bad anatomy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bad proportions",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "extra legs",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 120
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "deformed anatomy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 130
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "messy color",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 140
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "deformed fingers",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 150
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "distracted",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 160
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "sketch",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 170
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "censored",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 180
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "muscular",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 190
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "realistic",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 200
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "3d",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 210
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "signature",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 220
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "loli",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 230
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "underage",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 240
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "abs",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 250
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "ribs",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 260
+    }
+  ],
+  "positive_prompt": "score_9,score_8_up,score_7_up,source_anime,konoe kanata,1girl,solo,black hair,short hair,blue eyes,hair ornament,looking at viewer,frills,stage",
+  "negative_prompt": "score_1,score_2,score_3,score_4,score_5,score_6,watermark,signature,low quality,bad anatomy,bad proportions,extra legs,deformed anatomy,messy color,deformed fingers,distracted,sketch,censored,muscular,realistic,3d,signature,loli,underage,abs,ribs",
+  "template": "default_lora",
+  "resource_selection": {
+    "checkpoint_id": 115,
+    "loras": [
+      {
+        "resource_id": 114,
+        "strength_model": 1.0,
+        "strength_clip": 1.0
+      }
+    ],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 115,
+      "sha256": "ba3670b4b15a0ca1b59a32550b5bd0f5c40d4e4a12f7da7fb985979f4cdfdd43"
+    },
+    {
+      "resource_id": 114,
+      "sha256": "e53d0f612ea490a1f29ed3bb21cf846fbab37a7d064fffe72da78f356d0fd78c"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "692008468258873",
+    "sampler_name": "euler_ancestral",
+    "scheduler": "normal",
+    "steps": 30,
+    "cfg": 5.0,
+    "denoise": 1.0,
+    "width": 832,
+    "height": 1216
+  },
+  "replaceable_snapshots": [
+    "1girl",
+    "solo",
+    "black hair",
+    "short hair",
+    "blue eyes"
+  ],
+  "schema_version": 1,
+  "id": "civitai-121263055-idol-card-costume",
+  "revision": 1,
+  "title": "Love Live idol card style (card finish, stage light, idol costume) — Civitai 121263055",
+  "archived": false,
+  "kind": "image",
+  "shared_style": true,
+  "legacy_source": null,
+  "source_artifact_id": 4071
+}
