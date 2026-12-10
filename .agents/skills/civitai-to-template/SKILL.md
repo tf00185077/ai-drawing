@@ -63,8 +63,16 @@ to review first stops before saving.
    prevents a useful candidate.
 2. **Extract a portable style.** Keep medium, visual treatment, quality,
    style-specific palette and lighting, style triggers and general negative
-   constraints. Set aside original character identity, clothing, pose, props,
-   scene, narrative and scene-specific layout unless the owner requests them.
+   constraints. Also keep the source's shot and framing (for example
+   `full body`, `cowboy shot`), lighting, background treatment and colour
+   mood (for example `stage lights`, `sparkle`, `bokeh`, `purple lighting`):
+   these are style, not scene. Set aside only character identity, clothing,
+   hair and eye colour, pose, specific props, narrative and named places
+   unless the owner requests them.
+   **Model-required tags are kept, never ablated.** These are the tags a
+   checkpoint family needs for quality, such as Pony `score_9`,
+   `score_8_up`, `score_7_up` and `source_anime`, or tags the checkpoint
+   page recommends.
    For a mixed prose atom, extract the style phrase in clean language without
    carrying over the source subject.
    **Character and clothing LoRAs are left out by default.** A LoRA whose
@@ -92,25 +100,48 @@ to review first stops before saving.
       and use the reference alone.
    2. *Baseline.* Generate the portable draft: all candidate style atoms
       plus a neutral subject whose fragments are the exact strings in
-      `replaceable_snapshots`. Use the supplied subject, or a plain one such
-      as `1girl`, `solo`, `short hair`, `sweater`, with no age, body, expression
-      or setting words. Compare with the reference.
+      `replaceable_snapshots`. The neutral subject replaces only identity and
+      outfit: use the supplied subject, or a plain one such as `1girl`,
+      `solo`, `short hair`, `casual dress`, with no age, body or expression
+      words. Keep the source's shot, framing, lighting and background
+      treatment atoms outside `replaceable_snapshots`, so the baseline and
+      the reference share composition. Compare with the reference.
    3. *Recover drift.* If the baseline visibly differs from the reference
-      (often because a removed LoRA carried the style), add descriptive atoms
-      for the observed difference, such as `flat color`, `cel shading`,
-      `anime screencap`, `thick outlines` or `soft lighting`, one atom or a
-      small group at a time. Keep an addition only when it moves the image
-      toward the reference. Spend at most 6 recovery generations. If a clear
-      gap remains, continue with the closest draft and report that the style
-      depends on the removed LoRA, naming it and describing the gap. Never
-      describe such a preset as matching the source.
-   4. *Ablate.* Remove one source style atom, or one related group (for
-      example the quality tags), generate, and compare with the reference.
+      (often because a removed LoRA carried the style), name the difference
+      by category and try atoms for each category that differs, one atom or
+      a small group at a time:
+      - line and shading: `cel shading`, `flat color`, `thick outlines`,
+        `soft shading`
+      - lighting: `stage lighting`, `rim light`, `backlighting`,
+        `glowing particles`
+      - background: `bokeh`, `sparkle`, `detailed background`,
+        `gradient background`
+      - palette: a colour mood such as `pastel colors` or
+        `purple and pink theme`
+      - eyes and highlights: `detailed eyes`, `sparkling eyes`,
+        `glossy highlights`, `anime coloring`
+      Keep an addition only when it moves the image toward the reference and
+      does not change the subject (for example a colour word that recolours
+      the clothing is rejected). Spend up to 6 recovery generations and stop
+      early only when no visible gap remains.
+   4. *Search a style LoRA.* If a clear gap remains, search Civitai
+      (`civitai_search`) for a style LoRA of the same franchise, artist or
+      look on the checkpoint's family. Inspect up to three candidates; acquire
+      a supported one, add it at its recommended strength with its style
+      triggers, and repeat the baseline comparison once. Keep it only when it
+      closes the gap without imposing the source character.
+      If the gap still remains, continue with the closest draft, label the
+      title as approximate, and report that the style depends on the removed
+      LoRA, naming it and describing the gap. Never describe such a preset as
+      matching the source.
+   5. *Ablate.* Remove one source style atom, or one related group,
+      generate, and compare with the reference. Model-required tags are not
+      ablated.
       If the image stays as close to the reference, the atom stays removed;
       otherwise restore it. Atoms kept in recovery are already tested. Try the
       atoms whose effect is least certain first. Spend at most 8 ablation
       generations; label atoms left untested as candidates and keep them.
-   5. *Confirm.* Generate the minimal draft with a second fixed seed and
+   6. *Confirm.* Generate the minimal draft with a second fixed seed and
       compare it with the reference. If it drifts, restore the last removed
       atom and confirm again.
    Keep general negative constraints as they are; do not ablate the negative.
@@ -125,7 +156,8 @@ to review first stops before saving.
    actually exists.
 5. **Report briefly** in the owner's language:
    - preset `recipe_id`, revision, title, checkpoint and kept LoRAs
-   - kept style prompt; added recovery atoms; removed atoms with their reason
+   - kept style prompt; added recovery atoms; any style LoRA added from
+     search; removed atoms with their reason
      (ablation result, character or scene content, or removed LoRA trigger)
    - removed LoRAs, any remaining style gap they cause, and settings not
      carried by the preset
