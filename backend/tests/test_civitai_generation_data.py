@@ -35,8 +35,21 @@ def test_non_finite_numbers_are_unapplied_not_crashes():
 
 def test_generation_data_normalizes_and_reports_unapplied():
     data = normalize_generation_data({"prompt": "a, b", "negativePrompt": "c", "seed": 12, "sampler": "DPM++ 2M Karras",
-        "steps": 200, "CFG scale": 6, "Size": "832x1216", "Clip skip": 2, "Hires upscale": 1.5})
+        "steps": 200, "CFG scale": 6, "Size": "832x1216", "Clip skip": 2, "Hires upscale": 1.5,
+        "hashes": {"model": "abc"}, "resources": [{"name": "x"}], "civitaiResources": [], "Model": "m", "Model hash": "abc",
+        "comfy": "{...}", "workflow": {"nodes": []}})
     assert data["seed"] == "12" and data["sampler_name"] == "dpmpp_2m" and data["scheduler"] == "karras"
     assert (data["width"], data["height"], data["cfg"]) == (832, 1216, 6.0)
     assert data["steps"] is None and data["unapplied"] == {"steps": 200, "Clip skip": 2, "Hires upscale": 1.5}
     assert normalize_generation_data(None) is None
+    long = normalize_generation_data({"prompt": "a", "Hires prompt": "x" * 500})["unapplied"]["Hires prompt"]
+    assert len(long) <= 201 and long.startswith("x" * 200) and long.endswith("\u2026")
+
+
+def test_newer_a1111_keys_and_schedule_type_are_applied():
+    data = normalize_generation_data({"prompt": "a", "Seed": "7", "Sampler": "DPM++ 2M", "Schedule type": "Karras",
+        "Steps": 28, "CFG scale": 5, "Size": "1024x1024"})
+    assert (data["seed"], data["sampler_name"], data["scheduler"]) == ("7", "dpmpp_2m", "karras")
+    assert (data["steps"], data["cfg"], data["width"]) == (28, 5.0, 1024) and data["unapplied"] == {}
+    unknown = normalize_generation_data({"prompt": "a", "sampler": "Euler a", "Schedule type": "Align Your Steps"})
+    assert unknown["scheduler"] is None and unknown["unapplied"] == {"Schedule type": "Align Your Steps"}

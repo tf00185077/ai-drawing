@@ -5,7 +5,7 @@ ComfyUI splits these into a sampler identifier and a scheduler. Unknown labels
 pass through unchanged so native ComfyUI names keep working.
 """
 from __future__ import annotations
-from typing import Literal
+from typing import Literal, get_args
 
 
 _A1111_TO_COMFYUI_SAMPLER = {
@@ -44,6 +44,14 @@ SchedulerName = Literal['normal', 'karras', 'exponential', 'sgm_uniform']
 def runtime_sampler_name(source_name: str) -> str:
     """Translate audited source labels to ComfyUI's stable sampler identifiers."""
     return _A1111_TO_COMFYUI_SAMPLER.get(source_name.strip().casefold(), source_name)
+
+
+def scheduler_name(label: str) -> str | None:
+    """Map an A1111/Forge "Schedule type" label to a scheduler name, or None if unknown."""
+    normalized = " ".join(label.strip().casefold().split())
+    if normalized in _SCHEDULER_SUFFIXES:
+        return _SCHEDULER_SUFFIXES[normalized]
+    return normalized if normalized in get_args(SchedulerName) else None
 
 
 def split_sampler_scheduler(source_name: str) -> tuple[str, str | None]:

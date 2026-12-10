@@ -6,16 +6,50 @@ under ``unapplied`` so nothing out of recipe limits is ever sent silently.
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 from typing import Any
 
-from app.services.civitai_sampling import split_sampler_scheduler
+from app.services.civitai_sampling import scheduler_name, split_sampler_scheduler
 
 _LIMITS = {"width": (256, 2048), "height": (256, 2048), "steps": (1, 150), "cfg": (1.0, 30.0)}
 _TRAILING_WEIGHT = re.compile(r"^(.*):\s*(-?\d+(?:\.\d+)?)\s*$", re.DOTALL)
 _SIZE = re.compile(r"^\s*(\d+)\s*[xX×]\s*(\d+)\s*$")
-_CONSUMED = {"prompt", "negativePrompt", "negative_prompt", "seed", "sampler", "steps", "cfgScale", "CFG scale", "cfg_scale", "Size"}
+# Spellings per field, first match wins: Civitai JSON keys, then A1111/Forge labels.
+_KEYS = {
+    "seed": ("seed", "Seed"),
+    "sampler": ("sampler", "Sampler"),
+    "scheduler": ("Schedule type", "scheduler", "Scheduler"),
+    "steps": ("steps", "Steps"),
+    "cfg": ("cfgScale", "CFG scale", "cfg_scale"),
+    "size": ("Size", "size"),
+}
+_CONSUMED = {"prompt", "negativePrompt", "negative_prompt", *(key for keys in _KEYS.values() for key in keys)}
+# Identity and provenance, not settings: resource lists, hashes, model names and
+# embedded workflow blobs. The resources are acquired separately, so these are
+# never reported as unapplied settings.
+_PROVENANCE = frozenset(key.casefold() for key in (
+    "hashes", "resources", "civitaiResources", "additionalResources", "Model", "Model hash",
+    "VAE hash", "Lora hashes", "TI hashes", "Version", "comfy", "workflow"))
+_UNAPPLIED_TEXT_LIMIT = 200
+
+
+def _first(meta: dict, field: str) -> tuple[str | None, Any]:
+    for key in _KEYS[field]:
+        if key in meta:
+            return key, meta[key]
+    return None, None
+
+
+def _bounded(value: Any) -> Any:
+    """Keep a reported value short: long text is cut with an ellipsis marker."""
+    if isinstance(value, (dict, list)):
+        text = json.dumps(value, ensure_ascii=False, default=str)
+        return _bounded(text) if len(text) > _UNAPPLIED_TEXT_LIMIT else value
+    if isinstance(value, str) and len(value) > _UNAPPLIED_TEXT_LIMIT:
+        return value[:_UNAPPLIED_TEXT_LIMIT] + "\u2026"
+    return value
 
 
 def _parse_parts(text: str):
@@ -114,44 +148,53 @@ def normalize_generation_data(meta: dict | None) -> dict | None:
     """Map Civitai ``meta`` to recipe fields; out-of-range or unknown values go to ``unapplied``."""
     if not isinstance(meta, dict) or not meta:
         return None
-    unapplied: dict[str, Any] = {key: value for key, value in meta.items() if key not in _CONSUMED}
+    unapplied: dict[str, Any] = {key: value for key, value in meta.items()
+                                 if key not in _CONSUMED and str(key).casefold() not in _PROVENANCE}
     prompt = meta.get("prompt")
     negative = meta.get("negativePrompt", meta.get("negative_prompt"))
     prompt = prompt if isinstance(prompt, str) else ""
     negative = negative if isinstance(negative, str) else ""
 
     seed: str | None = None
-    raw_seed = meta.get("seed")
+    seed_key, raw_seed = _first(meta, "seed")
     if isinstance(raw_seed, int) and not isinstance(raw_seed, bool) and raw_seed >= 0:
         seed = str(raw_seed)
     elif isinstance(raw_seed, str) and raw_seed.strip().isdecimal():
         seed = str(int(raw_seed.strip()))
     elif raw_seed is not None:
-        unapplied["seed"] = raw_seed
+        unapplied[seed_key] = raw_seed
 
     sampler_name = scheduler = None
-    raw_sampler = meta.get("sampler")
+    sampler_key, raw_sampler = _first(meta, "sampler")
     if isinstance(raw_sampler, str) and raw_sampler.strip():
         sampler_name, scheduler = split_sampler_scheduler(raw_sampler)
     elif raw_sampler is not None:
-        unapplied["sampler"] = raw_sampler
+        unapplied[sampler_key] = raw_sampler
+    # Newer A1111/Forge write the scheduler separately ("Schedule type": "Karras").
+    schedule_key, raw_schedule = _first(meta, "scheduler")
+    mapped = scheduler_name(raw_schedule) if isinstance(raw_schedule, str) else None
+    if mapped is not None:
+        scheduler = mapped
+    elif raw_schedule is not None:
+        unapplied[schedule_key] = raw_schedule
 
     values: dict[str, Any] = {"steps": None, "cfg": None, "width": None, "height": None}
     candidates: dict[str, tuple[Any, Any]] = {}
-    if "steps" in meta:
-        number = _number(meta["steps"])
-        candidates["steps"] = (meta["steps"], int(number) if number is not None and number == int(number) else None)
-    for key in ("cfgScale", "CFG scale", "cfg_scale"):
-        if key in meta:
-            candidates["cfg"] = (meta[key], _number(meta[key]))
-            break
-    if "Size" in meta:
-        size = _SIZE.match(meta["Size"]) if isinstance(meta["Size"], str) else None
+    steps_key, raw_steps = _first(meta, "steps")
+    if steps_key is not None:
+        number = _number(raw_steps)
+        candidates["steps"] = (raw_steps, int(number) if number is not None and number == int(number) else None)
+    cfg_key, raw_cfg = _first(meta, "cfg")
+    if cfg_key is not None:
+        candidates["cfg"] = (raw_cfg, _number(raw_cfg))
+    size_key, raw_size = _first(meta, "size")
+    if size_key is not None:
+        size = _SIZE.match(raw_size) if isinstance(raw_size, str) else None
         if size is None:
-            unapplied["Size"] = meta["Size"]
+            unapplied[size_key] = raw_size
         else:
-            candidates["width"] = (meta["Size"], int(size.group(1)))
-            candidates["height"] = (meta["Size"], int(size.group(2)))
+            candidates["width"] = (raw_size, int(size.group(1)))
+            candidates["height"] = (raw_size, int(size.group(2)))
     for name, (original, value) in candidates.items():
         low, high = _LIMITS[name]
         if value is None or not low <= value <= high:
@@ -164,5 +207,5 @@ def normalize_generation_data(meta: dict | None) -> dict | None:
         "positive_atoms": split_prompt_atoms(prompt), "negative_atoms": split_prompt_atoms(negative),
         "seed": seed, "sampler_name": sampler_name, "scheduler": scheduler,
         "steps": values["steps"], "cfg": values["cfg"], "width": values["width"], "height": values["height"],
-        "unapplied": unapplied,
+        "unapplied": {key: _bounded(value) for key, value in unapplied.items()},
     }
