@@ -43,14 +43,12 @@ Workbench saves update recipe files for immediate use by the running Backend.
 A resulting Git diff is an ordinary recipe edit. Keep the running release and
 its Windows service registration in place when saving or committing recipes.
 
-Windows releases follow `main` only. Propose and deploy commits reachable
-from `origin/main`; merge phase branches into `main` first.
-
-Before proposing the next Backend deployment, export live recipe changes into
-the authoring checkout and include them in the Git commit presented for approval.
-Request approval only for an intended deployment of an exact revision. After
-the one-time setup, [Phase 6.5](docs/roadmap/PHASE-6.5.md) switches the existing
-Windows service to that approved revision.
+Windows releases follow `origin/main`. Merge phase branches and export live
+recipe changes into the authoring checkout before asking the owner to confirm
+deploying the current `main`. Include the exported changes on `origin/main`.
+After confirmation, resolve the current `origin/main` tip for the deployment.
+[Phase 6.5](docs/roadmap/PHASE-6.5.md) uses its exact commit and tree to verify
+the release and record the version loaded by the existing service.
 
 ## Verification
 

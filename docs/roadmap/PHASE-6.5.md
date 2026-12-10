@@ -3,14 +3,15 @@
 > For implementation, use superpowers:subagent-driven-development or
 > superpowers:executing-plans once the First check supports the task specs.
 
-**Role and goal.** Deployment foundation. One owner approval of an exact
-release starts a verified switch of the existing Windows Backend service.
+**Role and goal.** Deployment foundation. One owner confirmation to deploy
+the current `main` starts a verified switch of the existing Windows Backend service.
 That service starts the last accepted release after a Windows reboot.
 
 **Architecture.** Keep the existing Backend service registration and extend
-its stable launcher once. After CTY approves an exact version in Codex chat,
-the ordinary Windows operator submits that version to the launcher's local
-inbox. The same launcher verifies the release, supervises the change of its
+its stable launcher once. After CTY confirms deploying the current `main` in
+Codex chat, the ordinary Windows operator resolves the current `origin/main`
+tip and submits it to the launcher's local inbox. The same launcher verifies
+the release, supervises the change of its
 Backend child process, and records the last confirmed release for boot recovery.
 
 **Stack.** Native Windows Service Control Manager, WinSW, PowerShell,
@@ -160,8 +161,9 @@ that the 2026-12-09 Windows acceptance checks passed. See the
   live edits with an unchanged incoming path, and restore the incumbent on
   conflicts or failed startup. Count the exit series from the resulting
   admission-capable binding. Routine requests use a live admission receipt.
-- [ ] Before CTY approves in chat, show the incoming Git commit and expected
-  running commit. Codex submits the approved pair using the ordinary
+- [ ] Ask CTY to confirm deploying the current `main` in chat. After
+  confirmation, fetch and resolve `origin/main` and read the running release
+  through `-Current`. Codex submits the resolved pair using the ordinary
   operator account. Include a request ID and chat approval reference,
   expected incumbent, exact commit/tree, and supported migration identifier
   when needed. One `Submit-WindowsRelease.ps1` invocation publishes that
@@ -215,8 +217,8 @@ that the 2026-12-09 Windows acceptance checks passed. See the
   directory, and reopens admission. A repeated export request ID returns its
   recorded snapshot. Codex applies that patch in the ordinary
   authoring checkout, and commits the recipe changes through the normal
-  review and `main` integration path. The final proposed commit includes
-  those changes. This gives Workbench edits Git history through the same
+  review and `main` integration path. Push those changes before requesting
+  deployment confirmation. This gives Workbench edits Git history through the same
   account and workflow as other edits.
 - [ ] During activation, collect the final checkout changes while writers
   are fenced. Compare them with the snapshot and the approved incoming
@@ -308,7 +310,7 @@ that the 2026-12-09 Windows acceptance checks passed. See the
   forced candidate failure and compatible automatic rollback separately
   from the three successful runs. Confirm the active version and preserved
   records after recovery.
-- **Demo.** CTY approves a reviewed revision once and reads the result for
-  that revision. Show the live service, a recipe-generated PNG and the
+- **Demo.** CTY confirms one deployment of the current `main` and reads the
+  result. Show the live service, a recipe-generated PNG and the
   observed post-reboot version. Record this phase's results in
   [PROGRESS](../PROGRESS.md) and its current state in [CURRENT](../CURRENT.md).

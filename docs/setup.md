@@ -117,8 +117,10 @@ opening admission.
 For later releases, use `-Current` for the confirmed binding. Request
 `-ExportRecipes -Expected <active-sha>` before planning a release, and apply
 the returned request's `status/<request-id>.patch` to the authoring checkout.
-After approval, supply that request ID as `-ExportId` with the exact
-`-Expected`, `-Commit`, `-Tree` and `-ApprovalRef`. Read the deployment result
+Include the exported changes on `origin/main` and ask the owner to confirm
+deploying the current `main`. After confirmation, fetch and resolve the
+current `origin/main` tip, then supply the export request ID as `-ExportId`
+with `-Expected`, `-Commit`, `-Tree` and `-ApprovalRef`. Read the deployment result
 with `-Status -RequestId <id>`. The launcher keeps the verified SQLite snapshot
 and restores the previous binding on a failed trial. See the
 [Phase 6.5 plan](roadmap/PHASE-6.5.md) for the Windows verification sequence.

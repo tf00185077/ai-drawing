@@ -1,6 +1,6 @@
 ---
 name: windows-release-follows-main
-description: "The Windows service releases only commits on origin/main; read the active binding with -Current, not release-source.txt."
+description: "Ask the owner to confirm deploying the current main, then resolve origin/main for the Windows launcher."
 metadata:
   type: project
   curated_on: "2026-12-10"
@@ -11,8 +11,9 @@ metadata:
 On 2026-12-10 the service ran `02a6019` from the unmerged
 `phase-10-patreon-publishing` branch while `main` lacked all of Phase 10.
 A release from `main` would have rolled back Phase 10 and its SQLite
-migration. CTY then merged Phase 10 into `main` and directed that releases
-follow `main` only.
+migration. CTY merged Phase 10 into `main` and directed that releases follow
+`main`. CTY confirms the deployment of the current `main` in chat. The operator
+resolves its exact revision for the launcher at deployment time.
 
 ## Why
 
@@ -23,10 +24,12 @@ the legacy deployment and is not updated by managed releases.
 
 ## How to apply
 
-- Propose and deploy only commits reachable from `origin/main`. Merge phase
-  branches into `main` and push before proposing them.
+- Merge phase branches and live recipe exports into `main` and push before
+  requesting confirmation to deploy the current `main`.
+- After confirmation, fetch and resolve the current `origin/main` tip. Use its
+  commit and tree for staging, the launcher receipt, and rollback verification.
 - Before planning a release, run `Submit-WindowsRelease.ps1 -Current` and
-  confirm the active commit is an ancestor of the proposed `main` commit.
+  confirm the active commit is an ancestor of the resolved `main` commit.
 - Never read the active release from `release-source.txt`.
 - PowerShell 7 for the release scripts is available at the Codex runtime
   `pwsh.exe` under `%USERPROFILE%\.cache\codex-runtimes`; the routine
