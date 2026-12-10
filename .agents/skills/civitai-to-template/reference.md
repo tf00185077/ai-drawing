@@ -43,7 +43,9 @@ must be in that template's `recipe.fields[*].options`; the Backend refuses
 others with `recipe_incompatible_template`.
 
 `generation_data.sampler_name` is already mapped from A1111 labels
-("DPM++ 2M Karras" → `dpmpp_2m` + `karras`). An unknown label passes through
+("DPM++ 2M Karras" → `dpmpp_2m` + `karras`; newer "DPM++ 2M" with
+"Schedule type: Karras" gives the same). An unknown schedule type stays in
+`unapplied`. An unknown label passes through
 unchanged and will usually not be in the options: use the template default and
 say so.
 
@@ -60,7 +62,7 @@ rejected.
 | `template` | A generation form `id` (see above). |
 | `resource_selection` | `{checkpoint_id, loras:[{resource_id, strength_model, strength_clip?}]}`. Strengths 0–2. `apply_trigger_words` / `apply_recommended_parameters` can only be `false`: recipes never add trigger words for you, so they must be fragments. |
 | `resource_hashes` | `[{resource_id, sha256}]` in selection order (checkpoint, then LoRAs), from `resource_records` `sha256`. Empty list = the Backend pins the registered hashes. A wrong or reordered list fails with `recipe_resource_mismatch`. |
-| `sampling` | `seed_policy:"fixed"`, `seed` (decimal string, 0 – 9223372036854775807), `sampler_name`, `scheduler`, `steps` 1–150, `cfg` 1–30, `denoise` 0–1, `width`/`height` 256–2048. A random seed cannot be saved. |
+| `sampling` | `seed_policy:"fixed"`, `seed` (decimal string, 0 – 9223372036854775807; a larger published seed is refused, so state a fixed seed instead), `sampler_name`, `scheduler`, `steps` 1–150, `cfg` 1–30, `denoise` 0–1, `width`/`height` 256–2048. A random seed cannot be saved. |
 | `replaceable_snapshots` | Exact `snapshot` strings of the character fragments (Adapt only). |
 
 Example (SDXL, one LoRA, Adapt step with a new character):
