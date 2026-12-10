@@ -416,6 +416,10 @@ def test_editor_deadline_bounds_click_actionability_wait(editor):
     "document.querySelector('[role=switch]').setAttribute('aria-checked', 'true')",
     "document.querySelector('#paid').checked = false",
     "document.querySelectorAll('[type=checkbox]')[1].checked = true",
+    pytest.param("document.querySelector('[aria-label=標題]').value = 'Changed title'",
+                 id="changed-title"),
+    pytest.param("document.querySelector('[contenteditable]').textContent = 'Unexpected body'",
+                 id="unexpected-body"),
 ])
 def test_editor_click_guard_refuses_a_changed_draft_or_post_policy(editor, change):
     from publisher.patreon.page import PageError, PublishNotAttempted
@@ -490,3 +494,27 @@ def test_confirmation_text_outside_share_dialog_cannot_confirm_publication(edito
     with pytest.raises(PageError):
         page.publish(in_future())
     assert browser.evaluate("window.clicked") == 1
+
+
+@pytest.mark.parametrize("when", ["upload", "publish"])
+def test_remove_marker_must_stay_on_its_thumbnail(editor, when):
+    from publisher.patreon.page import PageError, PublishNotAttempted
+
+    page, browser, files = editor
+    swap_marker = """const cover = document.querySelector('#media > div');
+        cover.append(document.querySelector('#media button'));"""
+    if when == "upload":
+        browser.add_init_script(f"""document.addEventListener('change', event => {{
+            if (event.target.id === 'input') {{ {swap_marker} }}
+        }});""")
+        with pytest.raises(PageError, match="upload_failed"):
+            page.prepare("Daily test", "TOP", files)
+    else:
+        page.prepare("Daily test", "TOP", files)
+        browser.evaluate(f"""() => window.addEventListener('pointerdown', event => {{
+            if (event.target.id === 'publish') {{ {swap_marker} }}
+        }}, {{capture: true, once: true}})""")
+        with pytest.raises(PageError, match="upload_failed") as failure:
+            page.publish(in_future())
+        assert not isinstance(failure.value, PublishNotAttempted)
+    assert browser.evaluate("window.clicked") == 0
