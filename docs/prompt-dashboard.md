@@ -32,6 +32,7 @@ describes checkout permissions and the data to retain.
 | Permanently delete an archived recipe | `DELETE /api/recipes/{id}` |
 | Compose a draft or image recipe | `POST /api/recipes/{id}/compose` |
 | Generate a saved image recipe, editor draft or shared style draw | `POST /api/recipes/generate` |
+| Build an editable ComfyUI workflow from the current editor draft | `POST /api/recipes/workflow-clipboard` |
 | Save a successful result | `POST /api/recipes/from-artifact` |
 
 Send the returned strong `ETag` in `If-Match` and include `document` and
@@ -68,6 +69,17 @@ revision and ETag to change an existing binding. Submission uses current
 verification or cached digest evidence. For an unmeasured file, open and
 save the recipe. For a mismatched file, restore the recorded file or
 explicitly rebind the recipe.
+
+### Copy to ComfyUI
+
+In the Windows-local Workbench, complete the image generation settings and
+click **Copy Workflow**. The clipboard receives editable nodes and connections
+with the current prompts, local model names, ordered LoRAs and strengths, and
+sampling settings. It includes unsaved editor changes. In ComfyUI, open a
+blank workflow, focus the canvas, and press Ctrl+V. ComfyUI resolves the model
+files from its local library. Copying leaves the recipe and generation queue
+unchanged. Fixed seeds above `9007199254740991` need a smaller value for copying
+so ComfyUI can represent them exactly.
 
 ### Shared image styles
 

@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from "react";
-import type { GenerationForm, GenerationFormsResponse, PromptFragment, RecipeResource, RecipeResourceHash } from "../../types/api";
+import type {
+  GenerationForm, GenerationFormsResponse, PromptFragment, RecipeImageInputs, RecipeResource, RecipeResourceHash,
+} from "../../types/api";
+import { getWorkflowClipboard } from "./promptLibraryApi";
 import {
   RECIPE_FIELD_LABELS, RECIPE_NUMBER_RANGES, recipeInputsFromEditor, resourcesFor, samplingValue,
   type RecipeGenerationEditor,
@@ -16,6 +19,8 @@ const STATUS_LABELS: Record<string, string> = {
 
 const INPUT_STYLE = "mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-2 text-white";
 const ERROR_STYLE = "mt-3 text-sm text-red-300";
+
+type CopyState = { phase: "idle" | "pending" | "success" } | { phase: "failed"; error: string };
 
 function SaveRecipeForm({
   result,
@@ -154,6 +159,7 @@ export default function GenerationPanel({
   onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, savedReplaceableSnapshots,
 }: GenerationPanelProps) {
   const [preflightError, setPreflightError] = useState("");
+  const [copyState, setCopyState] = useState<CopyState>({ phase: "idle" });
   const { run, submit, saveResult, saveOriginalAsRecipe } = useGenerationJob();
   const selectableForms = forms.filter((form) => !!form.recipe);
   const form = selectableForms.find((item) => item.id === editor.template);
@@ -176,24 +182,64 @@ export default function GenerationPanel({
     onEditorChange({ ...editor, loras });
   }
 
-  function generate() {
-    if (!inputs || disabledReason) return;
+  function prepareDraft(): RecipeImageInputs | null {
+    if (!inputs || disabledReason || !positive.length) return null;
     const issue = preflight();
     setPreflightError(issue ?? "");
-    if (issue) return;
+    if (issue) return null;
     const selection = inputs.resource_selection;
     const ids = [selection.checkpoint_id, ...selection.loras.map((entry) => entry.resource_id)];
     const pinsMatch = savedResourcePins?.length === ids.length
       && savedResourcePins.every((pin, index) => pin.resource_id === ids[index]);
     const snapshots = new Set(positive.map((fragment) => fragment.snapshot));
     const replaceable = savedReplaceableSnapshots?.filter((snapshot) => snapshots.has(snapshot));
-    void submit("/api/recipes/generate", {
-      draft: {
-        ...inputs, positive, negative,
-        ...(pinsMatch ? { resource_hashes: savedResourcePins } : {}),
-        ...(replaceable ? { replaceable_snapshots: replaceable } : {}),
-      },
-    });
+    return {
+      ...inputs, positive, negative,
+      ...(pinsMatch ? { resource_hashes: [...savedResourcePins] } : {}),
+      ...(replaceable ? { replaceable_snapshots: replaceable } : {}),
+    };
+  }
+
+  function generate() {
+    const draft = prepareDraft();
+    if (draft) void submit("/api/recipes/generate", { draft });
+  }
+
+  async function copyWorkflow() {
+    if (copyState.phase === "pending") return;
+    setCopyState({ phase: "idle" });
+    const draft = prepareDraft();
+    if (!draft) return;
+
+    const clipboard = navigator.clipboard;
+    const supportsItems = typeof ClipboardItem === "function" && typeof clipboard?.write === "function";
+    if (!supportsItems && typeof clipboard?.writeText !== "function") {
+      setCopyState({
+        phase: "failed",
+        error: "此瀏覽器無法寫入剪貼簿。請從 http://127.0.0.1:5173 開啟 Workbench 並允許剪貼簿存取。",
+      });
+      return;
+    }
+
+    setCopyState({ phase: "pending" });
+    try {
+      const workflow = getWorkflowClipboard(draft);
+      if (supportsItems) {
+        // Begin the write in the click handler while the browser grants user activation.
+        const data = workflow.then((text) => new Blob([text], { type: "text/plain" }));
+        // A browser can reject the write before consuming the promised data.
+        void data.catch(() => {});
+        await Promise.all([workflow, clipboard.write([new ClipboardItem({ "text/plain": data })])]);
+      } else {
+        await clipboard.writeText(await workflow);
+      }
+      setCopyState({ phase: "success" });
+    } catch (reason) {
+      const error = reason instanceof Error && reason.name === "NotAllowedError"
+        ? "瀏覽器拒絕寫入剪貼簿。請允許這個頁面的剪貼簿存取後再試。"
+        : `複製工作流失敗。${reason instanceof Error ? reason.message : "請稍後重試。"}`;
+      setCopyState({ phase: "failed", error });
+    }
   }
 
   async function saveRecipe(id: string, title: string, sharedStyle: boolean) {
@@ -327,7 +373,20 @@ export default function GenerationPanel({
           onClick={generate}
           className="rounded-lg bg-violet-600 px-5 py-2.5 font-medium text-white disabled:bg-slate-700"
         >開始生圖</button>
+        <button
+          type="button"
+          disabled={!!blocked || !positive.length || copyState.phase === "pending"}
+          onClick={() => void copyWorkflow()}
+          className="rounded-lg bg-slate-700 px-5 py-2.5 font-medium text-white disabled:text-slate-400"
+        >複製工作流</button>
       </div>
+      {copyState.phase === "pending" && <p role="status" className="mt-3 text-sm text-slate-300">正在複製工作流…</p>}
+      {copyState.phase === "failed" && <p role="alert" className={ERROR_STYLE}>{copyState.error}</p>}
+      {copyState.phase === "success" && (
+        <p role="status" className="mt-3 text-sm text-emerald-300">
+          已複製工作流。請在 ComfyUI 開啟空白工作流，點一下畫布後按 Ctrl+V。
+        </p>
+      )}
       <GenerationResult run={run} saveResult={saveResult} onSave={saveRecipe} />
     </section>
   );
