@@ -15,3 +15,4 @@
 - [Worker tests off Windows](windows-worker-offline-test-limits.md) — before exercising worker process creation on macOS or Linux.
 - [Discord bot config and ledger](discord-bot-config-and-ledger.md) — before starting or reconfiguring the Discord bot.
 - [Paperclip question cards](native-interaction-card-lineage.md) — before asking CTY several questions in Paperclip.
+- [Windows release follows main](windows-release-follows-main.md) — before proposing, deploying or reading the active Windows Backend release.
