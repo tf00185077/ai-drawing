@@ -132,7 +132,7 @@ def _supports_text_image_manifest(manifest: WorkflowManifest, template: str, fam
     )
 
 
-def _text_image_graph_nodes(graph: dict) -> dict[str, list[str]]:
+def _text_image_graph_nodes(graph: dict, model_family: str) -> dict[str, list[str]]:
     """Validate the single model, prompt, sampler and output path used by exact-ID generation."""
     classes: dict[str, list[str]] = {}
     for node_id, node in graph.items():
@@ -142,7 +142,7 @@ def _text_image_graph_nodes(graph: dict) -> dict[str, list[str]]:
 
     split = 'UNETLoader' in classes
     loader_kind = 'LoraLoaderModelOnly' if split else 'LoraLoader'
-    latent_kind = 'EmptySD3LatentImage' if split else 'EmptyLatentImage'
+    latent_kind = 'EmptySD3LatentImage' if split and model_family != 'krea2' else 'EmptyLatentImage'
     loaders = classes.get(loader_kind, [])
     expected = {'KSampler': 1, 'CLIPTextEncode': 2, latent_kind: 1, 'VAEDecode': 1, 'SaveImage': 1}
     expected.update({'UNETLoader': 1, 'CLIPLoader': 1, 'VAELoader': 1} if split else {'CheckpointLoaderSimple': 1})
@@ -196,7 +196,7 @@ def recipe_graph_nodes(manifest: WorkflowManifest, graph: dict) -> dict[str, lis
             or not _supports_text_image_manifest(manifest, manifest.id, manifest.model_family)):
         return None
     try:
-        classes = _text_image_graph_nodes(graph)
+        classes = _text_image_graph_nodes(graph, manifest.model_family)
         if 'LoraLoader' in classes or 'LoraLoaderModelOnly' in classes:
             # The resolver allocates new numeric node IDs when growing the chain.
             for node_id in graph:
@@ -213,7 +213,7 @@ def _selected_graph(template, lora_count, family):
         if not _supports_text_image_manifest(manifest, template, family):
             raise ValueError()
         graph = workflow.load_template(template)
-        classes = _text_image_graph_nodes(graph)
+        classes = _text_image_graph_nodes(graph, manifest.model_family)
         split = 'UNETLoader' in classes
         loaders = classes.get('LoraLoaderModelOnly' if split else 'LoraLoader', [])
         if bool(loaders) != bool(lora_count) or len(loaders) > lora_count:

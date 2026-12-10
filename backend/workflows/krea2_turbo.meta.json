@@ -1,0 +1,9 @@
+{
+  "id": "krea2_turbo",
+  "modality": "txt2img",
+  "model_family": "krea2",
+  "conditioning": [],
+  "io": ["text"],
+  "description": "Krea 2 Turbo text-to-image.",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
+}

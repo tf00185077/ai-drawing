@@ -51,6 +51,9 @@ Code: `backend/app/services/civitai_discovery.py`.
   because a checkpoint (about 6.5 GB for SDXL) cannot finish inside one MCP call.
 - Checkpoints and LoRAs: `.safetensors` only, never a pickle fallback. Size and
   SHA-256 are verified before an atomic publish that never overwrites an existing file.
+- Civitai Krea 2 checkpoints supply the UNET weight. The acquisition installs
+  the selected file in `diffusion_models` and records it as `diffusion_model`.
+  Install the workflow's fixed encoder and VAE separately.
 - A published `sizeKB` whose byte value misses an integer only by float noise
   (at most 0.001 byte, seen on large checkpoints) is snapped to that byte; any
   real fraction is still refused. The download must still match it exactly.
@@ -117,7 +120,9 @@ use a supported NTFS destination before deciding whether to start a new job.
   a label with no mapping or template returns `no_matching_workflow`.
   SDXL variants (0.9, Turbo, Lightning, Hyper, LCM, Distilled) share the SDXL
   architecture and map to `sdxl`; their few-step sampling comes from the
-  published generation data or the version's recommended settings. Families
+  published generation data or the version's recommended settings.
+  Krea 2 Turbo checkpoints and LoRAs labeled Krea 2 share the `krea2` workflow
+  family. The included templates default to Turbo sampling. Families
   without a text-to-image template (Flux, SD 1.5, SD 3.x, Qwen, video models)
   stay unmapped until a template is added.
 - Never invent model identity from an alias, image ID, recipe hash, filename or a
@@ -151,7 +156,7 @@ Code: `backend/app/services/resource_records.py`, `backend/app/api/resources.py`
   refuses missing, escaping or ambiguous paths; see
   [resource-ID loader resolution](memory/resource-id-loader-resolution.md).
   The graph's loader determines checkpoint vs diffusion-model roots.
-  A split-package `diffusion_model` row is a valid `checkpoint_id` for a UNET
+  A `diffusion_model` row is a valid `checkpoint_id` for a UNET
   graph; checkpoint-loader graphs still require a checkpoint row. Fixed
   text encoder/VAE locators are checked in their configured roots as well.
   Future families need a `WORKFLOW_FAMILIES` mapping row and a manifest/graph

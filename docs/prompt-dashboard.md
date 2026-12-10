@@ -54,6 +54,14 @@ explicit sampler settings and dimensions. Fixed seeds are ASCII decimal
 strings up to `9223372036854775807`. Insert a trigger into the visible
 prompt when needed.
 
+For Krea 2 Turbo, choose `krea2_turbo` for the base alone or
+`gen_txt2img_krea2_turbo_lora_model_only` with one or more Krea 2 LoRAs.
+The base selector uses diffusion-model records, and each LoRA uses model
+strength. The local ComfyUI needs native Krea 2 support,
+`qwen3vl_4b_fp8_scaled.safetensors` in text encoders, and
+`qwen_image_vae.safetensors` in VAEs. The workflows default to eight Euler
+steps, Simple scheduling, and CFG 1.
+
 Image create and update verify the model files and pin their hashes.
 Send `rebind_resources: true` with a complete image recipe and its current
 revision and ETag to change an existing binding. Submission uses current

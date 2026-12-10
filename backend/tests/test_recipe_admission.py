@@ -77,6 +77,69 @@ def test_recipe_admission_pins_then_preserves_a_lossless_seed(client, recipe_gen
     assert submitted[0]["resource_binding"]["application"]["apply_trigger_words"] is False
 
 
+def test_krea_turbo_recipe_binds_split_model_and_model_only_lora(
+    client, recipe_generation, tmp_path, monkeypatch,
+):
+    document, _, submitted = recipe_generation
+    settings = get_settings()
+    for role in ("diffusion_models", "loras", "text_encoders", "vae"):
+        root = tmp_path / role
+        root.mkdir()
+        monkeypatch.setattr(settings, f"comfyui_{role}_dir", str(root))
+    (tmp_path / "text_encoders" / "qwen3vl_4b_fp8_scaled.safetensors").write_bytes(b"encoder")
+    (tmp_path / "vae" / "qwen_image_vae.safetensors").write_bytes(b"vae")
+
+    pins = []
+    with database.SessionLocal() as session:
+        for directory, role, name, base_model in (
+            ("diffusion_models", "diffusion_model", "selected-turbo.safetensors", "Krea 2 Turbo"),
+            ("loras", "lora", "cinevivid.safetensors", "Krea 2"),
+        ):
+            model = tmp_path / directory / name
+            model.write_bytes(name.encode())
+            digest = hashlib.sha256(name.encode()).hexdigest()
+            row = DownloadedResource(
+                resource_name=name, resource_type=role, status="installed", local_path=str(model),
+                source_url=f"https://example.invalid/{name}", sha256=digest,
+                metadata_json=ResourceMetadata(origin="civitai_provider", base_model=base_model).model_dump_json(),
+            )
+            session.add(row)
+            session.flush()
+            pins.append({"resource_id": row.id, "sha256": digest})
+        session.commit()
+
+    draft = {key: value for key, value in document.items() if key not in {"id", "kind", "title"}}
+    draft.update(
+        template="gen_txt2img_krea2_turbo_lora_model_only",
+        resource_selection={
+            "checkpoint_id": pins[0]["resource_id"],
+            "loras": [{"resource_id": pins[1]["resource_id"], "strength_model": 0.75}],
+        },
+    )
+    draft["sampling"].update(
+        width=1024, height=1536, steps=8, cfg=1.0, sampler_name="euler", scheduler="simple",
+    )
+    measured = client.post("/api/recipes", json={**document, **draft})
+    assert measured.status_code == 201, measured.text
+    draft["resource_hashes"] = measured.json()["resource_hashes"]
+
+    response = client.post("/api/recipes/generate", json={"draft": draft})
+
+    assert response.status_code == 201, response.text
+    params, = submitted
+    compiled = workflow.apply_params(
+        params["resolved_resource_workflow"], checkpoint=params["checkpoint"], loras=params["loras"],
+        width=params["width"], height=params["height"],
+    )
+    nodes = {node["class_type"]: node["inputs"] for node in compiled.values()}
+    assert nodes["UNETLoader"]["unet_name"] == "selected-turbo.safetensors"
+    assert nodes["LoraLoaderModelOnly"]["lora_name"] == "cinevivid.safetensors"
+    assert nodes["LoraLoaderModelOnly"]["strength_model"] == 0.75
+    assert "strength_clip" not in nodes["LoraLoaderModelOnly"]
+    assert nodes["EmptyLatentImage"] == {"width": 1024, "height": 1536, "batch_size": 1}
+    assert params["prompt_recipe_source"]["resource_hashes"] == pins
+
+
 def test_recipe_rejects_invalid_seed_before_admission(client, recipe_generation):
     document, _, submitted = recipe_generation
     document = {key: value for key, value in document.items() if key not in {"id", "kind", "title"}}

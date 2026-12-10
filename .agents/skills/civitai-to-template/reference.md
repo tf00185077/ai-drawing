@@ -42,7 +42,7 @@ failed download job read with `wait_for_job`.
 all of these:
 
 - `model_family` equals the checkpoint's `model_family` from `resource_records`
-  (`sdxl` for SDXL 1.0/0.9, SDXL Turbo, Lightning, Hyper, LCM and Distilled, Illustrious, Pony, NoobAI; `anima` for Anima).
+  (`sdxl` for SDXL 1.0/0.9, SDXL Turbo, Lightning, Hyper, LCM and Distilled, Illustrious, Pony, NoobAI; `anima` for Anima; `krea2` for Krea 2 and Krea 2 Turbo).
 - `recipe` is not null (only recipe-capable txt2img templates can be drafts).
 - LoRA capacity: with no LoRAs, `recipe.max_loras` is `0`; with N LoRAs,
   `recipe.min_loras` is between 1 and N (`max_loras: null` means the chain grows).
@@ -50,8 +50,11 @@ all of these:
   encoder and VAE must exist in `list_resources` `text_encoders` / `vaes`.
 
 Today that is usually `default` (SDXL, no LoRA), `default_lora` (SDXL with
-LoRAs), `anima` and `gen_txt2img_anima_lora_model_only*` (Anima, model-only
-LoRAs). Trust the live forms over this list. `sampler_name` and `scheduler`
+LoRAs), `anima` and `gen_txt2img_anima_lora_model_only*` (Anima), or
+`krea2_turbo` and `gen_txt2img_krea2_turbo_lora_model_only` (Krea 2 Turbo).
+Anima and Krea use model-only LoRAs. For Krea, use the `diffusion_model`
+record as `checkpoint_id`. Trust the live forms over this list.
+`sampler_name` and `scheduler`
 must be in that template's `recipe.fields[*].options`; the Backend refuses
 others with `recipe_incompatible_template`.
 
@@ -111,7 +114,7 @@ Example (SDXL, one LoRA, Adapt step with a new character):
 }
 ```
 
-For a model-only template (Anima), LoRA entries carry only `resource_id` and
+For a model-only template, LoRA entries carry only `resource_id` and
 `strength_model`.
 
 ## Recipe errors

@@ -1,0 +1,9 @@
+{
+  "id": "gen_txt2img_krea2_turbo_lora_model_only",
+  "modality": "txt2img",
+  "model_family": "krea2",
+  "conditioning": ["lora_model_only"],
+  "io": ["text"],
+  "description": "Krea 2 Turbo text-to-image with model-only LoRAs.",
+  "recipe_fields": ["seed", "steps", "cfg", "sampler_name", "scheduler", "denoise", "width", "height"]
+}

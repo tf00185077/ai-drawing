@@ -56,7 +56,9 @@ export function generationEditorFromRecipe(recipe: RecipeImageInputs): RecipeGen
 }
 
 export function resourcesFor(form: GenerationForm, resources: RecipeResource[], role: "base" | "lora"): RecipeResource[] {
-  const type = role === "lora" ? "lora" : form.model_family === "anima" ? "diffusion_model" : "checkpoint";
+  const fixedComponents = form.recipe?.fixed_components;
+  const baseType = fixedComponents?.text_encoder && fixedComponents.vae ? "diffusion_model" : "checkpoint";
+  const type = role === "lora" ? "lora" : baseType;
   return resources.filter((entry) => entry.resource_type === type && entry.model_family === form.model_family
     && (entry.status === "installed" || entry.status === "available")
     && entry.path_available === true && !!entry.sha256);

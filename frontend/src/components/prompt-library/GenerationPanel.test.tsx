@@ -26,6 +26,26 @@ const forms: GenerationForm[] = [{
     lora_strength_fields: [],
     fixed_components: { text_encoder: "anima-encoder", vae: "anima-vae" },
   },
+}, {
+  id: "gen_txt2img_krea2_turbo_lora_model_only",
+  display_name: "Krea 2 Turbo with LoRA",
+  model_family: "krea2",
+  recipe: {
+    fields: [
+      { name: "seed", kind: "seed", default: "0" },
+      { name: "sampler_name", kind: "select", default: "euler", options: ["euler"] },
+      { name: "scheduler", kind: "select", default: "simple", options: ["simple"] },
+      { name: "steps", kind: "number", default: 8 },
+      { name: "cfg", kind: "number", default: 1 },
+      { name: "denoise", kind: "number", default: 1 },
+      { name: "width", kind: "number", default: 1024 },
+      { name: "height", kind: "number", default: 1024 },
+    ],
+    min_loras: 1,
+    max_loras: null,
+    lora_strength_fields: ["strength_model"],
+    fixed_components: { text_encoder: "qwen3vl_4b_fp8_scaled.safetensors", vae: "qwen_image_vae.safetensors" },
+  },
 }];
 const resources: RecipeResource[] = [{
   resource_id: 86,
@@ -39,6 +59,12 @@ const resources: RecipeResource[] = [{
 }, {
   resource_id: 87, resource_name: "Alternate Anima", resource_type: "diffusion_model", model_family: "anima",
   status: "installed", path_available: true, trigger_words: [], sha256: "c".repeat(64),
+}, {
+  resource_id: 88, resource_name: "Krea 2 Turbo", resource_type: "diffusion_model", model_family: "krea2",
+  status: "installed", path_available: true, trigger_words: [], sha256: "d".repeat(64),
+}, {
+  resource_id: 89, resource_name: "CineVivid", resource_type: "lora", model_family: "krea2",
+  status: "installed", path_available: true, trigger_words: [], sha256: "e".repeat(64),
 }];
 
 function PanelHarness({ prompt, savedResourcePins, savedReplaceableSnapshots }: {
@@ -83,6 +109,33 @@ function beginGeneration() {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+it("submits a Krea Turbo diffusion model with a model-only LoRA", async () => {
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (url === "/api/recipes/generate") return response({ job_id: "job-krea", status: "queued" }, 202);
+    if (url === "/api/generate/job/job-krea") return response({ job_id: "job-krea", status: "failed" });
+    throw new Error("Unexpected request: " + url);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<PanelHarness prompt="night train" />);
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "gen_txt2img_krea2_turbo_lora_model_only" } });
+  expect(screen.queryByRole("option", { name: "Krea 2 Turbo（88）" })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "88" } });
+  fireEvent.click(screen.getByRole("button", { name: "加入 LoRA" }));
+  fireEvent.change(screen.getByLabelText("LoRA 1"), { target: { value: "89" } });
+  fireEvent.change(screen.getByLabelText("模型強度"), { target: { value: "0.65" } });
+  expect(screen.queryByLabelText("CLIP 強度")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/generate/job/job-krea", expect.anything()));
+  const submitCall = fetchMock.mock.calls.find(([url]) => url === "/api/recipes/generate");
+  expect(JSON.parse(String(submitCall?.[1]?.body)).draft.resource_selection).toEqual({
+    checkpoint_id: 88,
+    loras: [{ resource_id: 89, strength_model: 0.65 }],
+    apply_trigger_words: false,
+    apply_recommended_parameters: false,
+  });
 });
 
 it("recovers a status read using the accepted job ID without resubmitting", async () => {

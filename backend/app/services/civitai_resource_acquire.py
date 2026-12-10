@@ -16,6 +16,7 @@ instead of blocking a personal-use download.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
 import hashlib
 import json
@@ -427,6 +428,8 @@ def _resource_summary(row: DownloadedResource) -> dict[str, Any]:
         except ValueError:
             pass
     snapshot, _ = metadata_for(row)
+    base_model = snapshot.base_model if snapshot else None
+    is_krea = workflow_family(base_model) == "krea2"
     operation = snapshot.source_evidence.get("acquisition") if snapshot else None
     current_error = operation.get("error") if isinstance(operation, dict) else notes.get("error")
     total = row.file_size or notes.get("expected_size_bytes")
@@ -443,8 +446,8 @@ def _resource_summary(row: DownloadedResource) -> dict[str, Any]:
         "civitai_model_id": row.model_id,
         "civitai_model_version_id": row.version_id,
         "sha256": row.sha256,
-        "model_family": notes.get("model_family"),
-        "base_model": notes.get("base_model"),
+        "model_family": "krea2" if is_krea else notes.get("model_family"),
+        "base_model": base_model if is_krea else notes.get("base_model"),
         "license": notes.get("license"),
         "progress": progress or None,
         "error": current_error,
@@ -522,13 +525,14 @@ def start_acquisition(
     root_key, resource_type = _MODEL_TYPE_ROOTS[model_type]
     license_info, warnings = license_snapshot(model)
     base_model = version.get("baseModel")
-    if (model_type in _FAMILY_GATED_TYPES and not allow_unsupported_family
-            and workflow_family(base_model) is None):
+    supported_family = workflow_family(base_model)
+    if model_type in _FAMILY_GATED_TYPES and not allow_unsupported_family and supported_family is None:
         raise _family_unsupported([{
             "model_version_id": version.get("id"), "model_name": (model or {}).get("name"),
             "model_type": (model or {}).get("type") or (version.get("model") or {}).get("type"),
             "base_model": base_model}])
-    family = normalize_model_family(base_model)
+    family = "krea2" if supported_family == "krea2" else normalize_model_family(base_model)
+    krea_diffusion = model_type == "checkpoint" and family == "krea2"
 
     # Components to install: (file, storage root, ledger resource_type).
     # Anima "checkpoints" are split packages — grab the whole set and route
@@ -538,7 +542,30 @@ def start_acquisition(
         warnings.extend(skip_warnings)
         components = [(item, *_anima_component(item["name"])) for item in files]
     else:
-        components = [(choose_file(version, safetensors_only=resource_type in {"checkpoint", "lora"}), root_key, resource_type)]
+        chosen = choose_file(version, safetensors_only=resource_type in {"checkpoint", "lora"})
+        if krea_diffusion:
+            root_key, resource_type = "diffusion_models", "diffusion_model"
+        components = [(chosen, root_key, resource_type)]
+
+    def match_component(rows: Iterable[DownloadedResource], chosen: dict[str, Any], *,
+                        enforce_role: bool = True) -> DownloadedResource | None:
+        # The rows already share provider and version. A Krea checkpoint-root
+        # download and its diffusion-model installation have distinct roles.
+        file_id = chosen["civitai_file_id"]
+        file_id = str(file_id) if file_id is not None else None
+        return next((row for row in rows
+                     if (not enforce_role or not krea_diffusion or row.resource_type == "diffusion_model")
+                     and (row.resource_name == chosen["name"]
+                          or (file_id is not None and row.civitai_file_id == file_id))), None)
+
+    def reject_untracked(rows: list[DownloadedResource], chosen: dict[str, Any],
+                         matched: DownloadedResource | None = None) -> None:
+        if krea_diffusion:
+            # Legacy transfers can still own the same provider file in either role.
+            active_rows = (row for row in rows if row.status in _ACTIVE_STATUSES)
+            matched = match_component(active_rows, chosen, enforce_role=False)
+        if matched is not None and matched.status in _ACTIVE_STATUSES:
+            raise durable.error("download_legacy_untracked", "The resource has legacy downloading state without a durable operation", resource_id=matched.id)
 
     # Validate every selected package component before any row is mutated.
     for chosen, _, comp_type in components:
@@ -571,8 +598,7 @@ def start_acquisition(
             # Bind the effective configured destination as well as the retained
             # authority path; changing either must not silently rebind a key.
             selected.append({**identity, "destination": str(roots[comp_root] / chosen["name"])})
-            matched = next((row for row in existing if row.resource_name == chosen["name"] or
-                (row.civitai_file_id is not None and row.civitai_file_id == identity["civitai_file_id"])), None)
+            matched = match_component(existing, chosen)
             target = Path(matched.local_path) if matched is not None and matched.local_path else roots[comp_root] / chosen["name"]
             keys.extend(durable.claim_keys(identity, target))
         selection = durable.selection_digest(selected)
@@ -587,11 +613,9 @@ def start_acquisition(
             raise durable.error("download_package_limit", "Selected package exceeds the bounded component limit")
         adoptions = {}
         # Destination-space/partial/identity admission is package-wide and read-only.
-        for chosen, comp_root, comp_type in components:
-            matched = next((row for row in existing if row.resource_name == chosen["name"] or
-                           (row.civitai_file_id is not None and row.civitai_file_id == str(chosen["civitai_file_id"]))), None)
-            if matched is not None and matched.status in _ACTIVE_STATUSES:
-                raise durable.error("download_legacy_untracked", "The resource has legacy downloading state without a durable operation", resource_id=matched.id)
+        for chosen, comp_root, _ in components:
+            matched = match_component(existing, chosen)
+            reject_untracked(existing, chosen, matched)
             target = Path(matched.local_path) if matched is not None and matched.local_path else roots[comp_root] / chosen["name"]
             metadata = CivitaiFileMetadata(chosen["download_url"], chosen["sha256"], chosen["size_bytes"], scan_status=chosen["scan_status"])
             if os.path.lexists(target):
@@ -624,8 +648,9 @@ def start_acquisition(
             operation_rows = []
 
             for chosen, comp_root, comp_type in components:
-                matched = next((row for row in existing if row.resource_name == chosen["name"] or
-                                (row.civitai_file_id is not None and row.civitai_file_id == str(chosen["civitai_file_id"]))), None)
+                if krea_diffusion:
+                    reject_untracked(existing, chosen)
+                matched = match_component(existing, chosen)
                 snapshot = provider_snapshot(version, model, chosen["provider_file"])
                 identity = {"provider": "civitai", "resource_type": comp_type,
                             "model_id": str(model_id) if model_id is not None else None,
