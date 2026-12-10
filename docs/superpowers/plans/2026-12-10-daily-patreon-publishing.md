@@ -96,7 +96,7 @@ git commit -m "Record Phase 10 publishing first check"
   - `reorder_queue(db, batch_ids: list[int]) -> None`
   - `get_settings(db) -> PublishSettings`, `update_settings(db, **fields) -> PublishSettings`
   - `publish_state_for(db, image_ids: list[int]) -> dict[int, dict]` → `{"approved": bool, "batch_id": int|None, "published": bool}`
-- Error codes: `image_not_found`, `image_not_approved`, `image_already_published`, `batch_not_found`, `batch_locked`, `batch_too_small`, `batch_too_large`.
+- Error codes: `image_not_found`, `image_not_approved`, `image_already_published`, `batch_not_found`, `batch_locked`, `batch_too_small`, `batch_too_large`, `tier_not_set` (`mark_ready` when neither `tier_override` nor `default_tier` is set).
 
 - [ ] **Step 1: Write the failing tests** (use the autouse `isolated_database` fixture; create images with `app.core.recording.save`)
 
