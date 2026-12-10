@@ -466,3 +466,23 @@ async def test_concurrent_approval_click_gets_an_ephemeral_response_while_view_i
         assert reply.kwargs["ephemeral"] is True
     assert admission.status()["state"] == "open"
     api.approve.assert_not_awaited()
+
+
+@pytest.mark.parametrize("resolved, headline", [(True, "已確認發布"), (False, "已確認未發出")])
+async def test_delayed_notice_uses_the_owner_settlement_without_stale_controls(resolved, headline):
+    from bot.publishing import NotificationPoller
+
+    attempt = notification(result="unknown_after_publish", error="claim_lost")
+    attempt["resolved_published"] = resolved
+    attempt["post_url"] = "https://www.patreon.com/posts/hana-123" if resolved else None
+    api = SimpleNamespace(
+        notifications=AsyncMock(return_value=[attempt]),
+        state=AsyncMock(return_value=state(batch(1, "Hana", "ready", [101]))),
+        ack=AsyncMock(),
+    )
+    destination = channel()
+    await NotificationPoller(api, destination, owner_user_id=OWNER, guild_id=GUILD).poll_once()
+    message = destination.send.await_args
+    assert headline in message.args[0]
+    assert "view" not in message.kwargs
+    api.ack.assert_awaited_once_with(13)

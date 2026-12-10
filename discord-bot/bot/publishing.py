@@ -107,6 +107,7 @@ class NotificationPoller:
 
     async def _send(self, destination, attempt: dict, batch: dict | None) -> bool:
         outcome = attempt["outcome"]
+        resolved = attempt.get("resolved_published") if outcome == "unknown_after_publish" else None
         batch_id = attempt["batch_id"]
         attempt_id = attempt["attempt_id"]
         description = f"次數 #{attempt_id}" if batch is None else (
@@ -115,10 +116,13 @@ class NotificationPoller:
         error = attempt["error_code"]
         error_text = f"（`{error}`）" if error else ""
         hint = RECOVERY_HINTS.get(error, "請在電腦上檢查發布紀錄。") if error else ""
-        if outcome == "published":
+        if outcome == "published" or resolved is True:
             post_url = attempt["post_url"] or (batch.get("post_url") if batch else None)
             link = f"\n<{post_url}>" if patreon_post_url(post_url) else ""
-            text = f"✅ 已發布：{description}{link}"
+            headline = "已確認發布" if resolved is True else "已發布"
+            text = f"✅ {headline}：{description}{link}"
+        elif resolved is False:
+            text = f"↩️ 已確認未發出：{description}"
         elif outcome == "failed_before_publish":
             position = batch["queue_position"] if batch else None
             queue = f"目前佇列第 {position} 位。\n" if position is not None else ""
@@ -139,7 +143,8 @@ class NotificationPoller:
             return False
 
         options = {"allowed_mentions": NO_MENTIONS, "suppress_embeds": True}
-        if self.owner_user_id is not None and outcome in {"failed_before_publish", "unknown_after_publish"}:
+        if (self.owner_user_id is not None and resolved is None
+                and outcome in {"failed_before_publish", "unknown_after_publish"}):
             view = NotificationView(
                 outcome, batch_id, attempt_id, self.owner_user_id, api=self.api, guild_id=self.guild_id,
             )
