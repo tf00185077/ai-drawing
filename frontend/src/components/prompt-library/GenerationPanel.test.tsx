@@ -111,6 +111,78 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("copies the edited workflow and only confirms after the clipboard write", async () => {
+  const workflow = { version: 0.4, nodes: [{ id: 1, type: "UNETLoader" }], links: [], extra: {} };
+  let finishExport!: (value: Response) => void;
+  const exportResult = new Promise<Response>((resolve) => { finishExport = resolve; });
+  const fetchMock = vi.fn((_url: string, _init?: RequestInit) => exportResult);
+  vi.stubGlobal("fetch", fetchMock);
+
+  class ClipboardItemMock {
+    constructor(readonly data: Record<string, Promise<Blob>>) {}
+  }
+  let finishWrite!: () => void;
+  const writeResult = new Promise<void>((resolve) => { finishWrite = resolve; });
+  const write = vi.fn((_items: ClipboardItemMock[]) => writeResult);
+  vi.stubGlobal("ClipboardItem", ClipboardItemMock);
+  vi.stubGlobal("navigator", { clipboard: { write } });
+
+  const pins = [{ resource_id: 87, sha256: "c".repeat(64) }];
+  const snapshots = ["edited view", "removed atom"];
+  const { rerender } = render(
+    <PanelHarness prompt="old view" savedResourcePins={pins} savedReplaceableSnapshots={snapshots} />,
+  );
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "anima" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "86" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "87" } });
+  rerender(<PanelHarness prompt="edited view" savedResourcePins={pins} savedReplaceableSnapshots={snapshots} />);
+  fireEvent.click(screen.getByRole("button", { name: "複製工作流" }));
+
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "複製工作流" })).toBeDisabled();
+  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/recipes/workflow-clipboard"]);
+  const [, request] = fetchMock.mock.calls[0];
+  expect(request?.method).toBe("POST");
+  expect(JSON.parse(String(request?.body))).toMatchObject({
+    positive: [{ snapshot: "edited view" }],
+    resource_selection: { checkpoint_id: 87 },
+    resource_hashes: pins,
+    replaceable_snapshots: ["edited view"],
+  });
+
+  await act(async () => finishExport(response(workflow)));
+  const [item] = write.mock.calls[0][0];
+  expect(Object.keys(item.data)).toEqual(["text/plain"]);
+  const blob = await item.data["text/plain"];
+  expect(blob.type).toBe("text/plain");
+  const text = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(blob);
+  });
+  expect(JSON.parse(text)).toEqual(workflow);
+  expect(screen.queryByText(/已複製工作流/)).not.toBeInTheDocument();
+  await act(async () => finishWrite());
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "已複製工作流。請在 ComfyUI 開啟空白工作流，點一下畫布後按 Ctrl+V。",
+  );
+});
+
+it("reports unavailable clipboard access without calling the export endpoint", () => {
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("navigator", {});
+  render(<PanelHarness prompt="garden" />);
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "anima" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "86" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "複製工作流" }));
+
+  expect(screen.getByRole("alert")).toHaveTextContent("http://127.0.0.1:5173");
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
 it("submits a Krea Turbo diffusion model with a model-only LoRA", async () => {
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url === "/api/recipes/generate") return response({ job_id: "job-krea", status: "queued" }, 202);

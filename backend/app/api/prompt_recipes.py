@@ -25,6 +25,7 @@ from app.core.prompt_atomic import render_prompt_atom
 from app.core.prompt_library_models import PromptFragment
 from app.core.prompt_library_store import StoredDocument
 from app.services.civitai_generation_data import split_prompt_atoms
+from app.services.comfy_workflow_clipboard import export_recipe_workflow
 from app.schemas.prompt_recipes import (
     DraftComposeRequest,
     DraftComposition,
@@ -410,6 +411,13 @@ def generate_from_recipe(
     params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes, inventory=inventory)
     params["prompt_recipe_source"] = source.model_dump(mode="json")
     return submit_template_generation(params, shared_style_count=count)
+
+
+@router.post("/workflow-clipboard")
+def copy_workflow_from_recipe(draft: ImageRecipeInputs, db: Session = Depends(get_db)) -> dict[str, Any]:
+    inventory = _shared_style_inventory()
+    params, _ = _prepare_image(draft, db, measure=False, pins=draft.resource_hashes, inventory=inventory)
+    return export_recipe_workflow(params)
 
 
 @router.post("/from-artifact", response_model=ImageRecipe, status_code=201)

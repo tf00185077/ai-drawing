@@ -31,6 +31,14 @@ from app.schemas.prompt_recipes import (
 
 _ERRORS = {
     "recipe_invalid_seed": (422, "Recipe seed is invalid.", "Provide a fixed ASCII decimal seed from 0 to 9223372036854775807, or choose random."),
+    "recipe_clipboard_seed_out_of_range": (
+        422, "ComfyUI cannot preserve this fixed seed in the browser.",
+        "Use a fixed seed from 0 to 9007199254740991, or choose random.",
+    ),
+    "recipe_clipboard_workflow_unsupported": (
+        409, "This workflow cannot be copied to the ComfyUI canvas.",
+        "Choose a supported Workbench image recipe workflow and try again.",
+    ),
     "recipe_archived": (409, "Recipe is archived.", "Restore the recipe before generating."),
     "recipe_unshared": (409, "Recipe is no longer shared.", "Open /draw again or share the recipe in the Workbench."),
     "recipe_inventory_unavailable": (503, "The local model inventory is unavailable.", "Check ComfyUI and refresh the recipe list."),

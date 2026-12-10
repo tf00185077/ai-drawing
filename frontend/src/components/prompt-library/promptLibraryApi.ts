@@ -3,6 +3,7 @@ import type {
   RecipeComposition,
   RecipeComposeInput,
   RecipeDocument,
+  RecipeImageInputs,
   RecipeResource,
   RecipeResourcePage,
   RecipeSummary,
@@ -210,6 +211,14 @@ export async function listRecipes(signal?: AbortSignal): Promise<RecipeSummary[]
 
 export function getRecipe(id: string): Promise<VersionedRecipe> {
   return versionedRecipe(RECIPE_ROOT + "/" + segment(id), { cache: "no-store" });
+}
+
+export async function getWorkflowClipboard(draft: RecipeImageInputs): Promise<string> {
+  const { data } = await recipeRequest<unknown>(RECIPE_ROOT + "/workflow-clipboard", jsonWrite("POST", draft));
+  if (!isRecord(data) || data.version !== 0.4 || !Array.isArray(data.nodes) || !isRecord(data.extra)) {
+    throw new RecipeRequestError("工作流回應格式不正確，請稍後重試。");
+  }
+  return JSON.stringify(data);
 }
 
 export function createRecipe(document: RecipeDocument): Promise<VersionedRecipe> {

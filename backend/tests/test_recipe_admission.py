@@ -355,7 +355,6 @@ def test_shared_draw_batch_records_an_original_and_effective_seed_per_child(clie
     finally:
         queue._reset_for_test()
 
-
 def test_workbench_draft_count_admits_independent_random_children(client, recipe_generation, monkeypatch):
     document, _, submitted = recipe_generation
     monkeypatch.setattr(queue, "SessionLocal", database.SessionLocal)
@@ -376,3 +375,117 @@ def test_workbench_draft_count_admits_independent_random_children(client, recipe
         assert submitted == []
     finally:
         queue._reset_for_test()
+
+
+@pytest.fixture
+def clipboard_krea_draft(client, recipe_generation, tmp_path, monkeypatch):
+    document, _, submitted = recipe_generation
+    settings = get_settings()
+    for role in ("diffusion_models", "loras", "text_encoders", "vae"):
+        root = tmp_path / role
+        root.mkdir()
+        monkeypatch.setattr(settings, f"comfyui_{role}_dir", str(root))
+    checkpoint_name = "selected-turbo.safetensors"
+    lora_name = "cinevivid.safetensors"
+    encoder_name = "qwen3vl_4b_fp8_scaled.safetensors"
+    vae_name = "qwen_image_vae.safetensors"
+    (tmp_path / "text_encoders" / encoder_name).write_bytes(b"encoder")
+    (tmp_path / "vae" / vae_name).write_bytes(b"vae")
+
+    with database.SessionLocal() as session:
+        ids = []
+        for directory, role, name, family in (
+            ("diffusion_models", "diffusion_model", checkpoint_name, "Krea 2 Turbo"),
+            ("loras", "lora", lora_name, "Krea 2"),
+        ):
+            path = tmp_path / directory / name
+            path.write_bytes(name.encode())
+            resource = DownloadedResource(
+                resource_name=name, resource_type=role, status="installed", local_path=str(path),
+                source_url=f"https://example.invalid/{name}", sha256=hashlib.sha256(name.encode()).hexdigest(),
+                metadata_json=ResourceMetadata(origin="civitai_provider", base_model=family).model_dump_json(),
+            )
+            session.add(resource)
+            session.flush()
+            ids.append(resource.id)
+        session.commit()
+
+    choices = {
+        "UNETLoader": {"unet_name": [[checkpoint_name]]},
+        "LoraLoaderModelOnly": {"lora_name": [[lora_name]]},
+        "CLIPLoader": {"clip_name": [[encoder_name]]},
+        "VAELoader": {"vae_name": [[vae_name]]},
+        "KSampler": {"sampler_name": [["euler"]], "scheduler": [["simple"]]},
+        "EmptyLatentImage": {
+            axis: ["INT", {"min": 16, "max": 4096, "step": 8}] for axis in ("width", "height")
+        },
+    }
+    inventory = {
+        **dict.fromkeys(("CLIPTextEncode", "VAEDecode", "SaveImage", "PreviewImage"), {}),
+        **{node: {"input": {"required": fields}} for node, fields in choices.items()},
+    }
+    monkeypatch.setattr(prompt_recipes, "generation_object_info", lambda **_: inventory)
+    draft = {
+        key: value for key, value in document.items() if key not in {"id", "kind", "title"}
+    }
+    draft.update(
+        template="gen_txt2img_krea2_turbo_lora_model_only",
+        resource_selection={
+            "checkpoint_id": ids[0],
+            "loras": [{"resource_id": ids[1], "strength_model": 0.75}],
+        },
+        sampling={
+            **draft["sampling"], "width": 1024, "height": 1536, "steps": 8, "cfg": 1.0,
+            "sampler_name": "euler", "scheduler": "simple", "denoise": 0.9,
+        },
+    )
+    saved = client.post("/api/recipes", json={**document, **draft})
+    assert saved.status_code == 201, saved.text
+    draft["resource_hashes"] = saved.json()["resource_hashes"]
+    return draft, submitted
+
+
+def test_clipboard_exports_current_editable_resize_and_resource_graph(client, clipboard_krea_draft):
+    draft, submitted = clipboard_krea_draft
+    draft["positive"] = [{"kind": "literal", "snapshot": "fresh cup on a windowsill"}]
+    draft["negative"] = [{"kind": "literal", "snapshot": "blurry"}]
+    draft["sampling"]["seed"] = "12345"
+
+    response = client.post("/api/recipes/workflow-clipboard", json=draft)
+
+    assert response.status_code == 200, response.text
+    graph = response.json()
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    sampler = next(node for node in nodes.values() if node["type"] == "KSampler")
+    links = {link[0]: link for link in graph["links"]}
+
+    def source(node, name):
+        target = next(index for index, port in enumerate(node["inputs"]) if port["name"] == name)
+        link = links[node["inputs"][target]["link"]]
+        _, parent_id, origin, target_id, target_slot, _ = link
+        assert (target_id, target_slot) == (node["id"], target)
+        assert link[0] in nodes[parent_id]["outputs"][origin]["links"]
+        return nodes[parent_id]
+
+    assert graph["version"] == 0.4
+    assert sampler["widgets_values"] == [12345, "fixed", 8, 1.0, "euler", "simple", 0.9]
+    assert source(sampler, "positive")["widgets_values"] == ["fresh cup on a windowsill"]
+    assert source(sampler, "negative")["widgets_values"] == ["blurry"]
+    assert source(sampler, "latent_image")["widgets_values"] == [1024, 1536, 1]
+    lora = source(sampler, "model")
+    assert lora["type"] == "LoraLoaderModelOnly"
+    assert lora.get("title") == "Load LoRA"
+    assert lora["widgets_values"] == ["cinevivid.safetensors", 0.75]
+    assert source(lora, "model")["widgets_values"][0] == "selected-turbo.safetensors"
+    assert submitted == []
+
+
+def test_clipboard_rejects_fixed_seed_that_browser_cannot_represent(client, clipboard_krea_draft):
+    draft, submitted = clipboard_krea_draft
+
+    response = client.post("/api/recipes/workflow-clipboard", json=draft)
+
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"]["code"] == "recipe_clipboard_seed_out_of_range"
+    assert response.json()["detail"]["hint"]
+    assert submitted == []
