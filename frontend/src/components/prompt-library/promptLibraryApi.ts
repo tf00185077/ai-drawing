@@ -202,11 +202,14 @@ async function versionedRecipe(url: string, init?: RequestInit): Promise<Version
 }
 
 export async function listRecipes(signal?: AbortSignal): Promise<RecipeSummary[]> {
-  return (await recipeRequest<{ items: RecipeSummary[] }>(RECIPE_ROOT, { signal })).data.items;
+  const { data } = await recipeRequest<{ items: RecipeSummary[] }>(
+    RECIPE_ROOT + "?include_style_readiness=true", { signal, cache: "no-store" },
+  );
+  return data.items;
 }
 
 export function getRecipe(id: string): Promise<VersionedRecipe> {
-  return versionedRecipe(RECIPE_ROOT + "/" + segment(id));
+  return versionedRecipe(RECIPE_ROOT + "/" + segment(id), { cache: "no-store" });
 }
 
 export function createRecipe(document: RecipeDocument): Promise<VersionedRecipe> {

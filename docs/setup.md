@@ -26,8 +26,8 @@ and grant its service account access there. On Windows, use an NTFS checkout
 when the service SID needs scoped write access to that directory. `PROMPT_LIBRARY_DIR` continues to
 locate the separate library of entries and categories.
 
-Keep the recipe JSON, generation workflow templates and preset sidecars in
-the checkout alongside the deployed version of the source. Preserve the
+Keep the recipe JSON and generation workflow templates in the checkout
+alongside the deployed version of the source. Preserve the
 configured Prompt Library, runtime DB, model files and Gallery media with the
 deployment so saved IDs and artifact references resolve. Stop Backend writers
 before switching Git revisions, restoring files, or performing other Git
@@ -246,7 +246,13 @@ health, process cwd or a later checkout.
 | `data/outputs` | `/data/outputs` | Generation output |
 | `data/lora_train` | `/data/lora_train` | Datasets and training runs |
 | `data/logs` | `/data/logs` | Logs |
-| `prompt_library` | `/workspace/prompt_library` | Prompt library |
+| `prompt_library` | `/workspace/prompt_library` | Prompt Library and versioned image recipes |
+
+Keep shared image recipe files in the active Backend checkout under
+`prompt_library/recipes/`. Export live recipe changes before proposing a
+Windows release. Discord `/draw`, MCP and Workbench must use the same
+Backend for style saves and reads. [Shared styles](prompt-dashboard.md#shared-image-styles) ·
+[Windows release handoff](roadmap/PHASE-6.5.md)
 
 Back up the effective database, Gallery, outputs, datasets, prompt library and private settings together with the stack stopped. For Compose, include the launcher state in `.ai-drawing/` and the paths in the table. For a host-native Backend, check the configured paths for data stored outside the checkout.
 

@@ -92,7 +92,7 @@ export default function PromptWorkbench() {
   const [recipeError, setRecipeError] = useState("");
   const [recipeConflict, setRecipeConflict] = useState(false);
   const [recipeSuccess, setRecipeSuccess] = useState("");
-  const [recipeProfile, setRecipeProfile] = useState<string | null>(null);
+  const [sharedStyle, setSharedStyle] = useState(false);
   const [recipeComposition, setRecipeComposition] = useState<RecipeComposition | null>(null);
   const recipeListRequest = useRef(0);
   const recipeWrite = useRef<number | null>(null);
@@ -111,7 +111,7 @@ export default function PromptWorkbench() {
   const [allEntries, setAllEntries] = useState<{ category: BrowserCategory; entry: BrowserEntry }[]>([]);
   const entryOrderByRef = useRef<Map<string, number>>(new Map());
   const categoryPathOrders = useRef<Map<string, number[]>>(new Map());
-  const [dirty, setDirty] = useState(false);
+  const [contentDirty, setDirty] = useState(false);
   const [sourceWarnings, setSourceWarnings] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -120,6 +120,8 @@ export default function PromptWorkbench() {
   const sourceRequestId = useRef(0);
   const labelMap = useRef<Map<string, string>>(new Map());
   const literalLabelIndex = useRef<LiteralLabelIndex>(new Map());
+  const loadedImage = loadedRecipe?.document.kind === "image" ? loadedRecipe.document : null;
+  const dirty = contentDirty || sharedStyle !== !!loadedImage?.shared_style;
 
   useEffect(() => {
     let active = true;
@@ -293,6 +295,12 @@ export default function PromptWorkbench() {
     operationId.current += 1;
     setBusy(false);
     setDirty(true);
+  }
+
+  function editSharing(enabled: boolean) {
+    recipeEditVersion.current += 1;
+    setRecipeSuccess("");
+    setSharedStyle(enabled);
   }
 
   function nextId(prefix: string) {
@@ -522,9 +530,12 @@ export default function PromptWorkbench() {
     setSelectedRecipeId(value.id);
     setRecipes((items) => {
       const other = items.filter((item) => item.id !== value.id);
+      const prior = items.find((item) => item.id === value.id && item.revision === value.revision);
       const summary: RecipeSummary = {
         schema_version: value.schema_version, kind: value.kind, id: value.id, title: value.title,
         revision: value.revision, archived: value.archived, next_action: value.next_action,
+        shared_style: value.kind === "image" && !!value.shared_style,
+        style_readiness: prior?.style_readiness,
       };
       return [...other, summary].sort((left, right) => left.id.localeCompare(right.id));
     });
@@ -535,7 +546,7 @@ export default function PromptWorkbench() {
     setRecipeEditor(emptyRecipeGenerationEditor());
     setRecipeTitle("");
     setNewRecipeId("");
-    setRecipeProfile(null);
+    setSharedStyle(false);
     setRecipeComposition(null);
     setRecipeError("");
     setRecipeConflict(false);
@@ -549,19 +560,13 @@ export default function PromptWorkbench() {
       const saved = await getRecipe(id);
       const value = saved.document;
       if (operationId.current !== operation) return;
-      if (append && value.kind === "preset") {
-        setRecipeError("請先載入預設配方並組合提示詞。");
-        return;
-      }
-      const positiveFragments = value.kind === "preset" ? [] : value.positive;
-      const negativeFragments = value.kind === "preset" ? [] : value.negative;
-      const names = await resolveEntryNames(positiveFragments, negativeFragments, labelMap.current);
+      const names = await resolveEntryNames(value.positive, value.negative, labelMap.current);
       if (operationId.current !== operation) return;
       const literalLabel = (text: string) => resolveLiteralDisplayLabel(text, literalLabelIndex.current);
       const fromRecipe = (fragments: PromptFragment[], polarity: PromptPolarity) =>
         deserializeWithReferenceLabels(fragments, polarity, () => nextId("recipe"), names.labels, literalLabel);
-      const nextPositive = fromRecipe(positiveFragments, "positive");
-      const nextNegative = fromRecipe(negativeFragments, "negative");
+      const nextPositive = fromRecipe(value.positive, "positive");
+      const nextNegative = fromRecipe(value.negative, "negative");
       labelMap.current = names.labels;
       setArrangement({ positive: "manual", negative: "manual" });
       if (append) {
@@ -575,7 +580,7 @@ export default function PromptWorkbench() {
       setNegative(nextNegative);
       setRecipeEditor(value.kind === "image" ? generationEditorFromRecipe(value) : emptyRecipeGenerationEditor());
       setRecipeTitle(value.title);
-      setRecipeProfile(null);
+      setSharedStyle(value.kind === "image" && !!value.shared_style);
       setRecipeComposition(null);
       setSourceWarnings(names.warnings);
       setDirty(false);
@@ -601,6 +606,7 @@ export default function PromptWorkbench() {
       if (recipeWrite.current !== operation) return;
       rememberRecipe(saved);
       onSaved(saved, recipeEditVersion.current !== editVersion);
+      void refreshRecipeList();
     } catch (reason) {
       if (recipeWrite.current === operation) showRecipeError(reason);
     } finally {
@@ -615,7 +621,11 @@ export default function PromptWorkbench() {
   async function writeRecipe(newCopy: boolean, rebind = false) {
     if (recipeWrite.current !== null) return;
     const active = newCopy ? null : loadedRecipe;
-    if (!newCopy && (!active || active.document.kind === "preset" || active.document.archived)) return;
+    if (!newCopy && (!active || active.document.archived)) return;
+    if (active?.document.kind === "image" && !rebind && !contentDirty && sharedStyle !== !!active.document.shared_style) {
+      await saveSharing();
+      return;
+    }
     const id = active?.document.id ?? newRecipeId.trim().normalize("NFC");
     const title = recipeTitle.trim();
     if (!id || !title) return;
@@ -625,7 +635,7 @@ export default function PromptWorkbench() {
       return;
     }
     const { inputs, error: settingsError } = recipeInputsFromEditor(recipeEditor, forms, resources);
-    if (!inputs && active?.document.kind === "image") {
+    if (!inputs && (active?.document.kind === "image" || sharedStyle)) {
       setRecipeError(settingsError ?? "請補齊此生圖配方的設定。");
       return;
     }
@@ -633,7 +643,9 @@ export default function PromptWorkbench() {
       schema_version: 1 as const, id, title, revision: active?.document.revision ?? 1, archived: false,
       positive: serializeRecipeFragments(positive), negative: serializeRecipeFragments(negative),
     };
-    const next: RecipeDocument = inputs ? { ...common, ...inputs, kind: "image" } : { ...common, kind: "draft" };
+    const next: RecipeDocument = inputs
+      ? { ...common, ...inputs, kind: "image", shared_style: sharedStyle }
+      : { ...common, kind: "draft" };
     const previous = active?.document.kind === "image" ? active.document.resource_selection : null;
     const selection = next.kind === "image" ? next.resource_selection : null;
     const changedIds = !!previous && !!selection && (
@@ -646,11 +658,20 @@ export default function PromptWorkbench() {
       (saved, hasNewerEdits) => {
         if (!hasNewerEdits) {
           setRecipeTitle(saved.document.title);
+          setSharedStyle(saved.document.kind === "image" && !!saved.document.shared_style);
           setDirty(false);
         }
         setNewRecipeId((value) => value.trim().normalize("NFC") === saved.document.id ? "" : value);
         setRecipeSuccess("已儲存配方 " + saved.document.id);
       },
+    );
+  }
+
+  async function saveSharing() {
+    if (!loadedRecipe || !loadedImage || sharedStyle === !!loadedImage.shared_style) return;
+    await commitRecipeDocument(
+      () => updateRecipe(loadedRecipe, { ...loadedImage, shared_style: sharedStyle }),
+      () => setRecipeSuccess("已更新 Discord 分享設定。"),
     );
   }
 
@@ -732,14 +753,15 @@ export default function PromptWorkbench() {
         busy={busy || recipeWriting} dirty={dirty} error={recipeError} conflict={recipeConflict} success={recipeSuccess}
         hasImageSettings={!!recipeInputsFromEditor(recipeEditor, forms, resources).inputs}
         onLoad={(id) => void readRecipe(id)} onAppend={(id) => void readRecipe(id, true)}
+        onRefresh={() => void refreshRecipeList()}
         onNew={createBlank} onSave={(copy, rebind) => void writeRecipe(copy, rebind)}
         onArchive={() => void archiveRecipe()}
-        profile={recipeProfile} onProfile={(profile) => { setRecipeProfile(profile); setRecipeComposition(null); }}
+        sharedStyle={sharedStyle} onSharedStyle={editSharing} onSaveSharing={() => void saveSharing()}
         composition={recipeComposition} onCompose={(input) => void composeLoadedRecipe(input)}
         onAppendComposition={() => {
           if (!recipeComposition) return;
-          appendRecipeText(recipeComposition.generation?.prompt ?? recipeComposition.positive_prompt ?? "", "positive");
-          appendRecipeText(recipeComposition.generation?.negative_prompt ?? recipeComposition.negative_prompt ?? "", "negative");
+          appendRecipeText(recipeComposition.positive_prompt ?? "", "positive");
+          appendRecipeText(recipeComposition.negative_prompt ?? "", "negative");
         }}
       />
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
@@ -766,9 +788,9 @@ export default function PromptWorkbench() {
         positive={serializeRecipeFragments(positive)} negative={serializeRecipeFragments(negative)} preflight={runBlankPreflight}
         onInsertTrigger={(word) => appendRecipeText(word, "positive")}
         onRecipeSaved={(id) => void refreshRecipeList(id)}
-        savedResourcePins={loadedRecipe?.document.kind === "image" ? loadedRecipe.document.resource_hashes : undefined}
+        savedResourcePins={loadedImage?.resource_hashes}
+        savedReplaceableSnapshots={loadedImage?.replaceable_snapshots}
         disabledReason={loadedRecipe?.document.archived ? "請先還原封存的配方。" : undefined}
-        replay={loadedRecipe?.document.kind === "preset" ? { id: loadedRecipe.document.id, profile: recipeProfile } : undefined}
       />
     </div>
   );

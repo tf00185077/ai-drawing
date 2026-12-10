@@ -4,15 +4,18 @@ import hashlib
 import json
 
 import pytest
+from sqlalchemy import select
 
 from app.api import generate, prompt_recipes
 from app.config import get_settings
-from app.core import workflow
+from app.core import queue, workflow
 from app.db import database
-from app.db.models import DownloadedResource
+from app.db.models import DownloadedResource, GeneratedArtifact
 from app.main import app
 from app.schemas.resources import ResourceMetadata
 from app.services.prompt_recipes import RecipeStore
+
+from .test_recipe_capture import RecipeExecution
 
 
 @pytest.fixture
@@ -154,3 +157,137 @@ def test_recipe_refuses_a_malformed_selected_workflow(client, recipe_generation,
     assert rejected.status_code == 409, rejected.text
     assert rejected.json()["detail"]["code"] == "recipe_incompatible_template"
     assert submitted == []
+
+
+@pytest.fixture
+def shared_style(client, recipe_generation, monkeypatch):
+    document, resource_id, submitted = recipe_generation
+    inventory = {
+        **dict.fromkeys(("KSampler", "CLIPTextEncode", "VAEDecode", "SaveImage"), {}),
+        "CheckpointLoaderSimple": {"input": {"required": {"ckpt_name": [["checkpoint.safetensors"]]}}},
+        "EmptyLatentImage": {"input": {"required": {
+            name: ["INT", {"min": 16, "max": 4096, "step": 8}] for name in ("width", "height")
+        }}},
+    }
+    monkeypatch.setattr(prompt_recipes, "_shared_style_inventory", lambda: inventory, raising=False)
+    saved = client.post("/api/recipes", json={
+        **document, "shared_style": True, "replaceable_snapshots": ["a cup"],
+        "positive": [{"kind": "literal", "snapshot": "a cup", "weight": 1.25}],
+        "negative": [{"kind": "literal", "snapshot": "blurry", "weight": 1.25}],
+    })
+    assert saved.status_code == 201, saved.text
+    return saved, resource_id, submitted, inventory
+
+
+def _draw(revision=1, **overrides):
+    return {"recipe_id": "cup", "draw_overrides": {
+        "expected_revision": revision, "positive_prompt": "glazed, (a cup:1.25)", "negative_prompt": "",
+        "width": 768, "height": 640, "count": 1, **overrides,
+    }}
+
+
+def test_shared_draw_applies_only_temporary_overrides(client, shared_style):
+    saved, _, submitted, _ = shared_style
+    response = client.post("/api/recipes/generate", json=_draw())
+    assert response.status_code == 201, response.text
+    params, = submitted
+    assert (params["prompt"], params["negative_prompt"], params["width"], params["height"]) == (
+        "glazed,(a cup:1.25)", "", 768, 640,
+    )
+    assert params["seed_mode"] == "random" and "seed" not in params
+    assert params["steps"] == saved.json()["sampling"]["steps"]
+    source = params["prompt_recipe_source"]
+    assert (source["recipe_id"], source["recipe_revision"]) == ("cup", 1)
+    assert source["replaceable_snapshots"] == ["a cup"]
+    assert source["positive"][1]["weight"] == 1.25
+    assert source["resource_hashes"] == saved.json()["resource_hashes"]
+    after = client.get("/api/recipes/cup")
+    assert after.headers["etag"] == saved.headers["etag"]
+    assert after.json() == saved.json()
+
+
+def test_shared_draw_refuses_stale_inactive_or_unavailable_choices(client, shared_style):
+    saved, _, submitted, inventory = shared_style
+    stale = client.post("/api/recipes/generate", json=_draw(revision=2))
+    assert stale.status_code == 409
+    assert stale.json()["detail"]["code"] == "recipe_revision_conflict"
+
+    size = client.post("/api/recipes/generate", json=_draw(width=767))
+    assert size.json()["detail"]["code"] == "recipe_incompatible_template"
+
+    latent = inventory.pop("EmptyLatentImage")
+    incompatible = client.post("/api/recipes/generate", json=_draw())
+    assert incompatible.json()["detail"]["code"] == "recipe_incompatible_template"
+    inventory["EmptyLatentImage"] = latent
+
+    loader = inventory.pop("CheckpointLoaderSimple")
+    unavailable = client.post("/api/recipes/generate", json=_draw())
+    assert unavailable.json()["detail"]["code"] == "recipe_resource_mismatch"
+    assert client.get("/api/recipes?shared_styles=true").json()["items"] == []
+    readiness = client.get("/api/recipes?include_style_readiness=true").json()["items"][0]["style_readiness"]
+    assert readiness["code"] == "recipe_resource_mismatch"
+    inventory["CheckpointLoaderSimple"] = loader
+    assert [row["id"] for row in client.get("/api/recipes?shared_styles=true").json()["items"]] == ["cup"]
+
+    archived = client.put("/api/recipes/cup", headers={"If-Match": saved.headers["etag"]}, json={
+        "document": {**saved.json(), "archived": True}, "expected_revision": 1,
+    })
+    assert archived.status_code == 200, archived.text
+    assert client.get("/api/recipes?shared_styles=true").json()["items"] == []
+    rejected = client.post("/api/recipes/generate", json=_draw(revision=2))
+    assert rejected.json()["detail"]["code"] == "recipe_archived"
+    assert submitted == []
+
+
+def test_missing_model_does_not_block_unsharing(client, shared_style):
+    saved, resource_id, submitted, _ = shared_style
+    with database.SessionLocal() as session:
+        session.get(DownloadedResource, resource_id).status = "missing"
+        session.commit()
+    updated = client.put("/api/recipes/cup", headers={"If-Match": saved.headers["etag"]}, json={
+        "document": {**saved.json(), "shared_style": False}, "expected_revision": 1,
+    })
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["revision"] == 2
+    assert updated.json()["resource_hashes"] == saved.json()["resource_hashes"]
+    assert client.get("/api/recipes?shared_styles=true").json()["items"] == []
+    rejected = client.post("/api/recipes/generate", json=_draw(revision=2))
+    assert rejected.json()["detail"]["code"] == "recipe_unshared"
+    assert submitted == []
+
+
+def test_shared_draw_batch_records_an_original_and_effective_seed_per_child(client, shared_style, monkeypatch):
+    saved, _, _, _ = shared_style
+    monkeypatch.setattr(queue, "SessionLocal", database.SessionLocal)
+    queue._reset_for_test()
+    try:
+        response = client.post("/api/recipes/generate", json=_draw(count=2))
+        assert response.status_code == 201, response.text
+        job_id = response.json()["job_id"]
+        children = list(queue._pending)
+        assert len(children) == 2 and {child.public_job_id for child in children} == {job_id}
+        one, two = (child.params for child in children)
+        assert one["resource_binding"] is not two["resource_binding"]
+        assert one["prompt_recipe_source"] is not two["prompt_recipe_source"]
+        assert all(params["batch_size"] == 1 for params in (one, two))
+        seeds = {str(one["seed"]), str(two["seed"])}
+        assert len(seeds) == 2
+
+        comfy = RecipeExecution()
+        for index in range(2):
+            comfy.outputs["9"]["images"][0]["filename"] = f"child-{index}.png"
+            queue._process_pending(comfy)
+            queue._check_running_complete(comfy)
+
+        status = client.get(f"/api/generate/job/{job_id}").json()
+        assert status["status"] == "completed", status
+        with database.SessionLocal() as db:
+            originals = db.scalars(select(GeneratedArtifact).where(GeneratedArtifact.job_id == job_id)).all()
+            assert len(originals) == 2
+            sources = [json.loads(row.metadata_json)["prompt_recipe_source"] for row in originals]
+        assert {source["sampling"]["seed"] for source in sources} == seeds
+        assert all(source["sampling"]["width"] == 768 for source in sources)
+        assert all(source["recipe_revision"] == 1 for source in sources)
+        assert all(source["resource_hashes"] == saved.json()["resource_hashes"] for source in sources)
+    finally:
+        queue._reset_for_test()

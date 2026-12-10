@@ -21,7 +21,7 @@ LAN-worker work stays paused. See the [owner direction](docs/requests/2026-12-08
 | `frontend/src/` | React UI |
 | `worker/windows/` | Remote Windows worker |
 | `discord-bot/` | Discord bot |
-| `prompt_library/`, `style_presets/` | Authored prompt and preset data |
+| `prompt_library/` | Authored prompts and versioned recipe documents |
 | `scripts/launcher/` | Lifecycle launcher |
 
 ## Conventions
@@ -81,7 +81,8 @@ with their respective platforms. Existing failures do not require unrelated repa
 Keep business-logic tests for the accepted MCP, image, Gallery and Civitai flows,
 including resource selection, recording, revisions, key secrecy and download bounds.
 
-- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. The [Phase 6.5 scope](docs/roadmap/PHASE-6.5.md#verification-exit-and-demo) governs approved Windows release intake, exact Git staging, recovery and admission tests. Worker, Discord and unrelated launcher tests stay outside the active scope.
+- The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. The [Phase 6.5 scope](docs/roadmap/PHASE-6.5.md#verification-exit-and-demo) governs approved Windows release intake, exact Git staging, recovery and admission tests. Worker and unrelated launcher tests stay outside the active scope.
+- When Phase 9 becomes active, its [verification scope](docs/roadmap/PHASE-9.md#verification) covers shared-style business rules in Backend, MCP and Workbench. Discord tests are in scope only for shared-style selection, confirmed rejection and forwarding of draw overrides during Phase 9.
 - Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
 - Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.
 

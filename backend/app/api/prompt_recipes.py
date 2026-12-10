@@ -3,25 +3,25 @@
 from __future__ import annotations
 
 import re
+from collections import defaultdict, deque
 from collections.abc import Callable
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from pydantic import ConfigDict
 from sqlalchemy.orm import Session
 
 from app import config
 from app.api.generate import prepare_template_generation, submit_template_generation
 from app.api.workflow_catalog import generation_object_info
 from app.core import workflow
-from app.core.queue import GenerateParams, QueueFullError, submit_saved_workflow
-from app.core.style_presets import DEFAULT_AGENT_DIR, ProfileNotFoundError, compose_preset
-from app.core.workflow_form import RECIPE_FIELDS, build_generation_forms
+from app.core.queue import GenerateParams, QueueFullError
+from app.core.workflow_form import RECIPE_FIELDS, WorkflowRecipeForm, build_generation_forms
 from app.db.database import get_db
 from app.db.models import GeneratedArtifact
 from app.schemas.generate import GenerateRequest, GenerateResponse
+from app.core.prompt_atomic import render_prompt_atom
 from app.core.prompt_library_models import PromptFragment
 from app.core.prompt_library_store import StoredDocument
 from app.services.civitai_generation_data import split_prompt_atoms
@@ -30,24 +30,26 @@ from app.schemas.prompt_recipes import (
     DraftComposition,
     ImageRecipe,
     ImageRecipeInputs,
-    MigratedPreset,
     RecipeArtifactSave,
-    RecipeReplayRequest,
     PromptDraft,
     RecipeGenerateRequest,
     RecipeJobSource,
     RecipeResourceHash,
     SavedRecipeSubmit,
+    SharedStyleDrawOverrides,
+    SharedStyleDrawSubmit,
+    StyleReadiness,
     has_ordered_resource_hashes,
     RecipeDocument,
     RecipeId,
     RecipeList,
+    RecipeSummary,
     RecipeUpdate,
 )
-from app.schemas.style_presets import ComposeRequest, ComposeResponse
-from app.services.prompt_recipes import RecipeError, RecipeStore, compose_draft, render_recipe_lane, style_preset_for_recipe
+from app.services.prompt_recipes import (
+    RecipeError, RecipeStore, compose_draft, recipe_metadata_only, render_recipe_lane,
+)
 from app.services.recipe_capture import eligible_recipe_source
-from app.services.style_preset_workflows import StylePresetWorkflowError, load_recipe_preset_workflow
 from app.services.recipe_generation import RecipeResourceError, verify_resource_hash
 from app.services.resource_generation import ResourceSelectionError
 
@@ -101,21 +103,9 @@ def _with_etag(response: Response, stored: StoredDocument[RecipeDocument]) -> Re
     return stored.model
 
 
-def _prepare_image(
-    image: ImageRecipeInputs,
-    db: Session,
-    *,
-    measure: bool,
-    pins: list[RecipeResourceHash],
-) -> tuple[GenerateParams, RecipeJobSource]:
-    selection = image.resource_selection
-    if pins:
-        if not has_ordered_resource_hashes(image.model_copy(update={"resource_hashes": pins})):
-            raise RecipeResourceError("recipe_resource_mismatch")
-    expected = {pin.resource_id: pin.sha256 for pin in pins}
-
+def _recipe_form(image: ImageRecipeInputs, inventory: dict[str, Any]) -> WorkflowRecipeForm:
     forms = build_generation_forms(
-        workflow.WORKFLOWS_DIR, resources={}, object_info=generation_object_info(),
+        workflow.WORKFLOWS_DIR, resources={}, object_info=inventory,
         template_id=image.template,
     )
     form = forms.items[0].recipe if forms.items else None
@@ -125,9 +115,79 @@ def _prepare_image(
         if field.kind == "select" and getattr(image.sampling, field.name) not in field.options:
             raise RecipeError("recipe_incompatible_template", hint="Reload the workflow and choose a listed sampler and scheduler.")
     if "strength_clip" not in form.lora_strength_fields and any(
-        lora.strength_clip is not None for lora in selection.loras
+        lora.strength_clip is not None for lora in image.resource_selection.loras
     ):
         raise RecipeError("recipe_incompatible_template", hint="Remove CLIP strength from this model-only LoRA template.")
+    return form
+
+
+def _shared_style_inventory() -> dict[str, Any]:
+    inventory = generation_object_info(force_refresh=True)
+    if not isinstance(inventory, dict) or not inventory:
+        raise RecipeError("recipe_inventory_unavailable")
+    return inventory
+
+
+def _required_inputs(inventory: dict[str, Any], node: str) -> dict[str, Any]:
+    value: Any = inventory.get(node)
+    for key in ("input", "required"):
+        value = value.get(key) if isinstance(value, dict) else None
+    return value if isinstance(value, dict) else {}
+
+
+def _check_live_recipe_inputs(
+    params: GenerateParams, form: WorkflowRecipeForm, inventory: dict[str, Any]
+) -> None:
+    graph = params["resolved_resource_workflow"]
+    classes = {node["class_type"] for node in graph.values()}
+    binding = params["resource_binding"]
+    if "UNETLoader" in classes:
+        choices = [
+            ("UNETLoader", "unet_name", binding["checkpoint"]["locator"]),
+            ("CLIPLoader", "clip_name", form.fixed_components["text_encoder"]),
+            ("VAELoader", "vae_name", form.fixed_components["vae"]),
+        ]
+        lora_loader = "LoraLoaderModelOnly"
+    else:
+        choices = [("CheckpointLoaderSimple", "ckpt_name", binding["checkpoint"]["locator"])]
+        lora_loader = "LoraLoader"
+    choices.extend((lora_loader, "lora_name", lora["locator"]) for lora in binding["loras"])
+    for node, name, locator in choices:
+        field = _required_inputs(inventory, node).get(name)
+        values = field[0] if isinstance(field, (list, tuple)) and field else None
+        if not isinstance(values, (list, tuple)) or locator not in values:
+            raise RecipeResourceError("recipe_resource_mismatch")
+
+    if not classes.issubset(inventory):
+        raise RecipeError("recipe_incompatible_template", hint="Check that the local ComfyUI has all workflow nodes.")
+    latent = "EmptySD3LatentImage" if "EmptySD3LatentImage" in classes else "EmptyLatentImage"
+    dimensions = _required_inputs(inventory, latent)
+    for axis in ("width", "height"):
+        spec = dimensions.get(axis)
+        if not isinstance(spec, (list, tuple)) or len(spec) < 2 or not isinstance(spec[1], dict):
+            raise RecipeError("recipe_incompatible_template")
+        bounds = spec[1]
+        size = params[axis]
+        minimum = bounds.get("min", 0)
+        maximum = bounds.get("max", 2048)
+        step = bounds.get("step", 1)
+        if not minimum <= size <= maximum or (step > 1 and (size - minimum) % step):
+            raise RecipeError("recipe_incompatible_template", hint="Choose dimensions supported by this workflow.")
+
+
+def _prepare_image(
+    image: ImageRecipeInputs,
+    db: Session,
+    *,
+    measure: bool,
+    pins: list[RecipeResourceHash],
+    inventory: dict[str, Any] | None = None,
+) -> tuple[GenerateParams, RecipeJobSource]:
+    selection = image.resource_selection
+    if pins and not has_ordered_resource_hashes(image.model_copy(update={"resource_hashes": pins})):
+        raise RecipeResourceError("recipe_resource_mismatch")
+    expected = {pin.resource_id: pin.sha256 for pin in pins}
+    form = _recipe_form(image, inventory if inventory is not None else generation_object_info())
 
     positive = render_recipe_lane(image.positive)
     negative = render_recipe_lane(image.negative)
@@ -157,6 +217,8 @@ def _prepare_image(
             raise RecipeResourceError("recipe_resource_mismatch") from None
         raise RecipeError("recipe_incompatible_template") from None
 
+    if inventory is not None:
+        _check_live_recipe_inputs(params, form, inventory)
     binding = params["resource_binding"]
     bound_loras = binding["loras"]
     if "strength_clip" in form.lora_strength_fields:
@@ -217,9 +279,79 @@ def _with_character(image: ImageRecipe, character: str) -> ImageRecipe:
     })
 
 
+def _draw_lane(fragments: list[PromptFragment], edited: str) -> list[PromptFragment]:
+    if edited == render_recipe_lane(fragments):
+        return fragments
+    original: dict[str, deque[PromptFragment]] = defaultdict(deque)
+    for fragment in sorted(fragments, key=lambda item: item.order):
+        atom = render_prompt_atom(fragment.snapshot, fragment.weight).strip()
+        original[atom].append(fragment)
+    result = []
+    for index, atom in enumerate(split_prompt_atoms(edited)):
+        matches = original.get(atom)
+        result.append(
+            matches.popleft().model_copy(update={"order": index}) if matches
+            else PromptFragment(kind="literal", snapshot=atom, order=index)
+        )
+    return result
+
+
+def _with_draw_overrides(image: ImageRecipe, draw: SharedStyleDrawOverrides) -> ImageRecipe:
+    positive = _draw_lane(image.positive, draw.positive_prompt)
+    return image.model_copy(update={
+        "positive": positive,
+        "negative": _draw_lane(image.negative, draw.negative_prompt),
+        "replaceable_snapshots": _kept_replaceable(image, positive),
+        "sampling": image.sampling.model_copy(update={
+            "width": draw.width, "height": draw.height, "seed_policy": "random", "seed": None,
+        }),
+    })
+
+
+def _style_readiness(
+    image: ImageRecipe, db: Session, inventory: dict[str, Any] | RecipeError | None,
+) -> StyleReadiness:
+    try:
+        if image.archived:
+            raise RecipeError("recipe_archived")
+        if isinstance(inventory, RecipeError):
+            raise inventory
+        _prepare_image(image, db, measure=False, pins=image.resource_hashes, inventory=inventory)
+    except (RecipeError, RecipeResourceError) as error:
+        return StyleReadiness(ready=False, code=error.detail["code"], hint=error.detail["hint"])
+    return StyleReadiness(ready=True)
+
+
 @router.get("", response_model=RecipeList)
-def list_recipes(store: RecipeRepository) -> RecipeList:
-    return RecipeList(items=store.list())
+def list_recipes(
+    store: RecipeRepository, shared_styles: bool = False, include_style_readiness: bool = False,
+    db: Session = Depends(get_db),
+) -> RecipeList:
+    documents = store.list()
+    active_styles = [doc for doc in documents if isinstance(doc, ImageRecipe) and doc.shared_style and not doc.archived]
+    inventory = None
+    if shared_styles or (include_style_readiness and active_styles):
+        try:
+            inventory = _shared_style_inventory()
+        except RecipeError as error:
+            if shared_styles:
+                raise
+            inventory = error
+
+    items = []
+    for document in active_styles if shared_styles else documents:
+        shared = isinstance(document, ImageRecipe) and document.shared_style
+        readiness = None
+        if shared and (shared_styles or include_style_readiness):
+            readiness = _style_readiness(document, db, inventory)
+            if shared_styles and not readiness.ready:
+                continue
+        items.append(RecipeSummary(
+            id=document.id, kind=document.kind, revision=document.revision, title=document.title,
+            archived=document.archived, next_action=getattr(document, "next_action", None),
+            shared_style=shared, style_readiness=readiness,
+        ))
+    return RecipeList(items=items)
 
 
 @router.get("/{recipe_id}", response_model=RecipeDocument)
@@ -251,19 +383,30 @@ def create_recipe(
 def generate_from_recipe(
     request: RecipeGenerateRequest, store: RecipeRepository, db: Session = Depends(get_db),
 ) -> GenerateResponse:
-    if isinstance(request, SavedRecipeSubmit):
+    inventory = None
+    count = 1
+    if isinstance(request, (SavedRecipeSubmit, SharedStyleDrawSubmit)):
         image = store.read(request.recipe_id).model
         if image.archived:
             raise RecipeError("recipe_archived")
         if not isinstance(image, ImageRecipe):
             raise RecipeError("recipe_incomplete")
-        if request.character is not None:
+        if isinstance(request, SharedStyleDrawSubmit):
+            if not image.shared_style:
+                raise RecipeError("recipe_unshared")
+            draw = request.draw_overrides
+            if image.revision != draw.expected_revision:
+                raise RecipeError("recipe_revision_conflict", hint="Reopen /draw and select the style again.")
+            image = _with_draw_overrides(image, draw)
+            inventory = _shared_style_inventory()
+            count = draw.count
+        elif request.character is not None:
             image = _with_character(image, request.character)
     else:
         image = request.draft
-    params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes)
+    params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes, inventory=inventory)
     params["prompt_recipe_source"] = source.model_dump(mode="json")
-    return submit_template_generation(params)
+    return submit_template_generation(params, shared_style_count=count)
 
 
 @router.post("/from-artifact", response_model=ImageRecipe, status_code=201)
@@ -278,6 +421,7 @@ def save_from_artifact(
     document = ImageRecipe(
         **source.model_dump(exclude={"recipe_id", "recipe_revision"}),
         kind="image", id=body.id, title=body.title, source_artifact_id=body.source_artifact_id,
+        shared_style=body.shared_style,
     )
     return _with_etag(response, store.create(document))
 
@@ -306,12 +450,14 @@ def update_recipe(
             document = document.model_copy(update={
                 "replaceable_snapshots": _kept_replaceable(old, document.positive),
             })
-        archive_only = (
+        if isinstance(old, ImageRecipe) and "shared_style" not in document.model_fields_set:
+            document = document.model_copy(update={"shared_style": old.shared_style})
+        metadata_only = (
             isinstance(old, ImageRecipe)
-            and document.model_dump(exclude={"archived"}) == old.model_dump(exclude={"archived"})
+            and recipe_metadata_only(old, document)
             and not body.rebind_resources
         )
-        if not archive_only:
+        if not metadata_only:
             if not isinstance(old, (PromptDraft, ImageRecipe)):
                 raise RecipeError("recipe_kind_unsupported")
             pins = old.resource_hashes if isinstance(old, ImageRecipe) and not body.rebind_resources else []
@@ -332,28 +478,12 @@ def update_recipe(
     return _with_etag(response, store.update(recipe_id, document, body.expected_revision, match[1]))
 
 
-class RecipePresetCompose(ComposeRequest):
-    model_config = ConfigDict(extra="forbid")
-
-
-@router.post("/{recipe_id}/compose", response_model=DraftComposition | ComposeResponse)
+@router.post("/{recipe_id}/compose", response_model=DraftComposition)
 def compose_recipe(
     recipe_id: RecipeId, store: RecipeRepository,
-    body: DraftComposeRequest | RecipePresetCompose | None = None,
-) -> DraftComposition | ComposeResponse:
+    body: DraftComposeRequest | None = None,
+) -> DraftComposition:
     document = store.read(recipe_id).model
-    if isinstance(document, MigratedPreset):
-        if not isinstance(body, RecipePresetCompose):
-            raise RecipeError("recipe_invalid", hint="Provide content_prompt and an optional preset profile.")
-        try:
-            result = compose_preset(
-                style_preset_for_recipe(document), body.content_prompt, body.profile, body.overrides
-            )
-        except ProfileNotFoundError:
-            raise RecipeError("recipe_invalid", hint="Choose a profile listed on the migrated preset.") from None
-        return ComposeResponse(preset_id=result.preset_id, profile=result.profile, generation=result.generation)
-    if isinstance(body, RecipePresetCompose):
-        raise RecipeError("recipe_invalid", hint="Use variables only on a migrated template draft.")
     if isinstance(document, ImageRecipe) and not (body and body.variables):
         return DraftComposition(
             positive_prompt=render_recipe_lane(document.positive),
@@ -362,21 +492,3 @@ def compose_recipe(
     if not isinstance(document, PromptDraft):
         raise RecipeError("recipe_kind_unsupported")
     return compose_draft(document, body.variables if body else {})
-
-
-@router.post("/{recipe_id}/replay", response_model=GenerateResponse, status_code=202)
-def replay_recipe(
-    recipe_id: RecipeId, store: RecipeRepository, body: RecipeReplayRequest | None = None
-) -> GenerateResponse:
-    document = store.read(recipe_id).model
-    if document.archived:
-        raise RecipeError("recipe_archived")
-    if not isinstance(document, MigratedPreset):
-        raise RecipeError("recipe_kind_unsupported")
-    try:
-        graph = load_recipe_preset_workflow(
-            DEFAULT_AGENT_DIR, style_preset_for_recipe(document), body.profile if body else None
-        )
-    except StylePresetWorkflowError as error:
-        raise HTTPException(status_code=error.status_code, detail=error.detail()) from None
-    return GenerateResponse(job_id=submit_saved_workflow(graph, execution_target="local"))

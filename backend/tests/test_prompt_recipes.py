@@ -124,33 +124,3 @@ def test_migrated_portrait_detail_uses_saved_template_substitution(client, recip
         "negative_prompt": "",
         "variables": ["人物", "風格", "細節"],
     }
-
-
-def test_migrated_preset_can_archive_but_cannot_edit_saved_payload(client, recipe_root):
-    recipe_root.mkdir()
-    source = {
-        "id": "preset-study", "kind": "preset", "title": "Study", "revision": 1,
-        "legacy_source": {"kind": "preset", "id": "study"},
-        "preset": {"id": "study", "name": "Study", "base_prompt": "original"},
-    }
-    (recipe_root / "preset-study.json").write_text(json.dumps(source), encoding="utf-8")
-    current = client.get("/api/recipes/preset-study")
-    assert current.status_code == 200
-    archived = {**current.json(), "archived": True}
-    update = {
-        "document": {**archived, "preset": {**archived["preset"], "base_prompt": "edited"}},
-        "expected_revision": current.json()["revision"],
-    }
-    headers = {"If-Match": current.headers["etag"]}
-    rejected = client.put("/api/recipes/preset-study", headers=headers, json=update)
-    assert rejected.status_code == 409
-    assert rejected.json()["detail"]["code"] == "recipe_kind_unsupported"
-
-    accepted = client.put(
-        "/api/recipes/preset-study", headers=headers,
-        json={"document": archived, "expected_revision": current.json()["revision"]},
-    )
-    assert accepted.status_code == 200
-    assert accepted.json()["archived"] is True
-    assert accepted.json()["revision"] == current.json()["revision"] + 1
-    assert accepted.json()["preset"]["base_prompt"] == "original"

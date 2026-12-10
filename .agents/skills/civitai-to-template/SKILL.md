@@ -158,6 +158,9 @@ Then:
    128 characters, e.g. `ink-heroine`) and a title. Propose both; the owner confirms.
 2. `recipe_save(source_artifact_id=<accepted Adapt artifact ID>, recipe_id=<ID>,
    title=<title>)`. Use the canonical artifact ID, never an image ID.
+   When the owner asks to save a shared style, set `shared_style=true`. The
+   style is editable in Prompt Workbench and selectable on the next Discord
+   `/draw` when its resources are ready.
 3. Report the `recipe_id` and `revision`, and the reuse sentence:
    "use template <ID> with character <...>". `recipe_id_conflict`: ask for
    another ID. `recipe_source_unavailable`: the artifact was not a fixed-seed

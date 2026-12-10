@@ -1,9 +1,9 @@
-"""Discord UI 元件：兩層 select + 生圖 modal。薄 glue，邏輯委派給 api_client/validation。"""
+"""Discord 生圖與影片設定介面。"""
 import asyncio
 
 import discord
 
-from .api_client import BackendError
+from .api_client import ApiClient, BackendError, SharedStyleSummary
 from .maintenance import guarded
 from .validation import (
     ValidationError,
@@ -14,46 +14,43 @@ from .validation import (
 )
 
 MODAL_DEFAULTS_TIMEOUT_SECONDS = 2.0
+DRAW_PROMPT_LIMIT = 4000
+STYLES_PER_PAGE = 25
 
 
-def build_preset_options(presets: list[dict]) -> list[discord.SelectOption]:
-    options = []
-    for p in presets[:25]:
-        label = p.get("chinese_name") or p.get("name") or p["id"]
-        desc = (p.get("name") or "")[:100] or None
-        options.append(discord.SelectOption(label=str(label)[:100], value=p["id"], description=desc))
-    return options
-
-
-def build_profile_options(profiles: list[str]) -> list[discord.SelectOption]:
-    return [discord.SelectOption(label=str(name)[:100], value=str(name)) for name in profiles[:25]]
+def _draw_error_message(error: BackendError) -> str:
+    if error.code in {"recipe_revision_conflict", "recipe_unshared", "recipe_archived", "recipe_not_found"}:
+        return f"❌ 畫風已更新或無法使用，請重新開啟 `/draw`。錯誤碼：`{error.code}`"
+    if not error.code:
+        return "❌ 後端暫時無法處理畫圖請求。"
+    message = f"❌ {error}（`{error.code}`）"
+    return f"{message}\n{error.hint}" if error.hint else message
 
 
 class DrawModal(discord.ui.Modal, title="生圖設定"):
-    def __init__(self, api, preset_id: str, profile: str | None,
-                 positive_default: str, negative_default: str,
-                 execution_target: str = "local"):
+    def __init__(self, api: ApiClient, recipe_id: str, revision: int,
+                 positive_default: str, negative_default: str, *,
+                 width: int, height: int):
         super().__init__()
         self._api = api
-        self._preset_id = preset_id
-        self._profile = profile
-        self.execution_target = execution_target
+        self._recipe_id = recipe_id
+        self._revision = revision
         self.positive_prompt = discord.ui.TextInput(
-            label="正向 Prompt（preset 預設，可編輯）",
+            label="正向 Prompt",
             style=discord.TextStyle.paragraph,
             default=positive_default,
             required=True,
-            max_length=4000,
+            max_length=DRAW_PROMPT_LIMIT,
         )
         self.negative_prompt = discord.ui.TextInput(
-            label="負向 Prompt（preset 預設，可編輯）",
+            label="負向 Prompt",
             style=discord.TextStyle.paragraph,
             default=negative_default,
             required=False,
-            max_length=4000,
+            max_length=DRAW_PROMPT_LIMIT,
         )
-        self.width = discord.ui.TextInput(label="寬 (256-2048)", default="1024", required=True, max_length=4)
-        self.height = discord.ui.TextInput(label="高 (256-2048)", default="1024", required=True, max_length=4)
+        self.width = discord.ui.TextInput(label="寬 (256-2048)", default=str(width), required=True, max_length=4)
+        self.height = discord.ui.TextInput(label="高 (256-2048)", default=str(height), required=True, max_length=4)
         self.count = discord.ui.TextInput(label="張數 (1-8)", default="4", required=False, max_length=1)
         for item in (
             self.positive_prompt,
@@ -76,21 +73,20 @@ class DrawModal(discord.ui.Modal, title="生圖設定"):
 
         await interaction.response.defer(ephemeral=True, thinking=True)
         try:
-            job_id = await self._api.compose_and_submit(
-                self._preset_id,
-                self._profile,
-                self.positive_prompt.value,
-                self.negative_prompt.value,
-                width,
-                height,
-                count,
-                execution_target=self.execution_target,
+            job_id = await self._api.submit_draw(
+                self._recipe_id,
+                expected_revision=self._revision,
+                positive_prompt=self.positive_prompt.value,
+                negative_prompt=self.negative_prompt.value,
+                width=width,
+                height=height,
+                count=count,
             )
         except BackendError as exc:
-            await interaction.followup.send(f"❌ {exc}", ephemeral=True)
+            await interaction.followup.send(_draw_error_message(exc), ephemeral=True)
             return
         except Exception:
-            await interaction.followup.send("❌ 後端連不上，請確認 backend 有啟動", ephemeral=True)
+            await interaction.followup.send("❌ 目前無法確認畫圖請求的提交結果。", ephemeral=True)
             return
         await interaction.followup.send(
             f"✅ 已排入生圖（{count} 張）\njob id：`{job_id}`\n用 `/result id:{job_id}` 查詢結果",
@@ -301,89 +297,84 @@ class MiniMaxH3I2VModal(discord.ui.Modal, title="MiniMax H3 I2V 設定"):
         )
 
 
-@guarded('callback', resolve=lambda interaction,api,*a,**k:getattr(api,'admission',None))
-async def send_draw_modal(interaction: discord.Interaction, api, preset_id: str,
-                          profile: str | None,
-                          execution_target: str = "local") -> None:
-    try:
-        positive_default, negative_default = await asyncio.wait_for(
-            api.get_prompt_defaults(preset_id, profile),
-            timeout=MODAL_DEFAULTS_TIMEOUT_SECONDS,
-        )
-    except TimeoutError:
-        await interaction.response.send_message(
-            "❌ 讀取 preset Prompt 逾時，請重試；Backend 可能暫時忙碌",
-            ephemeral=True,
-        )
-        return
-    except BackendError as exc:
-        await interaction.response.send_message(f"❌ {exc}", ephemeral=True)
-        return
-    except Exception:
-        await interaction.response.send_message(
-            "❌ 後端連不上，請確認 backend 有啟動", ephemeral=True
-        )
-        return
-
-    if len(positive_default) > 4000 or len(negative_default) > 4000:
-        await interaction.response.send_message(
-            "❌ 此 preset 的 Prompt 超過 Discord 4000 字限制，無法安全顯示",
-            ephemeral=True,
-        )
-        return
-
-    await interaction.response.send_modal(
-        DrawModal(
-            api,
-            preset_id,
-            profile,
-            positive_default,
-            negative_default,
-            execution_target,
-        )
-    )
-
-
-class ProfileSelect(discord.ui.Select):
-    def __init__(self, api, preset_id: str, profiles: list[str],
-                 execution_target: str = "local"):
-        super().__init__(placeholder="選擇風格變體（profile）", options=build_profile_options(profiles))
+class SharedStyleSelect(discord.ui.Select):
+    def __init__(self, api: ApiClient, options: list[discord.SelectOption], recipe_ids: dict[str, str]):
+        super().__init__(placeholder="選擇共用畫風", options=options, row=0)
         self._api = api
-        self._preset_id = preset_id
-        self._execution_target = execution_target
+        self._recipe_ids = recipe_ids
 
-    @guarded('callback', resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
+    @guarded('callback', resolve=lambda self, *args: self._api.admission)
     async def callback(self, interaction: discord.Interaction):
-        await send_draw_modal(
-            interaction, self._api, self._preset_id, self.values[0],
-            self._execution_target,
-        )
-
-
-class PresetSelect(discord.ui.Select):
-    def __init__(self, api, presets: list[dict], execution_target: str = "local"):
-        super().__init__(placeholder="選擇畫風 preset", options=build_preset_options(presets))
-        self._api = api
-        self._presets = {p["id"]: p for p in presets}
-        self._execution_target = execution_target
-
-    @guarded('callback', resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
-    async def callback(self, interaction: discord.Interaction):
-        preset = self._presets[self.values[0]]
-        profiles = preset.get("profiles") or []
-        if profiles:
-            view = discord.ui.View(timeout=300)
-            view.add_item(ProfileSelect(
-                self._api, preset["id"], profiles, self._execution_target
-            ))
-            await interaction.response.edit_message(content="選擇風格變體：", view=view)
-        else:
-            await send_draw_modal(
-                interaction, self._api, preset["id"], None, self._execution_target
+        recipe_id = self._recipe_ids[self.values[0]]
+        try:
+            # A modal has to be the initial response to this select interaction.
+            defaults = await asyncio.wait_for(
+                self._api.get_shared_style_defaults(recipe_id),
+                timeout=MODAL_DEFAULTS_TIMEOUT_SECONDS,
             )
+        except BackendError as exc:
+            await interaction.response.send_message(_draw_error_message(exc), ephemeral=True)
+            return
+        except Exception:
+            await interaction.response.send_message(
+                "❌ 暫時無法讀取畫風設定，請稍後重新開啟 `/draw`。", ephemeral=True
+            )
+            return
+
+        if max(len(defaults.positive_prompt), len(defaults.negative_prompt)) > DRAW_PROMPT_LIMIT:
+            await interaction.response.send_message(
+                f"❌ 這個畫風的 Prompt 超過 Discord 的 {DRAW_PROMPT_LIMIT} 字限制。"
+                "請在 Prompt Workbench 縮短後重新開啟 `/draw`。",
+                ephemeral=True,
+            )
+            return
+
+        await interaction.response.send_modal(DrawModal(
+            self._api, recipe_id, defaults.revision,
+            defaults.positive_prompt, defaults.negative_prompt,
+            width=defaults.width, height=defaults.height,
+        ))
 
 
-class PresetView(discord.ui.View):
-    def __init__(self, api, presets: list[dict], execution_target: str = "local"):
+class SharedStyleView(discord.ui.View):
+    def __init__(self, api: ApiClient, styles: list[SharedStyleSummary]):
         super().__init__(timeout=300)
-        self.add_item(PresetSelect(api, presets, execution_target))
+        self._api = api
+        styles = sorted(styles, key=lambda style: (style.title.casefold(), style.id))
+        recipe_ids = {str(index): style.id for index, style in enumerate(styles)}
+        self._options = [
+            discord.SelectOption(label=style.title[:100], value=str(index), description=style.id[:100])
+            for index, style in enumerate(styles)
+        ]
+        self._page_count = (len(styles) + STYLES_PER_PAGE - 1) // STYLES_PER_PAGE
+        self._page = 0
+        self._picker = SharedStyleSelect(api, self._options[:STYLES_PER_PAGE], recipe_ids)
+        self.add_item(self._picker)
+        self.previous_page.disabled = True
+        if self._page_count == 1:
+            self.remove_item(self.previous_page)
+            self.remove_item(self.next_page)
+
+    @property
+    def content(self) -> str:
+        if self._page_count == 1:
+            return "選擇共用畫風："
+        return f"選擇共用畫風（第 {self._page + 1}/{self._page_count} 頁）："
+
+    async def _turn_page(self, interaction: discord.Interaction, offset: int) -> None:
+        self._page = max(0, min(self._page + offset, self._page_count - 1))
+        start = self._page * STYLES_PER_PAGE
+        self._picker.options = self._options[start:start + STYLES_PER_PAGE]
+        self.previous_page.disabled = self._page == 0
+        self.next_page.disabled = self._page == self._page_count - 1
+        await interaction.response.edit_message(content=self.content, view=self)
+
+    @discord.ui.button(label="上一頁", row=1)
+    @guarded('callback', resolve=lambda self, *args: self._api.admission)
+    async def previous_page(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._turn_page(interaction, -1)
+
+    @discord.ui.button(label="下一頁", row=1)
+    @guarded('callback', resolve=lambda self, *args: self._api.admission)
+    async def next_page(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self._turn_page(interaction, 1)

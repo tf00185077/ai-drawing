@@ -208,7 +208,6 @@ else:
         lora_train,
         prompt_library,
         prompt_recipes,
-        style_presets,
         system,
         workflow_catalog,
         workers,
@@ -225,7 +224,6 @@ else:
     app.include_router(prompt_library.router)
     app.include_router(prompt_recipes.router)
     app.include_router(analytics.router)
-    app.include_router(style_presets.router)
     app.include_router(comfyui.router)
     app.include_router(workflow_catalog.router)
     app.include_router(system.router)

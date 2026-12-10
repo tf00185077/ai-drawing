@@ -1,4 +1,7 @@
 """backend HTTP 包裝——唯一知道 backend 契約的地方。"""
+from dataclasses import dataclass
+from urllib.parse import quote
+
 import httpx
 from .maintenance import Admission, guarded
 
@@ -6,9 +9,27 @@ from .validation import build_gallery_download_url
 
 
 class BackendError(Exception):
-    def __init__(self, message: str, status_code: int | None = None):
+    def __init__(self, message: str, status_code: int | None = None, *,
+                 code: str | None = None, hint: str | None = None):
         super().__init__(message)
         self.status_code = status_code
+        self.code = code
+        self.hint = hint
+
+
+@dataclass(frozen=True)
+class SharedStyleSummary:
+    id: str
+    title: str
+
+
+@dataclass(frozen=True)
+class SharedStyleDefaults:
+    revision: int
+    positive_prompt: str
+    negative_prompt: str
+    width: int
+    height: int
 
 
 def _confirmed_backend_rejection(error: Exception) -> bool:
@@ -19,17 +40,43 @@ def _confirmed_backend_rejection(error: Exception) -> bool:
     }
 
 
-def _error_message(response: httpx.Response) -> str:
+_DRAW_REFUSALS = {
+    409: {
+        "recipe_archived",
+        "recipe_incompatible_template",
+        "recipe_incomplete",
+        "recipe_resource_mismatch",
+        "recipe_resource_unmeasured",
+        "recipe_revision_conflict",
+        "recipe_unshared",
+    },
+    503: {"queue_full", "recipe_inventory_unavailable"},
+}
+
+
+def _confirmed_draw_rejection(error: Exception) -> bool:
+    # These structured refusals are documented to occur before recipe admission.
+    return isinstance(error, BackendError) and (
+        _confirmed_backend_rejection(error)
+        or error.code in _DRAW_REFUSALS.get(error.status_code, ())
+    )
+
+
+def _backend_error(response: httpx.Response) -> BackendError:
     try:
         data = response.json()
-    except Exception:
-        return response.text or f"HTTP {response.status_code}"
-    if isinstance(data, dict):
-        detail = data.get("detail", data)
-        if isinstance(detail, dict):
-            return detail.get("message") or detail.get("error") or str(detail)
-        return str(detail)
-    return str(data)
+    except ValueError:
+        data = response.text or f"HTTP {response.status_code}"
+    detail = data.get("detail", data) if isinstance(data, dict) else data
+    if isinstance(detail, dict):
+        code, hint = detail.get("code"), detail.get("hint")
+        return BackendError(
+            str(detail.get("message") or detail.get("error") or detail),
+            response.status_code,
+            code=code if isinstance(code, str) else None,
+            hint=hint if isinstance(hint, str) else None,
+        )
+    return BackendError(str(detail), response.status_code)
 
 
 class ApiClient:
@@ -43,40 +90,50 @@ class ApiClient:
 
     def _check(self, response: httpx.Response) -> httpx.Response:
         if response.status_code >= 400:
-            raise BackendError(_error_message(response), status_code=response.status_code)
+            raise _backend_error(response)
         return response
 
-    async def list_presets(self) -> list[dict]:
-        r = self._check(await self._client.get("/api/style-presets/"))
-        return r.json().get("items", [])
+    async def list_shared_styles(self) -> list[SharedStyleSummary]:
+        response = self._check(await self._client.get(
+            "/api/recipes", params={"shared_styles": "true"},
+        ))
+        return [
+            SharedStyleSummary(id=item["id"], title=item["title"])
+            for item in response.json()["items"]
+        ]
 
-    async def compose(self, preset_id: str, *, content_prompt: str,
-                      profile: str | None = None, overrides: dict | None = None) -> dict:
-        body: dict = {"content_prompt": content_prompt}
-        if profile:
-            body["profile"] = profile
-        if overrides:
-            body["overrides"] = overrides
-        r = self._check(await self._client.post(f"/api/style-presets/{preset_id}/compose", json=body))
-        return r.json()["generation"]
-
-    async def get_prompt_defaults(
-        self, preset_id: str, profile: str | None
-    ) -> tuple[str, str]:
-        generation = await self.compose(
-            preset_id,
-            content_prompt=" ",
-            profile=profile,
-        )
-        return (
-            str(generation.get("prompt") or ""),
-            str(generation.get("negative_prompt") or ""),
+    async def get_shared_style_defaults(self, recipe_id: str) -> SharedStyleDefaults:
+        response = self._check(await self._client.get(f"/api/recipes/{quote(recipe_id, safe='')}"))
+        recipe = response.json()
+        if recipe["archived"]:
+            raise BackendError("Recipe is archived.", 409, code="recipe_archived")
+        if recipe["kind"] != "image" or not recipe["shared_style"]:
+            raise BackendError("Recipe is no longer shared.", 409, code="recipe_unshared")
+        return SharedStyleDefaults(
+            revision=recipe["revision"],
+            positive_prompt=recipe["positive_prompt"],
+            negative_prompt=recipe["negative_prompt"],
+            width=recipe["sampling"]["width"],
+            height=recipe["sampling"]["height"],
         )
 
-    @guarded('submit', reject=True, known_rejection=_confirmed_backend_rejection)
-    async def submit_generate(self, generation: dict) -> str:
-        r = self._check(await self._client.post("/api/generate/", json=generation))
-        return r.json()["job_id"]
+    @guarded('submit', reject=True, known_rejection=_confirmed_draw_rejection)
+    async def submit_draw(
+        self, recipe_id: str, *, expected_revision: int, positive_prompt: str,
+        negative_prompt: str, width: int, height: int, count: int,
+    ) -> str:
+        response = self._check(await self._client.post("/api/recipes/generate", json={
+            "recipe_id": recipe_id,
+            "draw_overrides": {
+                "expected_revision": expected_revision,
+                "positive_prompt": positive_prompt,
+                "negative_prompt": negative_prompt,
+                "width": width,
+                "height": height,
+                "count": count,
+            },
+        }))
+        return response.json()["job_id"]
 
     @guarded('submit', reject=True, known_rejection=_confirmed_backend_rejection)
     async def submit_fixed_video(
@@ -161,34 +218,6 @@ class ApiClient:
     async def download(self, image_url: str) -> bytes:
         r = self._check(await self._client.get(image_url))
         return r.content
-
-    @guarded('submit', reject=True, known_rejection=_confirmed_backend_rejection)
-    async def compose_and_submit(self, preset_id: str, profile: str | None,
-                                 positive_prompt: str, negative_prompt: str,
-                                 width: int, height: int, count: int, *,
-                                 execution_target: str = "local") -> str:
-        overrides: dict[str, object] = {
-            "prompt": positive_prompt,
-            "negative_prompt": negative_prompt,
-            "width": width,
-            "height": height,
-            "batch_size": count,
-        }
-        generation = await self.compose(
-            preset_id,
-            content_prompt=" ",
-            profile=profile,
-            overrides=overrides,
-        )
-        generation = {
-            **generation,
-            "seed_mode": "random",
-            "use_workflow_defaults": False,
-            "batch_seed_mode": "independent",
-            "execution_target": execution_target,
-        }
-        generation.pop("seed", None)
-        return await self.submit_generate(generation)
 
     async def collect_job_result(self, job_id: str) -> dict:
         job = await self.get_job(job_id)

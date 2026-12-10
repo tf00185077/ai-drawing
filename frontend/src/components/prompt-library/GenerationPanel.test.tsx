@@ -41,12 +41,15 @@ const resources: RecipeResource[] = [{
   status: "installed", path_available: true, trigger_words: [], sha256: "c".repeat(64),
 }];
 
-function PanelHarness({ prompt, savedResourcePins }: { prompt: string; savedResourcePins?: RecipeResourceHash[] }) {
+function PanelHarness({ prompt, savedResourcePins, savedReplaceableSnapshots }: {
+  prompt: string; savedResourcePins?: RecipeResourceHash[]; savedReplaceableSnapshots?: string[];
+}) {
   const [editor, onEditorChange] = useState(emptyRecipeGenerationEditor);
   return (
     <GenerationPanel
 
       savedResourcePins={savedResourcePins}
+      savedReplaceableSnapshots={savedReplaceableSnapshots}
       forms={forms}
       resources={resources}
       capabilitySource="live"
@@ -119,7 +122,7 @@ it("recovers a status read using the accepted job ID without resubmitting", asyn
   ]);
 });
 
-it("saves the completed canonical PNG after the editor changes", async () => {
+it("shares the completed canonical PNG and keeps its character slot after the editor changes", async () => {
   let finishJob!: (data: Response) => void;
   const jobStatus = new Promise<Response>((resolve) => { finishJob = resolve; });
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
@@ -141,7 +144,7 @@ it("saves the completed canonical PNG after the editor changes", async () => {
   });
   vi.stubGlobal("fetch", fetchMock);
   const { rerender } = render(
-    <PanelHarness prompt="original garden" />,
+    <PanelHarness prompt="original garden" savedReplaceableSnapshots={["original garden", "removed atom"]} />,
   );
   beginGeneration();
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/generate/job/job-capture", expect.anything()));
@@ -161,6 +164,7 @@ it("saves the completed canonical PNG after the editor changes", async () => {
   expect(screen.getByRole("img")).toHaveAttribute("src", "/gallery/canonical-original.png");
   fireEvent.change(screen.getByLabelText("配方 ID"), { target: { value: "garden-recipe" } });
   fireEvent.change(screen.getByLabelText("配方名稱"), { target: { value: "Garden" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "分享至 Discord /draw" }));
   fireEvent.click(screen.getByRole("button", { name: "另存配方" }));
 
   await screen.findByText(/已儲存配方/);
@@ -169,6 +173,7 @@ it("saves the completed canonical PNG after the editor changes", async () => {
     draft: {
       positive: [{ kind: "literal", ref: null, snapshot: "original garden", source_revision: null, weight: 1, order: 10 }],
       negative: [],
+      replaceable_snapshots: ["original garden"],
       template: "anima",
       resource_selection: {
         checkpoint_id: 86,
@@ -189,6 +194,7 @@ it("saves the completed canonical PNG after the editor changes", async () => {
     id: "garden-recipe",
     title: "Garden",
     source_artifact_id: 303,
+    shared_style: true,
   });
   expect(fetchMock.mock.calls.filter(([url]) => url.includes("/api/gallery/")).map(([url]) => url)).toEqual([
     "/api/gallery/artifacts/303",

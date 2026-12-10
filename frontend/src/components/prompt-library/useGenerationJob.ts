@@ -183,13 +183,15 @@ export function useGenerationJob() {
     await followJob(job, operation);
   }
 
-  async function saveOriginalAsRecipe(id: string, title: string) {
+  async function saveOriginalAsRecipe(id: string, title: string, sharedStyle: boolean) {
     const operation = active.current;
     if (operation?.original?.can_save_as_recipe !== true || operation.saving) return;
 
     operation.saving = true;
     const signal = operation.controller.signal;
-    const body: RecipeFromArtifactRequest = { id, title, source_artifact_id: operation.original.id };
+    const body: RecipeFromArtifactRequest = {
+      id, title, source_artifact_id: operation.original.id, shared_style: sharedStyle,
+    };
     setSaveResult({ status: "saving" });
     try {
       await requestJson("/api/recipes/from-artifact", signal, body);

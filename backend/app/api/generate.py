@@ -31,7 +31,7 @@ from app.core.revision_context import RevisionParentError, project_context, reso
 from app.core.generation_batches import (
     get_batch_status as get_persisted_batch_status,
 )
-from app.core.queue import QueueFullError, GenerateParams, cancel as queue_cancel, get_job_status as queue_get_job_status, get_status, submit, submit_custom
+from app.core.queue import QueueFullError, GenerateParams, cancel as queue_cancel, get_job_status as queue_get_job_status, get_status, submit, submit_custom, submit_shared_style_batch
 from app.core.wan_keyframes import build_wan_keyframe_workflow
 from app.core.fixed_video_workflows import (
     VideoStagingUnavailableError,
@@ -190,8 +190,10 @@ def prepare_template_generation(
     return cast(GenerateParams, params)
 
 
-def submit_template_generation(params: GenerateParams) -> GenerateResponse:
-    job_id = submit(params)
+def submit_template_generation(params: GenerateParams, *, shared_style_count: int = 1) -> GenerateResponse:
+    job_id = (
+        submit_shared_style_batch(params, shared_style_count) if shared_style_count > 1 else submit(params)
+    )
     return GenerateResponse(
         job_id=job_id,
         status="queued",

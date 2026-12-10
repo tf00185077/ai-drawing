@@ -1,6 +1,6 @@
 # Application workflows
 
-Each JSON stores ComfyUI nodes, connections and inputs. Resource filenames, dimensions, sampler settings and seeds are in the linked JSON; do not maintain a second parameter table here. Style recipes and their saved workflows are separate: [style presets](../../style_presets/README.md).
+Each JSON stores ComfyUI nodes, connections and inputs. Resource filenames, dimensions, sampler settings and seeds are in the linked JSON; do not maintain a second parameter table here. Image recipes bind editable templates to verified resources and saved sampling settings. [Prompt Workbench](../../docs/prompt-dashboard.md#image-generation)
 
 ## Select and execute
 

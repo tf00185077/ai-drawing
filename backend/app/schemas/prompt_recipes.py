@@ -9,7 +9,6 @@ from pydantic import (
     AfterValidator,
     BeforeValidator,
     Field,
-    JsonValue,
     RootModel,
     StrictBool,
     StrictInt,
@@ -60,7 +59,7 @@ def _validate_fixed_seed(value: str) -> str:
 RecipeId = Annotated[str, BeforeValidator(validate_recipe_id)]
 FixedSeed = Annotated[StrictStr, AfterValidator(_validate_fixed_seed)]
 ResourceDigest = Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{64}$")]
-RecipeKind = Literal["draft", "image", "preset"]
+RecipeKind = Literal["draft", "image"]
 
 
 class LegacyCombinationSource(StrictModel):
@@ -73,11 +72,6 @@ class LegacyCombinationSource(StrictModel):
     aliases: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)
     order: int | None = None
-
-
-class LegacyPresetSource(StrictModel):
-    kind: Literal["preset"]
-    id: str
 
 
 class RecipeSampling(StrictModel):
@@ -159,6 +153,7 @@ class ImageRecipeInputs(RecipePrompts):
 
 class ImageRecipe(RecipeBase, ImageRecipeInputs):
     kind: Literal["image"]
+    shared_style: StrictBool = False
     legacy_source: LegacyCombinationSource | None = None
     source_artifact_id: StrictInt | None = Field(default=None, gt=0)
 
@@ -178,7 +173,21 @@ class DraftRecipeSubmit(StrictModel):
     draft: ImageRecipeInputs
 
 
-RecipeGenerateRequest = SavedRecipeSubmit | DraftRecipeSubmit
+class SharedStyleDrawOverrides(StrictModel):
+    expected_revision: StrictInt = Field(ge=1)
+    positive_prompt: StrictStr
+    negative_prompt: StrictStr
+    width: StrictInt = Field(ge=256, le=2048)
+    height: StrictInt = Field(ge=256, le=2048)
+    count: StrictInt = Field(ge=1, le=8)
+
+
+class SharedStyleDrawSubmit(StrictModel):
+    recipe_id: RecipeId
+    draw_overrides: SharedStyleDrawOverrides
+
+
+RecipeGenerateRequest = SavedRecipeSubmit | DraftRecipeSubmit | SharedStyleDrawSubmit
 
 
 class RecipeJobSource(ImageRecipeInputs):
@@ -200,15 +209,8 @@ def has_ordered_resource_hashes(recipe: ImageRecipeInputs) -> bool:
     return [pin.resource_id for pin in recipe.resource_hashes] == selected_ids
 
 
-class MigratedPreset(RecipeBase):
-    kind: Literal["preset"]
-    legacy_source: LegacyPresetSource
-    preset: dict[str, JsonValue]
-    next_action: str = "Bind the preset to resources and generation settings to create an image recipe."
-
-
 RecipeDocument = Annotated[
-    PromptDraft | ImageRecipe | MigratedPreset, Field(discriminator="kind")
+    PromptDraft | ImageRecipe, Field(discriminator="kind")
 ]
 
 
@@ -222,9 +224,17 @@ class RecipeFile(RootModel[RecipeDocument]):
         return self
 
 
+class StyleReadiness(StrictModel):
+    ready: bool
+    code: str | None = None
+    hint: str | None = None
+
+
 class RecipeSummary(RecipeBase):
     kind: RecipeKind
     next_action: str | None = None
+    shared_style: bool = False
+    style_readiness: StyleReadiness | None = None
 
 
 class RecipeList(StrictModel):
@@ -241,10 +251,7 @@ class RecipeArtifactSave(StrictModel):
     id: RecipeId
     title: str = Field(min_length=1)
     source_artifact_id: StrictInt = Field(gt=0, lt=2**63)
-
-
-class RecipeReplayRequest(StrictModel):
-    profile: str | None = None
+    shared_style: StrictBool = False
 
 
 class DraftComposeRequest(StrictModel):

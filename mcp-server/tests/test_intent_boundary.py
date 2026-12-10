@@ -62,6 +62,8 @@ def transport(monkeypatch, *, status=200, body=None, exception=None):
                 if key == 'responses': payload = payload[0]
             if request.url.path == '/api/generate/job/fixture':
                 payload = {'job_id': 'fixture', 'status': 'completed', 'image_id': 44, 'image_path': 'cup.png', 'artifacts': []}
+            if request.url.path == '/api/recipes/from-artifact':
+                payload = {'id': 'fixture', 'revision': 1, 'shared_style': False}
             if request.url.path == '/api/resources/register':
                 payload = {'job_id': 'reg_' + '1' * 32, 'job_domain': 'resource_registration',
                            'status': 'queued', 'stage': 'queued', 'resource_id': None,

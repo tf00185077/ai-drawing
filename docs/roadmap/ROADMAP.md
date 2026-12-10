@@ -289,6 +289,33 @@ See the [Phase 8 plan](PHASE-8.md).
   the keep/replace split, names a character, and later reuses the saved
   template by name.
 
+### Phase 9 — Shared image styles
+
+See the [Phase 9 plan](PHASE-9.md) for the Windows First check, adopted test
+scope and coordinated release requirements.
+
+- **Role.** Close the MCP save, Discord `/draw` and Prompt Workbench loop
+  around one versioned image recipe.
+- **Depends on.** Complete Phase 8 acceptance through the registered Windows
+  MCP path. Use the existing Windows stack and approved release intake.
+- **Scope.** Share a saved image recipe with Discord, apply draw edits to one
+  job, and create, edit, archive and restore shared recipes in Workbench.
+  Verify canonical Gallery originals and the recipe revision used.
+- **Remove.** Retire the legacy preset code, routes and active data, including
+  `001`, after the replacement passes on Windows. Keep the exact retirement
+  inventory in a verified recovery copy.
+- **Unknowns.** The active client and service bindings, same-store Discord
+  discovery, effective draw settings and per-image capture, and the data and
+  ledger handoff during cutover and recovery.
+- **First check.** Hand-run a registered MCP draft/save, open the saved recipe
+  in Workbench, and check the same store through the Discord picker. Use the
+  incumbent `001` draw as the comparator in an authorized test channel.
+- **Exit.** Three consecutive real Windows runs with zero manual fixes and
+  canonical original retrieval. Rehearse retirement and paired recovery.
+- **Demo.** Save one style through MCP and draw from it in Discord with edited
+  settings. Edit that style and create a second one in Workbench. Reopen
+  `/draw` to see the updated revision and the second style without a restart.
+
 ## Not now
 
 - LAN-worker development, additional compute hosts and paid cloud compute.

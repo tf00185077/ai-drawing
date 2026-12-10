@@ -19,15 +19,12 @@ from app.core.prompt_library_store import (
     is_reparse_point,
 )
 from app.core.prompt_templates import apply_variables, extract_variables
-from app.core.style_presets import StylePreset, _parse_preset, is_valid_preset_id
 from app.schemas.prompt_recipes import (
     DraftComposition,
     ImageRecipe,
-    MigratedPreset,
     PromptDraft,
     RecipeDocument,
     RecipeFile,
-    RecipeSummary,
     validate_recipe_id,
 )
 
@@ -35,6 +32,8 @@ from app.schemas.prompt_recipes import (
 _ERRORS = {
     "recipe_invalid_seed": (422, "Recipe seed is invalid.", "Provide a fixed ASCII decimal seed from 0 to 9223372036854775807, or choose random."),
     "recipe_archived": (409, "Recipe is archived.", "Restore the recipe before generating."),
+    "recipe_unshared": (409, "Recipe is no longer shared.", "Open /draw again or share the recipe in the Workbench."),
+    "recipe_inventory_unavailable": (503, "The local model inventory is unavailable.", "Check ComfyUI and refresh the recipe list."),
     "recipe_incomplete": (409, "Recipe has no runnable image settings.", "Choose a template, resource IDs and sampler settings in the Workbench."),
     "recipe_incompatible_template": (409, "The template does not support the recipe settings or resources.", "Choose a compatible recipe template and check its resource and LoRA controls."),
     "recipe_source_unavailable": (409, "This artifact has no supported recipe source.", "Choose an original SaveImage PNG from a completed recipe job."),
@@ -60,16 +59,6 @@ def render_recipe_lane(fragments: Iterable[PromptFragment]) -> str:
     return render_fragments(sorted(fragments, key=lambda fragment: fragment.order))
 
 
-def style_preset_for_recipe(document: MigratedPreset) -> StylePreset:
-    try:
-        preset = _parse_preset(document.preset)
-    except (ValueError, TypeError, AttributeError):
-        raise RecipeError("recipe_invalid") from None
-    if preset.id != document.legacy_source.id or not is_valid_preset_id(preset.id):
-        raise RecipeError("recipe_invalid")
-    return preset
-
-
 def compose_draft(document: PromptDraft, variables: dict[str, str]) -> DraftComposition:
     source = document.legacy_source
     negative = render_recipe_lane(document.negative)
@@ -89,6 +78,11 @@ def compose_draft(document: PromptDraft, variables: dict[str, str]) -> DraftComp
 
 def _id_key(value: str) -> str:
     return unicodedata.normalize("NFC", value).casefold()
+
+
+def recipe_metadata_only(current: RecipeDocument, document: RecipeDocument) -> bool:
+    fields = {"archived", "shared_style"}
+    return current.model_dump(exclude=fields) == document.model_dump(exclude=fields)
 
 
 class RecipeStore:
@@ -183,26 +177,9 @@ class RecipeStore:
             raise RecipeError("recipe_not_found")
         return self._read(store, path)
 
-    def list(self) -> list[RecipeSummary]:
+    def list(self) -> list[RecipeDocument]:
         with self._storage() as store:
-            summaries = []
-            for _, path in sorted(self._files().items()):
-                document = self._read(store, path).model
-                summaries.append(RecipeSummary(
-                    id=document.id, kind=document.kind, revision=document.revision,
-                    title=document.title, archived=document.archived,
-                    next_action=getattr(document, "next_action", None),
-                ))
-            return summaries
-
-    def list_migrated_presets(self) -> list[MigratedPreset]:
-        with self._storage() as store:
-            presets = []
-            for _, path in sorted(self._files().items()):
-                document = self._read(store, path).model
-                if isinstance(document, MigratedPreset) and not document.archived:
-                    presets.append(document)
-            return presets
+            return [self._read(store, path).model for _, path in sorted(self._files().items())]
 
     def read(self, recipe_id: str) -> StoredDocument[RecipeDocument]:
         with self._storage() as store:
@@ -237,8 +214,7 @@ class RecipeStore:
                 document.kind != current.model.kind
                 or (
                     not isinstance(current.model, PromptDraft)
-                    and document.model_dump(exclude={"archived"}) !=
-                    current.model.model_dump(exclude={"archived"})
+                    and not recipe_metadata_only(current.model, document)
                 )
             ):
                 raise RecipeError("recipe_kind_unsupported")
@@ -256,8 +232,6 @@ class RecipeStore:
 
 
 def _with_rendered_prompts(document: RecipeDocument) -> RecipeDocument:
-    if isinstance(document, MigratedPreset):
-        return document
     return document.model_copy(update={
         "positive_prompt": render_recipe_lane(document.positive),
         "negative_prompt": render_recipe_lane(document.negative),

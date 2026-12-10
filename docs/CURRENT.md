@@ -63,14 +63,25 @@ canonical Gallery originals `3964`, `3965` and `3966`. The check also
 verified a fresh Civitai publication to E: and confirmed the approved
 Backend revision, CUDA and original Gallery bytes after reboot.
 
-## Phase 8 in implementation
+## Phase 8 accepted by CTY
 
 The [Phase 8 Civitai-to-template implementation](roadmap/PHASE-8.md) is on
 `main`. Its [Windows candidate First check](tasks/p8-00-first-check/evidence.md)
 retrieved three original PNGs and recorded the owner's visual verdicts.
-An isolated draft/save/reuse check also passed. The running Windows service
-remains on Phase 7. Approval of the exact release and the three consecutive
-production runs are pending.
+An isolated draft/save/reuse check also passed. CTY confirmed the formal
+acceptance result of 3/3 on 2026-12-10. The running local Windows service
+still uses Phase 7 while CTY is away from the computer. See the
+[owner acceptance record](PROGRESS.md#phase-8-owner-acceptance).
+
+## Phase 9 in implementation
+
+CTY authorized [shared image styles](roadmap/PHASE-9.md) implementation on an
+isolated Windows candidate before the local production service can switch to
+Phase 8. Production activation remains subject to exact-revision approval.
+The [Windows rehearsal](tasks/p9-01-shared-image-styles/evidence.md) verified
+shared MCP saves, Workbench authoring, a real two-image Backend draw with
+canonical originals, and recipe recovery readback after legacy retirement.
+Native Discord interactions and the paired production transition are pending.
 
 ## Worker work on hold
 

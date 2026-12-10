@@ -246,5 +246,11 @@ The 2026-12-10 Windows First check reproduced three supported-family Civitai
 sources and retrieved all originals. The owner judged two matches and one
 different image in the same style. One original required the MCP locator
 because it exceeded the inline limit. A separate real draft/save/reuse
-fixture passed on the candidate. The approved production release and the
-three-run exit are pending. [Acceptance report](tasks/p8-00-first-check/evidence.md)
+fixture passed on the candidate. [First check](tasks/p8-00-first-check/evidence.md)
+
+### Phase 8 owner acceptance
+
+CTY confirmed in Codex on 2026-12-10 that Phase 8 passed formal acceptance
+at **3/3**. This count is owner-reported. The local Windows Backend and
+registered MCP binding still use Phase 7 because CTY is away from the
+computer. CTY authorized Phase 9 implementation before that local cutover.

@@ -11,14 +11,14 @@ import uuid
 import discord
 from discord import app_commands
 
-from .api_client import ApiClient, BackendError
+from .api_client import ApiClient
 from .config import Config, load_config, ledger_binding, source_version
 from .attempt_store import StoreError
 from .maintenance import Admission, guarded
 from .delivery import DeliveryError, DeliveryLedger, ResultDeliveryService, mixed_batch_warning
 from .main_types import normalize_job_id
 from .operator_api import OperatorConfig, OperatorDeliveryServer
-from .views import FixedVideoModal, MiniMaxH3I2VModal, PresetView
+from .views import FixedVideoModal, MiniMaxH3I2VModal, SharedStyleView
 from .validation import (
     ValidationError,
     parse_minimax_h3_dimensions,
@@ -69,30 +69,24 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
             config.guild_id,
         )
 
-    @tree.command(name="draw", description="從畫風 preset 直接生圖", guild=guild)
-    @app_commands.describe(execution_target="執行位置（預設本機）")
-    @app_commands.choices(execution_target=EXECUTION_TARGET_CHOICES)
+    @tree.command(name="draw", description="使用共用畫風生圖", guild=guild)
     @guarded('callback', resolve=lambda *a,**k:admission)
-    async def draw(
-        interaction: discord.Interaction,
-        execution_target: app_commands.Choice[str] | None = None,
-    ):
+    async def draw(interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         try:
-            presets = await api.list_presets()
-        except BackendError as exc:
-            await interaction.response.send_message(f"❌ 後端錯誤：{exc}", ephemeral=True)
-            return
+            styles = await api.list_shared_styles()
         except Exception:
-            await interaction.response.send_message("❌ 後端連不上，請確認 backend 有啟動", ephemeral=True)
+            await interaction.edit_original_response(
+                content="❌ 暫時無法讀取共用畫風清單，請稍後重新開啟 `/draw`。"
+            )
             return
-        if not presets:
-            await interaction.response.send_message("目前沒有可用的 preset", ephemeral=True)
+        if not styles:
+            await interaction.edit_original_response(
+                content="目前沒有可用的共用畫風。請讓助理儲存共用畫風，或在 Prompt Workbench 建立並分享。"
+            )
             return
-        await interaction.response.send_message(
-            "選擇畫風：",
-            view=PresetView(api, presets, _execution_target_value(execution_target)),
-            ephemeral=True,
-        )
+        view = SharedStyleView(api, styles)
+        await interaction.edit_original_response(content=view.content, view=view)
 
     @tree.command(name="animegen_i2v", description="選圖與輸出尺寸後開啟 AnimeGen I2V 設定", guild=guild)
     @app_commands.describe(

@@ -29,9 +29,8 @@ describes checkout permissions and the data to retain.
 | Read a recipe and its ETag | `GET /api/recipes/{id}` |
 | Save a draft or image recipe | `POST /api/recipes` |
 | Update, archive or restore | `PUT /api/recipes/{id}` |
-| Compose a draft, image or migrated preset | `POST /api/recipes/{id}/compose` |
-| Replay a migrated preset's saved graph | `POST /api/recipes/{id}/replay` |
-| Generate a saved image recipe or editor draft | `POST /api/recipes/generate` |
+| Compose a draft or image recipe | `POST /api/recipes/{id}/compose` |
+| Generate a saved image recipe, editor draft or shared style draw | `POST /api/recipes/generate` |
 | Save a successful result | `POST /api/recipes/from-artifact` |
 
 Send the returned strong `ETag` in `If-Match` and include `document` and
@@ -57,6 +56,28 @@ verification or cached digest evidence. For an unmeasured file, open and
 save the recipe. For a mismatched file, restore the recorded file or
 explicitly rebind the recipe.
 
+### Shared image styles
+
+In Workbench, opt in to sharing when creating or editing an image recipe,
+including from a compatible result. Sharing makes the recipe available to
+users permitted to run Discord `/draw` in the configured guild. Use the
+shared-style filter and refresh the recipe list to see new saves. An agent can
+save the same kind of recipe with `recipe_save(shared_style=true)` through MCP.
+
+Discord reads ready shared styles from `GET /api/recipes?shared_styles=true`
+on each invocation. A shared style must be unarchived and have compatible,
+visible resources with verified pins. Workbench can request
+`include_style_readiness=true` and show the reason and recovery hint for an
+unavailable shared recipe. Unsharing or archiving a recipe remains possible
+when a resource is missing, with the current revision and ETag.
+
+Discord loads the saved prompt and size and applies edits to that draw. It
+submits the chosen revision, prompt text, size and count as `draw_overrides`.
+A revision conflict directs the user to reopen `/draw`. Each completed image
+has its own random seed and canonical Gallery PNG under the same job ID. Use
+`/result` with that ID to retrieve the job. Ordinary MCP generation from a
+saved recipe still uses its saved seed policy and generates one image.
+
 ### Keep and replace parts
 
 An image recipe may list `replaceable_snapshots`: the exact positive
@@ -76,5 +97,4 @@ positive fragments. When none remain, or the recipe never had a list,
 generation with `character` fails with `recipe_has_no_replaceable_part`
 instead of appending the character. A blank `character` is invalid.
 
-See the [MCP contract](mcp.md) for generation by saved ID and the
-[style preset notes](../style_presets/README.md) for compose and replay.
+See the [MCP contract](mcp.md) for generation by saved ID.

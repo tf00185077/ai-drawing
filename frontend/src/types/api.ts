@@ -48,6 +48,7 @@ export interface RecipeFromArtifactRequest {
   id: string;
   title: string;
   source_artifact_id: number;
+  shared_style: boolean;
 }
 
 export interface QueueItem {
@@ -706,7 +707,13 @@ export interface AnalyticsSummaryResponse {
   top_seeds: SeedUsageItem[];
 }
 
-export type RecipeKind = "draft" | "image" | "preset";
+export type RecipeKind = "draft" | "image";
+
+export interface RecipeStyleReadiness {
+  ready: boolean;
+  code?: string | null;
+  hint?: string | null;
+}
 
 export interface RecipeSummary {
   schema_version: 1;
@@ -716,6 +723,8 @@ export interface RecipeSummary {
   archived: boolean;
   kind: RecipeKind;
   next_action?: string | null;
+  shared_style?: boolean;
+  style_readiness?: RecipeStyleReadiness | null;
 }
 
 export interface RecipeFragments {
@@ -758,6 +767,7 @@ export interface RecipeImageInputs extends RecipeFragments {
   };
   resource_hashes?: RecipeResourceHash[];
   sampling: RecipeSampling;
+  replaceable_snapshots?: string[] | null;
 }
 
 export interface RecipeCombinationSource {
@@ -783,27 +793,19 @@ export type RecipeImageDocument = RecipeSummary & RecipeImageInputs & {
   source_artifact_id?: number | null;
 };
 
-export type RecipePresetDocument = RecipeSummary & {
-  kind: "preset";
-  legacy_source: { kind: "preset"; id: string };
-  preset: Record<string, unknown>;
-};
-
-export type RecipeDocument = RecipeDraftDocument | RecipeImageDocument | RecipePresetDocument;
+export type RecipeDocument = RecipeDraftDocument | RecipeImageDocument;
 
 export interface VersionedRecipe {
   document: RecipeDocument;
   etag: string;
 }
 
-export type RecipeComposeInput = { variables: Record<string, string> }
-  | { profile: string | null; content_prompt: string; overrides?: Record<string, unknown> };
+export type RecipeComposeInput = { variables: Record<string, string> };
 
 export interface RecipeComposition {
   positive_prompt?: string;
   negative_prompt?: string;
   variables?: string[];
-  generation?: { prompt?: string; negative_prompt?: string };
 }
 
 export interface RecipeResource {

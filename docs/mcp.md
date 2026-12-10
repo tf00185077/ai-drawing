@@ -55,7 +55,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
 | `generate_from_recipe` | mutate | submit one local image from a saved recipe ID or an unsaved `draft` (exactly one); optional `character` with a recipe ID |
-| `recipe_save` | mutate | save a fixed-seed draft generation's artifact as a reusable recipe; returns `recipe_id` and `revision` |
+| `recipe_save` | mutate | save a recipe generation's canonical PNG and optionally share the style with Discord `/draw`; returns `recipe_id`, `revision`, and `shared_style` |
 | `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
 | `job_status` | read | generation job status, no wait |
 | `wait_for_job` | read | bounded wait for generation, training or download jobs |
@@ -115,6 +115,10 @@ replaceable fragments for that image, and the saved recipe stays unchanged. A
 recipe with no replaceable part fails with `recipe_has_no_replaceable_part`.
 After a draft generation with a fixed seed, `recipe_save(source_artifact_id=...,
 recipe_id=..., title=...)` stores its recorded prompt, resources and sampling.
+Set `shared_style=true` when the user asks to share a style. Prompt Workbench
+can reopen or edit the saved image recipe by ID. Discord users with access to
+`/draw` can select the style on the next invocation when its resources are
+available. The save response reports the ID, revision and sharing state.
 
 ## Animate a Gallery still
 

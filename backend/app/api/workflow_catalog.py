@@ -33,11 +33,11 @@ from app.core.comfyui import ComfyUIClient
 router = APIRouter(prefix="/api/workflow-catalog", tags=["Workflow 模板目錄"])
 
 
-def generation_object_info():
+def generation_object_info(*, force_refresh: bool = False):
     if get_settings().comfyui_mode == "disabled":
         return {}
     try:
-        return ComfyUIClient().get_object_info()
+        return ComfyUIClient().get_object_info(force_refresh=force_refresh)
     except Exception:
         return {}
 

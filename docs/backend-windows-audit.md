@@ -54,9 +54,9 @@ ComfyUI execution and networked worker administration have separate acceptance.
 | `GET /api/prompt-library/migration-status` | `200`, read the bundled migration status. |
 | `GET /api/prompt-templates/` | `200`, listed a fixture template and its variable. |
 | `POST /api/prompt-templates/apply` | `200`, substituted the variable and returned the expected prompt. |
-| `POST /api/style-presets/reindex` | `200`, reindexed the isolated preset data. |
-| `GET /api/style-presets/validate` | `200`, reported expected missing models against the isolated inventory. |
-| `GET /api/style-presets/{preset_id}/workflow` | `200`, returned the stored fixture workflow. |
+| `POST /api/style-presets/reindex` | **Retired.** In this audit, `200` reindexed the isolated preset data. [Phase 6 conversion history](tasks/p6-09-windows-production-exit/evidence.md#workbench-and-migrated-preset-demonstration) |
+| `GET /api/style-presets/validate` | **Retired.** In this audit, `200` reported expected missing models against the isolated inventory. [Phase 6 conversion history](tasks/p6-09-windows-production-exit/evidence.md#workbench-and-migrated-preset-demonstration) |
+| `GET /api/style-presets/{preset_id}/workflow` | **Retired.** In this audit, `200` returned the stored fixture workflow. [Phase 6 conversion history](tasks/p6-09-windows-production-exit/evidence.md#workbench-and-migrated-preset-demonstration) |
 
 ## LoRA dataset and training support
 

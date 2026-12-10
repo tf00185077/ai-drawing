@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import PromptWorkbench from "./PromptWorkbench";
-import type { RecipeDraftDocument, RecipePresetDocument } from "../../types/api";
+import type { GenerationForm, RecipeDraftDocument, RecipeImageDocument, RecipeResource } from "../../types/api";
+
+const LIST_URL = "/api/recipes?include_style_readiness=true";
 
 function jsonResponse(data: unknown, etag?: string): Response {
   return {
@@ -18,10 +20,35 @@ const draft: RecipeDraftDocument = {
   negative: [],
 };
 
-const migratedPreset: RecipePresetDocument = {
-  schema_version: 1, id: "preset-forest", revision: 1, title: "Forest preset", archived: false, kind: "preset",
-  legacy_source: { kind: "preset", id: "forest" },
-  preset: { profiles: { "warm-pastel": {} } },
+const checkpoint: RecipeResource = {
+  resource_id: 7, resource_type: "checkpoint", resource_name: "SDXL", model_family: "sdxl",
+  status: "installed", path_available: true, trigger_words: [], sha256: "a".repeat(64),
+};
+const form: GenerationForm = {
+  id: "default", display_name: "SDXL", model_family: "sdxl",
+  recipe: {
+    fields: [
+      { name: "sampler_name", kind: "select", default: "euler", options: ["euler"] },
+      { name: "scheduler", kind: "select", default: "normal", options: ["normal"] },
+      { name: "steps", kind: "number", default: 20 },
+      { name: "cfg", kind: "number", default: 7 },
+      { name: "denoise", kind: "number", default: 1 },
+      { name: "width", kind: "number", default: 512 },
+      { name: "height", kind: "number", default: 512 },
+    ],
+    min_loras: 0, max_loras: 0, lora_strength_fields: [], fixed_components: {},
+  },
+};
+const imageStyle: RecipeImageDocument = {
+  ...draft, id: "woodcut", title: "Woodcut", kind: "image", template: form.id,
+  sampling: {
+    seed_policy: "random", seed: null, sampler_name: "euler", scheduler: "normal",
+    steps: 20, cfg: 7, denoise: 1, width: 512, height: 512,
+  },
+  resource_selection: {
+    checkpoint_id: checkpoint.resource_id, loras: [], apply_trigger_words: false, apply_recommended_parameters: false,
+  },
+  resource_hashes: [{ resource_id: checkpoint.resource_id, sha256: checkpoint.sha256! }],
 };
 
 function standardResponse(url: string): Response {
@@ -50,7 +77,7 @@ it("uses the returned recipe ETag for a subsequent save without overwriting edit
   const pending = new Promise<Response>((resolve) => { finishSave = resolve; });
   const updates: RequestInit[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/recipes") return jsonResponse({ items: [draft] });
+    if (url === LIST_URL) return jsonResponse({ items: [draft] });
     if (url === "/api/recipes/forest") {
       if (init?.method !== "PUT") return jsonResponse(draft, firstEtag);
       updates.push(init);
@@ -78,39 +105,106 @@ it("uses the returned recipe ETag for a subsequent save without overwriting edit
   expect(JSON.parse(String(updates[1].body))).toMatchObject({ expected_revision: 2, document: { title: "Second edit" } });
 });
 
-it("composes the base preset with blank content and accepts a nested override object", async () => {
-  const requests: unknown[] = [];
+it("authors a shared image recipe and edits the same ID with its version", async () => {
+  const writes: RequestInit[] = [];
+  let saved: RecipeImageDocument | undefined;
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
-    if (url === "/api/recipes") return jsonResponse({ items: [migratedPreset] });
-    if (url === "/api/recipes/preset-forest") return jsonResponse(migratedPreset, '"preset"');
-    if (url.endsWith("/compose")) {
-      requests.push(JSON.parse(String(init?.body)));
-      return jsonResponse({ generation: { prompt: "forest" } });
+    if (url === LIST_URL) {
+      return jsonResponse({ items: saved ? [saved] : [] });
+    }
+    if (url === "/api/recipes" && init?.method === "POST") {
+      writes.push(init);
+      saved = { ...JSON.parse(String(init.body)), resource_hashes: imageStyle.resource_hashes };
+      return jsonResponse(saved, '"first"');
+    }
+    if (url === "/api/recipes/woodcut") {
+      if (init?.method !== "PUT") return jsonResponse(saved, '"first"');
+      writes.push(init);
+      saved = { ...saved, ...JSON.parse(String(init.body)).document, revision: 2 };
+      return jsonResponse(saved, '"second"');
+    }
+    if (url === "/api/workflow-catalog/generation-forms") {
+      return jsonResponse({ items: [form], capability_source: "live" });
+    }
+    if (url.startsWith("/api/resources?")) return jsonResponse({ items: [checkpoint], total: 1 });
+    return standardResponse(url);
+  }));
+
+  render(<PromptWorkbench />);
+  await screen.findByRole("option", { name: "SDXL" });
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: form.id } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: String(checkpoint.resource_id) } });
+  fireEvent.change(screen.getByLabelText("自由文字"), { target: { value: "ink forest" } });
+  fireEvent.click(screen.getByRole("button", { name: "加入目前正向" }));
+  fireEvent.change(screen.getByLabelText("新配方 ID"), { target: { value: "woodcut" } });
+  fireEvent.change(screen.getByLabelText("編輯中配方名稱"), { target: { value: "Woodcut" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "分享至 Discord /draw" }));
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "" } });
+  expect(screen.getByRole("checkbox", { name: "分享至 Discord /draw" })).toBeChecked();
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: String(checkpoint.resource_id) } });
+  fireEvent.click(screen.getByRole("button", { name: "儲存新生圖配方" }));
+  await screen.findByText("已儲存配方 woodcut");
+  expect(JSON.parse(String(writes[0].body))).toMatchObject({
+    id: "woodcut", kind: "image", shared_style: true,
+    positive: [{ snapshot: "ink forest" }], resource_selection: { checkpoint_id: checkpoint.resource_id },
+  });
+
+  await loadRecipe("woodcut");
+  await waitFor(() => expect(screen.getByRole("button", { name: "更新配方" })).toBeEnabled());
+  expect(screen.getByRole("checkbox", { name: "分享至 Discord /draw" })).toBeChecked();
+  fireEvent.change(screen.getByLabelText("編輯中配方名稱"), { target: { value: "Woodcut portrait" } });
+  fireEvent.click(screen.getByRole("button", { name: "更新配方" }));
+  await screen.findByText(/woodcut · revision 2/);
+  const update = JSON.parse(String(writes[1].body));
+  expect(new Headers(writes[1].headers).get("If-Match")).toBe('"first"');
+  expect(update).toMatchObject({
+    expected_revision: 1, document: { id: "woodcut", title: "Woodcut portrait", shared_style: true },
+  });
+  expect(update.rebind_resources).toBeUndefined();
+});
+
+it("refreshes the shared catalog and lets an unavailable style be unshared independently of unsaved content", async () => {
+  const receipt = { ...imageStyle, shared_style: true, replaceable_snapshots: ["trees"] };
+  let listCalls = 0;
+  let unshared = false;
+  const updates: RequestInit[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === LIST_URL) {
+      const style = {
+        ...receipt, shared_style: !unshared, revision: unshared ? 2 : 1,
+        style_readiness: unshared ? null : {
+          ready: false, code: "recipe_resource_mismatch", hint: "Restore the pinned checkpoint.",
+        },
+      };
+      return jsonResponse({ items: ++listCalls > 1 ? [draft, style] : [draft] });
+    }
+    if (url === "/api/recipes/woodcut") {
+      if (init?.method !== "PUT") return jsonResponse(receipt, '"first"');
+      updates.push(init);
+      unshared = true;
+      return jsonResponse({ ...receipt, revision: 2, shared_style: false }, '"second"');
     }
     return standardResponse(url);
   }));
 
   render(<PromptWorkbench />);
-  await loadRecipe("preset-forest");
-  const compose = await screen.findByRole("button", { name: "組合提示詞" });
-  fireEvent.click(compose);
-  await waitFor(() => expect(requests).toHaveLength(1));
-  expect(requests[0]).toEqual({ content_prompt: " ", profile: null });
+  await screen.findByRole("option", { name: "Forest（forest）" });
+  fireEvent.click(screen.getByRole("checkbox", { name: "僅顯示共用風格" }));
+  expect(screen.queryByRole("option", { name: "Forest（forest）" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "重新整理配方清單" }));
+  await loadRecipe("woodcut");
+  await screen.findByText(/recipe_resource_mismatch.*Restore the pinned checkpoint/);
 
-  const overrides = screen.getByLabelText("預設覆寫（JSON）");
-  fireEvent.change(overrides, { target: { value: '["not an object"]' } });
-  fireEvent.click(compose);
-  expect(screen.getByRole("alert")).toHaveTextContent("JSON");
-  expect(requests).toHaveLength(1);
-
-  fireEvent.change(screen.getByLabelText("預設設定檔"), { target: { value: "warm-pastel" } });
-  fireEvent.change(screen.getByLabelText("圖片內容"), { target: { value: " evening " } });
-  fireEvent.change(overrides, { target: { value: '{"cfg":5,"revision_context":{"feedback_ref":"local"}}' } });
-  fireEvent.click(compose);
-  await waitFor(() => expect(requests).toHaveLength(2));
-  expect(requests[1]).toEqual({
-    content_prompt: " evening ",
-    profile: "warm-pastel",
-    overrides: { cfg: 5, revision_context: { feedback_ref: "local" } },
+  const title = screen.getByLabelText("編輯中配方名稱");
+  fireEvent.change(title, { target: { value: "Unsaved woodcut edit" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "分享至 Discord /draw" }));
+  fireEvent.click(screen.getByRole("button", { name: "儲存分享設定" }));
+  await screen.findByText(/woodcut · revision 2/);
+  expect(updates).toHaveLength(1);
+  expect(new Headers(updates[0].headers).get("If-Match")).toBe('"first"');
+  expect(JSON.parse(String(updates[0].body))).toEqual({
+    expected_revision: 1, document: { ...receipt, shared_style: false },
   });
+  expect(title).toHaveValue("Unsaved woodcut edit");
+  expect(screen.queryByRole("option", { name: /Woodcut/ })).not.toBeInTheDocument();
 });

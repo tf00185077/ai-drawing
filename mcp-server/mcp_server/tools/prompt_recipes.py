@@ -57,18 +57,25 @@ def recipe_save(
     source_artifact_id: Annotated[int, Field(strict=True, gt=0)],
     recipe_id: Annotated[str, Field(min_length=1, max_length=64)],
     title: Annotated[str, Field(min_length=1, max_length=200)],
+    shared_style: bool = False,
 ) -> dict[str, Any]:
     """Save a finished recipe image as a reusable recipe.
 
     source_artifact_id is the canonical PNG artifact of a job generated through
     generate_from_recipe with a fixed seed. The recipe keeps that image's prompt,
-    resources, sampling and replaceable part. Returns the recipe_id and revision.
+    resources, sampling and replaceable part. Set shared_style=true when asked
+    to share the style with Discord /draw and Prompt Workbench. Returns the
+    recipe_id, revision and shared_style after saving.
     """
     tool = "recipe_save"
     try:
         saved = get_backend_client().post("recipes/from-artifact", json={
             "id": recipe_id, "title": title, "source_artifact_id": source_artifact_id,
+            "shared_style": shared_style,
         })
     except Exception as exc:
         return backend_error_payload(tool, exc)
-    return {"ok": True, "tool": tool, "recipe_id": saved["id"], "revision": saved["revision"]}
+    return {
+        "ok": True, "tool": tool, "recipe_id": saved["id"],
+        "revision": saved["revision"], "shared_style": saved["shared_style"],
+    }

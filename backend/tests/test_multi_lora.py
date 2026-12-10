@@ -1,10 +1,9 @@
-"""add-multi-lora-support：apply_params 逐節點套用 + preset compose 帶 loras"""
+"""Apply LoRA settings to the corresponding workflow nodes."""
 from copy import deepcopy
 
 import pytest
 
 from app.core.workflow import apply_params
-from app.core.style_presets import _parse_preset, compose_preset
 
 
 def _wf_two_loras():
@@ -70,26 +69,3 @@ def test_model_only_loader_skips_clip() -> None:
     out = apply_params(wf, loras=[{"name": "m.safetensors", "strength_model": 0.9, "strength_clip": 0.3}])
     assert out["a"]["inputs"]["strength_model"] == 0.9
     assert "strength_clip" not in out["a"]["inputs"]  # model-only 不設 clip
-
-
-# --- preset compose ---
-
-
-def test_compose_emits_loras_list() -> None:
-    preset = _parse_preset({
-        "id": "x", "name": "X", "template": "multi",
-        "loras": [{"name": "a.safetensors", "strength_model": 0.8}, {"name": "b.safetensors", "strength_model": 0.5}],
-    })
-    gen = compose_preset(preset, "a girl").generation
-    assert gen["loras"] == [
-        {"name": "a.safetensors", "strength_model": 0.8},
-        {"name": "b.safetensors", "strength_model": 0.5},
-    ]
-    assert "lora" not in gen  # 多 lora 時不帶單一 lora
-
-
-def test_compose_single_lora_unchanged() -> None:
-    preset = _parse_preset({"id": "y", "name": "Y", "lora": "solo.safetensors", "lora_strength": 0.7})
-    gen = compose_preset(preset, "a girl").generation
-    assert gen["lora"] == "solo.safetensors" and gen["lora_strength"] == 0.7
-    assert "loras" not in gen

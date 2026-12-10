@@ -48,7 +48,7 @@ If initial command synchronization or operator listener startup fails, the bot d
 
 ## Commands
 
-- `/draw` — pick execution target, preset (and profile), then prompt, size and count; returns a job ID.
+- `/draw` — pick a ready shared image recipe saved through MCP or Prompt Workbench. The picker reads the Backend each time it opens. Edit the recipe's prompts and dimensions, choose 1–8 images (default 4), and submit for a job ID. The edits apply to that Windows-local draw. Reopen the picker if the recipe changes before submission.
 - `/result id:<job_id>` — posts the persisted results of an image or video job.
 - `/animegen_i2v`, `/wan22_animate`, `/minimax_h3_i2v` — fixed video commands. **Frozen**: kept working, not developed further; the Phase 4 image-to-video tool replaces them. Frame rules: [video frames and FILM](../docs/memory/video-frame-and-film-rules.md).
 
@@ -59,6 +59,5 @@ With `DISCORD_OPERATOR_TOKEN` and `DISCORD_DESTINATION_ALIASES` set, the bot ser
 ## Known limits
 
 - The Backend queue is in memory; a restart loses queued and running jobs. Finished results stay available to `/result`.
-- More than 25 presets needs paging in the selector.
 - `/result` matches the Gallery by the first 8 characters of the job ID.
 - Results over about 24 MB are posted as Gallery links instead of attachments.

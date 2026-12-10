@@ -22,17 +22,18 @@ function SaveRecipeForm({
   onSave,
 }: {
   result: RecipeSaveResult;
-  onSave: (id: string, title: string) => void;
+  onSave: (id: string, title: string, sharedStyle: boolean) => void;
 }) {
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
+  const [sharedStyle, setSharedStyle] = useState(false);
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const recipeId = id.trim().normalize("NFC");
     const recipeTitle = title.trim();
     if (!recipeId || !recipeTitle || result.status === "saving") return;
-    onSave(recipeId, recipeTitle);
+    onSave(recipeId, recipeTitle, sharedStyle);
   }
 
   return (
@@ -54,6 +55,13 @@ function SaveRecipeForm({
           {result.status === "saving" ? "正在儲存…" : "另存配方"}
         </button>
       </div>
+      <div className="mt-2 text-sm text-slate-300">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={sharedStyle} disabled={result.status === "saving"} onChange={(event) => setSharedStyle(event.target.checked)} />
+          分享至 Discord /draw
+        </label>
+        <p className="mt-1 text-slate-400">伺服器中可執行 /draw 的成員皆可使用。</p>
+      </div>
       {result.status === "failed" && <p role="alert" className={ERROR_STYLE}>{result.error}</p>}
       {result.status === "saved" && <p role="status" className="mt-3 text-sm text-emerald-300">已儲存配方 {result.id}</p>}
     </form>
@@ -67,7 +75,7 @@ function GenerationResult({
 }: {
   run: GenerationRun;
   saveResult: RecipeSaveResult;
-  onSave: (id: string, title: string) => void;
+  onSave: (id: string, title: string, sharedStyle: boolean) => void;
 }) {
   if (run.phase === "idle") return null;
   if (run.phase === "submitting") return <p role="status" className="mt-3 text-sm text-slate-300">正在提交生圖…</p>;
@@ -114,7 +122,7 @@ interface GenerationPanelProps {
   preflight: () => string | null;
   disabledReason?: string;
   savedResourcePins?: readonly RecipeResourceHash[];
-  replay?: { id: string; profile: string | null };
+  savedReplaceableSnapshots?: readonly string[] | null;
 }
 
 function ResourceSelect({
@@ -143,7 +151,7 @@ function ResourceSelect({
 
 export default function GenerationPanel({
   forms, resources, capabilitySource, editor, onEditorChange, positive, negative,
-  onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, replay,
+  onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, savedReplaceableSnapshots,
 }: GenerationPanelProps) {
   const [preflightError, setPreflightError] = useState("");
   const { run, submit, saveResult, saveOriginalAsRecipe } = useGenerationJob();
@@ -177,22 +185,19 @@ export default function GenerationPanel({
     const ids = [selection.checkpoint_id, ...selection.loras.map((entry) => entry.resource_id)];
     const pinsMatch = savedResourcePins?.length === ids.length
       && savedResourcePins.every((pin, index) => pin.resource_id === ids[index]);
+    const snapshots = new Set(positive.map((fragment) => fragment.snapshot));
+    const replaceable = savedReplaceableSnapshots?.filter((snapshot) => snapshots.has(snapshot));
     void submit("/api/recipes/generate", {
       draft: {
         ...inputs, positive, negative,
         ...(pinsMatch ? { resource_hashes: savedResourcePins } : {}),
+        ...(replaceable ? { replaceable_snapshots: replaceable } : {}),
       },
     });
   }
 
-  function replaySaved() {
-    if (!replay || disabledReason) return;
-    setPreflightError("");
-    void submit("/api/recipes/" + encodeURIComponent(replay.id) + "/replay", { profile: replay.profile });
-  }
-
-  async function saveRecipe(id: string, title: string) {
-    const saved = await saveOriginalAsRecipe(id, title);
+  async function saveRecipe(id: string, title: string, sharedStyle: boolean) {
+    const saved = await saveOriginalAsRecipe(id, title, sharedStyle);
     if (saved) onRecipeSaved(saved);
   }
 
@@ -322,9 +327,6 @@ export default function GenerationPanel({
           onClick={generate}
           className="rounded-lg bg-violet-600 px-5 py-2.5 font-medium text-white disabled:bg-slate-700"
         >開始生圖</button>
-        {replay && (
-          <button className="rounded-lg bg-slate-700 px-4 py-2.5 text-white disabled:opacity-50" type="button" disabled={!!disabledReason || run.phase === "submitting"} onClick={replaySaved}>重播已存 Workflow</button>
-        )}
       </div>
       <GenerationResult run={run} saveResult={saveResult} onSave={saveRecipe} />
     </section>

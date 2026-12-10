@@ -38,7 +38,7 @@ production cutover. The formal exit series follows cutover.
   preset profiles, content composition, human notes, and byte-identical saved
   workflows for replay. Template description coverage and legacy conversion
   fidelity are the two open questions. [Current dashboard](../prompt-dashboard.md)
-  and [preset operations](../../style_presets/README.md#operations).
+  and [historical preset operations](../tasks/p6-09-windows-production-exit/evidence.md#workbench-and-migrated-preset-demonstration).
 - Treat the recipe settings and the final image as separate records. Verify
   the actual applied settings and artifact retrieval. CTY assesses imagery.
 

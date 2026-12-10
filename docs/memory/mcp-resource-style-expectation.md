@@ -30,4 +30,4 @@ completed and where the result is available.
 
 - Owner direction in Codex on 2026-12-10.
 - [Registered MCP tools](../mcp.md#tools) and [Workbench recipe operations](../prompt-dashboard.md#recipe-documents).
-- [Discord preset composition](../../style_presets/README.md#compose-and-replay).
+- [Shared image styles](../prompt-dashboard.md#shared-image-styles).

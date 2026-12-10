@@ -27,7 +27,7 @@ FastAPI app started in `main.py`. On startup it initializes the database and sta
 | Dataset folder watcher | `services/watcher.py` | Auto-captions new training images with WD Tagger |
 | LoRA trainer worker | `services/lora_trainer.py` | Runs training jobs |
 
-Routers (`api/`): `generate`, `gallery`, `prompt_library`, `prompt_templates`, `style_presets`, `workflow_catalog`, `civitai_discovery`, `civitai_easy` (acquisition), `lora_train`, `lora_docs`, `comfyui`, `workers`, `system`, `analytics`.
+Routers (`api/`): `generate`, `gallery`, `prompt_library`, `prompt_recipes`, `prompt_templates`, `workflow_catalog`, `civitai_discovery`, `civitai_easy` (acquisition), `lora_train`, `lora_docs`, `comfyui`, `workers`, `system`, `analytics`.
 
 Storage:
 - SQLite at `backend/auto_draw.db` by default (`config.py`). Main tables: `generated_images`, `generated_artifacts`, `generation_batches`, `lora_training_jobs`, `downloaded_resources`, plus Civitai alias/variation tables (`db/models.py`).
@@ -55,7 +55,7 @@ Records:
 
 - Templates: `backend/workflows/*.json` (ComfyUI API format) with `*.meta.json` describing form fields and capabilities. Served by `GET /api/workflow-catalog/generation-forms`.
 - `core/workflow.py` and related modules fill templates with prompts, models, LoRAs, sampler settings and seeds.
-- Style presets (`style_presets/agent/`): recipes plus saved graphs per preset/profile.
+- Prompt recipes (`prompt_library/recipes/`): versioned prompt drafts and image recipes. Shared image recipes are the common style catalog for Workbench and Discord.
 - Custom workflows can be submitted as full graphs (`/api/generate/custom`).
 - Optional `resource_selection` resolves registered resource IDs before queueing,
   picks the matching template and records what was applied in `resource_binding`.

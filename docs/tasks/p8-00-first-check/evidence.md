@@ -1,6 +1,7 @@
 # Phase 8 First check
 
-**Status: Windows candidate First check completed on 2026-12-10. Production exit pending.**
+**Status at the check: Windows candidate First check completed on 2026-12-10.**
+See the later [owner acceptance record](../../PROGRESS.md#phase-8-owner-acceptance).
 
 The [Phase 8 plan](../../roadmap/PHASE-8.md) governs this check. The isolated
 candidate used source `44adebe811261fcec8c4f95526e74c92c30047a2`, a Windows
@@ -113,6 +114,5 @@ not establish a clip-skip implementation requirement.
 
 The published skill still needs a defined recovery for an original larger
 than its MCP inline limit before such a case can count as a zero-fix run.
-Production exit remains pending at **0 of 3 runs**. The exact-revision
-Windows activation requires owner approval and the formal series must exercise
-acquire, reproduce, adapt, save and reuse through the registered tools.
+At this check, the formal series had **0 of 3 runs**. CTY subsequently
+reported [formal acceptance at 3/3](../../PROGRESS.md#phase-8-owner-acceptance).

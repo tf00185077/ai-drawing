@@ -16,7 +16,9 @@ adapts it to the owner's character and saves a reusable template.
 **Status.** The implementation is on `main`. The
 [First check](../tasks/p8-00-first-check/evidence.md) is recorded on an isolated
 Windows candidate. It includes three original readbacks, owner visual verdicts
-and one manual retrieval fallback. Production acceptance is pending.
+and one manual retrieval fallback. CTY confirmed formal acceptance at 3/3.
+See the [owner acceptance record](../PROGRESS.md#phase-8-owner-acceptance) for
+the local release status.
 
 ## Scope
 

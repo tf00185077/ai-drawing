@@ -152,7 +152,7 @@ class GenerateParams(TypedDict, total=False):
     scheduler: str
     lora_strength: float
     denoise: float
-    server_owned_verbatim: bool  # internal saved-style-workflow submission marker
+    server_owned_verbatim: bool  # internal fixed-video workflow submission marker
     fixed_video_template: str  # backend-owned Discord fixed graph marker
     staged_input_paths: list[str]  # opaque backend staging files; never caller paths
     fixed_video_input_bindings: list[dict[str, Any]]  # staged index -> node/input upload binding
@@ -534,6 +534,17 @@ def submit(params: GenerateParams) -> str:
     Raises:
         QueueFullError: 佇列已滿
     """
+    return _submit(params)
+
+
+def submit_shared_style_batch(params: GenerateParams, count: int) -> str:
+    """Admit independent draws from one already-bound local image recipe."""
+    if type(count) is not int or not 2 <= count <= 8:
+        raise ValueError("A shared style batch contains two to eight images.")
+    return _submit(params, shared_style_count=count)
+
+
+def _submit(params: GenerateParams, *, shared_style_count: int | None = None) -> str:
     # Snapshot before publishing any job/batch: callers and siblings own no
     # mutable references into the canonical annotation.
     params = dict(params)
@@ -546,6 +557,14 @@ def submit(params: GenerateParams) -> str:
         ):
             raise ValueError("Recipe capture requires a local single-image job.")
         params[RECIPE_SOURCE_KEY] = snapshot_recipe_source(recipe_source)
+    if shared_style_count is not None:
+        source = params.get(RECIPE_SOURCE_KEY)
+        if (
+            source is None or source.recipe_id is None or source.sampling.seed_policy != "random"
+            or params.get("seed_mode") != "random" or params.get("seed") is not None
+            or not params.get("resource_binding") or not params.get("resolved_resource_workflow")
+        ):
+            raise ValueError("A shared style batch requires a verified local recipe and random seeds.")
     if params.get("phase4_resource_bindings") is not None:
         for key in ("phase4_resource_bindings", "workflow", "staged_input_paths", "fixed_video_input_bindings"):
             params[key] = copy.deepcopy(params[key])
@@ -557,8 +576,8 @@ def submit(params: GenerateParams) -> str:
     if params.get("revision_context") is not None:
         params["revision_context"] = canonical_snapshot(params["revision_context"])
     with _lock:
-        batch_seed_mode = str(params.get("batch_seed_mode") or "shared")
-        batch_size = int(params.get("batch_size") or 1)
+        batch_seed_mode = "independent" if shared_style_count is not None else str(params.get("batch_seed_mode") or "shared")
+        batch_size = shared_style_count if shared_style_count is not None else int(params.get("batch_size") or 1)
         if batch_seed_mode not in {"shared", "independent"}:
             raise ValueError("batch_seed_mode must be shared or independent")
         if batch_seed_mode == "independent" and (
@@ -580,10 +599,11 @@ def submit(params: GenerateParams) -> str:
             seeds = _allocate_unique_seeds(batch_size)
             jobs: list[_Job] = []
             for batch_index, seed in enumerate(seeds):
-                child_params = dict(params)
+                child_params = copy.deepcopy(params) if shared_style_count is not None else dict(params)
                 if params.get("revision_context") is not None:
                     child_params["revision_context"] = canonical_snapshot(params["revision_context"])
                 child_params["batch_size"] = 1
+                child_params["batch_seed_mode"] = "independent"
                 child_params["seed"] = seed
                 jobs.append(
                     _Job(
@@ -637,19 +657,6 @@ def submit_custom(params: GenerateParams) -> str:
     if "workflow" not in params:
         raise ValueError("submit_custom 需要 params.workflow")
     return submit(params)
-
-
-def submit_saved_workflow(workflow: dict[str, Any], *, execution_target: str = "local") -> str:
-    """Queue a server-owned saved graph without applying runtime parameters."""
-    if not isinstance(workflow, dict) or not workflow:
-        raise ValueError("saved workflow submission requires a nonempty graph object")
-    return submit(
-        {
-            "workflow": copy.deepcopy(workflow),
-            "server_owned_verbatim": True,
-            "execution_target": execution_target,
-        }
-    )
 
 
 def get_status() -> dict[str, Any]:
@@ -795,8 +802,8 @@ def cancel(job_id: str) -> bool:
     return False
 
 
-def _fail_saved_workflow_submit(job: "_Job", error: Exception) -> None:
-    """Make every server-owned saved-graph submit exception terminal."""
+def _fail_verbatim_workflow_submit(job: "_Job", error: Exception) -> None:
+    """Make every server-owned graph submission exception terminal."""
     _release_running(job)
     structured: list[dict[str, str]] = []
     if isinstance(error, ComfyUIError):
@@ -812,7 +819,7 @@ def _fail_saved_workflow_submit(job: "_Job", error: Exception) -> None:
             )
     _record_failure(job, error, structured)
     logger.error(
-        "Saved style workflow job %s submit failed: %s (node_errors=%s)",
+        "Server-owned workflow job %s submit failed: %s (node_errors=%s)",
         job.job_id,
         error,
         structured,
@@ -973,10 +980,10 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
             try:
                 prompt_id = comfy.submit_prompt(prompt)
             except Exception as error:
-                _fail_saved_workflow_submit(job, error)
+                _fail_verbatim_workflow_submit(job, error)
                 return
             if not isinstance(prompt_id, str) or not prompt_id.strip():
-                _fail_saved_workflow_submit(
+                _fail_verbatim_workflow_submit(
                     job,
                     ValueError(
                         "ComfyUI response is missing a non-empty string prompt_id"
