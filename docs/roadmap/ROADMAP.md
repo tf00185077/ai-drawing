@@ -136,7 +136,9 @@ accepted the functionality on 2026-12-08 and deferred visual assessment.
 
 Demo: show the image, clip and linked Gallery records from the Windows RTX 4070 Ti.
 
-### Phase 4.5 — Finish the Windows-local migration
+### Phase 4.5 — Finish the Windows-local migration (exit verified 2026-12-08)
+
+See the [Windows production acceptance](../windows-local-migration.md#phase-45-production-acceptance).
 
 Role: deployment support. Depends on: Phase 4 Windows acceptance.
 Scope: address demonstrated Windows migration issues in startup, media paths,
@@ -199,6 +201,8 @@ Demo: CTY builds a recipe in the Workbench, then an agent generates from it by I
 See the [creation intent](../requests/2026-12-09-phase-6-5-approved-windows-releases.md#intent)
 and the [Phase 6.5 plan](PHASE-6.5.md).
 
+- **Result.** CTY confirmed that the 2026-12-09 Windows acceptance checks
+  passed. See the [owner acceptance record](../PROGRESS.md#phase-65-owner-acceptance).
 - **Role.** Deployment foundation. Carry a version from CTY's approval to the
   same registered Windows Backend service and retain it across reboot.
 - **Depends on.** Phase 4.5 Windows service operation and the managed Phase 6
@@ -233,7 +237,7 @@ See the [Phase 7 plan](PHASE-7.md) and the
 - **Depends on.** The existing Windows-local stack, accepted resource and
   Gallery behavior, and CTY's E: storage and ComfyUI migration before
   implementation. CTY approved using the installed Windows service path before
-  the separate Phase 6.5 installation and verification are complete.
+  the separate Phase 6.5 installation and verification were complete.
 - **Scope.** Start the three services with usable core paths, healthy
   processes and an empty model inventory. Check workflow and feature
   resources when the operation uses them and report actionable errors.

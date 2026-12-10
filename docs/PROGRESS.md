@@ -207,8 +207,23 @@ incumbent and staging-failure recovery as the deployment baseline.
 
 The [release foundation](tasks/p65-01-release-foundation/task.md) and
 [managed activation](tasks/p65-02-managed-activation/task.md) are implemented.
-The one-time installation, Windows service activation and live generation
-verification remain pending.
+
+### Phase 6.5 owner acceptance
+
+CTY confirmed in Codex on 2026-12-10 that the following Windows acceptance
+checks passed in the owner's testing on 2026-12-09 Asia/Taipei.
+
+- One-time installation on the existing Backend service, including the
+  ordinary operator's submission path, the service account's Git and NTFS
+  access, and the initial confirmed release with admission control.
+- Three consecutive switches to distinct approved revisions through the
+  same service with zero manual fixes. Each switch included MCP recipe
+  generation, original Gallery PNG retrieval and data continuity. The
+  series included a Workbench recipe exported before approval and
+  retained through the switch.
+- Automatic startup on the confirmed revision after a Windows reboot.
+- Automatic rollback after a candidate failure, with the active revision
+  and data checked after recovery, and recovery from an interrupted switch.
 
 ## Phase 7 — Windows service startup (technical exit met 2026-12-09)
 

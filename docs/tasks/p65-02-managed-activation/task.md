@@ -57,5 +57,6 @@ exported recipes, durable trainer idle checks, restoration status, and
 isolation of protected inbox write failures from the healthy incumbent.
 
 Installation, service-account Git and ACL checks, functional tests, live
-release switching, and GPU acceptance remain deferred. Verify child
-interruption and rollback before the Windows boot and release exit series.
+release switching, and GPU acceptance were deferred during implementation.
+See the [Phase 6.5 owner acceptance record](../../PROGRESS.md#phase-65-owner-acceptance)
+for the subsequent Windows checks.

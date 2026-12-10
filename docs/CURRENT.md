@@ -22,6 +22,8 @@ gate with three consecutive production runs and zero manual fixes. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
 
+## Phase 6.5 accepted by CTY
+
 After [independent review of the original Phase 6.5 plan](roadmap/reviews/PHASE-6.5.r3.md),
 CTY chose to switch releases through the existing Windows service and verify
 its Git and directory access during the one-time installation. The
@@ -31,7 +33,8 @@ The [release foundation](tasks/p65-01-release-foundation/task.md) adds held
 Backend admission and installation-time staging. The
 [managed activation implementation](tasks/p65-02-managed-activation/task.md)
 adds recipe handoff, an approved bootstrap and journaled routine activation.
-Installation and Windows runtime verification remain pending.
+CTY confirmed on 2026-12-10 that the Windows acceptance checks passed in
+testing on 2026-12-09. See the [owner acceptance record](PROGRESS.md#phase-65-owner-acceptance).
 
 ## Phase 7 technical exit met
 
@@ -44,7 +47,7 @@ service restart, MCP health, authenticated Civitai download, CUDA generation
 on the RTX 4070 Ti, and Gallery PNG readback. The Phase 7 reboot verified
 E: readiness ahead of delayed automatic service startup. CTY approved
 proceeding on the installed Windows service path
-while Phase 6.5 verification is pending. The plan passed
+while Phase 6.5 verification was pending. The plan passed
 [Claude review round 2](roadmap/reviews/PHASE-7.r2.md). The
 [First check](tasks/p7-00-windows-first-check/evidence.md) confirmed the active
 legacy bindings, reproduced the old pre-launch gate and started the isolated
@@ -52,8 +55,8 @@ stack with empty model roots. The [implementation plan](../plans/phase-7-impleme
 uses the gaps observed on Windows.
 
 CTY approved exact release `75418e7818b880e99357a87bd57ee2544f03330c`.
-The existing Windows Backend and the fresh Codex MCP registration now use
-that revision. The [production acceptance record](tasks/p7-06-windows-production-exit/evidence.md)
+The Phase 7 cutover put the existing Windows Backend and the fresh Codex MCP
+registration on that revision. The [production acceptance record](tasks/p7-06-windows-production-exit/evidence.md)
 covers activation and the registered-service demonstration. The three
 production verification runs passed with zero manual fixes and retrieved
 canonical Gallery originals `3964`, `3965` and `3966`. The check also
