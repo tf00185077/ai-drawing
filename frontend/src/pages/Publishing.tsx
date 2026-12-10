@@ -8,7 +8,7 @@ import * as api from "../api/publishing";
 import type {
   BatchStatus,
   PublishBatch,
-  PublishNotification,
+  PublishAttempt,
   PublishSettings,
   PublishingState,
 } from "../types/publishing";
@@ -69,14 +69,14 @@ const input = "px-2 py-1 rounded bg-slate-800 border border-slate-600 text-white
 
 export default function Publishing() {
   const [state, setState] = useState<PublishingState | null>(null);
-  const [notes, setNotes] = useState<PublishNotification[]>([]);
+  const [attempts, setAttempts] = useState<PublishAttempt[]>([]);
   const [error, setError] = useState<{ message: string; hint: string } | null>(null);
   const [selectedPool, setSelectedPool] = useState<number[]>([]);
 
   const reload = useCallback(async () => {
-    const [s, n] = await Promise.all([api.getState(), api.getNotifications()]);
-    setState(s);
-    setNotes(n);
+    const [current, history] = await Promise.all([api.getState(), api.getAttempts()]);
+    setState(current);
+    setAttempts(history);
   }, []);
 
   const run = useCallback(
@@ -117,30 +117,20 @@ export default function Publishing() {
   const moveImage = (drag: ImageDrag, target: number | null, index?: number) =>
     run(async () => {
       const { imageId, from } = drag;
-      if (from === target && target === null) return;
-      if (from !== null && from === target) {
-        const order = batchById.get(from)!.image_ids.filter((i) => i !== imageId);
-        order.splice(index ?? order.length, 0, imageId);
-        await api.setBatchImages(from, order);
+      const source = from === null ? undefined : batchById.get(from);
+      if (from !== null && (!source || !EDITABLE.includes(source.status))) return;
+      if (target === null) {
+        if (source) await api.setBatchImages(source.id, source.image_ids.filter((id) => id !== imageId));
         return;
       }
-      if (from !== null) {
-        const src = batchById.get(from);
-        if (!src || !EDITABLE.includes(src.status)) return;
-        await api.setBatchImages(
-          from,
-          src.image_ids.filter((i) => i !== imageId),
-        );
-      }
-      if (target !== null) {
-        const dst = batchById.get(target);
-        if (!dst) return;
-        if (index === undefined) await api.addBatchImages(target, [imageId]);
-        else {
-          const order = dst.image_ids.slice();
-          order.splice(index, 0, imageId);
-          await api.setBatchImages(target, order);
-        }
+      const destination = batchById.get(target);
+      if (!destination || !EDITABLE.includes(destination.status)) return;
+      if (index === undefined && target !== from) {
+        await api.addBatchImages(target, [imageId]);
+      } else {
+        const order = destination.image_ids.filter((id) => id !== imageId);
+        order.splice(index ?? order.length, 0, imageId);
+        await api.setBatchImages(target, order);
       }
     });
 
@@ -193,7 +183,7 @@ export default function Publishing() {
                   }
                 />
                 <span className="text-slate-400">#{id}</span>
-                <button className={btn} onClick={() => run(() => api.withdrawApproval(id))}>
+                <button className={btn} onClick={() => run(() => api.withdrawApprovals([id]))}>
                   撤回核准
                 </button>
               </div>
@@ -280,23 +270,20 @@ export default function Publishing() {
 
       <section>
         <h2 className="text-lg font-semibold text-white">發佈紀錄與錯誤</h2>
-        {notes.length === 0 && <p className="mt-2 text-slate-500 text-sm">沒有未確認的發佈紀錄。</p>}
+        {attempts.length === 0 && <p className="mt-2 text-slate-500 text-sm">沒有發佈紀錄。</p>}
         <ul className="mt-2 space-y-2">
-          {notes.map((n) => (
+          {attempts.map((n) => (
             <li key={n.attempt_id} className="flex items-start gap-3 px-3 py-2 rounded border border-slate-700">
               <div className="flex-1 text-sm">
                 <div className="text-white">
                   嘗試 #{n.attempt_id}
                   {n.batch_id != null && `，批次 #${n.batch_id}`}：{n.outcome ?? "進行中"}
                 </div>
-                {n.error_code && <div className="text-amber-500">錯誤：{n.error_code}</div>}
+                {n.error_code && <div className="text-amber-500">錯誤：{n.error_code}{n.error_hint && " · " + n.error_hint}</div>}
                 {n.post_url && <div className="text-slate-400 break-all">貼文：{n.post_url}</div>}
                 {n.draft_url && <div className="text-slate-400 break-all">草稿：{n.draft_url}</div>}
                 <div className="text-slate-500">{n.started_at.slice(0, 19).replace("T", " ")}</div>
               </div>
-              <button className={btn} onClick={() => run(() => api.ackNotification(n.attempt_id))}>
-                已讀
-              </button>
             </li>
           ))}
         </ul>
@@ -314,6 +301,18 @@ function ErrorBanner({ error }: { error: { message: string; hint: string } }) {
   );
 }
 
+function patreonPostLink(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && (parsed.host === "www.patreon.com" || parsed.host === "patreon.com") &&
+      !parsed.username && !parsed.password && /^\/(?:[^/]+\/)?posts\/[^/]+\/?$/.test(parsed.pathname)
+      ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function BatchCard({
   batch,
   state,
@@ -326,12 +325,15 @@ function BatchCard({
   moveImage: (drag: ImageDrag, target: number | null, index?: number) => Promise<void>;
 }) {
   const editable = EDITABLE.includes(batch.status);
-  const [name, setName] = useState(batch.name ?? "");
-  const [tier, setTier] = useState("");
-  const [resolving, setResolving] = useState(false);
+  const [editedName, setEditedName] = useState<string | null>(null);
+  const [editedTier, setEditedTier] = useState<string | null>(null);
+  const name = editedName ?? batch.name ?? "";
+  const tier = editedTier ?? batch.tier_override ?? "";
+  const [resolution, setResolution] = useState<{ attemptId: number | null } | null>(null);
   const [postUrl, setPostUrl] = useState("");
   const ids = batch.image_ids;
   const count = `${ids.length}/${state.settings.max_images}`;
+  const postHref = patreonPostLink(batch.post_url);
 
   const reorder = (from: number, to: number) => run(() => api.setBatchImages(batch.id, moveItem(ids, from, to)));
 
@@ -353,12 +355,15 @@ function BatchCard({
               className={input}
               value={name}
               placeholder="批次名稱"
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => setEditedName(e.target.value)}
             />
             <button
               className={btn}
               disabled={name === (batch.name ?? "")}
-              onClick={() => run(() => api.patchBatch(batch.id, { name }))}
+              onClick={() => run(async () => {
+                await api.patchBatch(batch.id, { name });
+                setEditedName(null);
+              })}
             >
               儲存名稱
             </button>
@@ -366,16 +371,16 @@ function BatchCard({
               aria-label={`批次 #${batch.id} 方案`}
               className={`${input} w-32`}
               value={tier}
-              placeholder={batch.tier ? `方案：${batch.tier}` : "方案覆寫"}
-              onChange={(e) => setTier(e.target.value)}
+              placeholder="使用預設方案"
+              onChange={(e) => setEditedTier(e.target.value)}
             />
             <button
               className={btn}
-              disabled={!tier.trim()}
+              disabled={(tier.trim() || null) === (batch.tier_override ?? null)}
               onClick={() =>
                 run(async () => {
-                  await api.patchBatch(batch.id, { tier_override: tier.trim() });
-                  setTier("");
+                  await api.patchBatch(batch.id, { tier_override: tier.trim() || null });
+                  setEditedTier(null);
                 })
               }
             >
@@ -391,11 +396,15 @@ function BatchCard({
         </span>
       </div>
 
-      {batch.last_error_code && <p className="mt-1 text-sm text-amber-500">錯誤：{batch.last_error_code}</p>}
-      {batch.post_url && (
+      {batch.last_error_code && (
+        <p className="mt-1 text-sm text-amber-500">
+          錯誤：{batch.last_error_code}{batch.last_error_hint && " · " + batch.last_error_hint}
+        </p>
+      )}
+      {postHref && (
         <p className="mt-1 text-sm text-slate-400 break-all">
           貼文：
-          <a href={batch.post_url} target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">
+          <a href={postHref} target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">
             {batch.post_url}
           </a>
         </p>
@@ -456,30 +465,30 @@ function BatchCard({
           </button>
         )}
         {batch.status === "failed" && (
-          <button className={btnPrimary} onClick={() => run(() => api.retryBatch(batch.id))}>
+          <button className={btnPrimary} onClick={() => run(() => api.retryBatch(batch.id, batch.recovery_attempt_id))}>
             重試
           </button>
         )}
-        {batch.status === "needs_check" && !resolving && (
+        {batch.status === "needs_check" && !resolution && (
           <>
-            <button className={btnPrimary} onClick={() => setResolving(true)}>
+            <button className={btnPrimary} onClick={() => setResolution({ attemptId: batch.recovery_attempt_id ?? null })}>
               Published (enter URL)
             </button>
-            <button className={btn} onClick={() => run(() => api.resolveBatch(batch.id, false))}>
+            <button className={btn} onClick={() => run(() => api.resolveBatch(batch.id, false, undefined, batch.recovery_attempt_id))}>
               Not published, return to queue
             </button>
           </>
         )}
       </div>
 
-      {batch.status === "needs_check" && resolving && (
+      {batch.status === "needs_check" && resolution && (
         <form
           className="mt-3 flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             run(async () => {
-              await api.resolveBatch(batch.id, true, postUrl.trim());
-              setResolving(false);
+              await api.resolveBatch(batch.id, true, postUrl.trim(), resolution.attemptId);
+              setResolution(null);
               setPostUrl("");
             });
           }}
@@ -497,7 +506,7 @@ function BatchCard({
           <button type="submit" className={btnPrimary} disabled={!postUrl.trim()}>
             確認已發佈
           </button>
-          <button type="button" className={btn} onClick={() => setResolving(false)}>
+          <button type="button" className={btn} onClick={() => { setResolution(null); setPostUrl(""); }}>
             取消
           </button>
         </form>
@@ -536,8 +545,8 @@ function SettingsForm({
       min_images: Number(form.min_images),
       max_images: Number(form.max_images),
       paused: form.paused,
+      default_tier: form.default_tier.trim() || null,
     };
-    if (form.default_tier.trim()) patch.default_tier = form.default_tier.trim();
     return run(() => api.patchSettings(patch));
   };
 
@@ -565,7 +574,8 @@ function SettingsForm({
           最少張數
           <input
             type="number"
-            min={1}
+            min={10}
+            max={60}
             className={`${input} w-24`}
             value={form.min_images}
             onChange={(e) => setForm({ ...form, min_images: e.target.value })}
@@ -575,7 +585,8 @@ function SettingsForm({
           最多張數
           <input
             type="number"
-            min={1}
+            min={10}
+            max={60}
             className={`${input} w-24`}
             value={form.max_images}
             onChange={(e) => setForm({ ...form, max_images: e.target.value })}

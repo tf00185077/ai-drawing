@@ -83,6 +83,7 @@ including resource selection, recording, revisions, key secrecy and download bou
 
 - The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. The [Phase 6.5 scope](docs/roadmap/PHASE-6.5.md#verification-exit-and-demo) governs approved Windows release intake, exact Git staging, recovery and admission tests. Worker and unrelated launcher tests stay outside the active scope.
 - When Phase 9 becomes active, its [verification scope](docs/roadmap/PHASE-9.md#verification) covers shared-style business rules in Backend, MCP and Workbench. Discord tests are in scope only for shared-style selection, confirmed rejection and forwarding of draw overrides during Phase 9.
+- [Phase 10 verification](docs/roadmap/PHASE-10.md#verification) covers publishing business rules in Backend, MCP, Workbench, Discord and the publisher. Use the Phase 6.5 focused launcher suite for managed admission and recovery changes.
 - Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
 - Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.
 

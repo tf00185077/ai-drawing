@@ -11,11 +11,14 @@ from mcp_server.client import get_backend_client as _get_client
 from mcp_server.tools.responses import error_json, exception_error_json
 
 Action = Literal[
-    "approve", "withdraw", "create_batch", "append", "set_images", "rename", "set_tier",
+    "approve", "withdraw", "create_batch", "append", "set_images", "rename", "set_tier", "clear_tier",
     "ready", "draft", "retry", "reorder_queue", "pause", "resume", "resolve",
 ]
 
-_BATCH_KEYS = ("id", "name", "status", "queue_position", "tier", "image_ids", "post_url", "last_error_code")
+_BATCH_KEYS = (
+    "id", "name", "status", "queue_position", "tier", "tier_override", "image_ids",
+    "post_url", "last_error_code", "last_error_hint", "recovery_attempt_id",
+)
 _SETTINGS_KEYS = ("publish_time", "default_tier", "min_images", "max_images", "paused")
 
 
@@ -76,20 +79,23 @@ def publishing_status() -> str:
 
 def publishing_manage(
     action: Action,
-    image_ids: list[int] = [],
+    image_ids: list[int] | None = None,
     batch_id: int | None = None,
-    batch_ids: list[int] = [],
+    batch_ids: list[int] | None = None,
     name: str | None = None,
     tier: str | None = None,
     published: bool | None = None,
     post_url: str | None = None,
+    expected_attempt_id: int | None = None,
 ) -> str:
-    """Manage the Patreon publishing queue by IDs and text. Actions: approve/withdraw (image_ids), create_batch (name?, image_ids?), append/set_images (batch_id, image_ids), rename (batch_id, name), set_tier (batch_id, tier), ready/draft/retry (batch_id), reorder_queue (batch_ids), pause/resume, resolve (batch_id, published, post_url?)."""
+    """Manage the Patreon publishing queue by IDs and text. Actions: approve/withdraw (image_ids), create_batch (name?, image_ids?), append/set_images (batch_id, image_ids), rename (batch_id, name), set_tier (batch_id, tier), clear_tier/ready/draft (batch_id), retry (batch_id, expected_attempt_id?), reorder_queue (batch_ids), pause/resume, resolve (batch_id, published, post_url?, expected_attempt_id?). Use an empty image list with set_images to return all members to the pool."""
     tool = "publishing_manage"
     missing = None
-    if action in {"append", "set_images", "rename", "set_tier", "ready", "draft", "retry", "resolve"} and batch_id is None:
+    if action in {"append", "set_images", "rename", "set_tier", "clear_tier", "ready", "draft", "retry", "resolve"} and batch_id is None:
         missing = "batch_id"
-    elif action in {"approve", "withdraw", "append", "set_images"} and not image_ids:
+    elif action in {"approve", "withdraw", "append"} and not image_ids:
+        missing = "image_ids"
+    elif action == "set_images" and image_ids is None:
         missing = "image_ids"
     elif action == "rename" and name is None:
         missing = "name"
@@ -109,8 +115,7 @@ def publishing_manage(
         if action == "approve":
             resp = c.post("publishing/approvals", json={"image_ids": image_ids, "via": "mcp"})
         elif action == "withdraw":
-            for image_id in image_ids:
-                c.delete(f"publishing/approvals/{image_id}")
+            c.post("publishing/approvals/withdraw", json={"image_ids": image_ids})
             resp = {"withdrawn": list(image_ids)}
         elif action == "create_batch":
             body: dict[str, Any] = {}
@@ -125,10 +130,13 @@ def publishing_manage(
             resp = c.put(f"{bp}/images", json={"image_ids": image_ids})
         elif action == "rename":
             resp = c.patch(bp, json={"name": name})
-        elif action == "set_tier":
-            resp = c.patch(bp, json={"tier_override": tier})
-        elif action in {"ready", "draft", "retry"}:
+        elif action in {"set_tier", "clear_tier"}:
+            resp = c.patch(bp, json={"tier_override": tier if action == "set_tier" else None})
+        elif action in {"ready", "draft"}:
             resp = c.post(f"{bp}/{action}", json={})
+        elif action == "retry":
+            body = {} if expected_attempt_id is None else {"expected_attempt_id": expected_attempt_id}
+            resp = c.post(f"{bp}/retry", json=body)
         elif action == "reorder_queue":
             resp = c.put("publishing/queue", json={"batch_ids": batch_ids})
         elif action in {"pause", "resume"}:
@@ -137,6 +145,8 @@ def publishing_manage(
             body = {"published": published}
             if post_url is not None:
                 body["post_url"] = post_url
+            if expected_attempt_id is not None:
+                body["expected_attempt_id"] = expected_attempt_id
             resp = c.post(f"{bp}/resolve", json=body)
         return _ok(tool, resp)
     except Exception as e:

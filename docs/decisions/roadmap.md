@@ -14,10 +14,11 @@ removed; Git history keeps them.
 - Open Phase 7 for service-level startup checks and operation-time resource checks on Windows-local ComfyUI, Backend and MCP · model and data inventories change during normal use · CTY will initialize E: and move ComfyUI before implementation · [owner 2026-12-09](../requests/2026-12-09-phase-7-service-startup.md)
 - Allow Phase 7 to proceed after the E: migration with the installed Windows service and administrator-approved deployment path while Phase 6.5 is pending. Use an Anima text-to-image request with its main model missing as the fixed negative acceptance case · [owner 2026-12-09](../requests/2026-12-09-phase-7-service-startup.md#decisions-after-review-round-1)
 - Adopt Phase 9 after the registered Windows Phase 8 exit. MCP, Discord and Workbench share one image recipe. Retire all legacy presets, including `001`, with exact data retained for recovery · the owner asked to implement the reviewed [shared image styles plan](../../plans/shared-image-styles.md) on 2026-12-10 · [requirements](../../plans/shared-image-styles.req.md#current-request)
+- Open Phase 10 for one owner-curated, tier-locked Patreon post per day from the Windows host. Implement in parallel with Phase 9 acceptance and coordinate the production cutovers · [owner direction](../requests/2026-12-10-phase-10-patreon-publishing.md)
 - This project provides Civitai search, download and registration through MCP using the free public API; the agent decides what to look for · owner
 - No base model family is excluded in advance; a new family = mapping row + workflow template, no code change · owner 2026-12-03
 - Any number of LoRAs per generation; Phase 2 proves it with two · owner 2026-12-03
-- Use is personal and non-commercial: licenses are recorded, not filtered · owner 2026-11-26
+- The original image workflow records resource licenses for personal use · owner 2026-11-26. The owner authorized tier-locked Patreon publishing of individually approved Gallery images for Phase 10 · [owner 2026-12-10](../requests/2026-12-10-phase-10-patreon-publishing.md)
 - Video scope: one fixed image-to-video workflow with frame interpolation · owner
 - Not now: non-Windows workers and paid cloud, workflow engines (n8n, Zapier), UI redesign beyond Phase 6, video beyond the fixed workflow · owner
 

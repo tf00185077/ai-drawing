@@ -83,6 +83,15 @@ shared MCP saves, Workbench authoring, a real two-image Backend draw with
 canonical originals, and recipe recovery readback after legacy retirement.
 Native Discord interactions and the paired production transition are pending.
 
+## Phase 10 in implementation
+
+CTY authorized [daily Patreon publishing](roadmap/PHASE-10.md) in parallel
+with Phase 9 acceptance. The Windows candidate unifies manual Gallery approval,
+ordered post batches and publishing status across Workbench, Discord and MCP.
+The [First check](tasks/p10-00-first-check/evidence.md) established the tier-locked
+editor flow and a 60-image working cap. Candidate verification includes an
+isolated SQLite migration rehearsal before proposing an exact production release.
+
 ## Worker work on hold
 
 - Corrected preparation `752b0b65` from [AID-303](/AID/issues/AID-303) passed

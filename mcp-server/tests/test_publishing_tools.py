@@ -1,8 +1,8 @@
 """Publishing MCP tools never leak image locations."""
 import json
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from mcp_server.tools.publishing import publishing_status
+from mcp_server.tools.publishing import publishing_manage, publishing_status
 
 FORBIDDEN = {"image_url", "local_path", "image_path", "thumbnail", "thumbnail_url"}
 
@@ -42,3 +42,29 @@ def test_publishing_tools_never_return_image_locations():
     assert not FORBIDDEN & set(_keys(out))
     assert out["data"]["images"]["5"] == {"prompt": "p5", "created_at": "2026-12-01T00:00:00"}
     assert set(out["data"]["images"]) == {"5", "6", "7"}
+
+def test_withdraw_uses_one_batch_operation():
+    backend = Mock()
+    backend.post.return_value = None
+    with patch("mcp_server.tools.publishing._get_client", return_value=backend):
+        out = json.loads(publishing_manage("withdraw", image_ids=[3, 4]))
+    assert out["data"] == {"withdrawn": [3, 4]}
+    backend.post.assert_called_once_with("publishing/approvals/withdraw", json={"image_ids": [3, 4]})
+
+
+def test_owner_can_clear_a_tier_override():
+    backend = Mock()
+    backend.patch.return_value = {"tier_override": None}
+    with patch("mcp_server.tools.publishing._get_client", return_value=backend):
+        out = json.loads(publishing_manage("clear_tier", batch_id=8))
+    assert out["ok"] is True
+    backend.patch.assert_called_once_with("publishing/batches/8", json={"tier_override": None})
+
+
+def test_owner_can_remove_every_image_from_a_batch():
+    backend = Mock()
+    backend.put.return_value = {"image_ids": []}
+    with patch("mcp_server.tools.publishing._get_client", return_value=backend):
+        out = json.loads(publishing_manage("set_images", batch_id=8, image_ids=[]))
+    assert out["ok"] is True
+    backend.put.assert_called_once_with("publishing/batches/8/images", json={"image_ids": []})

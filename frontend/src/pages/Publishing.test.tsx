@@ -26,7 +26,7 @@ describe("Publishing needs_check resolution", () => {
   it("resolving needs_check as published requires a post URL", async () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url === "/api/publishing/state") return response(state);
-      if (url === "/api/publishing/notifications") return response([]);
+      if (url === "/api/publishing/attempts") return response([]);
       if (url === "/api/publishing/batches/7/resolve" && init?.method === "POST") {
         return response({ ...state.batches[0], status: "published" });
       }
@@ -52,4 +52,32 @@ describe("Publishing needs_check resolution", () => {
       post_url: "https://www.patreon.com/posts/123",
     });
   });
+});
+
+it("moves a cross-batch drop in one destination update", async () => {
+  const drafts = [
+    { ...state.batches[0], status: "draft", image_ids: [1] },
+    { ...state.batches[0], id: 8, name: "Miko", status: "draft", image_ids: [4] },
+  ];
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === "/api/publishing/state") return response({ ...state, batches: drafts });
+    if (url === "/api/publishing/attempts") return response([]);
+    if (init?.method === "PUT") return response(drafts[1]);
+    return response({}, 404);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<Publishing />);
+
+  const remove = await screen.findByRole("button", { name: "圖 #4 移出批次" });
+  const destination = remove.closest('[draggable="true"]')!;
+  fireEvent.drop(destination, {
+    dataTransfer: { getData: () => JSON.stringify({ imageId: 1, from: 7 }) },
+  });
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
+    "/api/publishing/batches/8/images",
+    expect.objectContaining({ method: "PUT", body: '{"image_ids":[1,4]}' }),
+  ));
+  expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "PUT").map(([url]) => url))
+    .toEqual(["/api/publishing/batches/8/images"]);
 });

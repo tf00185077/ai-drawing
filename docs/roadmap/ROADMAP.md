@@ -316,6 +316,26 @@ scope and coordinated release requirements.
   settings. Edit that style and create a second one in Workbench. Reopen
   `/draw` to see the updated revision and the second style without a restart.
 
+### Phase 10 — Daily Patreon publishing
+
+- **Role.** Publish one curated, tier-locked image post per day from the
+  Windows host.
+- **Depends on.** The Windows-local stack and Backend Gallery. Implementation
+  can overlap Phase 9 acceptance. Coordinate the Windows release sequence.
+- **Scope.** Owner-approved Gallery images, ordered batches, Workbench, Discord,
+  MCP and a scheduled publisher with attempt and recovery records.
+- **Remove.** Pending the owner's decision at phase close.
+- **Unknowns.** Unattended profile longevity, Patreon editor drift and the hard
+  image limit beyond the verified 60-image draft.
+- **First check.** Hand-run a tier-locked image post through the dedicated
+  Windows Chrome profile and confirm the locked view.
+- **Exit.** Three consecutive daily posts with zero manual fixes.
+- **Demo.** Approve images from Discord, arrange them on the computer, and see
+  the next scheduled post's right order and tier on Patreon and its link in
+  Workbench and Discord.
+
+See the [Phase 10 plan](PHASE-10.md) for evidence and verification scope.
+
 ## Not now
 
 - LAN-worker development, additional compute hosts and paid cloud compute.

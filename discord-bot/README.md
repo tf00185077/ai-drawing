@@ -10,6 +10,8 @@ Run from the same `discord-bot` directory each time. Supply settings in the proc
 |---|---|
 | `DISCORD_TOKEN` | Bot token |
 | `GUILD_ID` | Server ID |
+| `DISCORD_OWNER_USER_ID` | Optional owner ID. Enables publishing controls for this account. |
+| `DISCORD_PUBLISHING_CHANNEL_ID` | Optional age-restricted channel in the configured guild for attempt notifications. |
 | `BACKEND_BASE_URL` | Set to `http://127.0.0.1:8001` for the native Windows Backend. The application default is `http://localhost:8000`. |
 | `DISCORD_DELIVERY_LEDGER_PATH` | Absolute path to an already provisioned delivery ledger |
 
@@ -51,6 +53,21 @@ If initial command synchronization or operator listener startup fails, the bot d
 - `/draw` — pick a ready shared image recipe saved through MCP or Prompt Workbench. The picker reads the Backend each time it opens. Edit the recipe's prompts and dimensions, choose 1–8 images (default 4), and submit for a job ID. The edits apply to that Windows-local draw. Reopen the picker if the recipe changes before submission.
 - `/result id:<job_id>` — posts the persisted results of an image or video job.
 - `/animegen_i2v`, `/wan22_animate`, `/minimax_h3_i2v` — fixed video commands. **Frozen**: kept working, not developed further; the Phase 4 image-to-video tool replaces them. Frame rules: [video frames and FILM](../docs/memory/video-frame-and-film-rules.md).
+
+## Patreon publishing (optional)
+
+When `DISCORD_OWNER_USER_ID` is set, the bot enables `/publish` and attaches
+owner-only approval controls to eligible Gallery image deliveries in
+age-restricted guild channels. The bot verifies the destination again before
+sending media. Set `DISCORD_PUBLISHING_CHANNEL_ID` to receive status and recovery
+messages in an age-restricted channel in that guild. The bot acknowledges an
+attempt only after Discord accepts the notification. A restart between send
+and acknowledgment can repeat the notification.
+
+Recovery controls address the attempt shown in the notification. After a bot
+restart, use Workbench for recovery or reopen `/publish` for current status.
+Rehearse the revision-bound ledger handoff before restarting an existing bot.
+[Publishing operations](../docs/publishing.md)
 
 ## Operator / MCP result delivery (optional)
 

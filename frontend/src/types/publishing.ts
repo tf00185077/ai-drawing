@@ -1,13 +1,9 @@
-import type { GalleryItem } from "./api";
-
 /** Per-image publish state carried on Gallery list items. */
 export interface PublishState {
   approved: boolean;
   batch_id: number | null;
   published: boolean;
 }
-
-export type GalleryItemWithPublish = GalleryItem & { publish_state?: PublishState | null };
 
 export type BatchStatus = "draft" | "ready" | "publishing" | "published" | "failed" | "needs_check";
 
@@ -25,9 +21,12 @@ export interface PublishBatch {
   status: BatchStatus;
   queue_position: number | null;
   tier: string | null;
+  tier_override?: string | null;
   image_ids: number[];
   post_url: string | null;
   last_error_code: string | null;
+  last_error_hint?: string | null;
+  recovery_attempt_id?: number | null;
 }
 
 export interface PublishingState {
@@ -37,11 +36,12 @@ export interface PublishingState {
   next_run: { time: string; batch_id: number | null };
 }
 
-export interface PublishNotification {
+export interface PublishAttempt {
   attempt_id: number;
   batch_id: number | null;
   outcome: string | null;
   error_code: string | null;
+  error_hint?: string | null;
   post_url: string | null;
   draft_url: string | null;
   started_at: string;

@@ -242,3 +242,18 @@ async def test_initial_ready_failure_stops_gateway_and_releases_ledger(tmp_path,
     assert disconnected.is_set()
     with DeliveryLedger(path, binding=binding) as ledger:
         assert ledger.uncertain_count == 0
+
+
+async def test_publishing_command_is_available_to_the_configured_guild_bot(tmp_path):
+    from bot.main import build_bot
+
+    ledger = tmp_path.resolve() / 'ledger.json'
+    config = Config('offline', 1, 'http://127.0.0.1:8001',
+                    owner_user_id=7, publishing_channel_id=8, delivery_ledger_path=ledger)
+    DeliveryLedger.provision(ledger, binding=ledger_binding(config))
+    bot, tree, _ = build_bot(config)
+    try:
+        assert tree.get_command('publish', guild=discord.Object(id=1)) is not None
+        assert bot.intents.guilds
+    finally:
+        await bot.shutdown()

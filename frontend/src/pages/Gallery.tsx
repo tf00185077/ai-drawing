@@ -6,11 +6,9 @@ import { useEffect, useState } from "react";
 import ExecutionTargetSelect from "../components/ExecutionTargetSelect";
 import type { ExecutionTarget } from "../types/api";
 import { parseGalleryList } from "../api/gallery";
-import { approveImages, withdrawApproval, PublishingApiError } from "../api/publishing";
-import type { GalleryItemWithPublish, PublishState } from "../types/publishing";
-
-// Display model keeps seed as an exact string (see api/gallery.ts).
-type GalleryDisplayItem = Omit<GalleryItemWithPublish, "seed"> & { seed: string | null };
+import type { GalleryDisplayItem } from "../api/gallery";
+import { approveImages, withdrawApprovals, PublishingApiError } from "../api/publishing";
+import type { PublishState } from "../types/publishing";
 
 function PublishBadge({ state }: { state?: PublishState | null }) {
   if (!state?.approved) return null;
@@ -48,15 +46,12 @@ export default function Gallery() {
       if (e instanceof PublishingApiError) setPublishMsg(`${e.message} ${e.hint}`.trim());
       else setPublishMsg(e instanceof Error ? e.message : "請求失敗");
     } finally {
-      // Re-sync badges even on partial failure (earlier ids may have been withdrawn).
+      // A concurrent change can cause a conflict. Refresh badges from the Backend.
       setReload((n) => n + 1);
     }
   };
   const approve = (ids: number[]) => runPublish(() => approveImages(ids, "web"));
-  const withdraw = (ids: number[]) =>
-    runPublish(async () => {
-      for (const id of ids) await withdrawApproval(id);
-    });
+  const withdraw = (ids: number[]) => runPublish(() => withdrawApprovals(ids));
 
   useEffect(() => {
     let cancelled = false;
