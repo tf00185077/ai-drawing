@@ -13,9 +13,10 @@ adapts it to the owner's character and saves a reusable template.
 
 **Depends on.** The Phase 7 Windows-local stack and the committed baseline.
 
-**Status.** In implementation on branch `phase-8-civitai-template`. The
-[First check](../tasks/p8-00-first-check/evidence.md) is pending on the
-Windows host.
+**Status.** The implementation is on `main`. The
+[First check](../tasks/p8-00-first-check/evidence.md) is recorded on an isolated
+Windows candidate. It includes three original readbacks, owner visual verdicts
+and one manual retrieval fallback. Production acceptance is pending.
 
 ## Scope
 

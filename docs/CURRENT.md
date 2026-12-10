@@ -65,9 +65,12 @@ Backend revision, CUDA and original Gallery bytes after reboot.
 
 ## Phase 8 in implementation
 
-Phase 8 (the [civitai-to-template skill](roadmap/PHASE-8.md)) is in
-implementation on branch `phase-8-civitai-template`. The
-[First check](tasks/p8-00-first-check/evidence.md) is pending on the Windows host.
+The [Phase 8 Civitai-to-template implementation](roadmap/PHASE-8.md) is on
+`main`. Its [Windows candidate First check](tasks/p8-00-first-check/evidence.md)
+retrieved three original PNGs and recorded the owner's visual verdicts.
+An isolated draft/save/reuse check also passed. The running Windows service
+remains on Phase 7. Approval of the exact release and the three consecutive
+production runs are pending.
 
 ## Worker work on hold
 

@@ -239,3 +239,12 @@ Gallery originals `3964`, `3965` and `3966`. E: was available before the
 services started automatically after reboot. The new MCP session opened
 the approved release and retrieved artifact `3966` with the same SHA-256.
 [Production acceptance evidence](tasks/p7-06-windows-production-exit/evidence.md)
+
+## Phase 8 — Civitai-to-template candidate verification
+
+The 2026-12-10 Windows First check reproduced three supported-family Civitai
+sources and retrieved all originals. The owner judged two matches and one
+different image in the same style. One original required the MCP locator
+because it exceeded the inline limit. A separate real draft/save/reuse
+fixture passed on the candidate. The approved production release and the
+three-run exit are pending. [Acceptance report](tasks/p8-00-first-check/evidence.md)
