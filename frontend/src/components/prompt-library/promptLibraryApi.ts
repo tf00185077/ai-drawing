@@ -231,6 +231,13 @@ export function updateRecipe(
   });
 }
 
+export async function deleteArchivedRecipe(current: VersionedRecipe): Promise<void> {
+  await recipeRequest<null>(RECIPE_ROOT + "/" + segment(current.document.id), {
+    method: "DELETE",
+    headers: { "If-Match": current.etag },
+  });
+}
+
 export async function composeRecipe(
   id: string,
   input: RecipeComposeInput,

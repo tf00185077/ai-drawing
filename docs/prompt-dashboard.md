@@ -29,6 +29,7 @@ describes checkout permissions and the data to retain.
 | Read a recipe and its ETag | `GET /api/recipes/{id}` |
 | Save a draft or image recipe | `POST /api/recipes` |
 | Update, archive or restore | `PUT /api/recipes/{id}` |
+| Permanently delete an archived recipe | `DELETE /api/recipes/{id}` |
 | Compose a draft or image recipe | `POST /api/recipes/{id}/compose` |
 | Generate a saved image recipe, editor draft or shared style draw | `POST /api/recipes/generate` |
 | Save a successful result | `POST /api/recipes/from-artifact` |
@@ -36,9 +37,13 @@ describes checkout permissions and the data to retain.
 Send the returned strong `ETag` in `If-Match` and include `document` and
 `expected_revision` in the update. Reload the current document after
 `recipe_revision_conflict`. Choose a different ID after `recipe_id_conflict`.
-Archived documents remain readable. A flagged migrated variable template
-accepts a `variables` map on compose and returns the available variable
-names. Compose preserves the original template substitution behavior.
+Archived documents remain readable. Delete removes the file of an archived
+recipe only, with its current ETag in `If-Match`, and frees the ID; an active
+recipe returns `recipe_not_archived`. The Workbench shows a permanent delete
+button for a loaded archived recipe and asks for confirmation first. The next
+recipe export carries the removal into Git. A flagged migrated variable
+template accepts a `variables` map on compose and returns the available
+variable names. Compose preserves the original template substitution behavior.
 
 ## Image generation
 

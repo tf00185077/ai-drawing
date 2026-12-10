@@ -39,6 +39,7 @@ _ERRORS = {
     "recipe_source_unavailable": (409, "This artifact has no supported recipe source.", "Choose an original SaveImage PNG from a completed recipe job."),
     "recipe_not_found": (404, "Recipe was not found.", "Refresh the recipe list."),
     "recipe_id_conflict": (409, "Recipe ID already exists.", "Choose another recipe ID."),
+    "recipe_not_archived": (409, "Only an archived recipe can be deleted.", "Archive the recipe first, then delete it."),
     "recipe_revision_conflict": (409, "Recipe version does not match.", "Reload the recipe before retrying."),
     "recipe_kind_unsupported": (409, "This edit is unavailable for that recipe.", "Edit a draft or update the archived state."),
     "recipe_has_no_replaceable_part": (422, "Recipe has no replaceable character part.", "Mark the character fragments as replaceable in the recipe, or generate without a character."),
@@ -222,6 +223,16 @@ class RecipeStore:
             if ready or isinstance(updated, PromptDraft):
                 updated = _with_rendered_prompts(updated)
             return self._write(store, current.path, updated)
+
+    def delete_archived(self, recipe_id: str, etag: str) -> None:
+        """Remove an archived recipe file, which frees its ID."""
+        with self._storage() as store, self._locked(store):
+            current = self._find(store, recipe_id)
+            if current.etag != etag:
+                raise RecipeError("recipe_revision_conflict")
+            if not current.model.archived:
+                raise RecipeError("recipe_not_archived")
+            current.path.unlink()
 
     @staticmethod
     def _write(

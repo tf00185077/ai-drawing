@@ -6,7 +6,7 @@ import RecipeToolbar from "./RecipeToolbar";
 import { emptyRecipeGenerationEditor, generationEditorFromRecipe, recipeInputsFromEditor } from "./recipeGenerationForm";
 import PromptEntryBrowser, { promptEntryContent, promptEntryLabel, type BrowserCategory, type BrowserEntry } from "./PromptEntryBrowser";
 import PromptOverview from "./PromptOverview";
-import { getPromptCatalog, getPromptCategory, getPromptLibraryMigrationStatus, putPromptEntry, composeRecipe, createRecipe, getGenerationForms, getRecipe, getRecipeResources, listRecipes, RecipeRequestError, updateRecipe } from "./promptLibraryApi";
+import { getPromptCatalog, getPromptCategory, getPromptLibraryMigrationStatus, putPromptEntry, composeRecipe, createRecipe, getGenerationForms, getRecipe, getRecipeResources, listRecipes, RecipeRequestError, updateRecipe, deleteArchivedRecipe } from "./promptLibraryApi";
 import { slugifyEntryId } from "./entrySlug";
 
 function serializeRecipeFragments(state: CompositionState): PromptFragment[] {
@@ -684,6 +684,32 @@ export default function PromptWorkbench() {
     );
   }
 
+  async function deleteRecipe() {
+    if (!loadedRecipe || !loadedRecipe.document.archived || recipeWrite.current !== null) return;
+    const id = loadedRecipe.document.id;
+    if (!window.confirm(`確定要永久刪除已封存的配方 ${id}？此動作無法復原，刪除後可重新使用這個 ID。`)) return;
+    const operation = startRecipeOperation();
+    recipeWrite.current = operation;
+    setRecipeWriting(true);
+    try {
+      await deleteArchivedRecipe(loadedRecipe);
+      if (recipeWrite.current !== operation) return;
+      resetRecipe();
+      setSelectedRecipeId("");
+      setRecipes((items) => items.filter((item) => item.id !== id));
+      setRecipeSuccess("已刪除配方 " + id);
+      void refreshRecipeList();
+    } catch (reason) {
+      if (recipeWrite.current === operation) showRecipeError(reason);
+    } finally {
+      if (recipeWrite.current === operation) {
+        recipeWrite.current = null;
+        setRecipeWriting(false);
+        finishOperation(operation);
+      }
+    }
+  }
+
   async function composeLoadedRecipe(input: RecipeComposeInput) {
     if (!loadedRecipe) return;
     const operation = startRecipeOperation();
@@ -756,6 +782,7 @@ export default function PromptWorkbench() {
         onRefresh={() => void refreshRecipeList()}
         onNew={createBlank} onSave={(copy, rebind) => void writeRecipe(copy, rebind)}
         onArchive={() => void archiveRecipe()}
+        onDelete={() => void deleteRecipe()}
         sharedStyle={sharedStyle} onSharedStyle={editSharing} onSaveSharing={() => void saveSharing()}
         composition={recipeComposition} onCompose={(input) => void composeLoadedRecipe(input)}
         onAppendComposition={() => {

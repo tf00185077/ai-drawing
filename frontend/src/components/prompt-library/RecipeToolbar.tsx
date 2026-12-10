@@ -25,6 +25,7 @@ interface RecipeToolbarProps {
   onNew: () => void;
   onSave: (newCopy: boolean, rebind?: boolean) => void;
   onArchive: () => void;
+  onDelete: () => void;
   sharedStyle: boolean;
   onSharedStyle: (enabled: boolean) => void;
   onSaveSharing: () => void;
@@ -108,6 +109,7 @@ export default function RecipeToolbar(props: RecipeToolbarProps) {
           <span>{current.id} · revision {current.revision}{current.archived ? " · 已封存" : ""}{props.dirty ? " · 有未儲存變更" : ""}</span>
           <button className={ACTION} type="button" disabled={busy} onClick={() => props.onLoad(current.id)}>重新載入</button>
           <button className={ACTION} type="button" disabled={busy} onClick={props.onArchive}>{current.archived ? "還原" : "封存"}</button>
+          {current.archived && <button className="rounded-lg bg-red-800 px-3 py-2 text-sm text-white disabled:opacity-50" type="button" disabled={busy} onClick={props.onDelete}>永久刪除</button>}
         </div>
       )}
       {current?.next_action && <p className="mt-2 text-sm text-slate-400">{current.next_action}</p>}

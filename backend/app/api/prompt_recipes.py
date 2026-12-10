@@ -426,6 +426,18 @@ def save_from_artifact(
     return _with_etag(response, store.create(document))
 
 
+@router.delete("/{recipe_id}", status_code=204)
+def delete_recipe(
+    recipe_id: RecipeId, store: RecipeRepository,
+    if_match: Annotated[list[str] | None, Header()] = None,
+) -> Response:
+    match = _STRONG_ETAG.fullmatch(if_match[0]) if if_match and len(if_match) == 1 else None
+    if match is None:
+        raise RecipeError("recipe_revision_conflict")
+    store.delete_archived(recipe_id, match[1])
+    return Response(status_code=204)
+
+
 @router.put("/{recipe_id}", response_model=RecipeDocument)
 def update_recipe(
     recipe_id: RecipeId,

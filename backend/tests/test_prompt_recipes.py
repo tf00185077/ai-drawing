@@ -124,3 +124,21 @@ def test_migrated_portrait_detail_uses_saved_template_substitution(client, recip
         "negative_prompt": "",
         "variables": ["人物", "風格", "細節"],
     }
+
+
+def test_only_archived_recipe_can_be_deleted_and_frees_its_id(client, recipe_root):
+    saved = client.post("/api/recipes", json=draft("portrait"))
+    refused = client.delete("/api/recipes/portrait", headers={"If-Match": saved.headers["etag"]})
+    assert refused.status_code == 409
+    assert refused.json()["detail"]["code"] == "recipe_not_archived"
+
+    data = saved.json()
+    archived = client.put(
+        "/api/recipes/portrait", headers={"If-Match": saved.headers["etag"]},
+        json={"document": {**data, "archived": True}, "expected_revision": data["revision"]},
+    )
+    assert archived.status_code == 200
+    deleted = client.delete("/api/recipes/portrait", headers={"If-Match": archived.headers["etag"]})
+    assert deleted.status_code == 204
+    assert not (recipe_root / "portrait.json").exists()
+    assert client.post("/api/recipes", json=draft("portrait")).status_code == 201
