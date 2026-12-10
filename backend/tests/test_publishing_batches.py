@@ -126,3 +126,21 @@ def test_locked_and_published_are_immutable(db, status):
         with pytest.raises(pub.PublishingError) as exc:
             pub.withdraw_approval(db, ids[0])
         assert _code(exc) == "image_already_published"
+
+@pytest.mark.parametrize("fields", [
+    {"min_images": 9}, {"max_images": 61}, {"min_images": 41}, {"paused": None},
+    {"publish_time": None}, {"min_images": None}, {"max_images": None},
+])
+def test_invalid_settings_preserve_existing_bounds(db, fields):
+    pub.update_settings(db, max_images=40)
+    with pytest.raises(pub.PublishingError) as exc:
+        pub.update_settings(db, **fields)
+    assert _code(exc) == "invalid_settings"
+    assert pub.get_settings(db).max_images == 40
+
+
+def test_settings_initialization_does_not_commit_caller_work(db):
+    db.add(PublishBatch(name="uncommitted"))
+    assert pub.get_settings(db).min_images == 10
+    db.rollback()
+    assert db.query(PublishBatch).count() == 0

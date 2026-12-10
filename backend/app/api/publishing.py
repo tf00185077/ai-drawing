@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 from typing import Callable
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ from app.schemas.publishing import (
     QueueIn,
     ReportIn,
     ResolveIn,
+    RetryIn,
     SettingsOut,
     SettingsPatch,
     StateOut,
@@ -63,21 +64,26 @@ def tx_db():
         gen.close()
 
 
-def _now() -> datetime:
-    return datetime.now()
-
-
-def _batch_out(db: Session, batch: PublishBatch) -> BatchOut:
-    tier = batch.tier_override or pub.get_settings(db).default_tier
+def _batch_out(db: Session, batch: PublishBatch, settings=None, attempts=None) -> BatchOut:
+    settings = settings if settings is not None else pub.get_settings(db)
+    if attempts is None:
+        attempts = pub.latest_batch_attempts(db, [batch.id])
+    attempt = attempts.get(batch.id)
+    tier = batch.tier_override or settings.default_tier
+    if attempt and batch.status in (pub.PUBLISHING, pub.PUBLISHED, pub.NEEDS_CHECK, pub.FAILED):
+        tier = attempt.claimed_tier
     return BatchOut(
         id=batch.id,
         name=batch.name,
         status=batch.status,
         queue_position=batch.queue_position,
         tier=tier,
+        tier_override=batch.tier_override,
+        recovery_attempt_id=attempt.id if attempt and batch.status in (pub.NEEDS_CHECK, pub.FAILED) else None,
         image_ids=[m.image_id for m in sorted(batch.members, key=lambda m: m.position)],
         post_url=batch.post_url,
         last_error_code=batch.last_error_code,
+        last_error_hint=pub.error_hint(batch.last_error_code),
     )
 
 
@@ -93,9 +99,8 @@ def _settings_out(settings) -> SettingsOut:
 
 @router.get("/state", response_model=StateOut)
 def get_state(db: Session = Depends(tx_db)):
-    now = _now()
-    pub.expire_stale_claims(db, now)
-    db.commit()
+    pub.expire_stale_claims(db)
+    now = datetime.now(pub.TAIPEI).replace(tzinfo=None)
     settings = pub.get_settings(db)
     batched = db.query(PublishBatchMember.image_id)
     pool = [
@@ -110,19 +115,29 @@ def get_state(db: Session = Depends(tx_db)):
         .all()
     )
     head = next((b for b in batches if b.status == pub.READY), None)
-    posted_today = pub._attempts_today(db, now, pub.OUTCOME_PUBLISHED, pub.OUTCOME_UNKNOWN).first() is not None
+    attempts = pub.latest_batch_attempts(db, [b.id for b in batches])
+    posted_today = pub.day_blocked(db, now)
     run_day = now.date() + timedelta(days=1) if posted_today else now.date()
     return StateOut(
         settings=_settings_out(settings),
         pool=pool,
-        batches=[_batch_out(db, b) for b in batches],
+        batches=[_batch_out(db, b, settings, attempts) for b in batches],
         next_run=NextRun(time=f"{run_day.isoformat()}T{settings.publish_time}", batch_id=head.id if head else None),
     )
 
 
-@router.post("/approvals", response_model=ApprovalsOut)
+@router.post("/approvals", response_model=ApprovalsOut, response_model_exclude_unset=True)
 def approve(body: ApprovalsIn, db: Session = Depends(tx_db)):
-    return ApprovalsOut(image_ids=pub.approve_images(db, body.image_ids, body.via))
+    if body.batch_id is None and body.new_batch_name is None:
+        return ApprovalsOut(image_ids=pub.approve_images(db, body.image_ids, body.via))
+    ids, batch = pub.approve_into_draft(db, body.image_ids, body.via,
+                                        batch_id=body.batch_id, new_batch_name=body.new_batch_name)
+    return ApprovalsOut(image_ids=ids, batch=_batch_out(db, batch))
+
+
+@router.post("/approvals/withdraw", response_model=ApprovalsOut, response_model_exclude_unset=True)
+def withdraw_many(body: ImageIdsIn, db: Session = Depends(tx_db)):
+    return ApprovalsOut(image_ids=pub.withdraw_approvals(db, body.image_ids))
 
 
 @router.delete("/approvals/{image_id}", status_code=204)
@@ -163,14 +178,14 @@ def draft(batch_id: int, db: Session = Depends(tx_db)):
 
 
 @router.post("/batches/{batch_id}/retry", response_model=BatchOut)
-def retry(batch_id: int, db: Session = Depends(tx_db)):
-    return _batch_out(db, pub.retry_batch(db, batch_id))
+def retry(batch_id: int, body: RetryIn | None = None, db: Session = Depends(tx_db)):
+    return _batch_out(db, pub.retry_batch(db, batch_id, body.expected_attempt_id if body else None))
 
 
 @router.post("/batches/{batch_id}/resolve", response_model=BatchOut)
 def resolve(batch_id: int, body: ResolveIn, db: Session = Depends(tx_db)):
     return _batch_out(
-        db, pub.resolve_needs_check(db, batch_id, published=body.published, post_url=body.post_url)
+        db, pub.resolve_needs_check(db, batch_id, **body.model_dump())
     )
 
 
@@ -183,7 +198,9 @@ def put_queue(body: QueueIn, db: Session = Depends(tx_db)):
         .order_by(PublishBatch.queue_position, PublishBatch.id)
         .all()
     )
-    return [_batch_out(db, b) for b in queued]
+    settings = pub.get_settings(db)
+    attempts = pub.latest_batch_attempts(db, [b.id for b in queued])
+    return [_batch_out(db, b, settings, attempts) for b in queued]
 
 
 @router.patch("/settings", response_model=SettingsOut)
@@ -193,13 +210,14 @@ def patch_settings(body: SettingsPatch, db: Session = Depends(tx_db)):
 
 @router.post("/claims", response_model=ClaimOut)
 def claim(db: Session = Depends(tx_db)):
-    claimed = pub.claim_next(db, _now())
+    claimed = pub.claim_next(db)
     return ClaimOut(
         attempt_id=claimed.attempt_id,
         batch_id=claimed.batch_id,
         title=claimed.title,
         tier=claimed.tier,
         files=claimed.files,
+        publish_before=claimed.publish_before,
     )
 
 
@@ -212,6 +230,7 @@ def report(attempt_id: int, body: ReportIn, db: Session = Depends(tx_db)):
         post_url=body.post_url,
         error_code=body.error_code,
         draft_url=body.draft_url,
+        published_at=body.published_at,
     )
     return _batch_out(db, batch)
 
@@ -230,21 +249,31 @@ def job_images(job_id: str, db: Session = Depends(tx_db)):
     ]
 
 
+def _attempt_out(a) -> NotificationOut:
+    return NotificationOut(
+        attempt_id=a.id,
+        batch_id=a.batch_id,
+        claimed_tier=a.claimed_tier,
+        outcome=a.outcome,
+        error_code=a.error_code,
+        error_hint=pub.error_hint(a.error_code),
+        post_url=a.post_url,
+        draft_url=a.draft_url,
+        started_at=a.started_at.replace(tzinfo=pub.TAIPEI),
+        finished_at=a.finished_at.replace(tzinfo=pub.TAIPEI) if a.finished_at else None,
+        published_at=a.published_at.replace(tzinfo=pub.TAIPEI) if a.published_at else None,
+        resolved_published=a.resolved_published,
+    )
+
+
 @router.get("/notifications", response_model=list[NotificationOut])
 def notifications(db: Session = Depends(tx_db)):
-    return [
-        NotificationOut(
-            attempt_id=a.id,
-            batch_id=a.batch_id,
-            outcome=a.outcome,
-            error_code=a.error_code,
-            post_url=a.post_url,
-            draft_url=a.draft_url,
-            started_at=a.started_at,
-            finished_at=a.finished_at,
-        )
-        for a in pub.pending_notifications(db)
-    ]
+    return [_attempt_out(a) for a in pub.pending_notifications(db)]
+
+
+@router.get("/attempts", response_model=list[NotificationOut])
+def attempts(limit: int = Query(50, ge=1, le=100), db: Session = Depends(tx_db)):
+    return [_attempt_out(a) for a in pub.recent_attempts(db, limit)]
 
 
 @router.post("/notifications/{attempt_id}/ack", status_code=204)

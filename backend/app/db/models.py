@@ -526,10 +526,13 @@ class PublishAttempt(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     batch_id = Column(Integer, ForeignKey("publish_batches.id"), nullable=True, index=True)
-    started_at = Column(DateTime, nullable=False)  # host local time
+    started_at = Column(DateTime, nullable=False)  # Asia/Taipei wall time
     finished_at = Column(DateTime, nullable=True)
     outcome = Column(String(32), nullable=True)
     error_code = Column(String(64), nullable=True)
     post_url = Column(String(512), nullable=True)
     draft_url = Column(String(512), nullable=True)
     notified_at = Column(DateTime, nullable=True)
+    claimed_tier = Column(String(128), nullable=True)
+    published_at = Column(DateTime, nullable=True)  # verified Patreon timestamp in Taipei wall time
+    resolved_published = Column(Boolean, nullable=True)  # owner settlement of an unknown outcome

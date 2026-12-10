@@ -1,10 +1,14 @@
 """Approvals, batches, the publish queue and publish runs for daily Patreon publishing."""
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from functools import wraps
+import re
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import unquote, urlsplit
 
-from sqlalchemy import update
+from sqlalchemy import func, or_, text, update
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
 from app.config import get_settings as get_app_settings
@@ -51,24 +55,67 @@ def _unique(ids: Iterable[int]) -> list[int]:
     return list(dict.fromkeys(ids))
 
 
+# Taiwan uses UTC+08:00 year-round, including Windows without an IANA database.
+TAIPEI = timezone(timedelta(hours=8), "Asia/Taipei")
+LEASE = timedelta(minutes=30)
+
+
+def _clock() -> datetime:
+    return datetime.now(TAIPEI)
+
+
+def _wall(value: datetime) -> datetime:
+    return value.astimezone(TAIPEI).replace(tzinfo=None) if value.tzinfo else value
+
+
+def _mutation(operation):
+    @wraps(operation)
+    def run(db: Session, *args, **kwargs):
+        try:
+            # A zero-row UPDATE reserves SQLite's writer even for an empty
+            # settings table or a caller with an existing transaction.
+            db.execute(text("UPDATE publish_settings SET id = id WHERE 0"))
+            db.flush()
+            db.expire_all()
+            result = operation(db, *args, **kwargs)
+            db.commit()
+            return result
+        except Exception:
+            db.rollback()
+            raise
+    return run
+
+
 def get_settings(db: Session) -> PublishSettings:
     settings = db.get(PublishSettings, 1)
     if settings is None:
-        settings = PublishSettings(id=1, publish_time="20:00", min_images=10, max_images=60, paused=False)
-        db.add(settings)
-        db.commit()
+        db.execute(insert(PublishSettings).values(id=1).on_conflict_do_nothing(index_elements=["id"]))
+        settings = db.get(PublishSettings, 1)
     return settings
 
 
+def _check_bounds(minimum, maximum) -> None:
+    if type(minimum) is not int or type(maximum) is not int or not 10 <= minimum <= maximum <= 60:
+        raise PublishingError("invalid_settings", "Set 10 <= min_images <= max_images <= 60.")
+
+
+@_mutation
 def update_settings(db: Session, **fields: Any) -> PublishSettings:
     settings = get_settings(db)
     allowed = {"publish_time", "default_tier", "min_images", "max_images", "paused"}
     unknown = set(fields) - allowed
     if unknown:
         raise ValueError(f"unknown publish settings: {sorted(unknown)}")
+    minimum = fields.get("min_images", settings.min_images)
+    maximum = fields.get("max_images", settings.max_images)
+    _check_bounds(minimum, maximum)
+    publish_time = fields.get("publish_time", settings.publish_time)
+    if not isinstance(publish_time, str) or not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", publish_time):
+        raise PublishingError("invalid_settings", "Set a publish time in HH:MM.")
+    if type(fields.get("paused", settings.paused)) is not bool:
+        raise PublishingError("invalid_settings", "Set paused to true or false.")
     for key, value in fields.items():
         setattr(settings, key, value)
-    db.commit()
     return settings
 
 
@@ -165,12 +212,10 @@ def _finish(db: Session, batch: PublishBatch, others: list[PublishBatch]) -> Pub
     for other in others:
         _demote_if_small(db, other)
     _renumber_queue(db)
-    db.commit()
-    db.refresh(batch)
     return batch
 
 
-def approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
+def _approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
     ids = _unique(image_ids)
     for image_id in ids:
         if db.get(GeneratedImage, image_id) is None:
@@ -178,11 +223,52 @@ def approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
     for image_id in ids:
         if db.get(PublishApproval, image_id) is None:
             db.add(PublishApproval(image_id=image_id, approved_via=via, approved_at=datetime.utcnow()))
-    db.commit()
+    db.flush()
     return ids
 
 
+@_mutation
+def approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
+    return _approve_images(db, image_ids, via)
+
+
+@_mutation
+def approve_into_draft(db: Session, image_ids: list[int], via: str, *,
+                       batch_id: int | None, new_batch_name: str | None):
+    if (batch_id is None) == (new_batch_name is None):
+        raise PublishingError("invalid_destination", "Choose either an existing draft or one new draft.")
+    if batch_id is not None:
+        batch = _get_batch(db, batch_id)
+        if batch.status != DRAFT:
+            raise PublishingError("batch_locked", "Select a draft batch for the approved images.")
+    else:
+        batch = PublishBatch(name=new_batch_name, status=DRAFT)
+        db.add(batch)
+        db.flush()
+    ids = _approve_images(db, image_ids, via)
+    for image_id in ids:
+        member = db.get(PublishBatchMember, image_id)
+        if member is not None and member.batch_id != batch.id:
+            raise PublishingError("image_in_other_batch", f"Image {image_id} already belongs to batch {member.batch_id}. Review that batch first.")
+    current = [member.image_id for member in batch.members]
+    _write_members(db, batch, _unique(current + ids))
+    return ids, batch
+
+
 def withdraw_approval(db: Session, image_id: int) -> None:
+    withdraw_approvals(db, [image_id])
+
+
+@_mutation
+def withdraw_approvals(db: Session, image_ids: list[int]) -> list[int]:
+    ids = _unique(image_ids)
+    for image_id in ids:
+        _withdraw_one(db, image_id)
+    _renumber_queue(db)
+    return ids
+
+
+def _withdraw_one(db: Session, image_id: int) -> None:
     member = db.get(PublishBatchMember, image_id)
     batch = db.get(PublishBatch, member.batch_id) if member else None
     if batch is not None:
@@ -200,10 +286,9 @@ def withdraw_approval(db: Session, image_id: int) -> None:
         db.delete(approval)
     if batch is not None:
         _demote_if_small(db, batch)
-        _renumber_queue(db)
-    db.commit()
 
 
+@_mutation
 def create_batch(db: Session, name: str | None = None, image_ids: Iterable[int] = ()) -> PublishBatch:
     ids = _unique(image_ids)
     _check_approved(db, ids)
@@ -215,15 +300,20 @@ def create_batch(db: Session, name: str | None = None, image_ids: Iterable[int] 
     return _finish(db, batch, others)
 
 
+@_mutation
 def append_to_batch(db: Session, batch_id: int, image_ids: list[int]) -> PublishBatch:
     batch = _editable_batch(db, batch_id)
     current = [m.image_id for m in batch.members]
     ids = current + [i for i in _unique(image_ids) if i not in current]
-    return set_batch_images(db, batch_id, ids)
+    return _set_batch_images(db, batch, ids)
 
 
+@_mutation
 def set_batch_images(db: Session, batch_id: int, image_ids: list[int]) -> PublishBatch:
-    batch = _editable_batch(db, batch_id)
+    return _set_batch_images(db, _editable_batch(db, batch_id), image_ids)
+
+
+def _set_batch_images(db: Session, batch: PublishBatch, image_ids: list[int]) -> PublishBatch:
     ids = _unique(image_ids)
     _check_approved(db, ids)
     others = _release(db, ids, batch.id)
@@ -231,6 +321,7 @@ def set_batch_images(db: Session, batch_id: int, image_ids: list[int]) -> Publis
     return _finish(db, batch, others)
 
 
+@_mutation
 def update_batch(db: Session, batch_id: int, *, name: Any = UNSET, tier_override: Any = UNSET) -> PublishBatch:
     batch = _editable_batch(db, batch_id)
     if name is not UNSET:
@@ -240,14 +331,11 @@ def update_batch(db: Session, batch_id: int, *, name: Any = UNSET, tier_override
     if batch.status == READY and not (batch.tier_override or get_settings(db).default_tier):
         _demote(batch)
         _renumber_queue(db)
-    db.commit()
-    db.refresh(batch)
     return batch
 
 
-def mark_ready(db: Session, batch_id: int) -> PublishBatch:
-    batch = _editable_batch(db, batch_id)
-    settings = get_settings(db)
+def _check_ready(batch: PublishBatch, settings: PublishSettings) -> None:
+    _check_bounds(settings.min_images, settings.max_images)
     count = len(batch.members)
     if count < settings.min_images:
         raise PublishingError(
@@ -261,6 +349,13 @@ def mark_ready(db: Session, batch_id: int) -> PublishBatch:
         raise PublishingError(
             "tier_not_set", "Set a default tier in publishing settings or a tier override on the batch."
         )
+
+
+@_mutation
+def mark_ready(db: Session, batch_id: int) -> PublishBatch:
+    batch = _editable_batch(db, batch_id)
+    settings = get_settings(db)
+    _check_ready(batch, settings)
     if batch.status == DRAFT:
         batch.status = READY
         batch.last_error_code = None
@@ -275,20 +370,18 @@ def mark_ready(db: Session, batch_id: int) -> PublishBatch:
         batch.status = READY
         batch.last_error_code = None
     _renumber_queue(db)
-    db.commit()
-    db.refresh(batch)
     return batch
 
 
+@_mutation
 def mark_draft(db: Session, batch_id: int) -> PublishBatch:
     batch = _editable_batch(db, batch_id)
     _demote(batch)
     _renumber_queue(db)
-    db.commit()
-    db.refresh(batch)
     return batch
 
 
+@_mutation
 def reorder_queue(db: Session, batch_ids: list[int]) -> None:
     ids = _unique(batch_ids)
     for batch_id in ids:
@@ -302,7 +395,6 @@ def reorder_queue(db: Session, batch_ids: list[int]) -> None:
     rest = sorted((b for b in queued if b.id not in ids), key=lambda b: (b.queue_position or 0, b.id))
     for position, batch in enumerate([by_id[i] for i in ids] + rest, start=1):
         batch.queue_position = position
-    db.commit()
 
 
 def publish_state_for(db: Session, image_ids: list[int]) -> dict[int, dict]:
@@ -330,7 +422,7 @@ def publish_state_for(db: Session, image_ids: list[int]) -> dict[int, dict]:
 
 # ---------------------------------------------------------------------------
 # Publish runs: claims, reports, expiry and notifications.
-# "Today" is the local date of the `now` argument; callers pass host local time.
+# Stored attempt times are Asia/Taipei wall time. Wire timestamps include the offset.
 # ---------------------------------------------------------------------------
 
 
@@ -341,6 +433,7 @@ class Claim:
     title: str
     tier: str
     files: list[str]
+    publish_before: datetime
 
 
 def _day_bounds(now: datetime) -> tuple[datetime, datetime]:
@@ -357,6 +450,36 @@ def _attempts_today(db: Session, now: datetime, *outcomes: str):
     )
 
 
+def day_blocked(db: Session, now: datetime) -> bool:
+    today, tomorrow = _day_bounds(now)
+    # A verified post consumes its actual date, even if the claim began on
+    # the other side of midnight. Unverified results use the time at risk.
+    if db.query(PublishAttempt.id).filter(
+        PublishAttempt.published_at >= today, PublishAttempt.published_at < tomorrow
+    ).first():
+        return True
+    recent = db.query(PublishAttempt).filter(
+        PublishAttempt.started_at >= today - LEASE, PublishAttempt.started_at < tomorrow,
+        PublishAttempt.published_at.is_(None),
+        PublishAttempt.outcome.in_((OUTCOME_PUBLISHED, OUTCOME_UNKNOWN)),
+    )
+    for attempt in recent:
+        if attempt.started_at >= today:
+            return True
+        possible_end = attempt.started_at + LEASE
+        if attempt.outcome == OUTCOME_PUBLISHED:
+            possible_end = min(possible_end, attempt.finished_at or now)
+        if possible_end >= today and attempt.resolved_published is not False:
+            return True
+    # A lost/ambiguous overnight claim holds further publishing until the
+    # owner checks the exact attempt, even several days later.
+    unresolved = db.query(PublishAttempt.started_at).join(PublishBatch).filter(
+        PublishAttempt.outcome == OUTCOME_UNKNOWN, PublishAttempt.resolved_published.is_(None),
+        PublishBatch.status == NEEDS_CHECK,
+    )
+    return any((started + LEASE).date() > started.date() for started, in unresolved)
+
+
 def _record_skip(
     db: Session, now: datetime, outcome: str, batch_id: int | None = None, error_code: str | None = None
 ) -> None:
@@ -366,7 +489,6 @@ def _record_skip(
                 batch_id=batch_id, started_at=now, finished_at=now, outcome=outcome, error_code=error_code
             )
         )
-        db.commit()
 
 
 def _resolve_files(db: Session, batch: PublishBatch) -> list[str]:
@@ -385,16 +507,14 @@ def _resolve_files(db: Session, batch: PublishBatch) -> list[str]:
     return files
 
 
-def claim_next(db: Session, now: datetime) -> Claim:
-    expire_stale_claims(db, now)
-    settings = get_settings(db)
+def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
     if now.strftime("%H:%M") < settings.publish_time:
         raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
     if settings.active_attempt_id is not None:
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
-    if _attempts_today(db, now, OUTCOME_PUBLISHED, OUTCOME_UNKNOWN).first() is not None:
+    if day_blocked(db, now):
         raise PublishingError(
-            "not_due", "Today already has a post (or one that needs checking); the next claim is tomorrow."
+            "not_due", "Check unresolved overnight attempts or wait for the next eligible publishing day."
         )
     if settings.paused:
         _record_skip(db, now, OUTCOME_SKIPPED_PAUSED)
@@ -408,20 +528,30 @@ def claim_next(db: Session, now: datetime) -> Claim:
     if batch is None:
         _record_skip(db, now, OUTCOME_SKIPPED_NOTHING)
         raise PublishingError("nothing_ready", "Mark a batch ready to queue it for publishing.")
-    tier = batch.tier_override or settings.default_tier
-    if not tier:
-        _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, "tier_not_set")
-        raise PublishingError(
-            "tier_not_set", "Set a default tier in publishing settings or a tier override on the batch."
-        )
     try:
+        _check_ready(batch, settings)
         files = _resolve_files(db, batch)
     except PublishingError as exc:
         _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, exc.code)
         raise
+    return batch, files
+
+
+@_mutation
+def claim_next(db: Session, now: datetime | None = None) -> Claim:
+    now = _wall(now or _clock())
+    _expire_stale(db, now, LEASE)
+    settings = get_settings(db)
+    try:
+        batch, files = _claimable_batch(db, settings, now)
+    except PublishingError:
+        # Expiry and skipped runs are durable even when no claim is granted.
+        db.commit()
+        raise
+    tier = batch.tier_override or settings.default_tier
     batch_id, title = batch.id, batch.name or now.strftime("%Y-%m-%d")
 
-    attempt = PublishAttempt(batch_id=batch_id, started_at=now)
+    attempt = PublishAttempt(batch_id=batch_id, started_at=now, claimed_tier=tier)
     db.add(attempt)
     db.flush()
     locked = db.execute(
@@ -433,8 +563,10 @@ def claim_next(db: Session, now: datetime) -> Claim:
         db.rollback()
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
     batch.status = PUBLISHING
-    db.commit()
-    return Claim(attempt_id=attempt.id, batch_id=batch_id, title=title, tier=tier, files=files)
+    batch.queue_position = None
+    _renumber_queue(db)
+    deadline = min(now + LEASE, _day_bounds(now)[1]).replace(tzinfo=TAIPEI)
+    return Claim(attempt_id=attempt.id, batch_id=batch_id, title=title, tier=tier, files=files, publish_before=deadline)
 
 
 def _release_lock(db: Session, attempt_id: int) -> None:
@@ -445,6 +577,48 @@ def _release_lock(db: Session, attempt_id: int) -> None:
     )
 
 
+def _patreon_url(value: str | None, *, draft: bool = False) -> None:
+    if value is None:
+        return
+    # A numeric post ID or a title slug followed by that ID, optionally under
+    # the creator path. Patreon adds ?pr=true after a successful publish.
+    post_id = r"[1-9][0-9]*"
+    post_segment = post_id if draft else rf"(?:[\w.-]+-)?{post_id}"
+    pattern = rf"/(?:[\w.-]+/)?posts/{post_segment}" + ("/edit" if draft else "") + "/?"
+    try:
+        url = urlsplit(value)
+        path = unquote(url.path, errors="strict")
+        valid = (
+            url.scheme == "https" and url.netloc.lower() in {"patreon.com", "www.patreon.com"}
+            and re.fullmatch(pattern, path)
+            and not re.search(r"[\s\x00-\x1f\x7f\\]", value)
+            and not re.search(r"%2f|%5c", url.path, re.I)
+            and not any(piece in (".", "..") for piece in path.split("/"))
+        )
+    except (ValueError, UnicodeError):
+        valid = False
+    if not valid:
+        kind = "draft" if draft else "post"
+        raise PublishingError(f"invalid_{kind}_url", f"Use the HTTPS Patreon {kind} URL for this attempt.")
+
+
+def _publication_evidence(
+    published: bool, post_url: str | None, published_at: datetime | None, started: datetime, now: datetime
+) -> datetime | None:
+    if published and not post_url:
+        raise PublishingError("post_url_required", "Give the verified Patreon post URL.")
+    _patreon_url(post_url)
+    if published_at is not None:
+        if not published or published_at.utcoffset() is None:
+            raise PublishingError("invalid_published_at", "Use an offset-aware timestamp from the verified Patreon post.")
+        reported = _wall(published_at)
+        if not started.date() <= reported.date() <= now.date():
+            raise PublishingError("invalid_published_at", "Check the date against the claimed post on Patreon.")
+        return reported
+    return None
+
+
+@_mutation
 def report_attempt(
     db: Session,
     attempt_id: int,
@@ -453,26 +627,35 @@ def report_attempt(
     post_url: str | None = None,
     error_code: str | None = None,
     draft_url: str | None = None,
+    published_at: datetime | None = None,
 ) -> PublishBatch:
+    now = _wall(_clock())
+    if _expire_stale(db, now, LEASE):
+        # An expired publisher can no longer settle a claim. Preserve the
+        # uncertainty even when refusing its late report.
+        db.commit()
+        raise PublishingError("attempt_not_open", "Check the expired attempt on Patreon and resolve its batch.")
     attempt = db.get(PublishAttempt, attempt_id)
-    if attempt is None or attempt.batch_id is None or attempt.finished_at is not None:
+    if (attempt is None or attempt.batch_id is None or attempt.finished_at is not None
+            or get_settings(db).active_attempt_id != attempt_id):
         raise PublishingError(
-            "attempt_not_open", "Claim the next batch again; this attempt is unknown or already reported."
+            "attempt_not_open", "Inspect the existing attempt and its Patreon post. Resolve the batch if it needs checking."
         )
     if outcome not in REPORTABLE:
         raise PublishingError("invalid_outcome", f"Report one of: {', '.join(REPORTABLE)}.")
-    if outcome == OUTCOME_PUBLISHED and not post_url:
-        raise PublishingError("post_url_required", "Report the Patreon post URL with a published outcome.")
+    recorded_time = _publication_evidence(outcome == OUTCOME_PUBLISHED, post_url, published_at, attempt.started_at, now)
+    _patreon_url(draft_url, draft=True)
     batch = _get_batch(db, attempt.batch_id)
     attempt.outcome = outcome
-    attempt.finished_at = datetime.now()
+    attempt.finished_at = now
+    attempt.published_at = recorded_time
     attempt.error_code = error_code
     attempt.post_url = post_url
     attempt.draft_url = draft_url
     if outcome == OUTCOME_PUBLISHED:
         batch.status = PUBLISHED
         batch.post_url = post_url
-        batch.published_at = datetime.utcnow()
+        batch.published_at = recorded_time
         batch.queue_position = None
         batch.last_error_code = None
     elif outcome == OUTCOME_FAILED:
@@ -485,12 +668,15 @@ def report_attempt(
         batch.last_error_code = error_code
     _release_lock(db, attempt_id)
     _renumber_queue(db)
-    db.commit()
-    db.refresh(batch)
     return batch
 
 
-def expire_stale_claims(db: Session, now: datetime, lease: timedelta = timedelta(minutes=30)) -> list[int]:
+@_mutation
+def expire_stale_claims(db: Session, now: datetime | None = None, lease: timedelta = LEASE) -> list[int]:
+    return _expire_stale(db, _wall(now or _clock()), lease)
+
+
+def _expire_stale(db: Session, now: datetime, lease: timedelta) -> list[int]:
     stale = (
         db.query(PublishAttempt)
         .filter(
@@ -512,46 +698,84 @@ def expire_stale_claims(db: Session, now: datetime, lease: timedelta = timedelta
         _release_lock(db, attempt.id)
     if stale:
         _renumber_queue(db)
-        db.commit()
     return [a.id for a in stale]
 
 
-def retry_batch(db: Session, batch_id: int) -> PublishBatch:
+def latest_batch_attempts(db: Session, batch_ids: list[int]) -> dict[int, PublishAttempt]:
+    ids = db.query(func.max(PublishAttempt.id)).filter(
+        PublishAttempt.batch_id.in_(batch_ids),
+        or_(PublishAttempt.outcome.is_(None), PublishAttempt.outcome.in_(REPORTABLE)),
+    ).group_by(PublishAttempt.batch_id)
+    return {a.batch_id: a for a in db.query(PublishAttempt).filter(PublishAttempt.id.in_(ids))}
+
+
+def _actionable_attempt(db: Session, batch_id: int, expected_id: int | None) -> PublishAttempt | None:
+    latest = latest_batch_attempts(db, [batch_id]).get(batch_id)
+    if expected_id is not None and (latest is None or latest.id != expected_id):
+        raise PublishingError("attempt_mismatch", "Refresh the batch and check its latest attempt before acting.")
+    return latest
+
+
+@_mutation
+def retry_batch(db: Session, batch_id: int, expected_attempt_id: int | None = None) -> PublishBatch:
     batch = _get_batch(db, batch_id)
+    _actionable_attempt(db, batch_id, expected_attempt_id)
     if batch.status != FAILED:
         raise PublishingError(
             "batch_not_failed", f"Batch {batch.id} is {batch.status}; only failed batches can be retried."
         )
     batch.status = READY
     batch.last_error_code = None
-    db.commit()
-    db.refresh(batch)
     return batch
 
 
+@_mutation
 def resolve_needs_check(
-    db: Session, batch_id: int, *, published: bool, post_url: str | None = None
+    db: Session, batch_id: int, *, published: bool, post_url: str | None = None,
+    published_at: datetime | None = None, expected_attempt_id: int | None = None,
 ) -> PublishBatch:
     batch = _get_batch(db, batch_id)
+    attempt = _actionable_attempt(db, batch_id, expected_attempt_id)
     if batch.status != NEEDS_CHECK:
         raise PublishingError(
             "batch_not_needs_check", f"Batch {batch.id} is {batch.status}, not waiting for a manual check."
         )
+    if attempt is None or attempt.outcome != OUTCOME_UNKNOWN or attempt.resolved_published is not None:
+        raise PublishingError("attempt_mismatch", "Review the latest attempt before settling this batch.")
+    recorded_time = _publication_evidence(published, post_url, published_at, attempt.started_at, _wall(_clock()))
+    attempt.resolved_published = published
+    attempt.published_at = recorded_time
     if published:
-        if not post_url:
-            raise PublishingError("post_url_required", "Give the Patreon post URL when the post exists.")
+        attempt.post_url = post_url
         batch.status = PUBLISHED
         batch.post_url = post_url
-        batch.published_at = datetime.utcnow()
+        batch.published_at = recorded_time
         batch.queue_position = None
     else:
         batch.status = READY
         batch.queue_position = 0  # renumbering puts it first
     batch.last_error_code = None
     _renumber_queue(db)
-    db.commit()
-    db.refresh(batch)
     return batch
+
+
+def error_hint(code: str | None) -> str | None:
+    if not code:
+        return None
+    hints = {
+        "batch_too_small": "Add approved images or lower the configured minimum.",
+        "batch_too_large": "Remove images or raise the configured maximum.",
+        "image_file_missing": "Restore the missing Gallery file or remove its image from the batch.",
+        "tier_not_set": "Choose a paid tier for this batch or set a default tier.",
+        "claim_lost": "Check Patreon for this post before resolving the attempt.",
+        "login_required": "Sign in to the publisher Chrome profile, then retry.",
+        "layout_changed": "Review the Patreon editor controls before retrying.",
+    }
+    return hints.get(code, "Check the attempt and its Patreon draft or post before retrying.")
+
+
+def recent_attempts(db: Session, limit: int) -> list[PublishAttempt]:
+    return db.query(PublishAttempt).order_by(PublishAttempt.id.desc()).limit(limit).all()
 
 
 def pending_notifications(db: Session) -> list[PublishAttempt]:
@@ -563,10 +787,10 @@ def pending_notifications(db: Session) -> list[PublishAttempt]:
     )
 
 
+@_mutation
 def ack_notification(db: Session, attempt_id: int) -> None:
     attempt = db.get(PublishAttempt, attempt_id)
     if attempt is None:
         raise PublishingError("attempt_not_found", "List pending notifications and use an existing attempt id.")
     if attempt.notified_at is None:
-        attempt.notified_at = datetime.utcnow()
-        db.commit()
+        attempt.notified_at = _wall(_clock())

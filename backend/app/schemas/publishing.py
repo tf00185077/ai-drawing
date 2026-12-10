@@ -27,8 +27,8 @@ class SettingsPatch(BaseModel):
 
     publish_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     default_tier: str | None = None
-    min_images: int | None = Field(default=None, ge=1)
-    max_images: int | None = Field(default=None, ge=1)
+    min_images: int | None = None
+    max_images: int | None = None
     paused: bool | None = None
 
 
@@ -38,9 +38,12 @@ class BatchOut(BaseModel):
     status: str
     queue_position: int | None = None
     tier: str | None = None
+    tier_override: str | None = None
+    recovery_attempt_id: int | None = None
     image_ids: list[int]
     post_url: str | None = None
     last_error_code: str | None = None
+    last_error_hint: str | None = None
 
 
 class NextRun(BaseModel):
@@ -56,12 +59,17 @@ class StateOut(BaseModel):
 
 
 class ApprovalsIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    batch_id: int | None = None
+    new_batch_name: str | None = Field(default=None, min_length=1, max_length=256)
     image_ids: list[int]
     via: str = Field(min_length=1, max_length=32)
 
 
 class ApprovalsOut(BaseModel):
     image_ids: list[int]
+    batch: BatchOut | None = None
 
 
 class BatchCreate(BaseModel):
@@ -80,7 +88,12 @@ class ImageIdsIn(BaseModel):
     image_ids: list[int]
 
 
-class ResolveIn(BaseModel):
+class RetryIn(BaseModel):
+    expected_attempt_id: int | None = None
+
+
+class ResolveIn(RetryIn):
+    published_at: datetime | None = None
     published: bool
     post_url: str | None = None
 
@@ -95,9 +108,11 @@ class ClaimOut(BaseModel):
     title: str
     tier: str
     files: list[str]
+    publish_before: datetime
 
 
 class ReportIn(BaseModel):
+    published_at: datetime | None = None
     outcome: str
     post_url: str | None = None
     error_code: str | None = None
@@ -111,6 +126,10 @@ class JobImageOut(BaseModel):
 
 
 class NotificationOut(BaseModel):
+    claimed_tier: str | None = None
+    published_at: datetime | None = None
+    resolved_published: bool | None = None
+    error_hint: str | None = None
     attempt_id: int
     batch_id: int | None = None
     outcome: str | None = None
