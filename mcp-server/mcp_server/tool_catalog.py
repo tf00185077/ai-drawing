@@ -38,6 +38,7 @@ INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
     ToolCatalogEntry('civitai_resource_acquire', 'mcp_server.tools.civitai', 'civitai_resource_acquire', 'mutate', ('POST /api/civitai/resources/acquire',)),
     ToolCatalogEntry('generate', 'mcp_server.tools.intents', 'generate', 'mutate', ('POST /api/generate/', 'POST /api/generate/custom')),
     ToolCatalogEntry('generate_from_recipe', 'mcp_server.tools.prompt_recipes', 'generate_from_recipe', 'mutate', ('POST /api/recipes/generate',)),
+    ToolCatalogEntry('recipe_save', 'mcp_server.tools.prompt_recipes', 'recipe_save', 'mutate', ('POST /api/recipes/from-artifact',)),
     ToolCatalogEntry('image_to_video', 'mcp_server.tools.generate', 'image_to_video', 'mutate', ('POST /api/generate/video/from-image',)),
     ToolCatalogEntry('job_status', 'mcp_server.tools.generate', 'get_generation_status', 'read', ('GET /api/generate/job/{job_id}',)),
     ToolCatalogEntry('wait_for_job', 'mcp_server.tools.wait_for_job', 'wait_for_job', 'read', ('GET /api/generate/job/{job_id}', 'GET /api/lora-train/jobs/{job_id}', 'GET /api/civitai/download-jobs/{job_id}', 'GET /api/resources/registration-jobs/{job_id}', 'GET /api/gallery/artifacts/{artifact_id}', 'GET /api/gallery/{image_id}')),

@@ -50,11 +50,12 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `list_workers` | read | the configured worker, configuration separate from observation |
 | `civitai_search` | read | one page of public model search |
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |
-| `civitai_resource_acquire` | mutate | start a download job for a model/LoRA, or one per resource an image page lists |
+| `civitai_resource_acquire` | mutate | start a download job for a model/LoRA, or one per resource an image page lists (with its `generation_data`); refuses unsupported base families unless `allow_unsupported_family=true` |
 | `resource_records` | read | registered resources: filter and page, including exact `resource_name`, or read one `resource_id` |
 | `resource_register` | mutate | register a Civitai-known local checkpoint or LoRA by SHA-256 |
 | `generate` | mutate | `mode=template` or `custom_workflow` image submission |
-| `generate_from_recipe` | mutate | submit one local image from a saved recipe ID |
+| `generate_from_recipe` | mutate | submit one local image from a saved recipe ID or an unsaved `draft` (exactly one); optional `character` with a recipe ID |
+| `recipe_save` | mutate | save a fixed-seed draft generation's artifact as a reusable recipe; returns `recipe_id` and `revision` |
 | `image_to_video` | mutate | animate one canonical Gallery still with the fixed local video profile |
 | `job_status` | read | generation job status, no wait |
 | `wait_for_job` | read | bounded wait for generation, training or download jobs |
@@ -85,6 +86,11 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 resource_selection={checkpoint_id, loras:[{resource_id, strength_model, strength_clip}]})`
 → `wait_for_job` → `gallery_get(artifact_id=..., include_content=true)`.
 
+To turn a Civitai image page into a reusable recipe template, follow the skill
+`.agents/skills/civitai-to-template/SKILL.md`: acquire the page's resources,
+generate a fixed-seed `draft` with `generate_from_recipe`, then keep it with
+`recipe_save`. Later images use `generate_from_recipe(recipe_id=..., character=...)`.
+
 To reuse a registered model, find it with `resource_records` and pass its ID to
 `generate`; do not download again. Rules for defaults and resource generation are in
 [Civitai](civitai.md#generating-from-resource-ids).
@@ -102,6 +108,13 @@ resources before queuing. On acceptance, follow the returned `job_id` with
 `wait_for_job(job_id=...)`. Retrieve the original with
 `gallery_get(artifact_id=..., include_content=true)` using the completed job's
 canonical PNG artifact ID. If admission fails, follow the returned recovery hint.
+
+Pass exactly one of `recipe_id` or `draft` (the recipe inputs without ID, kind
+and title). `character` is valid only with `recipe_id`; it replaces the recipe's
+replaceable fragments for that image, and the saved recipe stays unchanged. A
+recipe with no replaceable part fails with `recipe_has_no_replaceable_part`.
+After a draft generation with a fixed seed, `recipe_save(source_artifact_id=...,
+recipe_id=..., title=...)` stores its recorded prompt, resources and sampling.
 
 ## Animate a Gallery still
 

@@ -17,6 +17,7 @@ ARGUMENTS = {
     'resource_register': {'local_path': str(Path('/fixture/loras/cup.safetensors').resolve()),
                           'resource_type': 'lora', 'idempotency_key': 'register-cup'},
     'generate': {'mode': 'template', 'prompt': 'cup', 'loras': [], 'execution_target': 'local'},
+    'generate_from_recipe': {'recipe_id': 'fixture'},
     'gallery_get': {'image_id': 44},
     'gallery_rerun': {'image_id': 44},
     'prompt_write': {'action': 'save', 'resource_type': 'category', 'resource_id': 'objects', 'polarity': 'positive', 'payload': {'name_zh': '物件'}},
@@ -49,7 +50,7 @@ def transport(monkeypatch, *, status=200, body=None, exception=None):
             raise exception
         payload = body
         if payload is None:
-            payload = {'ok': True, 'job_id': 'job-1', 'status': 'queued', 'id': 44,
+            payload = {'ok': True, 'job_id': 'job-1', 'status': 'queued', 'id': 44, 'revision': 1,
                        'caption': 'a cup', 'content': 'a cup', 'image_path': 'cup.png',
                        'message_ids': ['message-1'], 'artifact_count': 1, 'deduplicated': True}
             status_files = {'/health': ('backend', 'response'), '/api/system/status': ('comfyui-connected', 'response'), '/api/workers/status': ('up', 'responses')}

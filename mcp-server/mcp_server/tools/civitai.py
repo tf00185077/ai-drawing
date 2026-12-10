@@ -59,7 +59,7 @@ def civitai_inspect(
         return _error(tool, exc)
 
 
-def civitai_resource_acquire(source: str, idempotency_key: Annotated[str | None, Field(strict=True, min_length=1, max_length=128, pattern=r'^[A-Za-z0-9._:-]+$')] = None) -> dict[str, Any]:
+def civitai_resource_acquire(source: str, idempotency_key: Annotated[str | None, Field(strict=True, min_length=1, max_length=128, pattern=r'^[A-Za-z0-9._:-]+$')] = None, allow_unsupported_family: Annotated[bool, Field(strict=True)] = False) -> dict[str, Any]:
     """Download a Civitai model/LoRA to the local model library (external disk).
 
     source: a civitai.com/models/<id> URL (optionally with modelVersionId), a
@@ -76,12 +76,18 @@ def civitai_resource_acquire(source: str, idempotency_key: Annotated[str | None,
     own directory. Returns a durable dl_ job_id for wait_for_job plus unchanged
     integer acquisition/resource IDs. An optional key binds one operation;
     replaying that key never starts another body, including after completion.
+    A resource whose base family has no workflow is refused with
+    civitai_family_unsupported (details.resources) before anything downloads;
+    set allow_unsupported_family=true only after the owner consented. An image
+    page returns generation_data and generation_data_status for the image.
     """
     tool = "civitai_resource_acquire"
     try:
         body = {"locator": source}
         if idempotency_key is not None:
             body['idempotency_key'] = idempotency_key
+        if allow_unsupported_family:
+            body['allow_unsupported_family'] = True
         return _result(tool, _get_client().post("civitai/resources/acquire", json=body))
     except Exception as exc:
         return _error(tool, exc)
