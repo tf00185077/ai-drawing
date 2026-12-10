@@ -35,6 +35,7 @@ from app.services.civitai_acquisition import AcquisitionError, parse_civitai_loc
 from app.services.civitai_safe_download import (CivitaiFileMetadata, safe_download, preflight_download, verified_existing, _matches)
 from app.services.resource_records import download_context, publish_download_state, bounded_resource_admission
 from app.services import download_jobs as durable
+from app.services.civitai_generation_data import normalize_generation_data
 from app.services.civitai_download_policy import DownloadPolicy, selected_size, download_error
 
 _CLEAN_SCAN_STATUSES = frozenset({"success", "clean", "passed"})
@@ -183,12 +184,14 @@ def _resolve_version_metadata(locator, *, transport, headers):
 _IMAGE_GENERATION_DATA_URL = "https://civitai.com/api/trpc/image.getGenerationData"
 
 
-def resolve_image_resources(image_id: int, *, transport: Any | None = None) -> list[dict[str, Any]]:
-    """Return the distinct model versions one Civitai image lists, in page order."""
+def resolve_image_page(image_id: int, *, transport: Any | None = None) -> dict[str, Any]:
+    """Return the distinct model versions one Civitai image lists (page order) and its normalized generation data."""
     with ProviderOperation('metadata', settings=get_settings()) as operation:
         query = urlencode({"input": json.dumps({"json": {"id": image_id}}, separators=(",", ":"))})
         payload = _fetch_json(transport or _JsonTransport(operation), f"{_IMAGE_GENERATION_DATA_URL}?{query}", operation.headers)
-        return operation.metadata(_image_resources(payload))
+        resources = _image_resources(payload)
+        meta = payload["result"]["data"]["json"].get("meta")
+        return operation.metadata({"resources": resources, "generation_data": normalize_generation_data(meta)})
 
 
 def _image_resources(payload: Any) -> list[dict[str, Any]]:
@@ -212,7 +215,8 @@ def _image_resources(payload: Any) -> list[dict[str, Any]]:
             continue
         seen.add(version_id)
         resources.append({"model_version_id": version_id, "model_id": item.get("modelId"),
-                          "model_name": item.get("modelName"), "model_type": item.get("modelType")})
+                          "model_name": item.get("modelName"), "model_type": item.get("modelType"),
+                          "base_model": item.get("baseModel")})
     return resources
 
 
@@ -234,7 +238,8 @@ def _acquire_image(parsed: Any, *, db: Session, idempotency_key: str | None, **o
     ``already_installed`` and nothing is downloaded twice. One failing resource
     does not stop the others; its error is reported on its own item.
     """
-    resources = resolve_image_resources(parsed.image_id, transport=options.get("metadata_transport"))
+    page = resolve_image_page(parsed.image_id, transport=options.get("metadata_transport"))
+    resources, generation_data = page["resources"], page["generation_data"]
     if not resources:
         raise AcquireError("civitai_image_has_no_resources", "This Civitai image lists no model resources",
                            hint="The creator published no resource list; find the models with civitai_search instead.")
@@ -261,7 +266,8 @@ def _acquire_image(parsed: Any, *, db: Session, idempotency_key: str | None, **o
         counts[label] = counts.get(label, 0) + 1
     return safe_evidence({
         "source_kind": "image", "image_id": parsed.image_id, "source_url": parsed.canonical_url,
-        "items": items, "summary": counts,
+        "items": items, "summary": counts, "generation_data": generation_data,
+        "generation_data_status": "published" if generation_data is not None else "not_published",
         "next_step": "Wait on each item's job_id with wait_for_job; already_installed items need no wait.",
     })
 

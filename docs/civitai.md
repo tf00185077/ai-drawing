@@ -69,7 +69,10 @@ Code: `backend/app/services/civitai_discovery.py`.
 - An image page (`/images/<id>`) acquires every resource the image lists: one
   ordinary acquisition per model version, each with its own job and the dedupe
   above, so only missing files download. One failing resource is reported on its
-  own item and does not stop the others. Post pages are still refused.
+  own item and does not stop the others. Post pages are still refused. The
+  response also carries the image's normalized generation data
+  (`generation_data_status: published`) or `not_published` when the creator
+  published none.
 - The resource list comes from the site's undocumented
   `api/trpc/image.getGenerationData` route, because the public image API returns
   `meta: null` and no `modelVersionIds` for many images (observed 2026-12-10 on
