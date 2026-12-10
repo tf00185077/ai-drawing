@@ -123,6 +123,30 @@ with `-Status -RequestId <id>`. The launcher keeps the verified SQLite snapshot
 and restores the previous binding on a failed trial. See the
 [Phase 6.5 plan](roadmap/PHASE-6.5.md) for the Windows verification sequence.
 
+For the first release that needs the Phase 10 publishing tables, record the
+owner's approval of `phase10-publishing-v1` with the expected active commit,
+candidate commit, tree and recipe export ID. Before submission, an administrator
+must update the installed, protected launcher modules from the reviewed source
+and restart the existing service in an authorized maintenance window. Verify
+the confirmed predecessor is serving again. The one-time bootstrap installer
+refuses an existing installation. Staging a Backend checkout alone does not
+update the launcher.
+
+Submit the approved tuple with the ordinary release command and add
+`-MigrationId phase10-publishing-v1`. Confirm that the resulting receipt names
+that migration ID. The launcher retains `private/trial-<request-id>/before.db`
+and compares the candidate's held database startup with a copy prepared using
+its installed definitions for the five publishing tables and their indexes.
+After draining and stopping the predecessor, it takes a SQLite write lock,
+compares the live schema and rows to the original snapshot, and applies the
+same additions in that transaction. A changed row or an incomplete set of
+publishing objects blocks activation.
+
+If activation fails after the transaction commits, recovery restores the
+previous Backend binding. The publishing tables and any subsequent rows stay
+in the database. An exact retry takes a fresh backup and accepts the complete
+matching schema. Keep the protected original backup for recovery evidence.
+
 ### Native Discord bot
 
 Run the bot from its own PowerShell window in `discord-bot` with Python 3.11. Set `BACKEND_BASE_URL=http://127.0.0.1:8001` and configure its token, guild and absolute ledger path in the process environment or an absolute `DISCORD_CONFIG_FILE`. An operator token and destination allowlist enable delivery on `127.0.0.1:8765`. Start with `.\.venv\Scripts\python.exe -m bot.main` and press Ctrl+C to drain and release ownership.

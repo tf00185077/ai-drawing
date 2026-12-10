@@ -18,7 +18,8 @@ _OBJECT = re.compile(r"[0-9a-f]{40}\Z")
 _TOKEN = re.compile(r"[a-z][a-z0-9_-]{0,63}\Z")
 _RESERVED = re.compile(r"(?:con|prn|aux|nul|(?:com|lpt)[1-9¹²³])\Z")
 _FIELDS = frozenset({"schema_version", "request_id", "action", "expected", "commit", "tree",
-                     "approval_ref", "export_id"})
+                     "approval_ref", "export_id", "migration_id"})
+PUBLISHING_MIGRATION = "phase10-publishing-v1"
 _ACTIONS = frozenset({"probe", "release", "bootstrap", "export-recipes"})
 _IN_PROGRESS = frozenset({"claimed", "staging", "staged", "running", "draining", "validating", "pending"})
 
@@ -46,6 +47,7 @@ class ReleaseRequest:
     tree: str | None = None
     approval_ref: str | None = None
     export_id: str | None = None
+    migration_id: str | None = None
 
     @classmethod
     def from_document(cls, data: object, request_id: str) -> "ReleaseRequest":
@@ -59,6 +61,9 @@ class ReleaseRequest:
         tree = data.get("tree")
         approval = data.get("approval_ref")
         export_id = data.get("export_id")
+        migration = data.get("migration_id")
+        if "migration_id" in data and (action != "release" or migration != PUBLISHING_MIGRATION):
+            raise ReleaseError("invalid_request")
         if not isinstance(action, str) or action not in _ACTIONS or not _matches(_OBJECT, expected):
             raise ReleaseError("invalid_request")
         if action == "export-recipes":
@@ -77,10 +82,13 @@ class ReleaseRequest:
                 raise ReleaseError("invalid_request")
             if action == "bootstrap" and export_id is not None:
                 raise ReleaseError("invalid_request")
-        return cls(request_id, action, expected, commit, tree, approval, _request_id(export_id))
+        return cls(request_id, action, expected, commit, tree, approval, _request_id(export_id), migration)
 
     def document(self) -> dict:
-        return {"schema_version": 1, **asdict(self)}
+        document = {"schema_version": 1, **asdict(self)}
+        if self.migration_id is None:
+            del document["migration_id"]
+        return document
 
 
 def _publish_json(path: Path, payload: dict, *, exclusive: bool = False) -> bool:
@@ -265,6 +273,7 @@ class ReleaseStore:
             "attempted": request.commit if request else None,
             "active": active,
             "approval_ref": request.approval_ref if request else None,
+            **({"migration_id": request.migration_id} if request and request.migration_id else {}),
             "state": state,
             "code": code,
         }

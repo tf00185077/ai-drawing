@@ -17,7 +17,9 @@ from release_child import BackendChild, RuntimeHooks, ServiceStopping
 from release_handoff import carry_forward, export_recipes
 from release_journal import Binding, ReleaseJournal
 from release_store import ReleaseError, ReleaseRequest, ReleaseStore, atomic_json
-from release_trial import binding_config, database_path, snapshot_database, verify_database_compatibility
+from release_trial import (
+    apply_approved_migration, binding_config, database_path, snapshot_database, verify_database_compatibility,
+)
 
 
 def _is_commit(value: object) -> bool:
@@ -251,20 +253,26 @@ class ReleaseMonitor:
         else:
             self._activate(request, active)
 
-    def _trial(self, binding: Binding, request_id: str) -> None:
-        directory = self.store.private / ("trial-" + request_id)
+    def _trial(self, binding: Binding, request: ReleaseRequest) -> Path:
+        directory = self.store.private / ("trial-" + request.request_id)
         directory.mkdir()
         before = directory / "before.db"
         trial = directory / "candidate.db"
         snapshot_database(self._persisted_idle(), before)
         snapshot_database(before, trial)
+        expected = before
+        if request.migration_id:
+            expected = directory / "expected.db"
+            snapshot_database(before, expected)
+            apply_approved_migration(before, expected, request.migration_id)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as address:
             address.bind(("127.0.0.1", 0))
             port = address.getsockname()[1]
         with self.hooks.port_lock(port):
             candidate = self._start(binding, held=True, port=port, database=trial)
             candidate.close()
-        verify_database_compatibility(before, trial)
+        verify_database_compatibility(expected, trial)
+        return before
 
     def _activate(self, request: ReleaseRequest, predecessor: Binding) -> None:
         checkout = self.store.stage(request)
@@ -285,12 +293,14 @@ class ReleaseMonitor:
                     raise ReleaseError("backend_port_busy")
 
             carry_forward(self.store, request.export_id, predecessor.checkout, predecessor.commit, checkout)
-            self._trial(candidate, request.request_id)
+            before = self._trial(candidate, request)
             if predecessor.managed:
                 self._comfy_idle()
                 self.journal.begin(candidate, request.request_id)
                 self._stop_child()
-            self._persisted_idle()
+            live_database = self._persisted_idle()
+            if request.migration_id:
+                apply_approved_migration(before, live_database, request.migration_id)
             self.child = self._start(candidate, held=True)
             self.journal.confirm(request.request_id)
             self._report_active(admission_open=False)
