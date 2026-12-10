@@ -190,7 +190,8 @@ def test_notification_ack_is_once(): ...
   - `POST /batches` `{name?, image_ids?}`; `PATCH /batches/{id}` `{name?, tier_override?}`; `POST /batches/{id}/images` `{image_ids}` (append); `PUT /batches/{id}/images` `{image_ids}` (full order)
   - `POST /batches/{id}/ready`, `/draft`, `/retry`, `/resolve` `{published, post_url?}`
   - `PUT /queue` `{batch_ids}`; `PATCH /settings`
-  - `POST /claims` → `Claim`; `POST /attempts/{id}/report` `{outcome, post_url?, error_code?}`
+  - `POST /claims` → `Claim`; `POST /attempts/{id}/report` `{outcome, post_url?, error_code?, draft_url?}`
+  - `GET /job-images/{job_id}` → `[{image_id, gallery_path, publish_state}]` (the `GeneratedImage` rows of one job, by `gallery_path`), so Discord can map delivered attachments to Gallery image IDs
   - `GET /notifications`; `POST /notifications/{attempt_id}/ack`
 
 - [ ] **Step 1: Write the failing test**
@@ -272,7 +273,7 @@ it("resolving needs_check as published requires a post URL", async () => {
 - Test: `discord-bot/tests/test_publishing.py`
 
 **Interfaces:**
-- Consumes: Task 3 routes; delivery artifacts already carry Gallery IDs.
+- Consumes: Task 3 routes. Delivered attachments carry only `gallery_path`; `delivery.py` calls `GET /api/publishing/job-images/{job_id}` through `publishing_api.py` and maps attachments to image IDs by `gallery_path`. Images without a match get no approval option.
 - Produces:
   - `ApprovalView(image_ids: list[int], drafts: list[dict], owner_user_id: int)` — multi-select `選擇要核准的圖（可多選）`, select `放進哪一批` (`未分批`, `＋新批次…`, drafts as `名稱（n/min）`), buttons `✅ 核准選取`, `✅ 全部核准`; `＋新批次…` opens a name modal. On success edits the message to `✅ 已核准 #a #b → 「名稱」現在 n/min 張`.
   - `PublishStatusView` for `/publish` with `✅ 標為可發布` select (drafts meeting minimum), `⏸ 暫停發文` / resume, `🔄 重新整理`; text layout exactly as in the spec.
