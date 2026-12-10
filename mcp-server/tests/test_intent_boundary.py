@@ -22,6 +22,7 @@ ARGUMENTS = {
     'gallery_rerun': {'image_id': 44},
     'prompt_write': {'action': 'save', 'resource_type': 'category', 'resource_id': 'objects', 'polarity': 'positive', 'payload': {'name_zh': '物件'}},
     'comfyui_admin': {'action': 'free_memory'},
+    'publishing_manage': {'action': 'ready', 'batch_id': 1},
     'lora_train_start': {'folder': 'character/cup', 'output_name': 'Cup', 'expected_dataset_hash': 'd', 'expected_profile_hash': 'p', 'recipe': {}},
     'lora_training_decision_preflight': {'folder': 'character/cup', 'output_name': 'Cup'},
 }

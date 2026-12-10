@@ -65,6 +65,8 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `gallery_search` | read | filter/paginate images |
 | `gallery_get` | read | one image or artifact; optional PNG bytes |
 | `gallery_rerun` | mutate | replay recorded parameters; no revision lineage |
+| `publishing_status` | read | Patreon publishing queue: settings, pool, batches, next run; per image only `prompt` and `created_at` |
+| `publishing_manage` | mutate | approve/withdraw images, create and edit batches, ready/draft/retry/resolve, reorder the queue, pause/resume; IDs and text only |
 | `comfyui_admin` | admin | restart, free_memory or install_node on the configured ComfyUI |
 | `prompt_search` | read | discover Prompt Library categories and entries |
 | `prompt_write` | mutate | save, archive or restore a Prompt Library category or entry |
@@ -156,6 +158,16 @@ when available.
   worker model/node parity or that a generation will work.
 - **PNG bytes.** `gallery_get(artifact_id, include_content=true)` returns one static
   PNG up to 2 MiB / 2048 px a side; the MCP server must see the host Gallery.
+
+## Publishing tools
+
+`publishing_status` returns the queue state plus `images`, a map of image ID to
+`{prompt, created_at}` read from the Gallery; it never returns image paths, URLs or
+bytes, so group images by prompt and refer to them by ID. `publishing_manage` takes an
+`action` (approve, withdraw, create_batch, append, set_images, rename, set_tier, ready,
+draft, retry, reorder_queue, pause, resume, resolve) and only the IDs and text that
+action needs; `approve` records `via="mcp"`. Backend rejections come back as the error
+envelope with the stable `code` and recovery `hint`. See [publishing.md](publishing.md).
 
 ## Changing the tool list
 
