@@ -18,6 +18,8 @@ from .maintenance import Admission, guarded
 from .delivery import DeliveryError, DeliveryLedger, ResultDeliveryService, mixed_batch_warning
 from .main_types import normalize_job_id
 from .operator_api import OperatorConfig, OperatorDeliveryServer
+from .publishing import register_publishing
+from .publishing_views import is_age_restricted
 from .views import FixedVideoModal, MiniMaxH3I2VModal, SharedStyleView
 from .validation import (
     ValidationError,
@@ -41,6 +43,7 @@ def _execution_target_value(choice: app_commands.Choice[str] | None) -> str:
 
 def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None] | None = None):
     intents = discord.Intents.none()
+    intents.guilds = config.owner_user_id is not None
     admission=Admission(owner=config.maintenance_owner,
                         epoch=config.maintenance_epoch or str(uuid.uuid4()),
                         version=source_version(),closed=config.maintenance_closed)
@@ -54,8 +57,15 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
     except StoreError:
         ledger=None
         admission.hold('ledger')
-    delivery = ResultDeliveryService(api, ledger, admission)
     guild = discord.Object(id=config.guild_id)
+    register_publishing(tree, guild, client, config)
+    publishing = client.publishing_runtime
+    delivery = ResultDeliveryService(
+        api, ledger, admission,
+        publishing_api=publishing.api if publishing else None,
+        owner_user_id=config.owner_user_id,
+        publishing_guild_id=config.guild_id,
+    )
     operator_server: OperatorDeliveryServer | None = None
     if config.operator_token and config.operator_destinations:
         operator_server = OperatorDeliveryServer(
@@ -191,6 +201,10 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
                 # Invoking /result is itself an explicit request to send the files again.
                 # Operator delivery remains deduplicated unless force_resend is requested.
                 force_resend=True,
+                destination_age_restricted=lambda: (
+                    isinstance(channel_id, int)
+                    and is_age_restricted(client.get_channel(channel_id), config.guild_id)
+                ),
             )
         except DeliveryError as exc:
             prefixes = {
@@ -216,6 +230,8 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
             await tree.sync(guild=guild)
             if operator_server is not None:
                 await operator_server.start()
+            if publishing is not None:
+                await publishing.start()
         except Exception as exc:
             # discord.py logs event errors without stopping the gateway task.
             if not initial_ready and on_startup_failure is not None:
@@ -239,6 +255,9 @@ class ManagedClient(discord.Client):
         server=getattr(self,'operator_delivery_server',None)
         if server is not None:
             await server.close(timeout=0)
+        publishing = getattr(self, 'publishing_runtime', None)
+        if publishing is not None:
+            await publishing.close()
         await self.api.close()
         if self.ledger is not None:self.ledger.close()
         await super().close()

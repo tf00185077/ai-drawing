@@ -19,6 +19,7 @@ from app.core.queue import QueueFullError, submit, submit_custom
 from app.db.database import get_db
 from app.core.revision_context import project_context
 from app.db.models import GeneratedArtifact, GeneratedImage
+from app.services.publishing import publish_state_for
 from app.services.recipe_capture import eligible_recipe_source, public_artifact_metadata
 from app.schemas.gallery import (
     ArtifactDetail,
@@ -169,6 +170,9 @@ async def list_images(
     rows = q.order_by(GeneratedImage.created_at.desc()).offset(offset).limit(limit).all()
 
     items = [_image_to_item(r) for r in rows]
+    states = publish_state_for(db, [r.id for r in rows])
+    for item in items:
+        item.publish_state = states.get(item.id)
     return GalleryListResponse(items=items, total=total)
 
 

@@ -37,6 +37,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | Remote Windows worker (paused) | [windows-worker.md](windows-worker.md) |
 | LoRA training | [lora-training.md](lora-training.md) |
 | Prompt Workbench, templates, shared image styles | [prompt-dashboard.md](prompt-dashboard.md) |
+| Daily Patreon publishing: approvals, batches, queue, claims, error codes | [publishing.md](publishing.md) |
 
 ## Team
 

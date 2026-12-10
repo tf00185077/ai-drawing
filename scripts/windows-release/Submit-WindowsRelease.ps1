@@ -26,6 +26,10 @@ param(
     [ValidatePattern('\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z', Options = 'None')]
     [string]$ExportId,
 
+    [Parameter(ParameterSetName = 'Release')]
+    [ValidateSet('phase10-publishing-v1', IgnoreCase = $false)]
+    [string]$MigrationId,
+
     [Parameter(Mandatory, ParameterSetName = 'Bootstrap')]
     [switch]$Bootstrap,
 
@@ -162,6 +166,9 @@ if ($ExportRecipes) {
     }
     if ($PSCmdlet.ParameterSetName -eq 'Release') {
         $request['export_id'] = $ExportId
+        if ($PSBoundParameters.ContainsKey('MigrationId')) {
+            $request['migration_id'] = $MigrationId
+        }
     }
 }
 

@@ -67,6 +67,25 @@ def test_release_requires_chat_approval(release_root):
     assert public_result(release_root, request_id)["code"] == "invalid_request"
 
 
+def test_publishing_migration_is_bound_to_the_claimed_release(release_root):
+    from dataclasses import replace
+
+    migration = "phase10-publishing-v1"
+    store = ReleaseStore(release_root, release_root / "unused-git")
+    for fields in ({"migration_id": "unknown"}, {"migration_id": migration, "action": "bootstrap",
+                                                 "export_id": None}):
+        request_id = submit(release_root, **fields)
+        assert store.claim_next(INCUMBENT) is None
+        assert public_result(release_root, request_id)["code"] == "invalid_request"
+
+    request_id = submit(release_root, migration_id=migration)
+    request = store.claim_next(INCUMBENT)
+    assert request is not None
+    assert public_result(release_root, request_id)["migration_id"] == migration
+    with pytest.raises(ReleaseError, match="release_claim_mismatch"):
+        store.stage(replace(request, migration_id=None))
+
+
 def test_duplicate_cannot_stage_a_changed_release_after_interruption(release_root):
     request_id = submit(release_root)
     git = release_root / "unused-git"

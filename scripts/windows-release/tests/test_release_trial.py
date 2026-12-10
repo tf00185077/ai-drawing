@@ -117,3 +117,59 @@ def test_trial_refuses_unapproved_startup_changes(trial, tmp_path, change, code)
 
     with pytest.raises(trial.ReleaseError, match=code):
         trial.verify_database_compatibility(baseline, copied)
+
+
+@pytest.mark.parametrize(("approval", "rewrite", "error"), [
+    (None, False, "release_database_schema_changed"),
+    ("phase10-publishing-v1", False, None),
+    ("phase10-publishing-v1", True, "release_database_rows_changed"),
+])
+def test_held_publishing_trial_requires_exact_approval_and_preserves_rows(
+    trial, tmp_path, approval, rewrite, error
+):
+    from types import SimpleNamespace
+    from release_monitor import ReleaseMonitor
+
+    live = database(tmp_path / "live.db")
+
+    def start_candidate(binding, *, held, port, database):
+        assert held and database != live
+        trial.apply_approved_migration(live, database, "phase10-publishing-v1")
+        if rewrite:
+            with contextlib.closing(sqlite3.connect(database)) as db:
+                db.execute("UPDATE gallery SET caption='unexpected'")
+                db.commit()
+        return SimpleNamespace(close=lambda: None)
+
+    monitor = SimpleNamespace(
+        store=SimpleNamespace(private=tmp_path),
+        hooks=SimpleNamespace(port_lock=lambda port: contextlib.nullcontext()),
+        _persisted_idle=lambda: live, _start=start_candidate,
+    )
+    request = SimpleNamespace(request_id="example", migration_id=approval)
+    if error:
+        with pytest.raises(trial.ReleaseError, match=error):
+            ReleaseMonitor._trial(monitor, object(), request)
+    else:
+        before = ReleaseMonitor._trial(monitor, object(), request)
+        trial.verify_database_compatibility(before, live)
+
+
+def test_migration_refuses_drift_after_the_trial_and_partial_additions(trial, tmp_path):
+    live = database(tmp_path / "live.db")
+    before = tmp_path / "before.db"
+    trial.snapshot_database(live, before)
+    with contextlib.closing(sqlite3.connect(live)) as db:
+        db.execute("UPDATE gallery SET caption='later'")
+        db.commit()
+    migration = "phase10-publishing-v1"
+    with pytest.raises(trial.ReleaseError, match="release_database_rows_changed"):
+        trial.apply_approved_migration(before, live, migration)
+    with contextlib.closing(sqlite3.connect(live)) as db:
+        assert not db.execute("SELECT name FROM sqlite_schema WHERE name LIKE 'publish_%'").fetchall()
+        db.execute("CREATE TABLE publish_batches (wrong TEXT)")
+    partial = tmp_path / "partial.db"
+    trial.snapshot_database(live, partial)
+    with pytest.raises(trial.ReleaseError, match="release_migration_schema_conflict"):
+        trial.apply_approved_migration(partial, live, migration)
+    trial.verify_database_compatibility(partial, live)

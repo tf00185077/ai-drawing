@@ -34,6 +34,7 @@ class GalleryItem(BaseModel):
     prompt: str | None = None
     negative_prompt: str | None = None
     created_at: datetime
+    publish_state: dict | None = None  # {approved, batch_id, published}; filled by the list endpoint
 
 
 class GalleryListResponse(BaseModel):

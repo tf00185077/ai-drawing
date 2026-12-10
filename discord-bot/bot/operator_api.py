@@ -9,6 +9,7 @@ import discord
 from aiohttp import web
 
 from .delivery import DeliveryError, ResultDeliveryService, SendMessage
+from .publishing_views import is_age_restricted
 from .main_types import normalize_job_id
 from .maintenance import Admission, MaintenanceClosed
 
@@ -125,6 +126,9 @@ class OperatorDeliveryServer:
                 f"channel:{self._guild_id}:{channel_id}",
                 cast(SendMessage, send),
                 force_resend=force_resend,
+                destination_age_restricted=lambda: is_age_restricted(
+                    self._client.get_channel(channel_id), self._guild_id
+                ),
             )
         except DeliveryError as exc:
             return self._error(exc.code, str(exc), exc.status_code)

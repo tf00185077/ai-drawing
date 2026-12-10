@@ -65,6 +65,8 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `gallery_search` | read | filter/paginate images |
 | `gallery_get` | read | one image or artifact; optional PNG bytes |
 | `gallery_rerun` | mutate | replay recorded parameters; no revision lineage |
+| `publishing_status` | read | Patreon publishing queue: settings, pool, batches, next run; per image only `prompt` and `created_at` |
+| `publishing_manage` | mutate | approve/withdraw images, create and edit batches and tiers, ready/draft/retry/resolve, reorder the queue, pause/resume; IDs and text only |
 | `comfyui_admin` | admin | restart, free_memory or install_node on the configured ComfyUI |
 | `prompt_search` | read | discover Prompt Library categories and entries |
 | `prompt_write` | mutate | save, archive or restore a Prompt Library category or entry |
@@ -156,6 +158,21 @@ when available.
   worker model/node parity or that a generation will work.
 - **PNG bytes.** `gallery_get(artifact_id, include_content=true)` returns one static
   PNG up to 2 MiB / 2048 px a side; the MCP server must see the host Gallery.
+
+## Publishing tools
+
+`publishing_status` returns the queue state plus `images`, a map of image ID to
+`{prompt, created_at}` read from the Gallery; it never returns image paths, URLs or
+bytes, so group images by prompt and refer to them by ID. `publishing_manage` takes an
+`action` and the IDs and text it requires. Use `image_ids` for approval and
+atomic withdrawal. Use `batch_id` with `append`, `set_images`, `rename`,
+`set_tier` or `clear_tier`. An empty `image_ids` list with `set_images`
+returns every member to the pool. `clear_tier` restores the default tier.
+Use `batch_ids` for queue ordering. Both `retry` and `resolve` require a positive
+`expected_attempt_id`. Read the batch's `recovery_attempt_id` from `publishing_status` first.
+A published resolution requires `published=true` and the Patreon `post_url`.
+The Backend returns stable error codes and recovery hints.
+[Publishing operations](publishing.md)
 
 ## Changing the tool list
 

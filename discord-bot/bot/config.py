@@ -25,6 +25,8 @@ class Config:
     maintenance_closed: bool = False
     maintenance_owner: str = "discord-bot"
     maintenance_epoch: str = ""
+    owner_user_id: int | None = None
+    publishing_channel_id: int | None = None
 
 
 def source_version() -> str:
@@ -57,6 +59,19 @@ def ledger_binding(config: Config | None = None, path: Path | None = None) -> di
             'source':source_version(),
             'config':hashlib.sha256(json.dumps(public,sort_keys=True).encode()).hexdigest()}
 
+
+
+def _optional_discord_id(env: dict, name: str) -> int | None:
+    raw = env.get(name)
+    if raw is None or raw == "":
+        return None
+    try:
+        value = int(raw)
+        if value > 0 and not isinstance(raw, bool):
+            return value
+    except (TypeError, ValueError):
+        pass
+    raise ConfigError(f"{name} 必須是正整數")
 
 
 def load_config(env: dict | None = None) -> Config:
@@ -151,4 +166,6 @@ def load_config(env: dict | None = None) -> Config:
         maintenance_closed=mode=="closed",
         maintenance_owner=env.get("AI_DRAWING_MAINTENANCE_OWNER","discord-bot"),
         maintenance_epoch=env.get("AI_DRAWING_MAINTENANCE_EPOCH") or str(uuid.uuid4()),
+        owner_user_id=_optional_discord_id(env, "DISCORD_OWNER_USER_ID"),
+        publishing_channel_id=_optional_discord_id(env, "DISCORD_PUBLISHING_CHANNEL_ID"),
     )

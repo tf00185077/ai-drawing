@@ -9,7 +9,7 @@ import sqlite3
 import tempfile
 import time
 
-from release_store import ReleaseError
+from release_store import PUBLISHING_MIGRATION, ReleaseError
 
 
 _COMMIT = re.compile(r"[0-9a-f]{40}\Z")
@@ -264,6 +264,26 @@ def _rows_query(db: sqlite3.Connection, name: str, without_rowid: int) -> str:
     raise ReleaseError("release_database_schema_unsupported")
 
 
+def _compare_databases(baseline: sqlite3.Connection, trial: sqlite3.Connection) -> None:
+    schema = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name"
+    if baseline.execute(schema).fetchall() != trial.execute(schema).fetchall():
+        raise ReleaseError("release_database_schema_changed")
+    for pragma in ("user_version", "application_id"):
+        if baseline.execute(f"PRAGMA {pragma}").fetchone() != trial.execute(f"PRAGMA {pragma}").fetchone():
+            raise ReleaseError("release_database_schema_changed")
+    for name, kind, without_rowid in baseline.execute(
+        "SELECT name,type,wr FROM pragma_table_list WHERE schema='main' AND name!='sqlite_schema'"
+    ):
+        if kind == "view":
+            continue
+        if kind != "table":
+            raise ReleaseError("release_database_schema_unsupported")
+        query = _rows_query(baseline, name, without_rowid)
+        for old, new in itertools.zip_longest(baseline.execute(query), trial.execute(query)):
+            if old != new or any(type(x) is not type(y) for x, y in zip(old, new)):
+                raise ReleaseError("release_database_rows_changed")
+
+
 def verify_database_compatibility(before: Path, after: Path) -> None:
     """Allow a startup trial only if it preserves the exact schema and persisted rows."""
     before = _absolute(before, "invalid_release_database_path")
@@ -273,22 +293,90 @@ def verify_database_compatibility(before: Path, after: Path) -> None:
         with _read_database(before, deadline) as baseline, _read_database(after, deadline) as trial:
             if before.samefile(after):
                 raise ReleaseError("invalid_release_trial_binding")
-            schema = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name"
-            if baseline.execute(schema).fetchall() != trial.execute(schema).fetchall():
-                raise ReleaseError("release_database_schema_changed")
-            for pragma in ("user_version", "application_id"):
-                if baseline.execute(f"PRAGMA {pragma}").fetchone() != trial.execute(f"PRAGMA {pragma}").fetchone():
-                    raise ReleaseError("release_database_schema_changed")
-            for name, kind, without_rowid in baseline.execute(
-                "SELECT name,type,wr FROM pragma_table_list WHERE schema='main' AND name!='sqlite_schema'"
-            ):
-                if kind == "view":
-                    continue
-                if kind != "table":
-                    raise ReleaseError("release_database_schema_unsupported")
-                query = _rows_query(baseline, name, without_rowid)
-                for old, new in itertools.zip_longest(baseline.execute(query), trial.execute(query)):
-                    if old != new or any(type(x) is not type(y) for x, y in zip(old, new)):
-                        raise ReleaseError("release_database_rows_changed")
+            _compare_databases(baseline, trial)
     except (OSError, sqlite3.Error):
         raise ReleaseError("release_database_check_failed") from None
+
+
+# These definitions belong to the installed launcher. SQLite preserves DDL text,
+# including SQLAlchemy's column separators, in sqlite_schema.
+_PUBLISHING_TABLES = {
+    "publish_approvals": (
+        "image_id INTEGER NOT NULL", "approved_at DATETIME NOT NULL",
+        "approved_via VARCHAR(32) NOT NULL", "PRIMARY KEY (image_id)",
+        "FOREIGN KEY(image_id) REFERENCES generated_images (id)",
+    ),
+    "publish_batches": (
+        "id INTEGER NOT NULL", "name VARCHAR(256)", "status VARCHAR(16) NOT NULL",
+        "queue_position INTEGER", "tier_override VARCHAR(128)", "post_url VARCHAR(512)",
+        "published_at DATETIME", "last_error_code VARCHAR(64)", "created_at DATETIME NOT NULL",
+        "updated_at DATETIME NOT NULL", "PRIMARY KEY (id)",
+    ),
+    "publish_batch_members": (
+        "image_id INTEGER NOT NULL", "batch_id INTEGER NOT NULL", "position INTEGER NOT NULL",
+        "PRIMARY KEY (image_id)", "FOREIGN KEY(image_id) REFERENCES generated_images (id)",
+        "FOREIGN KEY(batch_id) REFERENCES publish_batches (id)",
+    ),
+    "publish_settings": (
+        "id INTEGER NOT NULL", "publish_time VARCHAR(5) NOT NULL", "default_tier VARCHAR(128)",
+        "min_images INTEGER NOT NULL", "max_images INTEGER NOT NULL", "paused BOOLEAN NOT NULL",
+        "active_attempt_id INTEGER", "PRIMARY KEY (id)",
+    ),
+    "publish_attempts": (
+        "id INTEGER NOT NULL", "batch_id INTEGER", "started_at DATETIME NOT NULL",
+        "finished_at DATETIME", "outcome VARCHAR(32)", "error_code VARCHAR(64)",
+        "post_url VARCHAR(512)", "draft_url VARCHAR(512)", "notified_at DATETIME",
+        "claimed_tier VARCHAR(128)", "published_at DATETIME", "resolved_published BOOLEAN",
+        "PRIMARY KEY (id)", "FOREIGN KEY(batch_id) REFERENCES publish_batches (id)",
+    ),
+}
+_PUBLISHING_INDEXES = (
+    ("publish_batches", "id"), ("publish_batches", "status"),
+    ("publish_batch_members", "batch_id"), ("publish_attempts", "id"),
+    ("publish_attempts", "batch_id"),
+)
+
+
+def _apply_publishing_ddl(db: sqlite3.Connection) -> None:
+    statements = {}
+    for name, columns in _PUBLISHING_TABLES.items():
+        body = ", \n\t".join(columns)
+        statements[name] = f"CREATE TABLE {name} (\n\t{body}\n)"
+    for table, column in _PUBLISHING_INDEXES:
+        name = f"ix_{table}_{column}"
+        statements[name] = f"CREATE INDEX {name} ON {table} ({column})"
+
+    existing = [
+        (name, sql) for name, owner, sql in db.execute("SELECT name,tbl_name,sql FROM sqlite_schema")
+        if name.lower() in statements or owner.lower() in _PUBLISHING_TABLES
+    ]
+    if existing:
+        if sorted(existing) != sorted(statements.items()):
+            raise ReleaseError("release_migration_schema_conflict")
+        return
+    for statement in statements.values():
+        db.execute(statement)
+
+
+def apply_approved_migration(before: Path, target: Path, migration_id: str) -> None:
+    """Check the snapshot and add the approved objects under one SQLite write lock."""
+    if migration_id != PUBLISHING_MIGRATION:
+        raise ReleaseError("release_migration_unknown")
+    before = _absolute(before, "invalid_release_database_path")
+    target = _absolute(target, "invalid_release_database_path")
+    deadline = time.monotonic() + _DATABASE_TIMEOUT
+    try:
+        if before.samefile(target):
+            raise ReleaseError("invalid_release_trial_binding")
+        with _read_database(before, deadline) as baseline, contextlib.closing(
+            sqlite3.connect(target.as_uri() + "?mode=rw", uri=True, timeout=5)
+        ) as db, db:
+            db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 10_000)
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                raise ReleaseError("release_database_invalid")
+            _compare_databases(baseline, db)
+            _apply_publishing_ddl(db)
+    except (OSError, sqlite3.Error):
+        raise ReleaseError("release_migration_failed") from None

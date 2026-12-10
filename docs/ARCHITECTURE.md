@@ -27,7 +27,7 @@ FastAPI app started in `main.py`. On startup it initializes the database and sta
 | Dataset folder watcher | `services/watcher.py` | Auto-captions new training images with WD Tagger |
 | LoRA trainer worker | `services/lora_trainer.py` | Runs training jobs |
 
-Routers (`api/`): `generate`, `gallery`, `prompt_library`, `prompt_recipes`, `prompt_templates`, `workflow_catalog`, `civitai_discovery`, `civitai_easy` (acquisition), `lora_train`, `lora_docs`, `comfyui`, `workers`, `system`, `analytics`.
+Routers (`api/`): `generate`, `gallery`, `publishing`, `prompt_library`, `prompt_recipes`, `prompt_templates`, `workflow_catalog`, `civitai_discovery`, `civitai_easy` (acquisition), `lora_train`, `lora_docs`, `comfyui`, `workers`, `system`, `analytics`.
 
 Storage:
 - SQLite at `backend/auto_draw.db` by default (`config.py`). Main tables: `generated_images`, `generated_artifacts`, `generation_batches`, `lora_training_jobs`, `downloaded_resources`, plus Civitai alias/variation tables (`db/models.py`).
@@ -67,7 +67,7 @@ Python MCP SDK over stdio. Tools are listed in `mcp_server/tool_catalog.py`. Mos
 
 ### Frontend — `frontend/`
 
-React + Vite. Routes: `/` (status), `/generate`, `/gallery`, `/prompt-library/workbench`, `/prompt-library/categories`, `/lora-docs`, `/lora-train`. Talks only to the Backend.
+React + Vite. Routes: `/` (status), `/generate`, `/gallery`, `/publishing`, `/prompt-library/workbench`, `/prompt-library/categories`, `/lora-docs`, `/lora-train`. Talks only to the Backend.
 
 ### Windows worker — `worker/windows/`
 
@@ -80,6 +80,13 @@ The retained LAN service proxies a remote Windows host's ComfyUI (`/prompt`, `/q
 ### Discord bot — `discord-bot/`
 
 Slash commands that call the Backend directly, plus an operator HTTP endpoint (`/operator/v1/deliver-result`) used by MCP to post finished results to allowlisted channels.
+
+### Patreon publisher — `publisher/`
+
+Windows Task Scheduler starts a local Playwright process. The Backend owns
+daily admission, the selected Gallery images and the recorded outcome.
+Workbench, Discord and MCP share the same publishing state.
+[Publishing operations](publishing.md)
 
 ## Known limitations (to optimize)
 

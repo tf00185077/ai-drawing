@@ -3,6 +3,8 @@
  * 與 docs/api-contract.md 對齊，供 API 呼叫與型別檢查使用
  */
 
+import type { PublishState } from "./publishing";
+
 // ---- 生圖 ----
 
 export type ExecutionTarget = "local" | "worker";
@@ -66,6 +68,7 @@ export interface QueueStatusResponse {
 // ---- 圖庫 ----
 
 export interface GalleryItem {
+  publish_state?: PublishState | null;
   id: number;
   image_path: string;
   image_url?: string | null;
