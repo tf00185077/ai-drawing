@@ -120,18 +120,16 @@ export default function Publishing() {
       const source = from === null ? undefined : batchById.get(from);
       if (from !== null && (!source || !EDITABLE.includes(source.status))) return;
       if (target === null) {
-        if (source) await api.setBatchImages(source.id, source.image_ids.filter((id) => id !== imageId));
+        if (source) await api.setBatchImages(
+          source.id, source.image_ids.filter((id) => id !== imageId), source.image_ids, { [imageId]: from },
+        );
         return;
       }
       const destination = batchById.get(target);
       if (!destination || !EDITABLE.includes(destination.status)) return;
-      if (index === undefined && target !== from) {
-        await api.addBatchImages(target, [imageId]);
-      } else {
-        const order = destination.image_ids.filter((id) => id !== imageId);
-        order.splice(index ?? order.length, 0, imageId);
-        await api.setBatchImages(target, order);
-      }
+      const order = destination.image_ids.filter((id) => id !== imageId);
+      order.splice(index ?? order.length, 0, imageId);
+      await api.setBatchImages(target, order, destination.image_ids, { [imageId]: from });
     });
 
   const reorderQueue = (ids: number[]) => run(() => api.setQueue(ids));
@@ -266,7 +264,7 @@ export default function Publishing() {
         ))}
       </section>
 
-      <SettingsForm settings={state.settings} run={run} />
+      <SettingsForm key={JSON.stringify(state.settings)} settings={state.settings} run={run} />
 
       <section>
         <h2 className="text-lg font-semibold text-white">發佈紀錄與錯誤</h2>
@@ -329,13 +327,15 @@ function BatchCard({
   const [editedTier, setEditedTier] = useState<string | null>(null);
   const name = editedName ?? batch.name ?? "";
   const tier = editedTier ?? batch.tier_override ?? "";
-  const [resolution, setResolution] = useState<{ attemptId: number | null } | null>(null);
+  const recoveryId = batch.recovery_attempt_id;
+  const canRecover = typeof recoveryId === "number" && Number.isSafeInteger(recoveryId) && recoveryId > 0;
+  const [resolution, setResolution] = useState<{ attemptId: number } | null>(null);
   const [postUrl, setPostUrl] = useState("");
   const ids = batch.image_ids;
   const count = `${ids.length}/${state.settings.max_images}`;
   const postHref = patreonPostLink(batch.post_url);
 
-  const reorder = (from: number, to: number) => run(() => api.setBatchImages(batch.id, moveItem(ids, from, to)));
+  const reorder = (from: number, to: number) => run(() => api.setBatchImages(batch.id, moveItem(ids, from, to), ids, { [ids[from]]: batch.id }));
 
   return (
     <div
@@ -442,7 +442,7 @@ function BatchCard({
                 <button
                   className={btn}
                   aria-label={`圖 #${id} 移出批次`}
-                  onClick={() => run(() => api.setBatchImages(batch.id, ids.filter((x) => x !== id)))}
+                  onClick={() => run(() => api.setBatchImages(batch.id, ids.filter((x) => x !== id), ids, { [id]: batch.id }))}
                 >
                   ✕
                 </button>
@@ -465,16 +465,16 @@ function BatchCard({
           </button>
         )}
         {batch.status === "failed" && (
-          <button className={btnPrimary} onClick={() => run(() => api.retryBatch(batch.id, batch.recovery_attempt_id))}>
+          <button className={btnPrimary} disabled={!canRecover} onClick={() => canRecover && run(() => api.retryBatch(batch.id, recoveryId))}>
             重試
           </button>
         )}
         {batch.status === "needs_check" && !resolution && (
           <>
-            <button className={btnPrimary} onClick={() => setResolution({ attemptId: batch.recovery_attempt_id ?? null })}>
+            <button className={btnPrimary} disabled={!canRecover} onClick={() => canRecover && setResolution({ attemptId: recoveryId })}>
               Published (enter URL)
             </button>
-            <button className={btn} onClick={() => run(() => api.resolveBatch(batch.id, false, undefined, batch.recovery_attempt_id))}>
+            <button className={btn} disabled={!canRecover} onClick={() => canRecover && run(() => api.resolveBatch(batch.id, false, undefined, recoveryId))}>
               Not published, return to queue
             </button>
           </>
@@ -529,24 +529,14 @@ function SettingsForm({
     max_images: String(settings.max_images),
     paused: settings.paused,
   });
-  useEffect(() => {
-    setForm({
-      publish_time: settings.publish_time,
-      default_tier: settings.default_tier ?? "",
-      min_images: String(settings.min_images),
-      max_images: String(settings.max_images),
-      paused: settings.paused,
-    });
-  }, [settings]);
-
   const save = () => {
-    const patch: Partial<PublishSettings> = {
-      publish_time: form.publish_time,
-      min_images: Number(form.min_images),
-      max_images: Number(form.max_images),
-      paused: form.paused,
-      default_tier: form.default_tier.trim() || null,
-    };
+    const patch: Partial<PublishSettings> = {};
+    if (form.publish_time !== settings.publish_time) patch.publish_time = form.publish_time;
+    if (form.paused !== settings.paused) patch.paused = form.paused;
+    if (Number(form.min_images) !== settings.min_images) patch.min_images = Number(form.min_images);
+    if (Number(form.max_images) !== settings.max_images) patch.max_images = Number(form.max_images);
+    const tier = form.default_tier.trim() || null;
+    if (tier !== settings.default_tier) patch.default_tier = tier;
     return run(() => api.patchSettings(patch));
   };
 

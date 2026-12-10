@@ -88,8 +88,13 @@ class ImageIdsIn(BaseModel):
     image_ids: list[int]
 
 
+class BatchImagesIn(ImageIdsIn):
+    expected_image_ids: list[int] | None = None
+    expected_sources: dict[int, int | None] | None = None
+
+
 class RetryIn(BaseModel):
-    expected_attempt_id: int | None = None
+    expected_attempt_id: int | None = Field(default=None, strict=True)
 
 
 class ResolveIn(RetryIn):

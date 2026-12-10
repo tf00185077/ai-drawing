@@ -88,7 +88,7 @@ def publishing_manage(
     post_url: str | None = None,
     expected_attempt_id: int | None = None,
 ) -> str:
-    """Manage the Patreon publishing queue by IDs and text. Actions: approve/withdraw (image_ids), create_batch (name?, image_ids?), append/set_images (batch_id, image_ids), rename (batch_id, name), set_tier (batch_id, tier), clear_tier/ready/draft (batch_id), retry (batch_id, expected_attempt_id?), reorder_queue (batch_ids), pause/resume, resolve (batch_id, published, post_url?, expected_attempt_id?). Use an empty image list with set_images to return all members to the pool."""
+    """Manage the Patreon publishing queue by IDs and text. Actions: approve/withdraw (image_ids), create_batch (name?, image_ids?), append/set_images (batch_id, image_ids), rename (batch_id, name), set_tier (batch_id, tier), clear_tier/ready/draft (batch_id), retry (batch_id, expected_attempt_id), reorder_queue (batch_ids), pause/resume, resolve (batch_id, published, post_url?, expected_attempt_id). Use an empty image list with set_images to return all members to the pool."""
     tool = "publishing_manage"
     missing = None
     if action in {"append", "set_images", "rename", "set_tier", "clear_tier", "ready", "draft", "retry", "resolve"} and batch_id is None:
@@ -105,6 +105,10 @@ def publishing_manage(
         missing = "batch_ids"
     elif action == "resolve" and published is None:
         missing = "published"
+    elif action in {"retry", "resolve"} and (type(expected_attempt_id) is not int or expected_attempt_id < 1):
+        return error_json(tool, "missing_argument", f"action '{action}' requires a positive expected_attempt_id",
+                          details={"action": action, "argument": "expected_attempt_id"},
+                          hint="Read publishing_status and pass this batch's recovery_attempt_id as expected_attempt_id.")
     if missing:
         return error_json(tool, "missing_argument", f"action '{action}' requires {missing}",
                           details={"action": action, "argument": missing},
@@ -135,18 +139,15 @@ def publishing_manage(
         elif action in {"ready", "draft"}:
             resp = c.post(f"{bp}/{action}", json={})
         elif action == "retry":
-            body = {} if expected_attempt_id is None else {"expected_attempt_id": expected_attempt_id}
-            resp = c.post(f"{bp}/retry", json=body)
+            resp = c.post(f"{bp}/retry", json={"expected_attempt_id": expected_attempt_id})
         elif action == "reorder_queue":
             resp = c.put("publishing/queue", json={"batch_ids": batch_ids})
         elif action in {"pause", "resume"}:
             resp = c.patch("publishing/settings", json={"paused": action == "pause"})
         else:  # resolve
-            body = {"published": published}
+            body = {"published": published, "expected_attempt_id": expected_attempt_id}
             if post_url is not None:
                 body["post_url"] = post_url
-            if expected_attempt_id is not None:
-                body["expected_attempt_id"] = expected_attempt_id
             resp = c.post(f"{bp}/resolve", json=body)
         return _ok(tool, resp)
     except Exception as e:

@@ -309,8 +309,18 @@ def append_to_batch(db: Session, batch_id: int, image_ids: list[int]) -> Publish
 
 
 @_mutation
-def set_batch_images(db: Session, batch_id: int, image_ids: list[int]) -> PublishBatch:
-    return _set_batch_images(db, _editable_batch(db, batch_id), image_ids)
+def set_batch_images(
+    db: Session, batch_id: int, image_ids: list[int], *,
+    expected_image_ids: list[int] | None = None, expected_sources: dict[int, int | None] | None = None,
+) -> PublishBatch:
+    batch = _editable_batch(db, batch_id)
+    if expected_image_ids is not None and [member.image_id for member in batch.members] != expected_image_ids:
+        raise PublishingError("batch_members_changed", "Refresh the batches before changing the image order.")
+    for image_id, expected_batch in (expected_sources or {}).items():
+        member = db.get(PublishBatchMember, image_id)
+        if (member.batch_id if member else None) != expected_batch:
+            raise PublishingError("batch_members_changed", f"Image {image_id} moved. Refresh its batch before moving it again.")
+    return _set_batch_images(db, batch, image_ids)
 
 
 def _set_batch_images(db: Session, batch: PublishBatch, image_ids: list[int]) -> PublishBatch:
@@ -367,8 +377,7 @@ def mark_ready(db: Session, batch_id: int) -> PublishBatch:
         )
         batch.queue_position = (last[0] if last else 0) + 1
     elif batch.status == FAILED:
-        batch.status = READY
-        batch.last_error_code = None
+        raise PublishingError("attempt_id_required", "Read the failed batch recovery_attempt_id and retry that attempt.")
     _renumber_queue(db)
     return batch
 
@@ -577,20 +586,21 @@ def _release_lock(db: Session, attempt_id: int) -> None:
     )
 
 
-def _patreon_url(value: str | None, *, draft: bool = False) -> None:
+def _patreon_url(value: str | None, *, draft: bool = False) -> tuple[str, str | None] | None:
     if value is None:
         return
     # A numeric post ID or a title slug followed by that ID, optionally under
     # the creator path. Patreon adds ?pr=true after a successful publish.
-    post_id = r"[1-9][0-9]*"
+    post_id = r"(?P<post_id>[1-9][0-9]*)"
     post_segment = post_id if draft else rf"(?:[\w.-]+-)?{post_id}"
-    pattern = rf"/(?:[\w.-]+/)?posts/{post_segment}" + ("/edit" if draft else "") + "/?"
+    pattern = rf"/(?:(?P<creator>[\w.-]+)/)?posts/{post_segment}" + ("/edit" if draft else "") + "/?"
     try:
         url = urlsplit(value)
         path = unquote(url.path, errors="strict")
+        match = re.fullmatch(pattern, path)
         valid = (
             url.scheme == "https" and url.netloc.lower() in {"patreon.com", "www.patreon.com"}
-            and re.fullmatch(pattern, path)
+            and match
             and not re.search(r"[\s\x00-\x1f\x7f\\]", value)
             and not re.search(r"%2f|%5c", url.path, re.I)
             and not any(piece in (".", "..") for piece in path.split("/"))
@@ -600,14 +610,24 @@ def _patreon_url(value: str | None, *, draft: bool = False) -> None:
     if not valid:
         kind = "draft" if draft else "post"
         raise PublishingError(f"invalid_{kind}_url", f"Use the HTTPS Patreon {kind} URL for this attempt.")
+    return match["post_id"], match["creator"]
+
+
+def _match_post_to_draft(post: tuple[str, str | None] | None, draft: tuple[str, str | None] | None) -> None:
+    if post and draft:
+        if post[0] != draft[0] or (post[1] and draft[1] and post[1].casefold() != draft[1].casefold()):
+            raise PublishingError("post_draft_mismatch", "Check the Patreon post ID and creator against the draft URL for this attempt.")
 
 
 def _publication_evidence(
-    published: bool, post_url: str | None, published_at: datetime | None, started: datetime, now: datetime
+    published: bool, post_url: str | None, published_at: datetime | None, started: datetime, now: datetime,
+    draft_url: str | None,
 ) -> datetime | None:
     if published and not post_url:
         raise PublishingError("post_url_required", "Give the verified Patreon post URL.")
-    _patreon_url(post_url)
+    post = _patreon_url(post_url)
+    draft = _patreon_url(draft_url, draft=True)
+    _match_post_to_draft(post, draft)
     if published_at is not None:
         if not published or published_at.utcoffset() is None:
             raise PublishingError("invalid_published_at", "Use an offset-aware timestamp from the verified Patreon post.")
@@ -630,28 +650,31 @@ def report_attempt(
     published_at: datetime | None = None,
 ) -> PublishBatch:
     now = _wall(_clock())
-    if _expire_stale(db, now, LEASE):
-        # An expired publisher can no longer settle a claim. Preserve the
-        # uncertainty even when refusing its late report.
-        db.commit()
-        raise PublishingError("attempt_not_open", "Check the expired attempt on Patreon and resolve its batch.")
     attempt = db.get(PublishAttempt, attempt_id)
     if (attempt is None or attempt.batch_id is None or attempt.finished_at is not None
             or get_settings(db).active_attempt_id != attempt_id):
         raise PublishingError(
             "attempt_not_open", "Inspect the existing attempt and its Patreon post. Resolve the batch if it needs checking."
         )
+    if _expire_stale(db, now, LEASE, attempt_id=attempt_id):
+        # An expired publisher can no longer settle a claim. Preserve the
+        # uncertainty even when refusing its late report.
+        db.commit()
+        raise PublishingError("attempt_not_open", "Check the expired attempt on Patreon and resolve its batch.")
     if outcome not in REPORTABLE:
         raise PublishingError("invalid_outcome", f"Report one of: {', '.join(REPORTABLE)}.")
-    recorded_time = _publication_evidence(outcome == OUTCOME_PUBLISHED, post_url, published_at, attempt.started_at, now)
-    _patreon_url(draft_url, draft=True)
+    if attempt.draft_url and draft_url and draft_url != attempt.draft_url:
+        _match_post_to_draft(_patreon_url(draft_url, draft=True), _patreon_url(attempt.draft_url, draft=True))
+    recorded_time = _publication_evidence(
+        outcome == OUTCOME_PUBLISHED, post_url, published_at, attempt.started_at, now, draft_url or attempt.draft_url
+    )
     batch = _get_batch(db, attempt.batch_id)
     attempt.outcome = outcome
     attempt.finished_at = now
     attempt.published_at = recorded_time
     attempt.error_code = error_code
     attempt.post_url = post_url
-    attempt.draft_url = draft_url
+    attempt.draft_url = draft_url or attempt.draft_url
     if outcome == OUTCOME_PUBLISHED:
         batch.status = PUBLISHED
         batch.post_url = post_url
@@ -676,17 +699,18 @@ def expire_stale_claims(db: Session, now: datetime | None = None, lease: timedel
     return _expire_stale(db, _wall(now or _clock()), lease)
 
 
-def _expire_stale(db: Session, now: datetime, lease: timedelta) -> list[int]:
-    stale = (
+def _expire_stale(db: Session, now: datetime, lease: timedelta, attempt_id: int | None = None) -> list[int]:
+    pending = (
         db.query(PublishAttempt)
         .filter(
             PublishAttempt.finished_at.is_(None),
             PublishAttempt.batch_id.isnot(None),
             PublishAttempt.started_at <= now - lease,
         )
-        .order_by(PublishAttempt.id)
-        .all()
     )
+    if attempt_id is not None:
+        pending = pending.filter(PublishAttempt.id == attempt_id)
+    stale = pending.order_by(PublishAttempt.id).all()
     for attempt in stale:
         attempt.outcome = OUTCOME_UNKNOWN
         attempt.error_code = "claim_lost"
@@ -709,18 +733,21 @@ def latest_batch_attempts(db: Session, batch_ids: list[int]) -> dict[int, Publis
     return {a.batch_id: a for a in db.query(PublishAttempt).filter(PublishAttempt.id.in_(ids))}
 
 
-def _actionable_attempt(db: Session, batch_id: int, expected_id: int | None) -> PublishAttempt | None:
+def _actionable_attempt(db: Session, batch_id: int, expected_id: int | None) -> PublishAttempt:
+    if type(expected_id) is not int or expected_id <= 0:
+        raise PublishingError("attempt_id_required", "Refresh the batch and supply its positive recovery_attempt_id as expected_attempt_id.")
     latest = latest_batch_attempts(db, [batch_id]).get(batch_id)
-    if expected_id is not None and (latest is None or latest.id != expected_id):
+    if latest is None or latest.id != expected_id:
         raise PublishingError("attempt_mismatch", "Refresh the batch and check its latest attempt before acting.")
     return latest
+
 
 
 @_mutation
 def retry_batch(db: Session, batch_id: int, expected_attempt_id: int | None = None) -> PublishBatch:
     batch = _get_batch(db, batch_id)
-    _actionable_attempt(db, batch_id, expected_attempt_id)
-    if batch.status != FAILED:
+    attempt = _actionable_attempt(db, batch_id, expected_attempt_id)
+    if batch.status != FAILED or attempt.outcome != OUTCOME_FAILED:
         raise PublishingError(
             "batch_not_failed", f"Batch {batch.id} is {batch.status}; only failed batches can be retried."
         )
@@ -740,9 +767,11 @@ def resolve_needs_check(
         raise PublishingError(
             "batch_not_needs_check", f"Batch {batch.id} is {batch.status}, not waiting for a manual check."
         )
-    if attempt is None or attempt.outcome != OUTCOME_UNKNOWN or attempt.resolved_published is not None:
+    if attempt.outcome != OUTCOME_UNKNOWN or attempt.resolved_published is not None:
         raise PublishingError("attempt_mismatch", "Review the latest attempt before settling this batch.")
-    recorded_time = _publication_evidence(published, post_url, published_at, attempt.started_at, _wall(_clock()))
+    recorded_time = _publication_evidence(
+        published, post_url, published_at, attempt.started_at, _wall(_clock()), attempt.draft_url
+    )
     attempt.resolved_published = published
     attempt.published_at = recorded_time
     if published:

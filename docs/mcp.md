@@ -168,8 +168,8 @@ bytes, so group images by prompt and refer to them by ID. `publishing_manage` ta
 atomic withdrawal. Use `batch_id` with `append`, `set_images`, `rename`,
 `set_tier` or `clear_tier`. An empty `image_ids` list with `set_images`
 returns every member to the pool. `clear_tier` restores the default tier.
-Use `batch_ids` for queue ordering. For `retry` and `resolve`, pass the
-batch's `recovery_attempt_id` as `expected_attempt_id` to reject stale actions.
+Use `batch_ids` for queue ordering. Both `retry` and `resolve` require a positive
+`expected_attempt_id`. Read the batch's `recovery_attempt_id` from `publishing_status` first.
 A published resolution requires `published=true` and the Patreon `post_url`.
 The Backend returns stable error codes and recovery hints.
 [Publishing operations](publishing.md)

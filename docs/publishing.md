@@ -46,7 +46,8 @@ Only `draft`, `ready` and `failed` batches can be edited.
 - Claiming rechecks the current image bounds, tier and on-disk Gallery files. A blocked queue
   head records a `skipped_blocked` attempt with the batch id and stable error code.
 - An expired lease becomes `needs_check`, even when a late success report is the first request
-  after expiry. The owner must check the post and resolve that attempt.
+  after expiry. The owner must check the post and resolve that attempt. A recorded draft and a
+  confirmed post must share the same post ID and, when both links name a creator, the same creator.
 - A success report or owner confirmation may include a `published_at` timestamp with an explicit
   offset taken from the verified Patreon post. Its Taipei date consumes the daily slot. Without a
   verified timestamp, the Backend retains the URL and leaves `published_at` empty. `finished_at`
@@ -58,7 +59,7 @@ Only `draft`, `ready` and `failed` batches can be edited.
   overnight hold. Its original claim date remains reserved.
 - Batch reads expose the raw `tier_override`, the effective `tier` and any `last_error_hint`.
   For an in-progress or completed attempt, including failures awaiting retry, `tier` is the tier
-  captured when claimed. Failed and uncertain batches carry `recovery_attempt_id`. Pass it as
+  captured when claimed. Failed and uncertain batches carry `recovery_attempt_id`. Supply that positive integer as the required
   `expected_attempt_id` when retrying or resolving from a notification or an earlier state read.
 - Editing, claiming, reporting and recovery reserve the SQLite writer before inspecting eligibility.
   A failed edit or multi-image approval rolls back the entire request.
@@ -89,6 +90,9 @@ Every business-rule failure returns `{"error": {"code", "message", "hint"}}`. Th
 | `batch_not_failed` | Only `failed` batches can be retried. |
 | `batch_not_needs_check` | Only `needs_check` batches can be resolved. |
 | `invalid_settings` | Supply a valid clock time, pause flag and effective bounds from 10 through 60. |
+| `attempt_id_required` | Read the current recovery attempt ID before retrying or resolving. |
+| `post_draft_mismatch` | Verify the post ID and creator against the known Patreon draft. |
+| `batch_members_changed` | Refresh the batch before applying an ordered edit or moving an image. |
 | `attempt_mismatch` | Refresh the batch and verify its latest actionable attempt. |
 | `invalid_destination` | Choose one existing draft or one new draft. |
 | `image_in_other_batch` | Review the original batch before moving the selected image. |
@@ -108,17 +112,17 @@ All routes are under `/api/publishing` and use JSON.
 | `POST /batches` `{name?, image_ids?}` | create a draft batch |
 | `PATCH /batches/{id}` `{name?, tier_override?}` | edit name or tier override |
 | `POST /batches/{id}/images` `{image_ids}` | append images |
-| `PUT /batches/{id}/images` `{image_ids}` | set the full image order |
+| `PUT /batches/{id}/images` `{image_ids}` | set the full image order, optionally conditioned on `expected_image_ids` (observed destination order) and `expected_sources` (image ID to previous batch ID, or null for the pool). Both checks precede any move. |
 | `POST /batches/{id}/ready`, `/draft` | queue or unqueue a batch |
-| `POST /batches/{id}/retry` `{expected_attempt_id?}` | `failed` back to `ready` |
-| `POST /batches/{id}/resolve` `{published, post_url?, published_at?, expected_attempt_id?}` | settle a `needs_check` batch |
+| `POST /batches/{id}/retry` `{expected_attempt_id}` | `failed` back to `ready` |
+| `POST /batches/{id}/resolve` `{published, post_url?, published_at?, expected_attempt_id}` | settle a `needs_check` batch |
 | `PUT /queue` `{batch_ids}` | move the listed queued batches to the front, in order |
 | `PATCH /settings` | change any of the settings |
 | `POST /claims` | claim the next batch: `{attempt_id, batch_id, title, tier, files, publish_before}` |
 | `POST /attempts/{id}/report` `{outcome, post_url?, published_at?, error_code?, draft_url?}` | finish a claim |
 | `GET /job-images/{job_id}` | Gallery image ids, paths and publish state of one job |
 | `GET /attempts?limit=50` | Read 1 through 100 recent attempts, newest first, including acknowledged or open attempts. |
-| `GET /notifications` | finished attempts not yet announced |
+| `GET /notifications` | reconcile expired leases, then list finished attempts awaiting announcement |
 | `POST /notifications/{attempt_id}/ack` | mark one announced |
 
 The Gallery list items also carry `publish_state` (`approved`, `batch_id`, `published`).

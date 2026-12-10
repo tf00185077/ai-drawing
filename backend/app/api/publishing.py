@@ -17,6 +17,7 @@ from app.schemas.publishing import (
     BatchPatch,
     ClaimOut,
     ImageIdsIn,
+    BatchImagesIn,
     JobImageOut,
     NextRun,
     NotificationOut,
@@ -163,8 +164,8 @@ def append_images(batch_id: int, body: ImageIdsIn, db: Session = Depends(tx_db))
 
 
 @router.put("/batches/{batch_id}/images", response_model=BatchOut)
-def set_images(batch_id: int, body: ImageIdsIn, db: Session = Depends(tx_db)):
-    return _batch_out(db, pub.set_batch_images(db, batch_id, body.image_ids))
+def set_images(batch_id: int, body: BatchImagesIn, db: Session = Depends(tx_db)):
+    return _batch_out(db, pub.set_batch_images(db, batch_id, **body.model_dump()))
 
 
 @router.post("/batches/{batch_id}/ready", response_model=BatchOut)
@@ -268,6 +269,7 @@ def _attempt_out(a) -> NotificationOut:
 
 @router.get("/notifications", response_model=list[NotificationOut])
 def notifications(db: Session = Depends(tx_db)):
+    pub.expire_stale_claims(db)
     return [_attempt_out(a) for a in pub.pending_notifications(db)]
 
 

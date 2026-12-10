@@ -90,3 +90,43 @@ def test_batch_tier_reflects_actual_claim_after_default_changes(client):
         attempt_id = attempt.id
     [row] = client.get("/api/publishing/state").json()["batches"]
     assert (row["tier"], row["tier_override"], row["recovery_attempt_id"]) == ("Original tier", None, attempt_id)
+
+
+@pytest.mark.parametrize(("action", "status", "outcome", "body"), [
+    ("retry", "failed", "failed_before_publish", {}),
+    ("resolve", "needs_check", "unknown_after_publish", {"published": False}),
+])
+def test_recovery_requires_a_positive_observed_attempt_id(client, action, status, outcome, body):
+    from app.db.models import PublishAttempt, PublishBatch
+    with database.SessionLocal() as db:
+        batch = PublishBatch(status=status)
+        db.add(batch)
+        db.flush()
+        batch_id = batch.id
+        db.add(PublishAttempt(batch_id=batch_id, started_at=publishing_api.datetime.now(), outcome=outcome))
+        db.commit()
+    route = f"/api/publishing/batches/{batch_id}/{action}"
+    for supplied in ({}, {"expected_attempt_id": 0}):
+        response = client.post(route, json={**body, **supplied})
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "attempt_id_required"
+
+
+def test_conditional_image_move_preserves_another_edit(client):
+    with database.SessionLocal() as db:
+        ids = [save(image_path=f"conditional-{i}.png", db=db).id for i in range(3)]
+        pub = publishing_api.pub
+        pub.approve_images(db, ids, "test")
+        first = pub.create_batch(db, image_ids=ids[:1]).id
+        target = pub.create_batch(db, image_ids=ids[1:2]).id
+        other = pub.create_batch(db, image_ids=ids[2:]).id
+    path = f"/api/publishing/batches/{target}/images"
+    request = {"image_ids": ids[:2], "expected_image_ids": ids[1:2], "expected_sources": {str(ids[0]): first}}
+    client.post(path, json={"image_ids": ids[2:]})
+    result = client.put(path, json=request)
+    assert (result.status_code, result.json()["error"]["code"]) == (409, "batch_members_changed")
+    client.post(f"/api/publishing/batches/{other}/images", json={"image_ids": ids[:1]})
+    result = client.put(path, json={**request, "expected_image_ids": ids[1:]})
+    assert (result.status_code, result.json()["error"]["code"]) == (409, "batch_members_changed")
+    batches = {b["id"]: b["image_ids"] for b in client.get("/api/publishing/state").json()["batches"]}
+    assert batches == {first: [], target: ids[1:], other: ids[:1]}

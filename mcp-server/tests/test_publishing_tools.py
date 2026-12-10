@@ -2,6 +2,7 @@
 import json
 from unittest.mock import Mock, patch
 
+from mcp_server.tools.responses import envelope
 from mcp_server.tools.publishing import publishing_manage, publishing_status
 
 FORBIDDEN = {"image_url", "local_path", "image_path", "thumbnail", "thumbnail_url"}
@@ -68,3 +69,12 @@ def test_owner_can_remove_every_image_from_a_batch():
         out = json.loads(publishing_manage("set_images", batch_id=8, image_ids=[]))
     assert out["ok"] is True
     backend.put.assert_called_once_with("publishing/batches/8/images", json={"image_ids": []})
+
+
+def test_recovery_requires_the_attempt_observed_in_status():
+    for action, args in (("retry", {}), ("resolve", {"published": False})):
+        with patch("mcp_server.tools.publishing._get_client") as get_client:
+            result = envelope(publishing_manage(action, batch_id=7, **args))
+            assert result["error"]["code"] == "missing_argument"
+            assert "publishing_status" in result["error"]["hint"]
+            get_client.assert_not_called()

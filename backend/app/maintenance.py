@@ -22,6 +22,7 @@ _READINESS_PATHS = frozenset({"/health", "/api/gallery/", "/api/recipes"})
 _RELEASE_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 _COMMAND_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\Z")
 _MAX_CONTROL_BYTES = 4096
+_PUBLISH_REPORT = re.compile(r"/api/publishing/attempts/[1-9][0-9]*/report")
 _POLL_SECONDS = 0.25
 _logger = logging.getLogger(__name__)
 
@@ -55,15 +56,20 @@ class ReleaseAdmission:
     def __init__(self, initially_closed: bool = False):
         self.closed = initially_closed
         self.active = 0
+        self.settling = False
 
-    def close(self) -> None:
+    def close(self, *, settle_existing: bool = False) -> None:
+        # Only an open incumbent can enter settlement. A held startup, stop,
+        # invalid control command, or sealed drain cannot open this window.
+        self.settling = settle_existing and (not self.closed or self.settling)
         self.closed = True
 
     def open(self) -> None:
         self.closed = False
+        self.settling = False
 
-    def admit(self) -> bool:
-        if self.closed:
+    def admit(self, *, report: bool = False) -> bool:
+        if self.closed and not (self.settling and report):
             return False
         self.active += 1
         return True
@@ -83,7 +89,8 @@ class ReleaseAdmissionMiddleware:
         ):
             await self.app(scope, receive, send)
             return
-        if not self.gate.admit():
+        report = scope["method"] == "POST" and _PUBLISH_REPORT.fullmatch(scope["path"]) is not None
+        if not self.gate.admit(report=report):
             response = JSONResponse(
                 {"detail": {
                     "code": "maintenance_closed",
@@ -167,7 +174,10 @@ class ReleaseControl:
             if not await asyncio.to_thread(self.workers.stop_consumers):
                 return False
             self._consumers_started = self._consumers_stopping = False
-        return await asyncio.to_thread(self.workers.idle)
+        if not await asyncio.to_thread(self.workers.idle) or self.gate.active:
+            return False
+        self.gate.close()
+        return True
 
     async def _open(self) -> None:
         if self._consumers_stopping:
@@ -249,7 +259,7 @@ class ReleaseControl:
                 code = "release_control_invalid"
             try:
                 if code or (self.command and self.command[1] == "close"):
-                    self.gate.close()
+                    self.gate.close(settle_existing=code is None)
                     last = self._last_status or {}
                     command_id = self.command[0] if self.command and code is None else None
                     if (

@@ -47,20 +47,20 @@ export const createBatch = (name?: string, imageIds: number[] = []) =>
   request<PublishBatch>("POST", "/batches", { name: name || null, image_ids: imageIds });
 export const patchBatch = (id: number, patch: { name?: string; tier_override?: string | null }) =>
   request<PublishBatch>("PATCH", `/batches/${id}`, patch);
-export const addBatchImages = (id: number, imageIds: number[]) =>
-  request<PublishBatch>("POST", `/batches/${id}/images`, { image_ids: imageIds });
-export const setBatchImages = (id: number, imageIds: number[]) =>
-  request<PublishBatch>("PUT", `/batches/${id}/images`, { image_ids: imageIds });
+export const setBatchImages = (
+  id: number, imageIds: number[], expectedImageIds: number[], expectedSources: Record<number, number | null>,
+) => request<PublishBatch>("PUT", `/batches/${id}/images`, {
+  image_ids: imageIds, expected_image_ids: expectedImageIds, expected_sources: expectedSources,
+});
 export const markReady = (id: number) => request<PublishBatch>("POST", `/batches/${id}/ready`);
 export const markDraft = (id: number) => request<PublishBatch>("POST", `/batches/${id}/draft`);
-export const retryBatch = (id: number, expectedAttemptId?: number | null) =>
-  request<PublishBatch>("POST", `/batches/${id}/retry`,
-    expectedAttemptId == null ? undefined : { expected_attempt_id: expectedAttemptId });
-export const resolveBatch = (id: number, published: boolean, postUrl?: string, expectedAttemptId?: number | null) =>
+export const retryBatch = (id: number, expectedAttemptId: number) =>
+  request<PublishBatch>("POST", `/batches/${id}/retry`, { expected_attempt_id: expectedAttemptId });
+export const resolveBatch = (id: number, published: boolean, postUrl: string | undefined, expectedAttemptId: number) =>
   request<PublishBatch>("POST", `/batches/${id}/resolve`, {
     published,
     ...(published ? { post_url: postUrl } : {}),
-    ...(expectedAttemptId == null ? {} : { expected_attempt_id: expectedAttemptId }),
+    expected_attempt_id: expectedAttemptId,
   });
 export const setQueue = (batchIds: number[]) => request<unknown>("PUT", "/queue", { batch_ids: batchIds });
 export const patchSettings = (patch: Partial<PublishSettings>) =>

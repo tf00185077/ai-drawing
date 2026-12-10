@@ -85,7 +85,7 @@ def test_claim_waits_for_publish_time(db):
     assert _claim_code(db, DAY - timedelta(minutes=1)) == "not_due"
     claim = pub.claim_next(db, DAY)
     pub.report_attempt(db, claim.attempt_id, "failed_before_publish", error_code="x")
-    pub.retry_batch(db, claim.batch_id)
+    pub.retry_batch(db, claim.batch_id, claim.attempt_id)
     assert pub.claim_next(db, DAY.replace(hour=23)).batch_id == claim.batch_id
 
 
@@ -98,7 +98,7 @@ def test_failed_today_can_publish_after_retry(db):
     _ready(db)
     claim = pub.claim_next(db, DAY)
     pub.report_attempt(db, claim.attempt_id, "failed_before_publish", error_code="login_required")
-    pub.retry_batch(db, claim.batch_id)
+    pub.retry_batch(db, claim.batch_id, claim.attempt_id)
     assert pub.claim_next(db, DAY + timedelta(minutes=15)).batch_id == claim.batch_id
 
 
@@ -149,7 +149,7 @@ def test_failure_before_publish_returns_to_front(db):
     assert (batch.status, batch.queue_position, batch.last_error_code) == (pub.FAILED, 1, "login_required")
     db.refresh(second)
     assert second.queue_position == 2
-    retried = pub.retry_batch(db, batch.id)
+    retried = pub.retry_batch(db, batch.id, claim.attempt_id)
     assert (retried.status, retried.queue_position) == (pub.READY, 1)
 
 
@@ -212,22 +212,23 @@ def test_resolve_needs_check(db):
     claim = pub.claim_next(db, DAY)
     pub.report_attempt(db, claim.attempt_id, "unknown_after_publish")
     with pytest.raises(pub.PublishingError) as exc:
-        pub.resolve_needs_check(db, claim.batch_id, published=True)
+        pub.resolve_needs_check(db, claim.batch_id, published=True, expected_attempt_id=claim.attempt_id)
     assert _code(exc) == "post_url_required"
-    done = pub.resolve_needs_check(db, claim.batch_id, published=True, post_url="https://www.patreon.com/creator/posts/test-2?pr=true")
+    done = pub.resolve_needs_check(db, claim.batch_id, published=True, expected_attempt_id=claim.attempt_id, post_url="https://www.patreon.com/creator/posts/test-2?pr=true")
     assert (done.status, done.post_url, done.queue_position) == (pub.PUBLISHED, "https://www.patreon.com/creator/posts/test-2?pr=true", None)
 
     _ready(db)
     claim2 = pub.claim_next(db, DAY + timedelta(days=1))
     pub.report_attempt(db, claim2.attempt_id, "unknown_after_publish")
-    back = pub.resolve_needs_check(db, claim2.batch_id, published=False)
+    back = pub.resolve_needs_check(db, claim2.batch_id, published=False, expected_attempt_id=claim2.attempt_id)
     assert (back.status, back.queue_position) == (pub.READY, 1)
 
 
 def test_resolve_needs_check_rejects_other_states(db):
     batch = _ready(db)
+    claim = pub.claim_next(db, DAY)
     with pytest.raises(pub.PublishingError) as exc:
-        pub.resolve_needs_check(db, batch.id, published=False)
+        pub.resolve_needs_check(db, batch.id, published=False, expected_attempt_id=claim.attempt_id)
     assert _code(exc) == "batch_not_needs_check"
 
 
@@ -405,7 +406,7 @@ def test_owner_url_only_resolution_charges_two_plausible_dates(db):
     _ready(db)
     claim = pub.claim_next(db, DAY.replace(hour=23, minute=55))
     pub.expire_stale_claims(db, DAY + timedelta(days=4))
-    pub.resolve_needs_check(db, claim.batch_id, published=True,
+    pub.resolve_needs_check(db, claim.batch_id, published=True, expected_attempt_id=claim.attempt_id,
                             post_url="https://patreon.com/posts/%E5%9C%96-1")
     assert _claim_code(db, DAY + timedelta(days=1)) == "not_due"
     assert pub.claim_next(db, DAY + timedelta(days=4)).batch_id != claim.batch_id
@@ -428,5 +429,35 @@ def test_unknown_before_midnight_can_still_settle_overnight(db, monkeypatch):
     monkeypatch.setattr(pub, "_clock", lambda: start + timedelta(minutes=1))
     pub.report_attempt(db, claim.attempt_id, "unknown_after_publish")
     assert _claim_code(db, DAY + timedelta(days=1)) == "not_due"
-    pub.resolve_needs_check(db, claim.batch_id, published=False)
+    pub.resolve_needs_check(db, claim.batch_id, published=False, expected_attempt_id=claim.attempt_id)
     assert pub.claim_next(db, DAY + timedelta(days=1)).batch_id == claim.batch_id
+
+
+def test_notification_poll_reports_lost_claim_without_another_caller(db, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.api.publishing import router
+    app = FastAPI()
+    app.include_router(router)
+    _ready(db)
+    claim = pub.claim_next(db, DAY)
+    monkeypatch.setattr(pub, "_clock", lambda: DAY + timedelta(minutes=31))
+    [notice] = TestClient(app).get("/api/publishing/notifications").json()
+    assert (notice["attempt_id"], notice["error_code"], notice["resolved_published"]) == (claim.attempt_id, "claim_lost", None)
+
+
+@pytest.mark.parametrize("post", ["https://patreon.com/Creator/posts/title-12", "https://patreon.com/Other/posts/title-11"])
+def test_report_and_resolution_require_post_that_matches_known_draft(db, post):
+    _ready(db)
+    claim = pub.claim_next(db, DAY)
+    draft = "https://patreon.com/Creator/posts/11/edit"
+    with pytest.raises(pub.PublishingError) as exc:
+        pub.report_attempt(db, claim.attempt_id, "published", draft_url=draft, post_url=post)
+    assert _code(exc) == "post_draft_mismatch"
+    pub.report_attempt(db, claim.attempt_id, "unknown_after_publish", draft_url=draft)
+    with pytest.raises(pub.PublishingError) as exc:
+        pub.resolve_needs_check(db, claim.batch_id, published=True, post_url=post, expected_attempt_id=claim.attempt_id)
+    assert _code(exc) == "post_draft_mismatch"
+    resolved = pub.resolve_needs_check(db, claim.batch_id, published=True,
+        post_url="https://patreon.com/posts/title-11", expected_attempt_id=claim.attempt_id)
+    assert resolved.status == pub.PUBLISHED
