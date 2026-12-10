@@ -57,5 +57,24 @@ verification or cached digest evidence. For an unmeasured file, open and
 save the recipe. For a mismatched file, restore the recorded file or
 explicitly rebind the recipe.
 
+### Keep and replace parts
+
+An image recipe may list `replaceable_snapshots`: the exact positive
+fragment snapshots that form its character part. Every other fragment is
+the kept part (quality tags, style, LoRA triggers). Generate a saved recipe
+with `{"recipe_id": ..., "character": "1boy, (silver hair:1.1)"}` to reuse it
+for another character. The Backend removes the replaceable fragments, splits
+`character` into comma-free atoms and inserts them as literal fragments at
+the first removed position. Seed, settings, resources and kept fragments
+stay unchanged, and the stored recipe gets no new revision. The generated
+artifact's source lists the inserted atoms as its replaceable part, so a
+recipe saved from it keeps the split.
+
+An update whose document omits `replaceable_snapshots`, as Workbench saves
+do, keeps the stored list, limited to snapshots still present in the new
+positive fragments. When none remain, or the recipe never had a list,
+generation with `character` fails with `recipe_has_no_replaceable_part`
+instead of appending the character. A blank `character` is invalid.
+
 See the [MCP contract](mcp.md) for generation by saved ID and the
 [style preset notes](../style_presets/README.md) for compose and replay.

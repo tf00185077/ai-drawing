@@ -152,6 +152,9 @@ class ImageRecipeInputs(RecipePrompts):
     resource_selection: RecipeSelection
     resource_hashes: list[RecipeResourceHash] = Field(default_factory=list)
     sampling: RecipeSampling
+    # Exact positive fragment snapshots that form the character part; a
+    # generation with ``character`` substitutes them and keeps the rest.
+    replaceable_snapshots: list[str] | None = None
 
 
 class ImageRecipe(RecipeBase, ImageRecipeInputs):
@@ -160,8 +163,15 @@ class ImageRecipe(RecipeBase, ImageRecipeInputs):
     source_artifact_id: StrictInt | None = Field(default=None, gt=0)
 
 
+def _validate_character(value: str | None) -> str | None:
+    if value is not None and not value.strip():
+        raise ValueError("character must not be blank")
+    return value
+
+
 class SavedRecipeSubmit(StrictModel):
     recipe_id: RecipeId
+    character: Annotated[str | None, AfterValidator(_validate_character)] = None
 
 
 class DraftRecipeSubmit(StrictModel):

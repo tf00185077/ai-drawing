@@ -22,7 +22,9 @@ from app.core.workflow_form import RECIPE_FIELDS, build_generation_forms
 from app.db.database import get_db
 from app.db.models import GeneratedArtifact
 from app.schemas.generate import GenerateRequest, GenerateResponse
+from app.core.prompt_library_models import PromptFragment
 from app.core.prompt_library_store import StoredDocument
+from app.services.civitai_generation_data import split_prompt_atoms
 from app.schemas.prompt_recipes import (
     DraftComposeRequest,
     DraftComposition,
@@ -180,10 +182,39 @@ def _prepare_image(
         resource_selection=selection,
         resource_hashes=applied_pins,
         sampling=image.sampling,
+        replaceable_snapshots=image.replaceable_snapshots,
         recipe_id=image.id if isinstance(image, ImageRecipe) and not measure else None,
         recipe_revision=image.revision if isinstance(image, ImageRecipe) and not measure else None,
     )
     return params, source
+
+
+def _kept_replaceable(old: RecipeDocument, positive: list[PromptFragment]) -> list[str] | None:
+    """Keep the stored character split, limited to snapshots still in the edited lane."""
+    stored = old.replaceable_snapshots if isinstance(old, ImageRecipe) else None
+    if stored is None:
+        return None
+    present = {fragment.snapshot for fragment in positive}
+    return [snapshot for snapshot in stored if snapshot in present]
+
+
+def _with_character(image: ImageRecipe, character: str) -> ImageRecipe:
+    """Swap the replaceable positive fragments for the character atoms, in place."""
+    replaceable = set(image.replaceable_snapshots or ())
+    removed = [index for index, fragment in enumerate(image.positive) if fragment.snapshot in replaceable]
+    if not removed:
+        raise RecipeError("recipe_has_no_replaceable_part")
+    atoms = [atom for atom in split_prompt_atoms(character) if atom.strip()]
+    if not atoms:
+        raise RecipeError("recipe_invalid", hint="Provide at least one character prompt atom.")
+    first = removed[0]
+    order = image.positive[first].order
+    inserted = [PromptFragment(kind="literal", snapshot=atom, order=order) for atom in atoms]
+    kept = [fragment for fragment in image.positive if fragment.snapshot not in replaceable]
+    return image.model_copy(update={
+        "positive": [*kept[:first], *inserted, *kept[first:]],
+        "replaceable_snapshots": atoms,
+    })
 
 
 @router.get("", response_model=RecipeList)
@@ -226,6 +257,8 @@ def generate_from_recipe(
             raise RecipeError("recipe_archived")
         if not isinstance(image, ImageRecipe):
             raise RecipeError("recipe_incomplete")
+        if request.character is not None:
+            image = _with_character(image, request.character)
     else:
         image = request.draft
     params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes)
@@ -269,6 +302,10 @@ def update_recipe(
         raise RecipeError("recipe_invalid")
     if isinstance(document, ImageRecipe):
         old = current.model
+        if "replaceable_snapshots" not in document.model_fields_set:
+            document = document.model_copy(update={
+                "replaceable_snapshots": _kept_replaceable(old, document.positive),
+            })
         archive_only = (
             isinstance(old, ImageRecipe)
             and document.model_dump(exclude={"archived"}) == old.model_dump(exclude={"archived"})

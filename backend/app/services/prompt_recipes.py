@@ -42,6 +42,7 @@ _ERRORS = {
     "recipe_id_conflict": (409, "Recipe ID already exists.", "Choose another recipe ID."),
     "recipe_revision_conflict": (409, "Recipe version does not match.", "Reload the recipe before retrying."),
     "recipe_kind_unsupported": (409, "This edit is unavailable for that recipe.", "Edit a draft or update the archived state."),
+    "recipe_has_no_replaceable_part": (422, "Recipe has no replaceable character part.", "Mark the character fragments as replaceable in the recipe, or generate without a character."),
     "recipe_invalid": (422, "Recipe input or document is invalid.", "Check the recipe fields and use an ordinary recipe file."),
     "recipe_store_unavailable": (503, "The recipe store is unavailable.", "Check checkout permissions and retry."),
 }
