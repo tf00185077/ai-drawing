@@ -55,6 +55,9 @@ _MODEL_TYPE_ROOTS: dict[str, tuple[str, str]] = {
     "upscaler": ("upscale_models", "upscaler"),
 }
 
+# Only these types pick a workflow family; other types are never gated.
+_FAMILY_GATED_TYPES = frozenset({"checkpoint", "lora", "locon", "dora", "lycoris"})
+
 _LICENSE_FIELDS = ("allowNoCredit", "allowCommercialUse", "allowDerivatives", "allowDifferentLicense")
 
 
@@ -79,6 +82,7 @@ class _StreamingDownloadTransport(ProviderDownloadTransport):
 # Public import retained for frozen recipe/AIR callers and Anima package routing.
 from app.services.civitai_resource_legacy import normalize_model_family
 from app.schemas.resources import ResourceMetadata
+from app.services.resource_records import workflow_family
 from app.services.resource_records import (assert_identity, measured_evidence, metadata_for, publish_metadata, safe_evidence,
     provider_snapshot, ResourceIdentityConflict)
 
@@ -231,6 +235,15 @@ def _image_locator(locator: int | str):
     return parsed if parsed.kind == "image" else None
 
 
+def _family_unsupported(resources: list[dict[str, Any]]) -> AcquireError:
+    error = AcquireError(
+        "civitai_family_unsupported",
+        "Some resources use a base model family this system has no workflow for",
+        hint="Ask the owner whether to acquire them anyway, then repeat the request with allow_unsupported_family=true.")
+    error.details = {"resources": resources}
+    return error
+
+
 def _acquire_image(parsed: Any, *, db: Session, idempotency_key: str | None, **options: Any) -> dict[str, Any]:
     """Acquire every resource an image lists, one ordinary acquisition per version.
 
@@ -243,6 +256,15 @@ def _acquire_image(parsed: Any, *, db: Session, idempotency_key: str | None, **o
     if not resources:
         raise AcquireError("civitai_image_has_no_resources", "This Civitai image lists no model resources",
                            hint="The creator published no resource list; find the models with civitai_search instead.")
+    if not options.get("allow_unsupported_family"):
+        # Refuse before any job starts; a gated resource without a base model counts as unsupported.
+        blocked = [{"model_version_id": r["model_version_id"], "model_name": r.get("model_name"),
+                    "model_type": r.get("model_type"), "base_model": r.get("base_model")}
+                   for r in resources
+                   if str(r.get("model_type") or "").strip().casefold() in _FAMILY_GATED_TYPES
+                   and workflow_family(r.get("base_model")) is None]
+        if blocked:
+            raise _family_unsupported(blocked)
     key_root = hashlib.sha256(idempotency_key.encode()).hexdigest()[:32] if idempotency_key else None
     items: list[dict[str, Any]] = []
     for resource in resources:
@@ -444,6 +466,7 @@ def start_acquisition(
     thread_factory: Callable[..., threading.Thread] | None = None,
     run_in_background: bool = True,
     session_factory: Callable[[], Session] | None = None,
+    allow_unsupported_family: bool = False,
 ) -> dict[str, Any]:
     """Inspect, dedupe, and start downloading one Civitai resource.
 
@@ -455,7 +478,7 @@ def start_acquisition(
         return _acquire_image(image, db=db, idempotency_key=idempotency_key,
                               metadata_transport=metadata_transport, download_transport=download_transport,
                               thread_factory=thread_factory, run_in_background=run_in_background,
-                              session_factory=session_factory)
+                              session_factory=session_factory, allow_unsupported_family=allow_unsupported_family)
     key = durable.key_digest(idempotency_key)
     settings = get_settings()
     policy = DownloadPolicy.from_settings(settings)
@@ -474,6 +497,12 @@ def start_acquisition(
     root_key, resource_type = _MODEL_TYPE_ROOTS[model_type]
     license_info, warnings = license_snapshot(model)
     base_model = version.get("baseModel")
+    if (model_type in _FAMILY_GATED_TYPES and not allow_unsupported_family
+            and workflow_family(base_model) is None):
+        raise _family_unsupported([{
+            "model_version_id": version.get("id"), "model_name": (model or {}).get("name"),
+            "model_type": (model or {}).get("type") or (version.get("model") or {}).get("type"),
+            "base_model": base_model}])
     family = normalize_model_family(base_model)
 
     # Components to install: (file, storage root, ledger resource_type).

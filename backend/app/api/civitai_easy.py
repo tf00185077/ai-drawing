@@ -39,6 +39,7 @@ router = APIRouter(prefix="/api/civitai", tags=["civitai-acquisition"], route_cl
 class AcquireRequest(BaseModel):
     locator: int | str = Field(description="Civitai 模型頁或圖片頁連結（civitai.com / civitai.red）、模型 ID 或 model-version ID")
     idempotency_key: str | None = Field(default=None, strict=True, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")
+    allow_unsupported_family: bool = False
 
 
 def _acquire_error(exc: AcquireError) -> HTTPException:
@@ -47,6 +48,8 @@ def _acquire_error(exc: AcquireError) -> HTTPException:
     for key in ("job_id", "resource_id"):
         if getattr(exc, key, None) is not None:
             detail[key] = getattr(exc, key)
+    if getattr(exc, "details", None) is not None:
+        detail["details"] = exc.details
     return HTTPException(status_code=status, detail=safe_evidence(detail))
 
 
@@ -54,7 +57,8 @@ def _acquire_error(exc: AcquireError) -> HTTPException:
 def post_acquire_resource(request: AcquireRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
     """下載一個 Civitai 模型到外接硬碟並登記到本地帳本（背景執行）。"""
     try:
-        return start_acquisition(request.locator, db=db, idempotency_key=request.idempotency_key)
+        return start_acquisition(request.locator, db=db, idempotency_key=request.idempotency_key,
+                                 allow_unsupported_family=request.allow_unsupported_family)
     except AcquireError as exc:
         raise _acquire_error(exc) from exc
     except SQLAlchemyError:

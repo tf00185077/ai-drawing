@@ -73,6 +73,15 @@ Code: `backend/app/services/civitai_discovery.py`.
   response also carries the image's normalized generation data
   (`generation_data_status: published`) or `not_published` when the creator
   published none.
+- Family gate: Checkpoint and LoRA-like types (`checkpoint`, `lora`, `locon`,
+  `dora`, `lycoris`) whose base model has no workflow family (see
+  `workflow_family`) are refused before any download with HTTP 422
+  `civitai_family_unsupported`; `detail.details.resources` lists each
+  `{model_version_id, model_name, model_type, base_model}`. A missing base model
+  counts as unsupported. On an image page the check covers every listed resource
+  first, so one unsupported checkpoint starts no job at all. Other types are never
+  gated. Repeat the request with `allow_unsupported_family: true` only after the
+  owner agrees; the flag applies to every resource of that request.
 - The resource list comes from the site's undocumented
   `api/trpc/image.getGenerationData` route, because the public image API returns
   `meta: null` and no `modelVersionIds` for many images (observed 2026-12-10 on
