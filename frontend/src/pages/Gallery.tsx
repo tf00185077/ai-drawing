@@ -5,11 +5,12 @@
 import { useEffect, useState } from "react";
 import ExecutionTargetSelect from "../components/ExecutionTargetSelect";
 import type { ExecutionTarget } from "../types/api";
-import { parseGalleryList, type GalleryDisplayItem as BaseDisplayItem } from "../api/gallery";
+import { parseGalleryList } from "../api/gallery";
 import { approveImages, withdrawApproval, PublishingApiError } from "../api/publishing";
-import type { PublishState } from "../types/publishing";
+import type { GalleryItemWithPublish, PublishState } from "../types/publishing";
 
-type GalleryDisplayItem = BaseDisplayItem & { publish_state?: PublishState | null };
+// Display model keeps seed as an exact string (see api/gallery.ts).
+type GalleryDisplayItem = Omit<GalleryItemWithPublish, "seed"> & { seed: string | null };
 
 function PublishBadge({ state }: { state?: PublishState | null }) {
   if (!state?.approved) return null;
@@ -42,10 +43,13 @@ export default function Gallery() {
     setPublishMsg(null);
     try {
       await fn();
-      setReload((n) => n + 1);
+      setChecked([]);
     } catch (e) {
       if (e instanceof PublishingApiError) setPublishMsg(`${e.message} ${e.hint}`.trim());
       else setPublishMsg(e instanceof Error ? e.message : "請求失敗");
+    } finally {
+      // Re-sync badges even on partial failure (earlier ids may have been withdrawn).
+      setReload((n) => n + 1);
     }
   };
   const approve = (ids: number[]) => runPublish(() => approveImages(ids, "web"));
@@ -180,41 +184,41 @@ export default function Gallery() {
                   }
                   className="absolute top-1 left-1 z-10 h-4 w-4"
                 />
-              <button
-                onClick={() => setSelected(item)}
-                className="block w-full text-left rounded-lg overflow-hidden border border-slate-700 bg-slate-900/50 hover:border-emerald-500/50 transition-colors"
-              >
-                <div className="aspect-square bg-slate-800 relative">
-                  <img
-                    src={imageUrl(item)}
-                    alt=""
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23334155' width='100' height='100'/%3E%3Ctext fill='%2394a3b8' x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='12'%3E無預覽%3C/text%3E%3C/svg%3E";
-                    }}
-                  />
-                  <PublishBadge state={item.publish_state} />
-                </div>
-                <div className="p-2 truncate text-sm text-slate-400">
-                  {item.prompt?.slice(0, 40) || `#${item.id}`}...
-                </div>
-              </button>
-              {item.publish_state?.published ? null : item.publish_state?.approved ? (
                 <button
-                  onClick={() => withdraw([item.id])}
-                  className="mt-1 w-full px-2 py-1 rounded border border-slate-600 text-xs hover:bg-slate-800"
+                  onClick={() => setSelected(item)}
+                  className="block w-full text-left rounded-lg overflow-hidden border border-slate-700 bg-slate-900/50 hover:border-emerald-500/50 transition-colors"
                 >
-                  撤回核准
+                  <div className="aspect-square bg-slate-800 relative">
+                    <img
+                      src={imageUrl(item)}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23334155' width='100' height='100'/%3E%3Ctext fill='%2394a3b8' x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='12'%3E無預覽%3C/text%3E%3C/svg%3E";
+                      }}
+                    />
+                    <PublishBadge state={item.publish_state} />
+                  </div>
+                  <div className="p-2 truncate text-sm text-slate-400">
+                    {item.prompt?.slice(0, 40) || `#${item.id}`}...
+                  </div>
                 </button>
-              ) : (
-                <button
-                  onClick={() => approve([item.id])}
-                  className="mt-1 w-full px-2 py-1 rounded border border-emerald-600 text-emerald-400 text-xs hover:bg-slate-800"
-                >
-                  核准發佈
-                </button>
-              )}
+                {item.publish_state?.published ? null : item.publish_state?.approved ? (
+                  <button
+                    onClick={() => withdraw([item.id])}
+                    className="mt-1 w-full px-2 py-1 rounded border border-slate-600 text-xs hover:bg-slate-800"
+                  >
+                    撤回核准
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => approve([item.id])}
+                    className="mt-1 w-full px-2 py-1 rounded border border-emerald-600 text-emerald-400 text-xs hover:bg-slate-800"
+                  >
+                    核准發佈
+                  </button>
+                )}
               </div>
             ))}
           </div>
