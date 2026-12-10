@@ -10,9 +10,30 @@
 
 **Spec:** [docs/superpowers/specs/2026-12-10-daily-patreon-publishing-design.md](../specs/2026-12-10-daily-patreon-publishing-design.md)
 
+## Continuation from `54c6c18`
+
+Tasks 0–5 are implemented on the feature branch. See the recorded results and
+commits in the [handoff](../../tasks/p10-handoff/handoff.md). The checklists under those tasks describe the
+original implementation. The open Task 0 item is the owner's Phase 10 Remove
+decision, which remains deferred to phase close. Start implementation with Task 6.
+
+On 2026-12-10, `origin/main` was `313c18d` and the feature branch was 12
+commits ahead with no divergence. On this Windows host, the unchanged Discord
+suite ran with 14 passed and one sandbox-denied junction test
+(`test_native_delivery.py::test_reparse_root_rejected_before_ledger_is_opened`).
+Keep the unchanged-main comparison and rerun applicable full suites on the final
+candidate. Phase 9 native Discord verification and production transition remain
+pending in [CURRENT](../../CURRENT.md).
+
+The exact-schema guard in the installed release flow is a release blocker.
+Task 9 qualifies the schema transition before Task 8 can request deployment.
+Tasks 6 and 7 can proceed in the isolated worktree.
+
 ## Global Constraints
 
-- Minimum images per post: 10 (configurable `min_images`). Maximum: the Patreon per-post limit recorded in Task 0 (`max_images`).
+- The owner requires at least 10 images. Use `10 <= min_images <= max_images <= 60`
+  until a higher cap is established and adopted. Task 0 verified that 60 images
+  can upload to a draft. Patreon's hard limit remains unknown.
 - One post per day; a missed day is never made up by posting twice.
 - Title: batch name, else publish date `YYYY-MM-DD` in host local time (Asia/Taipei).
 - Tier: batch `tier_override`, else `default_tier` in settings.
@@ -31,7 +52,13 @@
 2. Two publisher runs at once (manual run + scheduled run) → only one claims. Pinned by `test_claim_is_exclusive` (Task 2).
 3. Owner withdraws approval of an image that sits in a `ready` batch → image leaves the batch and the batch drops to `draft` if below minimum. Pinned by `test_withdraw_removes_from_batch_and_demotes` (Task 1).
 4. A non-owner presses an approval button in Discord → rejected, nothing changes. Pinned by `test_non_owner_interaction_rejected` (Task 6).
-5. Bot offline when a run finishes → notification is delivered later, exactly once. Pinned by `test_notification_acked_only_after_send` (Task 6).
+5. Bot offline when a run finishes → the notification stays pending until a send
+   succeeds. Pinned by `test_notification_acked_only_after_send` (Task 6). A
+   restarted poller can repeat a message if it lost the acknowledgment after
+   Discord accepted the send. This affects notifications only.
+6. A ready batch falls outside the new size limits, or a claim goes stale before
+   the click → no upload for the invalid batch and no click on the stale claim.
+   Cover both business rules in Tasks 7 and 9.
 
 ## Parallel work: shared-image-styles
 
@@ -61,7 +88,8 @@ Phase rules require a hand run of the riskiest part before task specs. Tasks 1�
 - [ ] **Step 2:** Create a dedicated Chromium profile directory outside the repo and outside `%APPDATA%`/`%LOCALAPPDATA%` (e.g. `C:\ai-drawing-publisher\profile`); owner logs in to Patreon in it by hand.
 - [ ] **Step 3:** In the session scratchpad, write a throwaway Playwright script that opens the new-post page with that profile, uploads 10 Gallery originals, sets a title and paid-tier access, and stops before publish; then run once more and publish to a test tier.
 - [ ] **Step 4:** Record in evidence: max images per post, file size/format limits (does PNG upload work), the selectors/flow used, what a non-patron sees on the locked post, how login expiry and challenges appear, and every manual step. Set `max_images` for Task 1 from it.
-- [ ] **Step 5:** Owner agrees the Remove field; commit the docs.
+- [x] **Step 5:** Commit the First check, phase outline and owner direction.
+  The Remove field remains open for the owner at phase close.
 
 ```bash
 git add docs/tasks/p10-00-first-check docs/roadmap/PHASE-10.md docs/requests/2026-12-10-phase-10-patreon-publishing.md
@@ -273,12 +301,29 @@ it("resolving needs_check as published requires a post URL", async () => {
 - Test: `discord-bot/tests/test_publishing.py`
 
 **Interfaces:**
-- Consumes: Task 3 routes. Delivered attachments carry only `gallery_path`; `delivery.py` calls `GET /api/publishing/job-images/{job_id}` through `publishing_api.py` and maps attachments to image IDs by `gallery_path`. Images without a match get no approval option.
+- Consumes: Task 3 routes. Pass the destination's age-restricted status explicitly
+  to `ResultDeliveryService.deliver`. Task 9 wires both existing callers.
+  Pair attachments and `outcome["urls"]` by index before chunking. If the
+  lists differ in length, omit approval controls. Otherwise decode each URL relative
+  to `/gallery/` and use `GET /api/publishing/job-images/{job_id}` to approve
+  only paths with exactly one match. Preserve unmatched positions and attachment
+  ordinals through chunking. Link-only results get no approval options. Use the
+  existing delivery path when publishing is disabled.
 - Produces:
   - `ApprovalView(image_ids: list[int], drafts: list[dict], owner_user_id: int)` — multi-select `選擇要核准的圖（可多選）`, select `放進哪一批` (`未分批`, `＋新批次…`, drafts as `名稱（n/min）`), buttons `✅ 核准選取`, `✅ 全部核准`; `＋新批次…` opens a name modal. On success edits the message to `✅ 已核准 #a #b → 「名稱」現在 n/min 張`.
   - `PublishStatusView` for `/publish` with `✅ 標為可發布` select (drafts meeting minimum), `⏸ 暫停發文` / resume, `🔄 重新整理`; text layout exactly as in the spec.
-  - `NotificationPoller(api, channel, interval_s=60)` — reads `GET /notifications`, sends success / failure (`🔁 重試`, `⏸ 暫停發文`) / needs_check (`已發出（貼網址）` modal, `沒發出，退回佇列`) / skipped messages, then acks.
-  - Approval views attach only when the destination channel `is_nsfw()`; the poller refuses to start if `publishing_channel_id` is not NSFW (logged error).
+  - `NotificationPoller(api, channel, interval_s=60)` reads `GET /notifications`
+    and sends success, failure (`🔁 重試`, `⏸ 暫停發文`), needs-check
+    (`已發出（貼網址）` modal, `沒發出，退回佇列`) and skip messages.
+    Join with `GET /state` for the current batch label, count, tier and queue
+    position when available. Use the attempt ID and stable error code when batch
+    detail is absent. Include the documented recovery hint for known failures.
+    Acknowledge after send and retry only the acknowledgment for messages the
+    current poller already sent.
+  - Check the owner and age restriction for the command, components and modal
+    submissions. When publishing is enabled, refuse image delivery to destinations
+    whose age restriction cannot be verified, per the design. Validate the
+    configured guild and age-restricted notification channel before polling.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -286,14 +331,20 @@ it("resolving needs_check as published requires a post URL", async () => {
 def test_non_owner_interaction_rejected(): ...
     # interaction.user.id != owner_user_id -> ephemeral "沒有權限", api not called
 def test_approval_view_only_in_nsfw_channels(): ...
-    # delivery to non-NSFW channel sends files without view; NSFW channel gets ApprovalView with that chunk's IDs
+    # publishing enabled: non-NSFW rejects image delivery; NSFW chunks each get their own matched IDs
+    # publishing disabled: the existing non-publishing delivery path still works
 def test_notification_acked_only_after_send(): ...
     # send raises -> no ack; next poll sends and acks once
 ```
 
-- [ ] **Step 2:** Run `python -m pytest -c pytest.ini discord-bot/tests/test_publishing.py -q --timeout=60` → FAIL.
-- [ ] **Step 3:** Implement. Tests construct views, `register_publishing` and the poller directly, without `main.py`.
-- [ ] **Step 4:** Run the bot tests → PASS.
+- [ ] **Step 2:** From `discord-bot/`, run `python -m pytest tests/test_publishing.py -q --timeout=60`
+  using the selected Python 3.11 environment with the bot requirements and
+  pytest-timeout installed. Expect a failure attributable to missing Task 6 behavior.
+- [ ] **Step 3:** Implement. Tests construct views, `register_publishing` and the
+  poller directly. Keep the external report poll and all mutations inside the
+  bot's existing admission lifecycle when wired in Task 9.
+- [ ] **Step 4:** Run `python -m pytest tests -q --timeout=60` from `discord-bot/`.
+  Compare any failure by test ID with unchanged `main` on the same Windows setup.
 - [ ] **Step 5:** Commit `git commit -m "Add Discord publishing approval, status and notifications"`.
 
 ---
@@ -307,9 +358,23 @@ def test_notification_acked_only_after_send(): ...
 **Interfaces:**
 - Consumes: `POST /api/publishing/claims`, `POST /api/publishing/attempts/{id}/report`.
 - Produces:
-  - `config.load() -> PublisherConfig(backend_url: str, profile_dir: Path, browsers_path: Path, headless: bool, failure_dir: Path)`; launches installed Chrome with `channel="chrome"` and sets `PLAYWRIGHT_BROWSERS_PATH` from `browsers_path` (Task 0: bundled Chromium cannot sign in) from the file named by `PUBLISHER_CONFIG_FILE` (outside the repo).
-  - `class PatreonPage` protocol in `page.py`: `prepare(title: str, tier: str, files: list[str]) -> None` (everything up to, not including, the publish click), `publish() -> str` (clicks publish, returns post URL). Raises `PageError(code)` with codes `login_required`, `challenge_detected`, `layout_changed`, `upload_failed`, `timeout`, `profile_in_use`, `notify_switch_on`. `prepare` exposes `draft_url`. Selectors and the step order come from the "Editor flow" in Task 0 evidence; `prepare` must turn off the switch labelled `允許會員在此文章發佈時收到通知` inside the `電郵和通知` panel, select only the batch tier, wait for `已儲存`, and raise `notify_switch_on` if the switch still reads on.
-  - `run_once(api, page_factory) -> str` in `run.py`: claim → `prepare` → `publish` → report. Any error in claim/prepare → report `failed_before_publish` with the code. Any error once `publish()` was entered → report `unknown_after_publish`. `not_due` / `paused` / `nothing_ready` → exit 0 without opening a browser (the Backend records skips itself).
+  - `config.load() -> PublisherConfig(backend_url: str, profile_dir: Path, browsers_path: Path, headless: bool, failure_dir: Path, creator_slug: str)`; launches installed Chrome with `channel="chrome"` and sets `PLAYWRIGHT_BROWSERS_PATH` from `browsers_path` (Task 0: bundled Chromium cannot sign in) from the file named by `PUBLISHER_CONFIG_FILE` (outside the repo).
+  - `class PatreonPage` protocol in `page.py`: `prepare(title: str, tier: str, files: list[str]) -> None` (everything up to, not including, the publish click), `publish(publish_before: datetime) -> str` (clicks within the deadline, returns post URL). Raises `PageError(code)` with codes `login_required`, `challenge_detected`, `layout_changed`, `upload_failed`, `timeout`, `profile_in_use`, `notify_switch_on`. `prepare` exposes `draft_url`. Selectors and the step order come from the "Editor flow" in Task 0 evidence; `prepare` must turn off the switch labelled `允許會員在此文章發佈時收到通知` inside the `電郵和通知` panel, select only the batch tier, wait for `已儲存`, and raise `notify_switch_on` if the switch still reads on.
+  - `run_once(api, page_factory) -> str` in `run.py`: claim → prepare →
+    publish → report. Open Chrome only after receiving a valid claim and attempt ID.
+    `not_due`, `paused` and `nothing_ready` exit successfully.
+    Blocked claims already have a Backend record. A lost claim response ends the
+    process without opening Chrome, calling report, or immediately reclaiming.
+    A preparation error with a valid claim reports `failed_before_publish`
+    with its code and any known draft URL. Once `publish()` starts, an
+    ambiguous result reports `unknown_after_publish`. Confirm the configured
+    creator slug on the editor redirect before uploading. Success requires the
+    same creator and post ID on the published page. If reporting fails, leave the
+    attempt for Backend reconciliation. The publish click happens at most once.
+    The claim carries `publish_before`, an offset-aware ISO 8601 deadline defined
+    in Task 9. Pass it to `publish(publish_before)` and enforce it at the
+    actual click as well as in the runner. Treat expiry proven before entry as a
+    preparation failure. Exercise the deadline in Task 7 with fake claims.
   - `register-task.ps1`: registers task `ai-drawing-patreon-publisher` to run every 15 minutes with `StartWhenAvailable`. The Backend decides whether a run is due, so changing `publish_time` in any interface needs no re-registration, a PC that slept through the time publishes on wake, and a retried batch publishes on the next tick.
 
 - [ ] **Step 1: Write the failing tests**
@@ -322,7 +387,14 @@ def test_failure_before_click_reports_code(): ...
 ```
 
 - [ ] **Step 2:** Run `python -m pytest -c pytest.ini publisher/tests -q --timeout=60` → FAIL.
-- [ ] **Step 3:** Implement. Failure screenshots go to `failure_dir` only (outside Gallery, never uploaded). No retries of the publish click; transient upload errors may retry inside `prepare`.
+- [ ] **Step 3:** Implement against a local fake editor fixture first. Confirm the
+  intended count and order, empty body, exact paid tier, saved state after the
+  final edits, and the labeled notification switch off. Keep failures before
+  the click on the same draft. Store optional screenshots only in the configured
+  local failure directory. On Windows, bind the scheduled action to the dedicated
+  profile's Windows user, absolute accepted source, venv and private config paths,
+  with a single running instance. Check the registration script and settings
+  offline here. Task 9 verifies logged-off execution on an isolated schedule.
 - [ ] **Step 4:** Run → PASS. (The hand run against a real Backend waits for Task 9, which registers the router.)
 - [ ] **Step 5:** Commit `git commit -m "Add scripted Patreon publisher and daily task"`.
 
@@ -333,13 +405,63 @@ def test_failure_before_click_reports_code(): ...
 Runs after Task 7. Task 8 runs last, after this task.
 
 **Files:**
+- Modify: `discord-bot/bot/operator_api.py` (supply the destination channel's
+  age-restricted status to delivery).
+- Modify: `backend/app/services/publishing.py`, `backend/app/db/models.py`,
+  `backend/app/api/publishing.py`, `backend/app/schemas/publishing.py`, and
+  `docs/publishing.md` for the claim deadline and settings and settlement rules.
+  Extend `backend/tests/test_publishing_runs.py` for the changed business rules.
 - Modify: `backend/app/main.py` (`app.include_router(publishing.router)`), `frontend/src/types/api.ts` (add optional `publish_state` to `GalleryItem`, re-exported from `types/publishing.ts`; drop the local intersection type), `discord-bot/bot/main.py` (call `register_publishing(tree, guild, client, config)` inside the client factory), `discord-bot/README.md` (the two env settings and the NSFW channel requirement), `docs/roadmap/ROADMAP.md` (Phase 10 entry), `docs/decisions/roadmap.md` (order after Phase 9), `docs/CURRENT.md`, `docs/PROGRESS.md`, `docs/roadmap/PHASE-10.md` link, `AGENTS.md#what-tests-to-keep` (Phase 10 publishing business rules), `docs/ARCHITECTURE.md` (router list)
 
 - [ ] **Step 1:** Rebase `phase-10-patreon-publishing` on `main`; resolve conflicts keeping both sides.
-- [ ] **Step 2:** Make the edits above.
-- [ ] **Step 3:** Run the full Backend, MCP, frontend test and build commands from AGENTS.md and `discord-bot/tests` → PASS (compare failures with unchanged `main`).
-- [ ] **Step 4:** Start the Backend from the worktree, create a test batch through the API, and run `python -m publisher.patreon.run` once by hand against a test tier.
-- [ ] **Step 5:** Commit `git commit -m "Wire publishing into Backend, bot and docs"`.
+- [ ] **Step 2:** Register the publishing router and update the Gallery type and
+  documentation as listed above. Wire both Discord delivery callers. Register `/publish` before
+  guild sync. Start a single poller after channel resolution and close it during
+  the existing admission drain, before closing the shared clients. Exercise the
+  bot's existing revision-bound ledger history handoff and recovery on Windows.
+- [ ] **Step 3:** Before the wired candidate can publish, verify two Backend rules.
+  Reject settings outside the configured image bounds and ensure claim cannot
+  return a now-invalid ready batch. Give the publisher a Backend-issued click
+  deadline inside the active lease and Asia/Taipei day. Check it immediately
+  before the click and bound Playwright's action timeout to the remaining window.
+  Hold new claims when a publish may have landed across midnight. Let the
+  publisher report an optional `published_at` with offset from a verified
+  Patreon timestamp, and use its Asia/Taipei date. When a published resolution
+  or a success report has only a URL after a cross-day attempt, conservatively
+  count the post against both possible dates.
+  Release the cross-day hold when the owner confirms there was no post. Add one
+  focused business test per changed rule, including expired and cross-day claims.
+  Quiesce the external producer and settle its active claim before a release
+  switch or recovery.
+- [ ] **Step 4:** Fix or record dispositions for the deferred findings in the
+  [handoff](../../tasks/p10-handoff/handoff.md). Run the applicable full Windows
+  Backend, MCP, frontend, Discord and publisher suites and frontend build once on
+  the final candidate. Compare failures by ID with unchanged `main`.
+- [ ] **Step 5:** On the isolated Windows Backend, verify the router over its
+  normal entry point, Gallery reads, MCP workflows and the Discord lifecycle.
+  Use the scheduled launcher against that isolated Backend under the intended
+  Windows user and logged-off mode. Rehearse Patreon with harmless placeholders and the owner's explicit approval
+  for the actual account/tier. The First check's requested test tier was absent.
+  Record post ID, image order, tier, the disabled notification switch, and what
+  outsiders can see in the locked preview and share surface. Patreon documents
+  [separate locked-post preview emails](https://support.patreon.com/hc/en-us/articles/48638197166605-How-preview-emails-work-for-your-locked-posts)
+  and [post access settings](https://support.patreon.com/hc/en-us/articles/37807653033997-Setting-post-access-for-your-Patreon-audience).
+  Confirm both preview surfaces before enabling real content. Account settings
+  remain owner-managed.
+- [ ] **Step 6:** Rehearse a supported additive database transition from a
+  restored copy of the actual incumbent database. The current
+  `verify_database_compatibility` in `scripts/windows-release/release_trial.py`
+  rejects any schema change as `release_database_schema_changed`. Managed
+  live startup skips `init_db()` and ordinary Gallery reads need the five
+  publishing tables. Record the exact allowed additive schema, old row
+  preservation, Gallery readback and compatible rollback. Complete feature
+  integration first, then implement and verify the bounded additive release
+  change in the same worktree, as CTY directed on 2026-12-10. Task 8 still
+  requires approval of the exact release and verification of the migration and
+  recovery. The isolated rehearsal uses a separate database and can proceed
+  independently.
+- [ ] **Step 7:** Commit `git commit -m "Wire publishing into Backend, bot and docs"`
+  and complete the whole-branch review before proposing a release.
 
 ---
 
@@ -349,7 +471,21 @@ Runs after Task 7. Task 8 runs last, after this task.
 - Modify: `docs/CURRENT.md`, `docs/PROGRESS.md`, `docs/roadmap/PHASE-10.md`
 - Create: `docs/tasks/p10-exit/evidence.md`
 
-- [ ] **Step 1:** Run every suite from AGENTS.md Verification plus `publisher/tests`; record results, separating offline tests from service checks.
-- [ ] **Step 2:** Request owner approval of the exact revision; deploy it through the Phase 6.5 release flow; restart the bot with the new env settings; run `publisher/register-task.ps1`.
-- [ ] **Step 3:** Exit: 3 consecutive real daily posts, each approved and arranged through the interfaces, with zero manual fixes. Record per run: batch ID, attempt ID, post URL, manual fixes (count 0 expected).
-- [ ] **Step 4:** Demo per the spec; record the owner's verdict; update docs and commit `git commit -m "Record Phase 10 publishing exit"`.
+- [ ] **Step 1:** Confirm the Phase 9 release status and the coordinated release
+  order. Review Task 9 migration, recovery and whole-branch review evidence.
+  Carry forward the final candidate's offline suite
+  results by revision. Record Windows service, Discord and Patreon rehearsal
+  results separately. If the revision changed, verify the affected behavior.
+- [ ] **Step 2:** Export the incumbent's live recipe changes into the candidate
+  commit. Present the running and incoming revisions for owner approval, then
+  follow Phase 6.5 and the rehearsed bot ledger handoff. Verify the matching
+  Workbench build, the registered MCP in a fresh session, and the resynced bot
+  against the accepted Backend before reopening client writes. Confirm the
+  creator, paid tier, Discord owner and age-restricted channel, then enable
+  the production schedule.
+- [ ] **Step 3:** Verify three consecutive real Asia/Taipei daily posts, each
+  approved and arranged through the supported interfaces, with zero manual
+  fixes. Record revision, local date, batch and attempt IDs, post URL, count,
+  order, tier and manual fixes. Restart the count after any manual fix.
+- [ ] **Step 4:** Run the demo, record the owner's verdict and settle the Phase 10
+  Remove field. Update docs and commit `git commit -m "Record Phase 10 publishing exit"`.
