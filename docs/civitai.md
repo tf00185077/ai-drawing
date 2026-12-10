@@ -115,6 +115,11 @@ use a supported NTFS destination before deciding whether to start a new job.
 - Base model labels map to a workflow family through one data table
   (`WORKFLOW_FAMILIES` in `resource_records.py`). No family is excluded in advance;
   a label with no mapping or template returns `no_matching_workflow`.
+  SDXL variants (0.9, Turbo, Lightning, Hyper, LCM, Distilled) share the SDXL
+  architecture and map to `sdxl`; their few-step sampling comes from the
+  published generation data or the version's recommended settings. Families
+  without a text-to-image template (Flux, SD 1.5, SD 3.x, Qwen, video models)
+  stay unmapped until a template is added.
 - Never invent model identity from an alias, image ID, recipe hash, filename or a
   missing provider field.
 - Licenses are recorded but not filtered: use is personal and non-commercial.

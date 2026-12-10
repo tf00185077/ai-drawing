@@ -29,7 +29,7 @@ failed download job read with `wait_for_job`.
 all of these:
 
 - `model_family` equals the checkpoint's `model_family` from `resource_records`
-  (`sdxl` for SDXL 1.0, Illustrious, Pony, NoobAI; `anima` for Anima).
+  (`sdxl` for SDXL 1.0/0.9, SDXL Turbo, Lightning, Hyper, LCM and Distilled, Illustrious, Pony, NoobAI; `anima` for Anima).
 - `recipe` is not null (only recipe-capable txt2img templates can be drafts).
 - LoRA capacity: with no LoRAs, `recipe.max_loras` is `0`; with N LoRAs,
   `recipe.min_loras` is between 1 and N (`max_loras: null` means the chain grows).

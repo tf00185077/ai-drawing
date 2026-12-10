@@ -45,7 +45,9 @@ def bounded_resource_admission(operation):
         resource_admission.release()
 
 # The sole Phase 2 inference table. Recipe/Anima adapters are explicitly legacy.
-WORKFLOW_FAMILIES = {'sdxl 1.0':'sdxl', 'illustrious':'sdxl', 'pony':'sdxl', 'noobai':'sdxl', 'anima':'anima'}
+WORKFLOW_FAMILIES = {'sdxl 1.0':'sdxl', 'sdxl 0.9':'sdxl', 'sdxl 1.0 lcm':'sdxl', 'sdxl turbo':'sdxl',
+                     'sdxl lightning':'sdxl', 'sdxl hyper':'sdxl', 'sdxl distilled':'sdxl',
+                     'illustrious':'sdxl', 'pony':'sdxl', 'noobai':'sdxl', 'anima':'anima'}
 LOCAL_TRAINING_PROVIDER = 'local_training'
 LICENSE_FIELDS = ('allowNoCredit','allowCommercialUse','allowDerivatives','allowDifferentLicense')
 SHA256 = re.compile(r'^[0-9a-fA-F]{64}$')
