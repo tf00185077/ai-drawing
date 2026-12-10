@@ -79,7 +79,9 @@ def civitai_resource_acquire(source: str, idempotency_key: Annotated[str | None,
     A resource whose base family has no workflow is refused with
     civitai_family_unsupported (details.resources) before anything downloads;
     set allow_unsupported_family=true only after the owner consented. An image
-    page returns generation_data and generation_data_status for the image.
+    page returns generation_data (prompt, negative_prompt, positive_atoms,
+    negative_atoms, seed, sampler_name, scheduler, steps, cfg, width, height,
+    unapplied) and generation_data_status (published or not_published).
     """
     tool = "civitai_resource_acquire"
     try:

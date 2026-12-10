@@ -23,8 +23,18 @@ def generate_from_recipe(
     edits the saved recipe. Follow the accepted job with wait_for_job, then call
     gallery_get with the canonical PNG artifact ID. A draft generation with a
     fixed seed can be kept with recipe_save.
+
+    draft keys: positive and negative (fragment lists), template,
+    resource_selection, sampling, resource_hashes and replaceable_snapshots.
+    sampling.seed_policy must be "fixed" with sampling.seed set, or the result
+    cannot be saved. resource_hashes pins each selected resource in selection
+    order ({resource_id, sha256}); take them from a saved recipe's
+    resource_hashes or resource_records. replaceable_snapshots lists the exact
+    positive fragment texts that form the character part, which a later
+    character argument replaces.
     """
     tool = "generate_from_recipe"
+    recipe_id = (recipe_id or "").strip() or None
     if (recipe_id is None) == (draft is None):
         return error_payload(tool, "request_validation_failed", "Give exactly one of recipe_id or draft.")
     if character is not None and recipe_id is None:

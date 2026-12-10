@@ -5,9 +5,12 @@ import json
 import httpx
 import pytest
 
+from sqlalchemy import select
+
+from app.core import recording
 from app.db import database
 from app.db.models import GeneratedArtifact
-from app.main import app
+from app.schemas.prompt_recipes import RecipeJobSource
 from mcp_server.config import get_mcp_settings
 from mcp_server.server import mcp
 
@@ -58,16 +61,17 @@ def test_draft_generation_then_save_returns_a_reusable_recipe(client, bridge, re
 
     assert accepted["ok"] is True, accepted
     assert accepted["data"]["job_id"] == "recipe-job"
-    # The completed generation is recorded by the queue with this exact source.
+    # The queue hands this source to the real recording writer on completion.
     with database.SessionLocal() as db:
-        original = GeneratedArtifact(
-            artifact_type="image", mime_type="image/png", source_node_type="SaveImage",
-            gallery_path="2026-12-10/original.png",
-            metadata_json=json.dumps({"prompt_recipe_source": submitted[0]["prompt_recipe_source"]}),
+        recording.save(
+            "2026-12-10/original.png", job_id="recipe-job", prompt="masterpiece, 1girl",
+            artifact_source_node_type="SaveImage",
+            prompt_recipe_source=RecipeJobSource.model_validate(submitted[0]["prompt_recipe_source"]),
+            db=db,
         )
-        db.add(original)
-        db.commit()
-        artifact_id = original.id
+        artifact_id = db.scalars(
+            select(GeneratedArtifact.id).where(GeneratedArtifact.job_id == "recipe-job")
+        ).one()
 
     saved = call("recipe_save", source_artifact_id=artifact_id, recipe_id="tpl-a", title="A")
 
@@ -81,7 +85,7 @@ def test_draft_generation_then_save_returns_a_reusable_recipe(client, bridge, re
 
 
 def test_generate_from_recipe_needs_exactly_one_source_and_character_needs_a_recipe(bridge):
-    for arguments in ({}, {"recipe_id": "cup", "draft": {}}, {"draft": {}, "character": "1boy"}):
+    for arguments in ({}, {"recipe_id": ""}, {"recipe_id": "cup", "draft": {}}, {"draft": {}, "character": "1boy"}):
         refused = call("generate_from_recipe", **arguments)
         assert refused["ok"] is False
         assert refused["error"]["code"] == "request_validation_failed"
