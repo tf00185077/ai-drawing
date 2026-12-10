@@ -57,6 +57,10 @@ Code: `backend/app/services/civitai_discovery.py`.
 - Limits: `CIVITAI_DOWNLOAD_MAX_BYTES` (default 40 GiB per file) and
   `CIVITAI_DOWNLOAD_FREE_SPACE_FLOOR_BYTES` (default 20 GiB free on the destination).
   The floor is observed, not reserved; there is no total disk budget.
+- Each file's download has an absolute deadline of 900 s plus its published size
+  at a 5 MiB/s floor (about 41 min more for a 13 GB checkpoint, 2.3 h more at the
+  40 GiB cap); per-connect and per-read timeouts still apply. Missing it fails the
+  job with `civitai_timeout`.
 - Optional `idempotency_key` replays the same job; a changed selection under the same
   key fails with `download_idempotency_conflict`.
 - One Backend process only. On startup, unfinished jobs become `failed` /

@@ -131,12 +131,24 @@ class _RejectProviderCookies(DefaultCookiePolicy):
         return False
 
 
+# A download's absolute deadline is the fixed allowance plus the selected
+# size at this minimum sustained rate, so the size cap stays reachable.
+DOWNLOAD_BASE_DEADLINE_SECONDS = 900
+DOWNLOAD_MIN_RATE_BYTES_PER_SECOND = 5 * 1024 * 1024
+
+
 class ProviderOperation:
-    def __init__(self, kind: str, *, settings: Any | None = None) -> None:
+    def __init__(self, kind: str, *, settings: Any | None = None, size: int | None = None) -> None:
         if kind not in {'metadata', 'download'}:
             raise ValueError('unknown provider operation')
         self.authorization = resolve_credentials(settings)
-        self.deadline = time.monotonic() + (20 if kind == 'metadata' else 900)
+        if kind == 'metadata':
+            budget = 20
+        else:
+            budget = DOWNLOAD_BASE_DEADLINE_SECONDS
+            if isinstance(size, int) and not isinstance(size, bool) and size > 0:
+                budget += size / DOWNLOAD_MIN_RATE_BYTES_PER_SECOND
+        self.deadline = time.monotonic() + budget
         self.connect_limit, self.read_limit = (5, 10) if kind == 'metadata' else (10, 30)
         self._runner: asyncio.Runner | None = None
         self._responses: list[Any] = []

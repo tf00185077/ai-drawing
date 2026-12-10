@@ -19,6 +19,7 @@ failed download job read with `wait_for_job`.
 | `civitai_image_resources_unavailable` | Civitai did not return this image's resource list (its undocumented route changed or was blocked). The system does not guess. | Owner opens the image page, follows each resource card to its model page and gives those links; acquire each. |
 | `civitai_image_has_no_resources` | The creator published no resource list for this image. | Find the models with `civitai_search` / `civitai_inspect` and ask the owner which to use. |
 | `locator_is_not_a_model` | A post page or unsupported link was given. | Ask for one image page (`/images/<id>`) or a model page. |
+| `civitai_timeout` | Civitai stalled or the download ran past its deadline (900 s plus the file size at 5 MiB/s, so only a very slow link hits it). Files were kept. | Read the same job first; then acquire again explicitly, which reuses verified files. |
 | `download_interrupted` | The Backend restarted during the download; files were kept, nothing resumes. | Acquire again explicitly (it reuses verified files). |
 | other (`not_found`, `civitai_api_error`, `civitai_file_changed`, `civitai_download_failed`, ...) | Quote the `message` and `hint`. | Follow the hint; read the same job before any new request. |
 

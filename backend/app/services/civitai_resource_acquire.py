@@ -765,7 +765,7 @@ def _run_one(session: Session, spec: dict[str, Any], *, transport: Any, settings
     notes = spec["notes"]
     job_id, token = spec["job_id"], spec["owner_token"]
     try:
-        with ProviderOperation('download', settings=settings) as operation:
+        with ProviderOperation('download', settings=settings, size=spec["metadata"].size) as operation:
             durable.begin_component(session, job_id, acquisition_id, token, operation)
             fresh = session.get(DownloadedResource, acquisition_id)
             association, resume = download_context(fresh, spec["metadata"].size, spec["metadata"].sha256)

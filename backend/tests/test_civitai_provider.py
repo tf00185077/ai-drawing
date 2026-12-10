@@ -645,3 +645,14 @@ def test_p203_production_admission_gates_have_no_body_partial_or_row(production_
     with database.SessionLocal() as db: assert db.query(DownloadedResource).count()==0
     assert not pending and not (tmp_path/'loras').exists()
     assert all('/api/download/' not in path for path in requests)
+
+
+def test_download_deadline_grows_with_known_selected_size(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from app.services import civitai_provider as provider
+    key=tmp_path/'key'; key.write_text('size-sentinel'); configure(monkeypatch, key)
+    monkeypatch.setattr(provider,'time',SimpleNamespace(monotonic=lambda:0.0))
+    # 10 GiB at the 5 MiB/s floor needs 2048 s on top of the fixed 900 s.
+    assert provider.ProviderOperation('download', size=10*1024**3).deadline == 900+2048
+    assert provider.ProviderOperation('download').deadline == 900
+    assert provider.ProviderOperation('metadata').deadline == 20
