@@ -410,3 +410,35 @@ def test_installed_adoption_cannot_complete_after_verified_file_is_replaced(boun
     with database.SessionLocal() as db:
         assert db.query(DownloadJob).count() == 0
         assert db.get(DownloadedResource, rid).notes == old_notes
+
+
+def test_installed_resource_with_unchanged_verified_fingerprint_skips_rehash(boundary, monkeypatch):
+    import os
+    from app.db.models import DownloadedResource
+    from app.schemas.resources import MeasuredEvidence, ResourceMetadata
+    from app.services import civitai_resource_acquire as acquire
+    from tests.civitai_support import seed
+    b = boundary
+    rid, target = seed(b, final=True)
+    stat = target.stat()
+    with database.SessionLocal() as db:
+        row = db.get(DownloadedResource, rid)
+        row.status = 'installed'
+        row.metadata_json = ResourceMetadata(origin='civitai_provider', verification=MeasuredEvidence(
+            sha256=b.sha, size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns, inode=stat.st_ino)).model_dump_json()
+        db.commit()
+    verify, calls = acquire.verified_existing, []
+    def counting(*args, **kw):
+        calls.append(args[0])
+        return verify(*args, **kw)
+    monkeypatch.setattr(acquire, 'verified_existing', counting)
+    response = submit(b)
+    assert response.status_code == 202, response.text
+    assert job(b, response.json()['job_id'])['status'] == 'completed'
+    assert calls == [] and not b.pending
+    # A changed fingerprint falls back to the full byte verification.
+    os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    response = submit(b)
+    assert response.status_code == 202, response.text
+    assert job(b, response.json()['job_id'])['status'] == 'completed'
+    assert calls and not b.pending

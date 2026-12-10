@@ -6,11 +6,13 @@ Backend API Client 抽象層
 from typing import Any, Protocol
 
 
-# Civitai import fetches remote metadata (with retries) before submitting.
+# Civitai import and resource acquisition fetch remote metadata (with
+# retries) and admit destination files before answering.
 _CIVITAI_IMPORT_TIMEOUT_SECONDS = 300.0
 _CIVITAI_IMPORT_PATHS = frozenset({
     "civitai/generate-like",
     "civitai/source-info",
+    "civitai/resources/acquire",
 })
 
 

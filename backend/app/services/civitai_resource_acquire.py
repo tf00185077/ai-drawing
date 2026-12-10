@@ -32,7 +32,7 @@ from app.config import get_settings
 from app.db.database import SessionLocal
 from app.db.models import DownloadedResource
 from app.services.civitai_acquisition import AcquisitionError, parse_civitai_locator, redact_secrets
-from app.services.civitai_safe_download import (CivitaiFileMetadata, safe_download, preflight_download, verified_existing, _matches)
+from app.services.civitai_safe_download import (CivitaiFileMetadata, safe_download, preflight_download, verified_existing, _matches, file_identity)
 from app.services.resource_records import download_context, publish_download_state, bounded_resource_admission
 from app.services import download_jobs as durable
 from app.services.civitai_generation_data import normalize_generation_data
@@ -451,6 +451,31 @@ def _resource_summary(row: DownloadedResource) -> dict[str, Any]:
     })
 
 
+def _trusted_installed_identity(row: DownloadedResource | None, target: Path, metadata: CivitaiFileMetadata) -> dict[str, int] | None:
+    """Reuse an installed row's verified-bytes evidence instead of re-hashing.
+
+    Multi-GB checkpoints cannot be hashed inside a request. The same
+    (size, mtime_ns, inode) fingerprint that marks a record ``sha256_verified``
+    trusts the stored digest when it equals the published one. Anything else
+    returns None so the caller runs the full byte verification.
+    """
+    if row is None or row.status not in _INSTALLED_STATUSES or not row.local_path or Path(row.local_path) != Path(target):
+        return None
+    snapshot, _ = metadata_for(row)
+    measured = snapshot.verification if snapshot else None
+    if (measured is None or not isinstance(row.sha256, str) or row.sha256.lower() != measured.sha256
+            or measured.sha256 != metadata.sha256.lower() or measured.size_bytes != metadata.size):
+        return None
+    try:
+        info = os.lstat(target)
+    except OSError:
+        return None
+    identity = file_identity(info)
+    if (info.st_size, info.st_mtime_ns, info.st_ino) != (measured.size_bytes, measured.mtime_ns, measured.inode) or not _matches(target, identity):
+        return None
+    return identity
+
+
 def _new_notes_json(notes: dict[str, Any]) -> str:
     """Normalize new source-derived notes; retained note bytes are never replaced."""
     return json.dumps(safe_evidence(notes), ensure_ascii=False)
@@ -570,7 +595,8 @@ def start_acquisition(
             target = Path(matched.local_path) if matched is not None and matched.local_path else roots[comp_root] / chosen["name"]
             metadata = CivitaiFileMetadata(chosen["download_url"], chosen["sha256"], chosen["size_bytes"], scan_status=chosen["scan_status"])
             if os.path.lexists(target):
-                _, _, adoptions[str(target)] = verified_existing(target, metadata, admission)
+                trusted = _trusted_installed_identity(matched, target, metadata)
+                adoptions[str(target)] = trusted if trusted is not None else verified_existing(target, metadata, admission)[2]
             else:
                 association, resume = download_context(matched, metadata.size, metadata.sha256) if matched else (None, None)
                 preflight_download(metadata, target, policy, association=association, resume=resume, operation=admission)
