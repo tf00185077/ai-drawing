@@ -84,7 +84,9 @@ else:
         from sqlalchemy import select
 
         from app.db.database import SessionLocal
-        from app.db.models import DownloadJob, GenerationBatch, GenerationBatchMember, ResourceRegistrationJob
+        from app.db.models import (
+            DownloadJob, GenerationBatch, GenerationBatchMember, PublishSettings, ResourceRegistrationJob,
+        )
 
         if any(_queue.get_status().values()):
             return False
@@ -112,7 +114,9 @@ else:
                 active = select(status).where(status.is_(None) | status.not_in(terminal)).limit(1)
                 if session.execute(active).first() is not None:
                     return False
-        return True
+            return session.scalar(
+                select(PublishSettings.active_attempt_id).where(PublishSettings.id == 1)
+            ) is None
 
 
     release_control = None

@@ -65,3 +65,23 @@ def test_reopened_watcher_replays_images_seen_while_paused(tmp_path, monkeypatch
     watcher.resume_watching()
 
     assert resumed == [path]
+
+
+def test_release_drain_waits_for_an_outstanding_publisher_claim(monkeypatch):
+    from app import main
+    from app.db.database import SessionLocal
+    from app.db.models import PublishSettings
+
+    monkeypatch.setattr(main._queue, 'get_status', lambda: {})
+    monkeypatch.setattr(main.lora_trainer, 'get_status', lambda: {
+        'status': 'idle', 'durable': {'availability': 'available', 'nonterminal_total': 0},
+    })
+    with SessionLocal() as db:
+        settings = PublishSettings(id=1, active_attempt_id=42)
+        db.add(settings)
+        db.commit()
+        assert not main._managed_writers_idle()
+
+        settings.active_attempt_id = None
+        db.commit()
+        assert main._managed_writers_idle()
