@@ -39,6 +39,8 @@ def _ready(db, name=None, tier_override=None, count=1, write_files=True):
             path = Path(get_settings().gallery_dir) / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"png")
+        else:
+            (Path(get_settings().gallery_dir) / rel).unlink(missing_ok=True)
         ids.append(save(image_path=rel, db=db).id)
     pub.approve_images(db, ids, via="test")
     batch = pub.create_batch(db, name=name, image_ids=ids)
@@ -237,6 +239,15 @@ def test_paused_and_empty_days_are_skipped_and_notified(db):
 
     assert _claim_code(db, DAY + timedelta(days=1)) == "nothing_ready"
     assert len(pub.pending_notifications(db)) == 3
+
+
+def test_blocked_head_batch_is_recorded_once_per_day_and_notified(db):
+    _ready(db, write_files=False)
+    assert _claim_code(db, DAY) == "image_file_missing"
+    assert _claim_code(db, DAY + timedelta(hours=1)) == "image_file_missing"
+    [attempt] = pub.pending_notifications(db)
+    assert (attempt.outcome, attempt.error_code) == ("skipped_blocked", "image_file_missing")
+    assert attempt.batch_id is not None
 
 
 def test_before_publish_time_records_nothing(db):

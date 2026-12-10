@@ -29,6 +29,7 @@ OUTCOME_FAILED = "failed_before_publish"
 OUTCOME_UNKNOWN = "unknown_after_publish"
 OUTCOME_SKIPPED_NOTHING = "skipped_nothing_ready"
 OUTCOME_SKIPPED_PAUSED = "skipped_paused"
+OUTCOME_SKIPPED_BLOCKED = "skipped_blocked"
 REPORTABLE = (OUTCOME_PUBLISHED, OUTCOME_FAILED, OUTCOME_UNKNOWN)
 
 EDITABLE = (DRAFT, READY, FAILED)
@@ -356,9 +357,15 @@ def _attempts_today(db: Session, now: datetime, *outcomes: str):
     )
 
 
-def _record_skip(db: Session, now: datetime, outcome: str) -> None:
+def _record_skip(
+    db: Session, now: datetime, outcome: str, batch_id: int | None = None, error_code: str | None = None
+) -> None:
     if _attempts_today(db, now, outcome).first() is None:
-        db.add(PublishAttempt(started_at=now, finished_at=now, outcome=outcome))
+        db.add(
+            PublishAttempt(
+                batch_id=batch_id, started_at=now, finished_at=now, outcome=outcome, error_code=error_code
+            )
+        )
         db.commit()
 
 
@@ -403,10 +410,15 @@ def claim_next(db: Session, now: datetime) -> Claim:
         raise PublishingError("nothing_ready", "Mark a batch ready to queue it for publishing.")
     tier = batch.tier_override or settings.default_tier
     if not tier:
+        _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, "tier_not_set")
         raise PublishingError(
             "tier_not_set", "Set a default tier in publishing settings or a tier override on the batch."
         )
-    files = _resolve_files(db, batch)
+    try:
+        files = _resolve_files(db, batch)
+    except PublishingError as exc:
+        _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, exc.code)
+        raise
     batch_id, title = batch.id, batch.name or now.strftime("%Y-%m-%d")
 
     attempt = PublishAttempt(batch_id=batch_id, started_at=now)
