@@ -90,7 +90,8 @@ with Phase 9 acceptance. The Windows candidate unifies manual Gallery approval,
 ordered post batches and publishing status across Workbench, Discord and MCP.
 The [First check](tasks/p10-00-first-check/evidence.md) established the tier-locked
 editor flow and a 60-image working cap. Candidate verification includes an
-isolated SQLite migration rehearsal before proposing an exact production release.
+isolated SQLite migration and predecessor recovery before proposing an exact
+production release. [Windows candidate verification](tasks/p10-candidate-verification/evidence.md)
 
 ## Worker work on hold
 

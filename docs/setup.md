@@ -125,8 +125,11 @@ and restores the previous binding on a failed trial. See the
 
 For the first release that needs the Phase 10 publishing tables, record the
 owner's approval of `phase10-publishing-v1` with the expected active commit,
-candidate commit, tree and recipe export ID. Before submission, an administrator
-must update the installed, protected launcher modules from the reviewed source
+candidate commit, tree and recipe export ID. Before submission, confirm that the standard `-Current` query identifies the
+managed predecessor. Where it returns `not_found`, complete the supervised
+one-time installation and verified binding described above. On an already
+managed host, an administrator must update the installed, protected launcher
+modules from the reviewed source
 and restart the existing service in an authorized maintenance window. Verify
 the confirmed predecessor is serving again. The one-time bootstrap installer
 refuses an existing installation. Staging a Backend checkout alone does not

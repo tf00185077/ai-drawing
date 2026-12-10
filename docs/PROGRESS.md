@@ -254,3 +254,12 @@ CTY confirmed in Codex on 2026-12-10 that Phase 8 passed formal acceptance
 at **3/3**. This count is owner-reported. The local Windows Backend and
 registered MCP binding still use Phase 7 because CTY is away from the
 computer. CTY authorized Phase 9 implementation before that local cutover.
+
+## Phase 10 Windows candidate
+
+On 2026-12-10, the Phase 10 branch integrated Gallery approvals, ordered daily
+batches, Workbench, MCP, Discord and the local Patreon publisher. The named
+additive release was rehearsed on native Windows with a held Backend child
+and a rollback to the predecessor using the same SQLite data. Existing rows,
+the synthetic Gallery original and publishing rows survived recovery.
+[Candidate verification](tasks/p10-candidate-verification/evidence.md)

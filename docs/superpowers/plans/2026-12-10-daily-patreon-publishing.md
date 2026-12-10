@@ -29,6 +29,10 @@ The exact-schema guard in the installed release flow is a release blocker.
 Task 9 qualifies the schema transition before Task 8 can request deployment.
 Tasks 6 and 7 can proceed in the isolated worktree.
 
+The successor code and isolated Windows checks are recorded in the
+[candidate verification](../../tasks/p10-candidate-verification/evidence.md).
+The exact production release and external acceptance remain Task 8 work.
+
 ## Global Constraints
 
 - The owner requires at least 10 images. Use `10 <= min_images <= max_images <= 60`
