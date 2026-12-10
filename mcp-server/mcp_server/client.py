@@ -31,6 +31,10 @@ class BackendApiClient(Protocol):
         """PUT 請求"""
         ...
 
+    def patch(self, path: str, json: dict[str, Any] | None = None) -> dict[str, Any]:
+        """PATCH 請求"""
+        ...
+
     def delete(self, path: str) -> dict[str, Any]:
         """DELETE 請求"""
         ...
@@ -93,6 +97,15 @@ class HttpBackendClient:
         url = self._url(path)
         with httpx.Client(timeout=self._timeout) as client:
             resp = client.put(url, json=json or {})
+            resp.raise_for_status()
+            return resp.json() if resp.content else {}
+
+    def patch(self, path: str, json: dict[str, Any] | None = None) -> dict[str, Any]:
+        import httpx
+
+        url = self._url(path)
+        with httpx.Client(timeout=self._timeout) as client:
+            resp = client.patch(url, json=json or {})
             resp.raise_for_status()
             return resp.json() if resp.content else {}
 

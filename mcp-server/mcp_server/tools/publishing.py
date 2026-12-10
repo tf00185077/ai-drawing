@@ -74,15 +74,6 @@ def publishing_status() -> str:
         return _failure("publishing_status", e)
 
 
-def _patch(client, path: str, body: dict[str, Any]) -> Any:
-    import httpx
-
-    with httpx.Client(timeout=client._timeout) as http:
-        resp = http.patch(client._url(path), json=body)
-        resp.raise_for_status()
-        return resp.json() if resp.content else {}
-
-
 def publishing_manage(
     action: Action,
     image_ids: list[int] = [],
@@ -133,15 +124,15 @@ def publishing_manage(
         elif action == "set_images":
             resp = c.put(f"{bp}/images", json={"image_ids": image_ids})
         elif action == "rename":
-            resp = _patch(c, bp, {"name": name})
+            resp = c.patch(bp, json={"name": name})
         elif action == "set_tier":
-            resp = _patch(c, bp, {"tier_override": tier})
+            resp = c.patch(bp, json={"tier_override": tier})
         elif action in {"ready", "draft", "retry"}:
             resp = c.post(f"{bp}/{action}", json={})
         elif action == "reorder_queue":
             resp = c.put("publishing/queue", json={"batch_ids": batch_ids})
         elif action in {"pause", "resume"}:
-            resp = _patch(c, "publishing/settings", {"paused": action == "pause"})
+            resp = c.patch("publishing/settings", json={"paused": action == "pause"})
         else:  # resolve
             body = {"published": published}
             if post_url is not None:
