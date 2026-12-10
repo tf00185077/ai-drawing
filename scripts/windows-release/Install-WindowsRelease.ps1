@@ -146,7 +146,7 @@ function Set-ManagedFile([string]$Path, [byte[]]$Bytes, [array]$Rules = @()) {
         Set-ManagedAccess $temp -Rules $Rules
         if (Test-Path -LiteralPath $Path) {
             [void](Get-PlainItem $Path)
-            [IO.File]::Replace($temp, $Path, $null)
+            [IO.File]::Replace($temp, $Path, [NullString]::Value)
         } else {
             [IO.File]::Move($temp, $Path)
         }
