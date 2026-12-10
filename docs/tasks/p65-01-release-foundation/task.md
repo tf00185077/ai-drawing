@@ -80,8 +80,9 @@ Python 3.11 syntax parsing covered 11 source and test files. PowerShell
 parsed both scripts, and whitespace checks passed. Static review prompted
 bounded watcher shutdown, preservation of the incumbent's watcher backlog
 on reopen, Windows Job Object ownership for staging Git, and an administrator-
-protected NTFS bootstrap package. Functional tests remain deferred. The
-production service still runs the accepted Phase 6 release.
+protected NTFS bootstrap package. At this stage, functional tests were
+deferred and the production service ran the accepted Phase 6 release.
 
 Effective ACL, Git access, drain behavior, generation and boot recovery
-require authorized Windows verification of the managed activation path.
+were left to Windows verification of the managed activation path. See the
+[Phase 6.5 owner acceptance record](../../PROGRESS.md#phase-65-owner-acceptance).

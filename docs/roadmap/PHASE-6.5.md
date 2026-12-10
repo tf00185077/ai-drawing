@@ -31,9 +31,10 @@ uses Codex chat approval. After the Phase 6 technical exit, CTY chose
 through the existing service for the First check. Its
 [recorded findings](../tasks/p65-00-windows-first-check/evidence.md) determine
 the implementation task specs under `docs/tasks/`.
-CTY authorized deferring the service SID's Git and directory-access checks
-to the one-time installation. Implement offline during the current session
-and leave functional tests and GPU verification pending.
+CTY deferred the service SID's Git and directory-access checks to the one-time
+installation. Implementation preceded the live Windows checks. CTY confirmed
+that the 2026-12-09 Windows acceptance checks passed. See the
+[owner acceptance record](../PROGRESS.md#phase-65-owner-acceptance).
 
 ## Scope and constraints
 
