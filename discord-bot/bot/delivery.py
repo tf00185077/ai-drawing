@@ -5,9 +5,11 @@ import asyncio
 import io
 import json
 import os
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Awaitable, Callable
+from urllib.parse import unquote, urlsplit
 
 import discord
 
@@ -15,6 +17,8 @@ from .api_client import ApiClient, BackendError
 from .attempt_store import AttemptStore, StoreError
 from .config import ledger_binding
 from .maintenance import Admission, MaintenanceClosed
+from .publishing_api import PublishingApi, PublishingRequestError
+from .publishing_views import ApprovalView
 
 DISCORD_UPLOAD_LIMIT_BYTES = 24 * 1024 * 1024
 DISCORD_MAX_FILES_PER_MESSAGE = 10
@@ -87,11 +91,33 @@ class DeliveryLedger(AttemptStore):
         return super().provision(path, binding=binding or ledger_binding(path=path))
 
 
+def _gallery_path(url) -> str | None:
+    if not isinstance(url, str):
+        return None
+    try:
+        path = urlsplit(url).path
+        if not path.startswith("/gallery/"):
+            return None
+        path = unquote(path.removeprefix("/gallery/"), errors="strict")
+    except ValueError:
+        return None
+    if "\\" in path or "\x00" in path or any(part in {"", ".", ".."} for part in path.split("/")):
+        return None
+    return path
+
+
 class ResultDeliveryService:
     """The sole implementation used by both ``/result`` and operator delivery."""
 
-    def __init__(self, api: ApiClient, ledger: DeliveryLedger | None, admission: Admission | None = None):
+    def __init__(
+        self, api: ApiClient, ledger: DeliveryLedger | None, admission: Admission | None = None,
+        *, publishing_api: PublishingApi | None = None, owner_user_id: int | None = None,
+        publishing_guild_id: int | None = None,
+    ):
         self._api = api
+        self._publishing_api = publishing_api
+        self._owner_user_id = owner_user_id
+        self._publishing_guild_id = publishing_guild_id
         self._ledger = ledger
         self._lock = asyncio.Lock()
         self.admission = admission or Admission(owner='delivery',epoch=str(__import__('uuid').uuid4()),version='maintenance-v1')
@@ -123,13 +149,16 @@ class ResultDeliveryService:
         send: SendMessage,
         *,
         force_resend: bool = False,
+        destination_age_restricted: bool | None = None,
     ) -> DeliveryReceipt:
         # Registration includes collection, lock waiters and every chunk send.
         try:
             with self.admission.enter('delivery'):
                 async with self._lock:
                     try:
-                        return await self._deliver(job_id, destination, send, force_resend)
+                        return await self._deliver(
+                            job_id, destination, send, force_resend, destination_age_restricted,
+                        )
                     except DeliveryError as exc:
                         known_error = exc  # pre-send status/validation is a known rejection
             raise known_error
@@ -139,7 +168,7 @@ class ResultDeliveryService:
             self.admission.hold('ledger')
             raise DeliveryError('delivery_uncertain','交付回執不完整；需由 owner 核對，勿重送',status_code=409) from exc
 
-    async def _deliver(self, job_id, destination, send, force_resend):
+    async def _deliver(self, job_id, destination, send, force_resend, destination_age_restricted):
         if self._ledger is None:raise StoreError('ledger unavailable')
         key = f"{destination}:{job_id}"
         prior = self._ledger.get(key)
@@ -167,14 +196,16 @@ class ResultDeliveryService:
                 raise StoreError('missing external receipt; hold')
             self._ledger.receipt(attempt,str(mid))
             return message
-        messages, artifact_count = await self._deliver_outcome(outcome, recorded_send)
+        messages, artifact_count = await self._deliver_outcome(
+            outcome, recorded_send, job_id=job_id, destination_age_restricted=destination_age_restricted,
+        )
         message_ids = tuple(str(message.id) for message in messages)
         if attempt is None:raise StoreError('missing attempt; hold')
         self._ledger.complete(attempt,artifact_count)
         return DeliveryReceipt(job_id,destination,message_ids,artifact_count,False)
 
     async def _deliver_outcome(
-        self, outcome: dict, send: SendMessage
+        self, outcome: dict, send: SendMessage, *, job_id: str, destination_age_restricted: bool | None,
     ) -> tuple[list[object], int]:
         status = outcome.get("status")
         if status in ("queued", "running"):
@@ -198,7 +229,12 @@ class ResultDeliveryService:
             raise DeliveryError("invalid_artifacts", "後端回傳無效的圖檔", status_code=502)
 
         video_extensions = (".mp4", ".webm", ".mov")
-        if all(name.lower().endswith(video_extensions) for name, _ in artifacts):
+        has_images = any(not name.lower().endswith(video_extensions) for name, _ in artifacts)
+        if self._owner_user_id is not None and has_images and destination_age_restricted is not True:
+            raise DeliveryError(
+                "age_restriction_required", "請在已設定年齡限制的伺服器頻道交付圖片。", status_code=403,
+            )
+        if not has_images:
             count_text = f"{len(artifacts)} 支影片"
         elif all(not name.lower().endswith(video_extensions) for name, _ in artifacts):
             count_text = f"{len(artifacts)} 張"
@@ -222,14 +258,64 @@ class ResultDeliveryService:
             if current:
                 sent.append(await send(current))
         else:
-            for chunk in self._attachment_chunks(artifacts):
-                files = [discord.File(io.BytesIO(data), filename=name) for name, data in chunk]
-                sent.append(await send(f"✅ 完成，共 {count_text}", files=files))
+            attachments = [(name, data, ordinal) for ordinal, (name, data) in enumerate(artifacts, 1)]
+            matches, state = {}, None
+            if self._owner_user_id is not None and self._publishing_api is not None and has_images:
+                matches, state = await self._approval_data(job_id, attachments, outcome.get("urls"))
+            for chunk in self._attachment_chunks(attachments):
+                files = [discord.File(io.BytesIO(data), filename=name) for name, data, _ in chunk]
+                content = f"✅ 完成，共 {count_text}"
+                matched = [(ordinal, matches[ordinal]) for _, _, ordinal in chunk if ordinal in matches]
+                if not matched:
+                    sent.append(await send(content, files=files))
+                    continue
+                ids = [row["image_id"] for _, row in matched]
+                ordinals = [ordinal for ordinal, _ in matched]
+                approved = {row["image_id"] for _, row in matched if row["publish_state"]["approved"]}
+                drafts = [batch for batch in state["batches"] if batch["status"] == "draft"]
+                view = ApprovalView(
+                    ids, drafts, self._owner_user_id, api=self._publishing_api,
+                    guild_id=self._publishing_guild_id, min_images=state["settings"]["min_images"],
+                    ordinals=ordinals, approved_ids=approved, admission=self.admission,
+                )
+                image_labels = " ".join(f"#{image_id}" for image_id in ids)
+                content += f"\njob {job_id}  ·  Gallery {image_labels}"
+                sent.append(await send(content, files=files, view=view))
 
         warning = mixed_batch_warning(outcome)
         if warning:
             sent.append(await send(warning))
         return sent, len(artifacts)
+
+    async def _approval_data(self, job_id, attachments, urls):
+        if not isinstance(urls, list) or len(urls) != len(attachments):
+            return {}, None
+
+        paths = [
+            _gallery_path(url) if not name.lower().endswith((".mp4", ".webm", ".mov")) else None
+            for (name, _, _), url in zip(attachments, urls, strict=True)
+        ]
+        count = Counter(paths)
+        if not any(path is not None and count[path] == 1 for path in paths):
+            return {}, None
+        try:
+            rows = await self._publishing_api.job_images(job_id)
+            by_path = defaultdict(list)
+            id_counts = Counter(row["image_id"] for row in rows)
+            for row in rows:
+                by_path[row["gallery_path"]].append(row)
+            matches = {
+                ordinal: by_path[path][0]
+                for (_, _, ordinal), path in zip(attachments, paths, strict=True)
+                if path is not None and count[path] == 1 and len(by_path[path]) == 1
+                and id_counts[by_path[path][0]["image_id"]] == 1
+            }
+            if not matches:
+                return {}, None
+            return matches, await self._publishing_api.state()
+        except PublishingRequestError:
+            # Delivery remains available if optional publishing metadata cannot be retrieved.
+            return {}, None
 
     @staticmethod
     def _attachment_chunks(artifacts: list) -> list[list]:
