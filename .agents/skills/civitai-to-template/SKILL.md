@@ -148,7 +148,13 @@ to review first stops before saving.
       generations; label atoms left untested as candidates and keep them.
    6. *Confirm.* Generate the minimal draft with a second fixed seed and
       compare it with the reference. If it drifts, restore the last removed
-      atom and confirm again.
+      atom and confirm again. Then generate the minimal draft once more with
+      a different subject in `replaceable_snapshots` (for example
+      `1boy`, `solo`, `black hair`, `grey jacket`). If its framing, lighting,
+      palette or rendering drifts from the reference, add the style atom that
+      explains it (for example the shot type) and repeat this check once.
+      Save only after this check, because `recipe_save` cannot add a
+      revision to an existing ID.
    Keep general negative constraints as they are; do not ablate the negative.
 4. **Save and verify.** Save the confirmed minimal draft's first-seed
    artifact with `recipe_save(shared_style=true)` and retain the returned
@@ -157,9 +163,7 @@ to review first stops before saving.
    using a different character and retrieve the canonical PNG. Its prompt
    should contain the new subject and the kept style fragments, and its
    framing, lighting, palette and rendering should still match the
-   reference. If the swap drifts, report how; when a missing style atom
-   explains it (for example framing), add that atom, save a new revision
-   from a fresh fixed-seed draft and swap again once.
+   reference. Report any remaining drift.
    Report Workbench and Discord availability only as verified. If any stage
    is blocked, report what was acquired or extracted and whether a preset
    actually exists.
