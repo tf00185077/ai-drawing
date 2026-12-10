@@ -5,7 +5,18 @@
 import { useEffect, useState } from "react";
 import ExecutionTargetSelect from "../components/ExecutionTargetSelect";
 import type { ExecutionTarget } from "../types/api";
-import { parseGalleryList, type GalleryDisplayItem } from "../api/gallery";
+import { parseGalleryList, type GalleryDisplayItem as BaseDisplayItem } from "../api/gallery";
+import { approveImages, withdrawApproval, PublishingApiError } from "../api/publishing";
+import type { PublishState } from "../types/publishing";
+
+type GalleryDisplayItem = BaseDisplayItem & { publish_state?: PublishState | null };
+
+function PublishBadge({ state }: { state?: PublishState | null }) {
+  if (!state?.approved) return null;
+  const label = state.published ? "已發佈" : state.batch_id != null ? `批次 #${state.batch_id}` : "已核准";
+  const color = state.published ? "bg-sky-600" : state.batch_id != null ? "bg-amber-600" : "bg-emerald-600";
+  return <span className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-xs text-white ${color}`}>{label}</span>;
+}
 
 const API = "/api";
 
@@ -22,7 +33,26 @@ export default function Gallery() {
     to_date: "",
   });
   const [page, setPage] = useState(0);
+  const [checked, setChecked] = useState<number[]>([]);
+  const [reload, setReload] = useState(0);
+  const [publishMsg, setPublishMsg] = useState<string | null>(null);
   const limit = 20;
+
+  const runPublish = async (fn: () => Promise<unknown>) => {
+    setPublishMsg(null);
+    try {
+      await fn();
+      setReload((n) => n + 1);
+    } catch (e) {
+      if (e instanceof PublishingApiError) setPublishMsg(`${e.message} ${e.hint}`.trim());
+      else setPublishMsg(e instanceof Error ? e.message : "請求失敗");
+    }
+  };
+  const approve = (ids: number[]) => runPublish(() => approveImages(ids, "web"));
+  const withdraw = (ids: number[]) =>
+    runPublish(async () => {
+      for (const id of ids) await withdrawApproval(id);
+    });
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +90,7 @@ export default function Gallery() {
     return () => {
       cancelled = true;
     };
-  }, [page, filters.checkpoint, filters.lora, filters.from_date, filters.to_date]);
+  }, [page, reload, filters.checkpoint, filters.lora, filters.from_date, filters.to_date]);
 
   const handleFilterChange = (key: keyof typeof filters, value: string) => {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -120,12 +150,39 @@ export default function Gallery() {
       {!loading && !error && (
         <>
           <p className="mt-4 text-slate-400">共 {total} 張</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-slate-400">已選 {checked.length} 張</span>
+            <button
+              disabled={checked.length === 0}
+              onClick={() => approve(checked)}
+              className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white"
+            >
+              核准選取
+            </button>
+            <button
+              disabled={checked.length === 0}
+              onClick={() => withdraw(checked)}
+              className="px-3 py-1 rounded border border-slate-600 hover:bg-slate-800 disabled:opacity-50"
+            >
+              撤回選取
+            </button>
+            {publishMsg && <span className="text-amber-500">{publishMsg}</span>}
+          </div>
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {items.map((item) => (
+              <div key={item.id} className="relative">
+                <input
+                  type="checkbox"
+                  aria-label={`選取 #${item.id}`}
+                  checked={checked.includes(item.id)}
+                  onChange={(e) =>
+                    setChecked((c) => (e.target.checked ? [...c, item.id] : c.filter((x) => x !== item.id)))
+                  }
+                  className="absolute top-1 left-1 z-10 h-4 w-4"
+                />
               <button
-                key={item.id}
                 onClick={() => setSelected(item)}
-                className="block text-left rounded-lg overflow-hidden border border-slate-700 bg-slate-900/50 hover:border-emerald-500/50 transition-colors"
+                className="block w-full text-left rounded-lg overflow-hidden border border-slate-700 bg-slate-900/50 hover:border-emerald-500/50 transition-colors"
               >
                 <div className="aspect-square bg-slate-800 relative">
                   <img
@@ -137,11 +194,28 @@ export default function Gallery() {
                         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23334155' width='100' height='100'/%3E%3Ctext fill='%2394a3b8' x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='12'%3E無預覽%3C/text%3E%3C/svg%3E";
                     }}
                   />
+                  <PublishBadge state={item.publish_state} />
                 </div>
                 <div className="p-2 truncate text-sm text-slate-400">
                   {item.prompt?.slice(0, 40) || `#${item.id}`}...
                 </div>
               </button>
+              {item.publish_state?.published ? null : item.publish_state?.approved ? (
+                <button
+                  onClick={() => withdraw([item.id])}
+                  className="mt-1 w-full px-2 py-1 rounded border border-slate-600 text-xs hover:bg-slate-800"
+                >
+                  撤回核准
+                </button>
+              ) : (
+                <button
+                  onClick={() => approve([item.id])}
+                  className="mt-1 w-full px-2 py-1 rounded border border-emerald-600 text-emerald-400 text-xs hover:bg-slate-800"
+                >
+                  核准發佈
+                </button>
+              )}
+              </div>
             ))}
           </div>
 
