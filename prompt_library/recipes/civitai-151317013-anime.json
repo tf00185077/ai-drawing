@@ -1,0 +1,168 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "1girl",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "solo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "adult woman",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "short blue hair",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "casual sweater",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    }
+  ],
+  "negative": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "white background",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "3d",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "simple background",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(photorealistic:0.5)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(realistic:0.5)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "blurry",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Convincing",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "censored",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "monochrome",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "greyscale",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    }
+  ],
+  "positive_prompt": "1girl,solo,adult woman,short blue hair,casual sweater",
+  "negative_prompt": "white background,3d,simple background,(photorealistic:0.5),(realistic:0.5),blurry,Convincing,censored,monochrome,greyscale",
+  "template": "default",
+  "resource_selection": {
+    "checkpoint_id": 110,
+    "loras": [],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 110,
+      "sha256": "8296ee6ced54f43f9af99d3ac5980211efe3fe0644c1d15690840ea6befb56df"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "2870927009",
+    "sampler_name": "dpmpp_2m",
+    "scheduler": "karras",
+    "steps": 30,
+    "cfg": 4.0,
+    "denoise": 1.0,
+    "width": 832,
+    "height": 1024
+  },
+  "replaceable_snapshots": [
+    "1girl",
+    "solo",
+    "adult woman",
+    "short blue hair",
+    "casual sweater"
+  ],
+  "schema_version": 1,
+  "id": "civitai-151317013-anime",
+  "revision": 2,
+  "title": "日系動畫插畫（Civitai 151317013）",
+  "archived": true,
+  "kind": "image",
+  "shared_style": true,
+  "legacy_source": null,
+  "source_artifact_id": 4019
+}
