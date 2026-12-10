@@ -78,22 +78,40 @@ to review first stops before saving.
    or other detailers, clip skip, embeddings) are listed in the report as
    "not carried by the preset" and do not stop the flow. Use Path B only when
    the owner asks for it.
-3. **Baseline, then shrink to the minimal style prompt.** This is the default
+3. **Reference, baseline, then shrink to the minimal style prompt.** This is the default
    for every style preset request; the owner does not need to ask for it.
    Hold the fixed seed, resources, weights, size and sampling constant.
-   1. *Baseline.* Generate the portable draft: all candidate style atoms
-      plus a simple neutral subject (or the supplied one) whose fragments are
-      the exact strings in `replaceable_snapshots`. Retrieve the canonical
-      PNG and compare medium, palette, lighting, line and rendering with the
-      source.
-   2. *Ablate.* Remove one style atom, or one related group (for example the
-      quality tags), generate, and compare with the baseline. If the style
-      holds, the atom stays removed; if it visibly changes, restore it. Try
-      the atoms whose effect is least certain first. Stop when every remaining
-      atom or group has been tested once. Spend at most 8 ablation
+   Every style judgment below compares medium, line, shading, palette,
+   lighting and rendering **with the reference**, never only with the
+   previous step.
+   1. *Reference.* Generate the source reproduction once with the full
+      source resource stack, including the LoRAs removed above (section 2
+      draft rules). Reuse a reproduction artifact of the same source and
+      settings if one already exists. Compare it with the source image when
+      the source is viewable; otherwise say the source could not be viewed
+      and use the reference alone.
+   2. *Baseline.* Generate the portable draft: all candidate style atoms
+      plus a neutral subject whose fragments are the exact strings in
+      `replaceable_snapshots`. Use the supplied subject, or a plain one such
+      as `1girl`, `solo`, `short hair`, `sweater`, with no age, body, expression
+      or setting words. Compare with the reference.
+   3. *Recover drift.* If the baseline visibly differs from the reference
+      (often because a removed LoRA carried the style), add descriptive atoms
+      for the observed difference, such as `flat color`, `cel shading`,
+      `anime screencap`, `thick outlines` or `soft lighting`, one atom or a
+      small group at a time. Keep an addition only when it moves the image
+      toward the reference. Spend at most 6 recovery generations. If a clear
+      gap remains, continue with the closest draft and report that the style
+      depends on the removed LoRA, naming it and describing the gap. Never
+      describe such a preset as matching the source.
+   4. *Ablate.* Remove one source style atom, or one related group (for
+      example the quality tags), generate, and compare with the reference.
+      If the image stays as close to the reference, the atom stays removed;
+      otherwise restore it. Atoms kept in recovery are already tested. Try the
+      atoms whose effect is least certain first. Spend at most 8 ablation
       generations; label atoms left untested as candidates and keep them.
-   3. *Confirm.* Generate the minimal draft with a second fixed seed and check
-      that the style still holds. If it does not, restore the last removed
+   5. *Confirm.* Generate the minimal draft with a second fixed seed and
+      compare it with the reference. If it drifts, restore the last removed
       atom and confirm again.
    Keep general negative constraints as they are; do not ablate the negative.
 4. **Save and verify.** Save the confirmed minimal draft's first-seed
@@ -107,11 +125,14 @@ to review first stops before saving.
    actually exists.
 5. **Report briefly** in the owner's language:
    - preset `recipe_id`, revision, title, checkpoint and kept LoRAs
-   - kept style prompt; removed atoms with their reason (ablation result,
-     character or scene content, or removed LoRA trigger)
-   - removed LoRAs, and settings not carried by the preset
-   - artifact IDs of the baseline, minimal, second-seed and new-character
-     images, with one line each on how the style compares to the source
+   - kept style prompt; added recovery atoms; removed atoms with their reason
+     (ablation result, character or scene content, or removed LoRA trigger)
+   - removed LoRAs, any remaining style gap they cause, and settings not
+     carried by the preset
+   - whether the source image itself was viewed
+   - artifact IDs of the reference, baseline, minimal, second-seed and
+     new-character images, with one line each on how the style compares to
+     the reference
 
 ## Confirmation points for reproduction and character templates
 
