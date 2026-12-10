@@ -34,7 +34,7 @@ def _parse_parts(text: str):
 
     while i < len(text):
         char = text[i]
-        if char == "\\":
+        if char == "\\" and text[i + 1:i + 2] in ("(", ")", "[", "]"):
             i += 2
             continue
         if char in "([":
@@ -59,15 +59,21 @@ def _parse_parts(text: str):
     return parts
 
 
+def _clean(text: str) -> str:
+    """Strip whitespace and the stray backslash an escaped comma leaves behind."""
+    text = text.strip()
+    return text[:-1].rstrip() if text.endswith("\\") and not text.endswith("\\\\") else text
+
+
 def _flatten(text: str, kind: str | None, weight: str | None) -> list[str]:
     parts = _parse_parts(text)
     if parts is None:
-        return [item.strip() for item in re.split(r"(?<!\\),", text) if item.strip() and item.strip() != "BREAK"]
+        return [leaf for leaf in map(_clean, text.split(",")) if leaf and leaf != "BREAK"]
     atoms: list[str] = []
     for part in parts:
         for piece in part:
             if piece[0] == "t":
-                leaf = piece[1].strip()
+                leaf = _clean(piece[1])
                 if not leaf or leaf == "BREAK":
                     continue
                 if kind == "(":

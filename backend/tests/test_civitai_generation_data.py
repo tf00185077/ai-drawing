@@ -17,6 +17,9 @@ def test_prompt_atoms_are_always_comma_free():
         ":(, a, b": [":(", "a", "b"],
         "(a:1.2)(b, c:1.1)": ["(a:1.2)", "(b:1.1)", "(c:1.1)"],
         "\\(a, b\\), c": ["\\(a", "b\\)", "c"],
+        "a\\, b": ["a", "b"],
+        "x\\,y, z": ["x", "y", "z"],
+        "(a\\, b)": ["(a)", "(b)"],
     }
     for prompt, expected in cases.items():
         atoms = split_prompt_atoms(prompt)
