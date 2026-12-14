@@ -16,6 +16,14 @@ uses the configured Civitai provider and returns `generation_data` and
 credential file path through its normal provider. Keep key contents and
 authorization headers out of tool arguments, file edits and reports.
 
+The normalized `generation_data` from both routes drops the embedded ComfyUI
+workflow (`comfy` / `workflow` in the page's raw metadata) without listing it in
+`unapplied`. Read the workflow from the image page's own workflow view or from
+the downloaded original image when the owner can provide it. Take from it:
+each LoRA loader's `strength_model` and `strength_clip`, every sampler node's
+steps, CFG, denoise and seed, the first latent size, and any upscale between
+samplers. Two sampler nodes joined by an upscale are a second pass.
+
 ## Acquire errors
 
 Codes come in `error.code` of the acquire call, of an `items[]` entry, or of a

@@ -1,6 +1,6 @@
 ---
 name: civitai-to-template
-description: Use when the owner gives a Civitai image or model link to extract its visual style, identify the prompts that preserve it, save a reusable style preset, or reproduce it as a template. Triggers include 畫風, 風格預設, style preset, 模板, 複用, 重現, and requests to reuse a saved template with another character.
+description: Use when the owner gives a Civitai image or model link to extract its visual style, find the fewest prompt words that keep it, save a reusable style preset, or reproduce it as a template. Triggers include 畫風, 質感, 最少 prompt, 風格預設, style preset, 模板, 複用, 重現, and requests to reuse a saved template with another character.
 ---
 
 # Civitai page to reusable style or template
@@ -42,116 +42,158 @@ Long reference (error explanations, draft JSON example, template choice):
 
 ## Style preset
 
-An explicit request to save the style authorizes a new shared recipe. Choose a
-descriptive title and a source-based ID up to 64 characters (for example
-`civitai-12345-watercolor`) when the owner provides neither.
-On conflict, report the existing recipe if it
-matches the source and style. Use a fresh ID for a different preset. A request
-to review first stops before saving.
+Goal: the **fewest prompt words** that keep what the owner wants from the
+source. A look can come from the checkpoint, the sampling, a LoRA or the
+words. Reproduce it with the source's own resources first, then add words only
+while something is missing. **Zero style words is a valid result.**
 
-**The owner decides what to keep. The agent only finds what can be removed
-while everything the owner listed still holds.** Never decide on your own that
-an aspect is or is not part of the style, and never drop a resource or atom
-because of its type (character LoRA, outfit tag, scene word) without testing.
+The owner decides what to keep and whether an image keeps it. You report what
+you see and propose; S1 to S3 are the owner's verdicts. In an unattended run,
+stop at the first one you reach, report, and save nothing.
 
-1. **Acquire and read the source.** Use section 1 and the draft rules in
-   section 2. Credit the published prompt, model version, LoRA weights and
-   registered trigger metadata separately. Read the original prompt for
-   complete `<lora:name:strength>` tags before splitting into atoms. The atom
-   list can split a tag when its filename contains brackets. Remove the whole
-   tag from prompt text and apply its weight only to a uniquely matched
-   resource. Keep unconfirmed matches and triggers visibly uncertain. Keep
-   published trigger tokens distinct from additional triggers recommended by
-   the resource metadata. Note any unmatched resources the source lists.
-   Missing generation data allows a labeled approximation from visual
-   evidence and registered triggers.
-   **Refinements a recipe cannot carry** (external VAE, Hires fix, ADetailer
-   or other detailers, clip skip, embeddings) are listed in the report as
-   "not carried by the preset" and do not stop the flow. Use Path B only when
-   the owner asks for it.
-2. **Reference.** Generate the source reproduction with the full source
-   resource stack and prompt (section 2 draft rules) and a fixed seed. An
-   existing reproduction artifact of this source may be reused when its
-   checkpoint, LoRAs and strengths, prompt, seed, sampler, scheduler, steps,
-   CFG and size match those rules; say that it was reused.
-   Compare it with the source image when viewable; otherwise say so. Every
-   later judgment compares with this reference.
-3. **Get the keep list from the owner.**
-   - Use what the owner said to keep (for example "保留卡面質感、紫粉色舞台光、
-     服裝華麗度"). Each item becomes an acceptance check, worded as the owner
-     worded it.
-   - If the request names nothing to keep, show the source and the reference
-     and ask once which aspects to keep. Offer what is visible in the
-     reference as options (finish and detail level, line art, shading,
-     palette, lighting, background, framing, costume detail, face and eye
-     drawing) and let the owner add their own. Wait for the answer. In an
-     unattended run, stop here and report that a keep list is needed.
-   - Never add, drop or reinterpret an item. Anything not on the list may
-     change.
-   - The character's identity (face, hair, eyes) is what gets replaced.
-     Clothing is replaced too unless the owner keeps it.
-4. **Find the minimal stack that keeps the list.** Hold the checkpoint,
-   sampling, size, negative prompt and seed fixed.
-   - *Test subject.* Replace the identity atoms (and clothing atoms unless
-     clothing is kept) with a test subject that clearly differs from the
-     source, with explicit colours, for example `1girl`, `solo`,
-     `black hair`, `short hair`, `blue eyes` plus `white dress` when clothing
-     is replaced. These fragments are the exact `replaceable_snapshots`.
-   - *Two checks for every image.* (a) Each keep-list item holds compared
-     with the reference. (b) The test subject shows as written, without the
-     source character's features. Write the result of both checks for every
-     generation.
-   - *Start from the full stack.* Generate the full source stack with the
-     test subject. This image is the **baseline**. A keep-list item that
-     already differs from the reference here changed because of the subject
-     swap itself: record it once as such, and from then on judge that item
-     against the baseline, not the reference. If (b) fails, reduce the LoRA that imposes the source
-     character, usually its character LoRA and trigger, through 0.7, 0.5,
-     0.3 and removal. Stop at the highest strength where (b) passes and (a)
-     still holds. If no strength passes both, keep the strength where (b)
-     passes and report which keep-list items it loses.
-   - *Remove one item at a time.* Try removing each remaining source atom,
-     trigger and LoRA in turn, and lowering kept LoRA strengths. A removal
-     stays only if (a) and (b) still pass; otherwise restore it. Removals
-     accumulate, so judge every result against both the reference and the
-     baseline: reject a removal that is no worse than the previous step but
-     has drifted visibly from the baseline (for example a palette slowly
-     turning from purple to blue).
-     Model-required tags (such as Pony `score_9`, `score_8_up`,
-     `score_7_up`, `source_anime`) and the negative prompt are never removed.
-     Spend at most 12 removal generations on atoms, triggers and LoRA
-     removal; LoRA strength steps (0.7, 0.5, 0.3) have their own budget of
-     up to 3 generations per LoRA. Items left untested stay and are labeled
-     untested.
-   - *Recover only for a lost item.* When a keep-list item cannot be held by
-     restoring something removed, add descriptive atoms aimed at that item
-     only, or search Civitai for a style LoRA of the same family. Reject any
-     addition that makes (b) fail or brings in another character or outfit.
-     A LoRA without a published strength starts at 0.8, then 0.5.
-   - *Confirm.* Generate two images of the minimal draft: one with a second
-     fixed seed and the first test subject, and one with the first seed and
-     a second test subject of a different sex and colours. If either fails
-     (a) or (b), restore the last removal or add the atom that explains it,
-     then regenerate the first-seed image of the changed draft and confirm
-     again.
-5. **Save and verify.** Save the confirmed draft's first-seed artifact with
-   `recipe_save(shared_style=true)`; `recipe_save` cannot add a revision to
-   an existing ID, so save only after confirming. Verify with
-   `generate_from_recipe(recipe_id=..., character=...)` using a third subject
-   different from both test subjects, and apply checks (a) and (b). Report
-   Workbench and Discord availability only as verified. If any stage is
-   blocked, report what was acquired and whether a preset exists.
-6. **Report briefly** in the owner's language:
-   - preset `recipe_id`, revision, title, checkpoint, kept LoRAs with their
-     strengths, and any source-character features a kept LoRA may still
-     carry
-   - the keep list as a table: item, held / partly held / lost, and the
-     artifact that shows it
-   - kept prompt; removed items with the generation that justified each
-     removal; any added atoms or LoRAs and why
-   - settings not carried by the preset, and whether the source was viewed
-   - artifact IDs of the reference, the minimal draft, the second seed, the
-     second test subject and the saved-recipe swap
+| # | When | Ask |
+|---|---|---|
+| S1 | Reference shown | Does it hold the look? Is this keep list right? |
+| S2 | Ladder images shown | Which images keep every item? |
+| S3 | Minimal and confirmation images shown | Accept? (then save) |
+
+An explicit request to save the style authorizes the new shared recipe once S3
+is accepted; otherwise ask for that at S3 too. Choose a descriptive title and a
+source-based ID up to 64 characters (`civitai-<image id>-<look>`) when the
+owner provides neither. On conflict, report the existing recipe if it matches
+the source and style, else use a fresh ID.
+
+### Step 1. Resolve the source
+
+Acquire with section 1. Then fill this table and show it with S1:
+
+| Setting | Source value | Read from | Value used |
+|---|---|---|---|
+| Checkpoint (`version_id`) | | page resource list | |
+| Each LoRA and its strengths | | | |
+| Passes: size, steps, CFG, denoise, upscale | | | |
+| Seed, sampler, scheduler | | | |
+| Positive and negative prompt | | `generation_data` | |
+
+- **Checkpoint identity.** The `version_id` in `resource_records` for the
+  selected `checkpoint_id` must equal the `model_version_id` of the page's
+  checkpoint item. A model of the same family is a different model. If the
+  source checkpoint cannot be acquired, stop and tell the owner. Use another
+  checkpoint only when the owner names it, and call the result a different look.
+- **LoRA strength.** Use the first that exists: `<lora:name:w>` in the raw
+  prompt, the embedded workflow, the resource's `recommended_parameters`, 1.0.
+  Mark the last two "assumed" in the table.
+- **Embedded workflow.** `generation_data` omits it and `unapplied` does not
+  mention it, so LoRA strengths and a second pass can be missing without a
+  warning. Check it when a LoRA has no published strength or the published size
+  is larger than the family's usual first-pass size
+  ([where to look](reference.md#reading-image-metadata)). If it cannot be read,
+  write "not readable" in the table.
+- **Live IDs only.** Use resource and artifact IDs returned by this Backend in
+  this run. An ID from a document, an older report or another machine must first
+  resolve with `resource_records` or `gallery_get`; if it does not, acquire or
+  generate it again from the source.
+
+### Step 2. Reference and keep list (S1)
+
+1. Generate the reference: the source's resources, prompt, negative prompt,
+   seed and **first-pass** settings and size, unchanged (section 2 draft rules).
+   Recipes carry one sampling pass, so this is the best a preset can hold.
+2. Write the keep list as visible checks. Use the owner's items and say what
+   each one looks like in the source.
+   - Separate **how things are rendered** (finish, sheen, shading, line,
+     palette, light) from **which things are drawn** (garments, hair, props,
+     pose, place). "Keep the fabric texture" keeps the rendering of fabric; the
+     garments themselves stay replaceable unless the owner names them.
+   - If the owner named nothing, offer the aspects visible in the source.
+3. **S1.** Show source, reference, settings table and checks in one message.
+   Say so when the source image could not be viewed.
+4. If the owner says the look is missing, fix the settings before any prompt
+   work, in this order: checkpoint identity, assumed LoRA strengths, size and
+   sampling, negative prompt. If all match, render the source's full pipeline
+   once with `generate(mode="custom_workflow")`. When only that image holds the
+   look, a recipe cannot carry it: report this and save nothing.
+
+The accepted image is the **reference** for every later check.
+
+### Step 3. Find the level (S2)
+
+Hold the reference's checkpoint, sampling, size, seed and negative prompt fixed.
+
+**Test subject.** Write 5 to 10 plain tags at weight 1.0 for a subject that
+clearly differs from the source character and still makes every check visible
+(a fabric check needs clothes, a skin check needs skin). It replaces every
+source atom that names or describes the character, including name tags the
+checkpoint knows by itself. These atoms are the `replaceable_snapshots`.
+
+Sort the remaining source atoms into *quality tags* and *other style atoms*
+(medium, light, camera, detail). Generate these levels, atoms copied exactly
+from the source:
+
+| Level | Style words | LoRAs |
+|---|---|---|
+| L0 | none | none |
+| L1 | quality tags | none |
+| L2 | quality tags and other style atoms | none |
+| L3 | LoRA trigger words only | source LoRAs at source strengths |
+| L4 | all of the above | source LoRAs at source strengths |
+
+Choose the recipe form that fits each level's LoRA count
+([template choice](reference.md#template-choice)). Skip a level that repeats another one, such as L3 and L4 for a source without
+LoRAs. Keep tags the checkpoint's family requires (such as Pony `score_9`) in
+every level.
+
+For each image write two results: (a) each keep-list check compared with the
+reference, (b) the test subject appears as written without the source
+character. When (b) fails because of a LoRA, lower that LoRA through 0.7, 0.5
+and 0.3. Raising weights on the subject's tags hides the cause and distorts the
+image.
+
+**S2.** Show all levels at full size with your results. Among the levels the
+owner accepts, take the one with the fewest style words, then the fewest LoRAs.
+
+If none is accepted while the reference was, a replaced atom carried the look:
+put the replaced atoms back into L4 by halves to find it, and show the owner.
+Only when the source's own atoms and LoRAs cannot hold a check, propose
+additions to the owner: one atom at a time, from the tag vocabulary the
+checkpoint was trained on, weight 1.0. An addition stays only if the check is
+lost again when it is removed.
+
+### Step 4. Shrink the chosen level
+
+L0 is already minimal; go to step 5. Otherwise, one change per generation:
+
+- Style atoms: remove half of them. If (a) and (b) still hold, continue with
+  the rest; if not, restore that half and try the other. At four or fewer,
+  remove one at a time.
+- LoRAs: remove each one, else try lower strengths.
+
+Compare with the reference each time, not with the previous image, because
+small drifts add up. Use at most 12 generations, then report what is untested.
+
+### Step 5. Confirm, save, verify (S3)
+
+1. Generate the minimal draft twice more: a second fixed seed with the same
+   subject, and the first seed with a subject of another sex, colours and
+   clothes. If one fails, restore the last removed atoms, or move to the next
+   accepted level, and confirm again.
+2. **S3.** Show the minimal image and both confirmations.
+3. Save the minimal draft's first-seed artifact with
+   `recipe_save(shared_style=true)`. It cannot add a revision to an existing ID,
+   so save once, after S3.
+4. Verify with `generate_from_recipe(recipe_id=..., character=...)` and a third
+   subject. Report Workbench and Discord availability only as verified.
+
+### Step 6. Report
+
+In the owner's language, short:
+
+- `recipe_id`, revision, title, checkpoint, LoRAs with strengths
+- **the style words kept** (or "none: the look comes from the checkpoint"),
+  each with the artifact that shows the check failing without it
+- keep list: check, owner's verdict, artifact
+- the negative prompt, which was held fixed and not minimized
+- assumed values, source settings the preset does not carry, untested items
 
 ## Confirmation points for reproduction and character templates
 
@@ -228,8 +270,9 @@ example in [reference.md](reference.md#draft)):
   and report it as unapplied.
   Match `name` case-insensitively against each selected LoRA's file stem
   (`resource_records` `resource_name` without `.safetensors`) or its Civitai
-  `model_name` (acquire `items[]`). No unique match: use 1.0 for that LoRA and
-  tell the owner.
+  `model_name` (acquire `items[]`). No unique match: read the strength from
+  the embedded workflow, then the resource's `recommended_parameters`, then use
+  1.0. Tell the owner when the value is assumed.
 - `template`: from `list_resources().generation_forms`, an item whose
   `model_family` equals the checkpoint's family, whose `recipe` is not null, and
   whose LoRA capacity fits the LoRA count. See
@@ -237,7 +280,8 @@ example in [reference.md](reference.md#draft)):
 - `resource_selection`: `{checkpoint_id, loras:[{resource_id, strength_model,
   strength_clip}]}` in page order. Omit `strength_clip` when the template's
   `recipe.lora_strength_fields` lacks it (model-only templates such as Anima).
-  Strength comes from the matched `<lora:...:w>` (see above), else 1.0 (say which).
+  Strength comes from the order above. `checkpoint_id` is the record whose
+  `version_id` equals the page's checkpoint `model_version_id`.
 - `resource_hashes`: `[{resource_id, sha256}]` from `resource_records`, in the
   same order as checkpoint then LoRAs. If one is missing, leave the list empty;
   the Backend pins the registered hashes.
@@ -247,6 +291,8 @@ example in [reference.md](reference.md#draft)):
   `generation_data.unapplied` holds numeric `width` and `height`, use those
   (older Backends did not parse them). A value that is null or not in the
   template's `recipe.fields` options: use the template default and tell the owner.
+  When the source upscales and samples again, use the first pass's size and
+  settings and report the later passes as unapplied.
   A published seed above 9223372036854775807 (the recipe seed limit) is refused:
   tell the owner and use a fixed seed you state instead.
 - `replaceable_snapshots`: omit for the reproduction.
@@ -349,7 +395,10 @@ Then:
 - Wait, do not resubmit: same job_id on `timeout`; check an existing job first.
 - Image IDs and canonical artifact IDs are different namespaces; `gallery_get`
   content, `recipe_save` and revisions need the **artifact** ID.
-- No silent fallback: a failed job is reported, not retried another way.
+- No silent fallback: a failed job is reported, not retried another way, and a
+  missing checkpoint or LoRA is reported, not replaced by an installed one.
+- A look that is missing with the wrong checkpoint cannot be restored with words:
+  check the settings before editing the prompt.
 - An explicit LoRA list is the complete set; never drop or truncate LoRAs.
 - Prompt fragments hold one comma-free atom each; never paste a whole prompt
   into one fragment.
