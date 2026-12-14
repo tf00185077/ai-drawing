@@ -1458,7 +1458,26 @@ def _save_job_outputs(
             count += 1
         finally:
             db.close()
+        if artifact.get("artifact_type") == "image":
+            _remove_comfy_output_copy(artifact)
     return count
+
+
+def _remove_comfy_output_copy(artifact: dict[str, Any]) -> None:
+    """Drop ComfyUI's own copy of a recorded image so the Gallery keeps the only PNG."""
+    # Optional setting: stubbed or older settings objects keep both copies.
+    root = getattr(get_settings(), "comfyui_output_dir", "")
+    if not root or artifact.get("type", "output") != "output":
+        return
+    output_root = Path(root).resolve()
+    source = (output_root / str(artifact.get("subfolder") or "") / str(artifact["filename"])).resolve()
+    if source == output_root or not source.is_relative_to(output_root):
+        logger.warning("Kept ComfyUI output outside its directory: %s", source)
+        return
+    try:
+        source.unlink(missing_ok=True)
+    except OSError as exc:
+        logger.warning("Could not remove ComfyUI output copy %s: %s", source, exc)
 
 
 def _save_phase4_output(

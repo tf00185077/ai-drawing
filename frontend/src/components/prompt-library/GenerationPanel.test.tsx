@@ -388,3 +388,32 @@ it("submits the chosen image count and saves the picked image from the batch", a
   const save = fetchMock.mock.calls.find(([url]) => url === "/api/recipes/from-artifact");
   expect(JSON.parse(String(save?.[1]?.body)).source_artifact_id).toBe(402);
 });
+
+it("keeps the readable batch images when one Gallery read fails", async () => {
+  const original = (id: number) => response({
+    id, job_id: "job-partial", artifact_type: "image", mime_type: "image/png", source_node_type: "SaveImage",
+    artifact_url: "/gallery/" + id + ".png", can_save_as_recipe: true,
+  });
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (url === "/api/recipes/generate") return response({ job_id: "job-partial", status: "queued" }, 202);
+    if (url === "/api/generate/job/job-partial") {
+      return response({
+        job_id: "job-partial", status: "completed",
+        artifacts: [501, 502, 503].map((id) => ({ id, artifact_type: "image", mime_type: "image/png", source_node_type: "SaveImage" })),
+      });
+    }
+    if (url === "/api/gallery/artifacts/501") return original(501);
+    if (url === "/api/gallery/artifacts/502") return response({ detail: "Unavailable" }, 503);
+    if (url === "/api/gallery/artifacts/503") return original(503);
+    throw new Error("Unexpected request: " + url);
+  }));
+  render(<PanelHarness prompt="harbor" />);
+  fireEvent.change(screen.getByLabelText("Workflow"), { target: { value: "anima" } });
+  fireEvent.change(screen.getByLabelText("基礎模型"), { target: { value: "86" } });
+  fireEvent.change(screen.getByLabelText("張數"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "開始生圖" }));
+
+  expect(await screen.findByText(/部分原圖/)).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: "開啟原圖" }).map((link) => link.getAttribute("href")))
+    .toEqual(["/gallery/501.png", "/gallery/503.png"]);
+});

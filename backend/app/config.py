@@ -109,6 +109,9 @@ class Settings(BaseSettings):
     # ComfyUI LoadImage/LoadAudio input directory. Wan multi-keyframe video
     # workflows stage gallery images and generated silent wavs here.
     comfyui_input_dir: str = "~/comfyui/input"
+    # ComfyUI --output-directory. When set, a recorded image's ComfyUI copy is
+    # removed so the Gallery holds the only PNG. Empty keeps both copies.
+    comfyui_output_dir: str = ""
     comfyui_ws_url: str = "ws://127.0.0.1:8188/ws"
     # Optional open-control Windows NVIDIA Worker. Local generation remains the
     # default; these values are used only when a request explicitly selects it.
@@ -256,6 +259,8 @@ class Settings(BaseSettings):
             self.argus_mlx_python
         )
         self.prompt_library_dir = _resolve_project_path(self.prompt_library_dir)
+        if self.comfyui_output_dir:
+            self.comfyui_output_dir = _resolve_project_path(self.comfyui_output_dir)
         self.comfyui_checkpoints_dir = _resolve_path_list(self.comfyui_checkpoints_dir)
         self.comfyui_loras_dir = _resolve_path_list(self.comfyui_loras_dir)
         if self.comfyui_lora_dir:

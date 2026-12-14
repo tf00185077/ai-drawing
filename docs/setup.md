@@ -13,6 +13,7 @@ The Backend reads the private `.env` in the repository root. Keep the existing d
 | `COMFYUI_MODE`, `COMFYUI_BASE_URL`, `COMFYUI_WS_URL` | `external` for an independently started ComfyUI, with its loopback URLs such as `http://127.0.0.1:8188` and `ws://127.0.0.1:8188/ws` |
 | `DATABASE_URL`, `GALLERY_DIR`, `OUTPUT_DIR` | Intended host database and media paths. For example, an absolute SQLite URL has the form `sqlite:///E:/ai-drawing-data/database/auto_draw.db`. |
 | `COMFYUI_CHECKPOINTS_DIR`, `COMFYUI_LORAS_DIR`, `COMFYUI_INPUT_DIR` | Host paths that match the paths visible to ComfyUI |
+| `COMFYUI_OUTPUT_DIR` | ComfyUI's `--output-directory`. When set, the Backend removes ComfyUI's copy of each image after recording it, so the Gallery holds the only PNG. Leave empty to keep both copies. Files already in the folder are not touched. |
 | `COMFYUI_DIFFUSION_MODELS_DIR`, `COMFYUI_TEXT_ENCODERS_DIR`, `COMFYUI_VAE_DIR`, `COMFYUI_FRAME_INTERPOLATION_DIR` | Host model roots for the applicable split-model workflows and the fixed video profile |
 | `LORA_TRAIN_DIR`, `LORA_TRAIN_LOGS_DIR` | Intended host dataset and trainer log paths when configured |
 | `NVIDIA_WORKER_URL` | Empty for same-host execution |

@@ -63,7 +63,9 @@ def capture(tmp_path, monkeypatch):
 
     app.dependency_overrides[get_db] = database
     queue._reset_for_test()
-    yield SimpleNamespace(client=TestClient(app), db=factory, engine=engine, comfy=RecipeExecution())
+    yield SimpleNamespace(
+        client=TestClient(app), db=factory, engine=engine, comfy=RecipeExecution(), settings=settings,
+    )
     queue._reset_for_test()
     engine.dispose()
 
@@ -199,3 +201,19 @@ def test_generic_recording_metadata_cannot_set_the_recipe_source(capture):
                 metadata='{"prompt_recipe_source": {}}',
                 db=session,
             )
+
+
+def test_recorded_image_leaves_only_the_gallery_copy(capture, tmp_path):
+    comfy_output = tmp_path / "comfy-output"
+    comfy_output.mkdir()
+    (comfy_output / "original.png").write_bytes(capture.comfy.content)
+    (comfy_output / "unrelated.png").write_bytes(b"older output")
+    capture.settings.comfyui_output_dir = str(comfy_output)
+
+    job_id = _submit_recipe(capture)
+
+    assert capture.client.get(f"/api/generate/job/{job_id}").json()["status"] == "completed"
+    with capture.db() as session:
+        artifact = session.scalars(select(GeneratedArtifact).where(GeneratedArtifact.job_id == job_id)).one()
+    assert (tmp_path / "gallery" / artifact.gallery_path).read_bytes() == capture.comfy.content
+    assert sorted(path.name for path in comfy_output.iterdir()) == ["unrelated.png"]

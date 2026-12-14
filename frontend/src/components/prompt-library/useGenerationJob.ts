@@ -96,8 +96,8 @@ async function readOriginals(job: GenerationJobStatus, signal: AbortSignal): Pro
   if (candidates.length === 0) {
     return { notice: "此工作沒有 SaveImage PNG 原圖，無法另存為配方。" };
   }
-  const read = await Promise.all(candidates.map((artifact) => readOriginal(job, artifact.id, signal)));
-  const originals = read.filter((original): original is OriginalPng => original !== null);
+  const read = await Promise.allSettled(candidates.map((artifact) => readOriginal(job, artifact.id, signal)));
+  const originals = read.flatMap((result) => result.status === "fulfilled" && result.value ? [result.value] : []);
   if (originals.length === 0) return { notice: "圖庫沒有提供這個工作的 PNG 原圖連結。" };
   return {
     originals,
