@@ -48,8 +48,11 @@ words. Reproduce it with the source's own resources first, then add words only
 while something is missing. **Zero style words is a valid result.**
 
 The owner decides what to keep and whether an image keeps it. You report what
-you see and propose; S1 to S3 are the owner's verdicts. In an unattended run,
-stop at the first one you reach, report, and save nothing.
+you see and propose; S1 to S3 are the owner's verdicts. At each one, show the
+images, ask, and end your turn. Never skip one, never answer one yourself, never
+treat silence as yes. A request to finish or save the preset does not answer
+them in advance. In an unattended run, stop at the first one you reach, report,
+and save nothing.
 
 | # | When | Ask |
 |---|---|---|
