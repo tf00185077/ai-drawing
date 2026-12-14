@@ -1,0 +1,318 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "masterpiece",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "best quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "very aesthetic",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "1girl",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "solo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "adult woman",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "short silver bob",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "amber eyes",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "ivory satin jacket",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "teal woven shirt",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "straight-on waist-up portrait",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "both shoulders and full jacket visible",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 120
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "soft daylight",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 130
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "plain studio background",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 140
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "anime illustration",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 150
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(warm skin shading with smooth tonal transitions:1.15)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 160
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(small localized highlights on skin:1.1)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 170
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(defined garment seams and layered cloth folds:1.17)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 180
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(soft directional highlights on cloth folds:1.12)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 190
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "matte fabric planes with selective edge sheen",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 200
+    }
+  ],
+  "negative": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "low quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "worst quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "lowres",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "blurry",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "flat shading",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "plastic skin",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bad anatomy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "bad hands",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "watermark",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "text",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "logo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "nsfw",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 120
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "nudity",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 130
+    }
+  ],
+  "positive_prompt": "masterpiece,best quality,very aesthetic,1girl,solo,adult woman,short silver bob,amber eyes,ivory satin jacket,teal woven shirt,straight-on waist-up portrait,both shoulders and full jacket visible,soft daylight,plain studio background,anime illustration,(warm skin shading with smooth tonal transitions:1.15),(small localized highlights on skin:1.1),(defined garment seams and layered cloth folds:1.17),(soft directional highlights on cloth folds:1.12),matte fabric planes with selective edge sheen",
+  "negative_prompt": "low quality,worst quality,lowres,blurry,flat shading,plastic skin,bad anatomy,bad hands,watermark,text,logo,nsfw,nudity",
+  "template": "default",
+  "resource_selection": {
+    "checkpoint_id": 129,
+    "loras": [],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 129,
+      "sha256": "78086f7fd8e128fcd0acc9eccc95f881bf52b434b68ca5bcf3c5272a3e1301cb"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "17290331",
+    "sampler_name": "dpmpp_2m",
+    "scheduler": "karras",
+    "steps": 27,
+    "cfg": 5.5,
+    "denoise": 1.0,
+    "width": 832,
+    "height": 1216
+  },
+  "replaceable_snapshots": [
+    "1girl",
+    "solo",
+    "adult woman",
+    "short silver bob",
+    "amber eyes",
+    "ivory satin jacket",
+    "teal woven shirt",
+    "straight-on waist-up portrait",
+    "both shoulders and full jacket visible",
+    "soft daylight",
+    "plain studio background"
+  ],
+  "schema_version": 1,
+  "id": "002",
+  "revision": 1,
+  "title": "002",
+  "archived": false,
+  "kind": "image",
+  "shared_style": true,
+  "legacy_source": null,
+  "source_artifact_id": 4132
+}
