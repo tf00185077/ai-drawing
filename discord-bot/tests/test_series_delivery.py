@@ -1,4 +1,4 @@
-"""Business cases for the private Discord series queue and its delivery ledger."""
+"""Business cases for the owner-operated Discord series queue and its delivery ledger."""
 
 import hashlib
 from types import SimpleNamespace
@@ -75,6 +75,7 @@ async def test_series_uses_one_progress_card_and_batches_originals_across_lost_a
     path = tmp_path.resolve() / "test.json"
     DeliveryLedger.provision(path)
     channel = Channel()
+    channel.private = False
     files = [bytes([i]) for i in range(12)]
     run = completed_run(files)
     payload = dict(zip((item["original_url"] for item in run["items"]), files, strict=True))
@@ -85,6 +86,7 @@ async def test_series_uses_one_progress_card_and_batches_originals_across_lost_a
     )
     with DeliveryLedger(path) as ledger:
         bot = runtime(channel, api, ledger)
+        assert bot.allowed(interaction())
         await bot.poll_once()
         await bot.poll_once()
         assert len(channel.sent) == 1 and not channel.edited
@@ -120,14 +122,14 @@ async def test_late_original_is_delivered_without_resending_prior_members(tmp_pa
     assert [batch for _, batch in channel.sent] == [[], [b"early"], [b"late"]]
 
 
-async def test_owner_only_at_the_private_age_limited_destination_rechecked_before_send(tmp_path):
+async def test_owner_only_at_the_configured_age_limited_destination_rechecked_before_send(tmp_path):
     path = tmp_path.resolve() / "test.json"
     DeliveryLedger.provision(path)
     channel = Channel()
     run = completed_run([b"image"])
 
     async def download(_):
-        channel.private = False
+        channel.age_restricted = False
         return b"image"
 
     api = SimpleNamespace(
@@ -136,16 +138,24 @@ async def test_owner_only_at_the_private_age_limited_destination_rechecked_befor
     )
     with DeliveryLedger(path) as ledger:
         bot = runtime(channel, api, ledger)
+        channel.private = False
+        other = interaction()
+        other.channel_id = 31
+        assert not bot.allowed(other)
+        other = interaction()
+        other.guild_id = 11
+        assert not bot.allowed(other)
         blocked = interaction(user=21)
         await bot.images(blocked, 17, originals=True)
         api.run.assert_not_called()
         blocked.followup.send.assert_not_called()
         channel.age_restricted = False
+        assert not bot.allowed(interaction())
         await bot.poll_once()
         channel.age_restricted = True
-        channel.private = False
+        channel.id = 31
         await bot.poll_once()
-        channel.private = True
+        channel.id = 30
         channel.can_attach = False
         await bot.poll_once()
         api.pending_notifications.assert_not_called()

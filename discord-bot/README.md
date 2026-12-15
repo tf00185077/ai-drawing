@@ -11,7 +11,7 @@ Run from the same `discord-bot` directory each time. Supply settings in the proc
 | `DISCORD_TOKEN` | Bot token |
 | `GUILD_ID` | Server ID |
 | `DISCORD_OWNER_USER_ID` | Optional owner ID. Enables publishing controls for this account and identifies the one permitted series operator. |
-| `DISCORD_SERIES_CHANNEL_ID` | Optional private, age-restricted text channel for the two series commands and automatic results. |
+| `DISCORD_SERIES_CHANNEL_ID` | Optional age-restricted text channel for the two series commands and automatic results. |
 | `DISCORD_SERIES_TOKEN` | Separate private random token shared with the local Backend for series access. |
 | `DISCORD_PUBLISHING_CHANNEL_ID` | Optional age-restricted channel in the configured guild for attempt notifications. |
 | `BACKEND_BASE_URL` | Set to `http://127.0.0.1:8001` for the native Windows Backend. The application default is `http://localhost:8000`. |
@@ -58,10 +58,10 @@ If initial command synchronization or operator listener startup fails, the bot d
 - `/result id:<job_id>` — posts the persisted results of an image or video job.
 - `/animegen_i2v`, `/wan22_animate`, `/minimax_h3_i2v` — fixed video commands. **Frozen**: kept working, not developed further; the Phase 4 image-to-video tool replaces them. Frame rules: [video frames and FILM](../docs/memory/video-frame-and-film-rules.md).
 
-## Private series
+## Discord series
 
 1. Deploy the [series preset and delivery tables](../docs/setup.md#discord-series-release). Keep the Backend on loopback. Generate a dedicated random token locally and set the same `DISCORD_SERIES_TOKEN` in the private Backend and Bot environments. Keep it separate from the Discord login and operator tokens. Never include it in commands, logs or Git.
-2. Set the bot's `DISCORD_OWNER_USER_ID` and `DISCORD_SERIES_CHANNEL_ID`. Use an age-restricted private text channel in the configured guild. Deny View Channel to the default role and give the bot View Channel, Send Messages, Read Message History and Attach Files. **Everyone with access to this channel can see the progress card and automatic PNG uploads.** Restrict access to the owner and bot. The picker, prompts and manual retrieval use private interaction replies.
+2. Set the bot's `DISCORD_OWNER_USER_ID` and `DISCORD_SERIES_CHANNEL_ID`. Only the configured owner can operate series in the designated age-restricted text channel. The channel may be visible to other server members. Give the bot View Channel, Send Messages, Read Message History and Attach Files. **Everyone with access to this channel can see the progress card and automatic PNG uploads.** Original files may include prompts and other generation metadata. The picker, prompts and manual retrieval use private interaction replies.
 3. Validate the ledger binding with the new source, owner and destination as described in [Setup](#setup). Keep both series-specific settings absent to leave the commands disabled. Restart the bot and verify the guild sync and one private preview. A missing or mismatched Backend token denies series access.
 4. Use the [Workbench guide](../docs/series-generator.md#generate-from-discord) for quick modes and presets. A request that loses its response has a same-key retry. Check history first. A new confirmation can produce a separate series.
 

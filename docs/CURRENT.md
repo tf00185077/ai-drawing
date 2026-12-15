@@ -99,7 +99,7 @@ The [Series Generator](series-generator.md) adds a local combination list,
 series previews and durable single-image dispatch. The
 [Windows candidate checks](tasks/series-generator/evidence.md) used isolated
 storage and CUDA ComfyUI. The Workbench generator and one-time import are active
-on Windows. The next candidate adds saved selection presets and optional private
+on Windows. The next candidate adds saved selection presets and optional owner-only
 Discord commands. See [release setup](setup.md#discord-series-release).
 
 ## Worker work on hold

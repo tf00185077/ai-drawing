@@ -124,7 +124,7 @@ export function SeriesPresets({ style, selection, perGroup, issue, onApply }: {
           在 Discord 使用
         </label>
         <p className="text-xs leading-relaxed text-slate-400">
-          {!canShare && "請選已分享且可用的風格。"}僅限本人在已授權且有年齡限制的私人頻道使用。
+          {!canShare && "請選已分享且可用的風格。"}僅限本人在指定的年齡限制頻道操作。能查看頻道的人都能看到進度和原圖。
         </p>
         {issue && <Notice>{issue}</Notice>}
         <div className="flex flex-wrap items-center gap-3">

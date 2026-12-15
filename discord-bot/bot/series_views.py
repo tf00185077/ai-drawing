@@ -16,6 +16,7 @@ NO_MENTIONS = discord.AllowedMentions.none()
 REQUEST_ERRORS = (BackendError, httpx.HTTPError, OSError)
 PRIMARY = discord.ButtonStyle.primary
 SECONDARY = discord.ButtonStyle.secondary
+CHANNEL_ERROR = "僅限本人在指定的年齡限制頻道操作。"
 MODES = {"plain": "僅角色", "random": "隨機組合", "c": "固定服裝", "a": "固定動作"}
 STATUSES = {
     "queued": "排隊中", "running": "生成中", "paused": "已暫停",
@@ -66,7 +67,7 @@ class _View(discord.ui.View):
     @guarded("callback")
     async def handle(self, interaction, handler):
         if not self.runtime.allowed(interaction):
-            await _notice(interaction, "請由本人在指定的私人年齡限制頻道操作。")
+            await _notice(interaction, CHANNEL_ERROR)
             return
         if self.lock.locked() or self.is_finished():
             await _notice(interaction, "操作處理中或畫面已更新，請使用最新的按鈕。")
@@ -314,6 +315,7 @@ class _Preview(_View):
         elif data["selection"]:
             entries = [f"{_text(row['a'], 16)}／{_text(row['c'], 16)}" for row in preview["items"][:3]]
             self.content += "、".join(entries) + (" …" if expected > 3 else "")
+        self.content += "\n能查看頻道的人都能看到進度和原圖。原圖可能含有提示詞等生成資訊。"
         self.button("開始生成", self.start, style=discord.ButtonStyle.success, disabled=not ready)
         if _can_draw_again(data):
             self.button("重新抽選", self.redraw)

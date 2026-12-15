@@ -239,7 +239,7 @@ class ResultDeliveryService:
 
         # A per-image job ID must not bypass the series owner and channel checks.
         if any((_gallery_path(url) or "").startswith("series/") for url in outcome.get("urls") or []):
-            raise DeliveryError("series_private", "請在工作台查看系列，或在指定私人頻道使用 /series_history。", status_code=403)
+            raise DeliveryError("series_private", "請在工作台查看系列，或在指定的年齡限制頻道使用 /series_history。", status_code=403)
 
         attempt = None
 

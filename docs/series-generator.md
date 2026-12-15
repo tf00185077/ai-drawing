@@ -46,7 +46,7 @@ Presets are local by default. With a ready shared image style, check **Use in Di
 
 ## Generate from Discord
 
-After [private series setup](../discord-bot/README.md#private-series), open `/series` in the configured private channel. Select a shared style or preset, enter a subject, review the preview and press **Start generation**. Only the final confirmation submits work. The four quick modes use the following rules.
+After [Discord series setup](../discord-bot/README.md#discord-series), the configured owner can open `/series` in the designated age-restricted text channel. The channel can be shared. Anyone who can view it sees progress and automatic original uploads, which may include prompt metadata. Select a shared style or preset, enter a subject, review the preview and press **Start generation**. Only the final confirmation submits work. The four quick modes use the following rules.
 
 | Mode | Selection | Images |
 | --- | --- | --- |

@@ -175,4 +175,4 @@ Show first import on an isolated empty catalog, then add a combination. Choose o
 
 ## Later options
 
-The owner approved [reusable presets and private Discord series](../docs/series-generator.md#reusable-presets), with pause and resume remaining in Workbench. Favorites, cross-series exclusion, a dedicated Gallery view, MCP entry points, advanced pose control and publishing integration remain separate decisions.
+The owner approved [reusable presets and owner-operated Discord series](../docs/series-generator.md#reusable-presets), with pause and resume remaining in Workbench. Favorites, cross-series exclusion, a dedicated Gallery view, MCP entry points, advanced pose control and publishing integration remain separate decisions.

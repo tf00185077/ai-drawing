@@ -1,4 +1,4 @@
-"""Private, restart-safe Discord progress and Gallery image delivery."""
+"""Restart-safe Discord progress and Gallery image delivery."""
 
 import asyncio
 import hashlib
@@ -14,11 +14,10 @@ from .api_client import BackendError
 from .delivery import DISCORD_MAX_FILES_PER_MESSAGE, DISCORD_UPLOAD_LIMIT_BYTES, DeliveryError
 from .maintenance import guarded
 from .publishing_views import NO_MENTIONS, is_age_restricted
-from .series_views import result_view
+from .series_views import CHANNEL_ERROR, result_view
 
 logger = logging.getLogger(__name__)
 READ_ERRORS = (BackendError, httpx.HTTPError, OSError)
-CHANNEL_ERROR = "請由本人在指定的私人年齡限制頻道操作。"
 
 
 def _progress_text(run, note):
@@ -75,7 +74,7 @@ class SeriesRuntime:
             return None
         try:
             guild = channel.guild
-            if getattr(guild, "unavailable", False) or channel.permissions_for(guild.default_role).view_channel is not False:
+            if getattr(guild, "unavailable", False):
                 return None
             permissions = channel.permissions_for(guild.me)
             if permissions.send_messages and permissions.attach_files:

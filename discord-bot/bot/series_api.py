@@ -1,4 +1,4 @@
-"""Loopback bridge for the configured Discord owner and private destination."""
+"""Loopback bridge for the configured Discord owner and designated channel."""
 import re
 
 import httpx

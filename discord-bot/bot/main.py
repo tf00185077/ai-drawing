@@ -22,7 +22,7 @@ from .publishing import register_publishing
 from .publishing_views import is_age_restricted
 from .series_api import SeriesApi
 from .series_delivery import SeriesRuntime
-from .series_views import open_history, open_series
+from .series_views import CHANNEL_ERROR, open_history, open_series
 from .views import FixedVideoModal, MiniMaxH3I2VModal, SharedStyleView
 from .validation import (
     ValidationError,
@@ -76,7 +76,7 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
 
         async def open_if_allowed(interaction, handler):
             if not runtime.allowed(interaction):
-                await interaction.response.send_message("系列功能僅供本人在指定的私人年齡限制頻道使用。", ephemeral=True)
+                await interaction.response.send_message(CHANNEL_ERROR, ephemeral=True)
                 return
             await handler(interaction, runtime)
 

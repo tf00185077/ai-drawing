@@ -180,7 +180,7 @@ before switching. A rollback preserves new database rows and originals.
 
 Use the managed handoff above on a host that already has the Series Generator tables. The first release of presets and Discord series needs an administrator to refresh the protected launcher from the reviewed release sources, including `release_store.py` and `release_trial.py`. Keep the existing service registration. Submit the approved release with `-MigrationId discord-series-v1`. Verify the receipt, commit and tree. The migration adds `series_presets`, `discord_series` and the scope index. The original catalog, run data and recipe files remain in place.
 
-Set a dedicated `DISCORD_SERIES_TOKEN` through the private Backend service environment and configure the [Bot's matching token, owner and destination](../discord-bot/README.md#private-series). Presets in Workbench work even when Discord is disabled. The new bot source requires a verified ledger handoff. Leave pending series and notification records intact across recovery. A previous Backend cannot process the new notification queue. Keep the matching bot stopped during rollback.
+Set a dedicated `DISCORD_SERIES_TOKEN` through the private Backend service environment and configure the [Bot's matching token, owner and destination](../discord-bot/README.md#discord-series). Presets in Workbench work even when Discord is disabled. The new bot source requires a verified ledger handoff. Leave pending series and notification records intact across recovery. A previous Backend cannot process the new notification queue. Keep the matching bot stopped during rollback.
 
 ### Native Discord bot
 
