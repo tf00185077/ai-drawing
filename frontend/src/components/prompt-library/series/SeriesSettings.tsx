@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { RecipeSummary } from "../../../types/api";
 import { card, Choices, field, LabelSelect, link, Notice, secondary } from "./controls";
-import { columns, type AxisMode, type Catalog, type Filters, type Selection } from "./seriesApi";
+import { columns, type AxisMode, type Catalog, type Filters, type Preset, type Selection } from "./seriesApi";
 
 const catalogKinds = { sample: "自動抽選", chosen: "逐筆手選", range: "Excel 列號" };
 const kinds = { plain: "僅風格＋角色", ...catalogKinds };
@@ -49,6 +49,19 @@ export function makeSelection(settings: Settings, kind: Kind, chosen: number[]):
   if (end > 100001) return "列號超出匯入範圍，最大列號為 100001。";
   if (end - start >= 25) return "每個系列最多可選 25 列，請縮短範圍。";
   return { ...filters, row_start: start, row_end: end, count: end - start + 1 };
+}
+
+export function presetSettings({ recipe_id, selection }: Preset, subject: string) {
+  const chosen = selection?.entry_ids ?? [];
+  const kind: Kind = !selection ? "plain" : chosen.length ? "chosen" : selection.row_start != null ? "range" : "sample";
+  const settings: Settings = {
+    recipe_id, subject, count: selection?.count ?? 1,
+    action_mode: selection?.action_mode ?? "vary", outfit_mode: selection?.outfit_mode ?? "fixed",
+    actions: selection?.actions ?? [], outfits: selection?.outfits ?? [],
+    b: selection?.b ?? undefined, d: selection?.d ?? undefined,
+    from: String(selection?.row_start ?? 2), to: String(selection?.row_end ?? 4),
+  };
+  return { kind, chosen, settings };
 }
 
 function Axis({ column, mode, selected, options, onChange }: {

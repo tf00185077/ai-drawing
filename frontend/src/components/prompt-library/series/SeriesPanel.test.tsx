@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import SeriesPanel from "./SeriesPanel";
-import { series, SeriesError, type Preview, type PreviewRequest, type Run } from "./seriesApi";
+import { series, SeriesError, type Preset, type Preview, type PreviewRequest, type Run } from "./seriesApi";
 import { initialSettings, makeSelection } from "./SeriesSettings";
 
 const catalog = {
@@ -36,6 +36,22 @@ function prepare() {
   return vi.spyOn(series, "preview").mockImplementation(async input => preview(input));
 }
 
+const preset: Preset = {
+  name: "日常", recipe_id: "shared", id: 7, revision: 2, discord_enabled: true, images_per_group: 2,
+  selection: {
+    action_mode: "open", outfit_mode: "fixed", actions: [], outfits: ["白衣"], b: "全身", d: "無",
+    entry_ids: [12, 10], count: 2,
+  },
+};
+
+function withPresets(items: Preset[] = []) {
+  const requests = prepare();
+  vi.mocked(series.catalog).mockResolvedValue({ ...catalog, supports_presets: true });
+  vi.spyOn(series, "presets").mockResolvedValue({ items });
+  render(<SeriesPanel {...panelProps} recipes={[style, { ...style, id: "shared", shared_style: true, style_readiness: { ready: true } }]} />);
+  return requests;
+}
+
 async function enterSubject(subject = "Sam") {
   fireEvent.change(await screen.findByLabelText("已儲存風格"), { target: { value: style.id } });
   fireEvent.change(screen.getByLabelText("角色提示詞"), { target: { value: subject } });
@@ -45,6 +61,87 @@ afterEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   vi.restoreAllMocks();
+});
+
+it("can save a subject-free preset and only opts a ready shared style into Discord explicitly", async () => {
+  const previews = withPresets();
+  const save = vi.spyOn(series, "savePreset").mockImplementation(async fields => ({ ...fields, id: 8, revision: 1 }));
+  fireEvent.change(await screen.findByLabelText("已儲存風格"), { target: { value: style.id } });
+  fireEvent.click(await screen.findByText("新增方案"));
+  expect(screen.getByLabelText("在 Discord 使用")).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("已儲存風格"), { target: { value: "shared" } });
+  expect(screen.getByLabelText("在 Discord 使用")).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText("在 Discord 使用"));
+  fireEvent.change(screen.getByLabelText("方案名稱"), { target: { value: "  單人風格  " } });
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "9" } });
+  expect(screen.getByText("儲存方案")).toBeDisabled();
+  fireEvent.click(screen.getByText("僅風格＋角色"));
+  fireEvent.click(screen.getByText("儲存方案"));
+  await screen.findByText(/已儲存「單人風格」/);
+  expect(save).toHaveBeenCalledWith({
+    name: "單人風格", recipe_id: "shared", selection: null, images_per_group: 9, discord_enabled: true,
+  }, undefined);
+  expect(previews).not.toHaveBeenCalled();
+});
+
+it("saves automatic draw rules without the locked preview, subject or fixed seed", async () => {
+  withPresets();
+  const save = vi.spyOn(series, "savePreset").mockImplementation(async fields => ({ ...fields, id: 9, revision: 1 }));
+  await enterSubject();
+  fireEvent.change(screen.getByLabelText("固定服裝"), { target: { value: "白衣" } });
+  fireEvent.click((await screen.findAllByText("鎖定"))[0]);
+  fireEvent.click(screen.getByText("固定 Seed"));
+  await screen.findByText("已鎖定");
+  fireEvent.click(screen.getByText("新增方案"));
+  fireEvent.change(screen.getByLabelText("方案名稱"), { target: { value: "白衣" } });
+  fireEvent.click(screen.getByText("儲存方案"));
+  await screen.findByText(/已儲存「白衣」/);
+  expect(save).toHaveBeenCalledWith({
+    name: "白衣", recipe_id: style.id, images_per_group: 1, discord_enabled: false,
+    selection: { count: 3, action_mode: "vary", outfit_mode: "fixed", actions: [], outfits: ["白衣"] },
+  }, undefined);
+});
+
+it("applies a preset's exact hand-picked order and filters while retaining only the current subject", async () => {
+  const previews = withPresets([preset]);
+  const save = vi.spyOn(series, "savePreset").mockResolvedValue({ ...preset, revision: 3, images_per_group: 3 });
+  await enterSubject("Alex");
+  fireEvent.click((await screen.findAllByText("鎖定"))[0]);
+  fireEvent.click(screen.getByText("固定 Seed"));
+  fireEvent.change(screen.getByLabelText("生成方案"), { target: { value: "7" } });
+  expect(await screen.findByText("生成 4 張")).toBeEnabled();
+  expect(previews.mock.lastCall[0]).toEqual({
+    recipe_id: "shared", subject: "Alex", selection: { ...preset.selection, locked: {} },
+    images_per_group: 2, overrides: { seed_policy: "random" },
+  });
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "3" } });
+  fireEvent.click(screen.getByText("管理方案"));
+  fireEvent.click(screen.getByText("更新方案"));
+  await screen.findByText(/已儲存「日常」/);
+  expect(save).toHaveBeenCalledWith({
+    name: preset.name, recipe_id: preset.recipe_id, selection: preset.selection,
+    images_per_group: 3, discord_enabled: true,
+  }, preset);
+});
+
+it("restores an inclusive row range and keeps it in the builder after a confirmed preset deletion", async () => {
+  const byRow = { ...preset, selection: { ...preset.selection, entry_ids: [], row_start: 6, row_end: 7 } };
+  const previews = withPresets([byRow]);
+  const remove = vi.spyOn(series, "deletePreset").mockResolvedValue(undefined);
+  await enterSubject();
+  await screen.findByRole("option", { name: /日常/ });
+  fireEvent.change(screen.getByLabelText("生成方案"), { target: { value: "7" } });
+  await screen.findByText("生成 4 張");
+  expect(previews.mock.lastCall[0].selection).toMatchObject({ row_start: 6, row_end: 7, count: 2 });
+  fireEvent.click(screen.getByText("管理方案"));
+  fireEvent.click(screen.getByText("刪除方案"));
+  expect(remove).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("確認刪除"));
+  await screen.findByText(/已刪除方案/);
+  expect(remove).toHaveBeenCalledWith(byRow);
+  expect(screen.getByLabelText("起始列")).toHaveValue(6);
+  expect(screen.getByLabelText("結束列（含）")).toHaveValue(7);
+  expect(screen.getByText("生成 4 張")).toBeEnabled();
 });
 
 it("keeps staged rows unavailable until the user confirms the import", async () => {

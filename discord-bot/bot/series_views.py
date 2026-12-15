@@ -1,0 +1,467 @@
+"""Private mobile series picker, preview confirmation and per-owner history."""
+
+import asyncio
+from dataclasses import dataclass, replace
+from io import BytesIO
+from uuid import uuid4
+
+import discord
+import httpx
+
+from .api_client import BackendError
+from .maintenance import guarded
+
+
+NO_MENTIONS = discord.AllowedMentions.none()
+REQUEST_ERRORS = (BackendError, httpx.HTTPError, OSError)
+PRIMARY = discord.ButtonStyle.primary
+SECONDARY = discord.ButtonStyle.secondary
+MODES = {"plain": "僅角色", "random": "隨機組合", "c": "固定服裝", "a": "固定動作"}
+STATUSES = {
+    "queued": "排隊中", "running": "生成中", "paused": "已暫停",
+    "completed": "已完成", "partial": "有未完成項目",
+}
+ERRORS = {
+    "series_forbidden": "系列授權尚未就緒，請核對 Bot 與後端設定。",
+    "series_selection_changed": "原組合已有變更，請重新開啟 /series 預覽。",
+    "series_not_found": "此頻道找不到該系列，請用 /series_history 重新選擇。",
+    "recipe_inventory_unavailable": "暫時無法讀取模型，請確認 ComfyUI 已就緒。",
+    "recipe_unshared": "此風格已取消分享，請重新開啟 /series。",
+    "recipe_revision_conflict": "風格已變更，請重新開啟 /series。",
+    "series_preview_stale": "配方或組合已變更，請重新預覽。",
+    "series_catalog_required": "尚未匯入組合清單，請使用「僅角色」。",
+    "series_request_conflict": "這次送出的識別碼已使用，請先查 /series_history。",
+    "series_incomplete": "符合條件的組合不足，請重新抽選或減少張數。",
+    "series_preset_stale": "方案已變更，請重新開啟 /series。",
+    "series_selection_changed": "指定的組合有變更，請重新選擇。",
+    "series_forbidden": "無法驗證系列設定，請在電腦上確認服務設定。",
+}
+
+
+def _label(text, limit=80):
+    return " ".join(str(text).split())[:limit] or "—"
+
+
+def _text(text, limit=80):
+    return discord.utils.escape_markdown(discord.utils.escape_mentions(_label(text, limit)))
+
+
+async def _notice(interaction, text):
+    send = interaction.followup.send if interaction.response.is_done() else interaction.response.send_message
+    await send(text, ephemeral=True, allowed_mentions=NO_MENTIONS)
+
+
+def _failure(exc):
+    return ERRORS.get(getattr(exc, "code", None), "暫時無法完成操作，請確認風格及方案仍可使用後再試。")
+
+
+class _View(discord.ui.View):
+    def __init__(self, runtime, *, timeout=600):
+        super().__init__(timeout=timeout)
+        self.runtime = runtime
+        self.api = runtime.api
+        self.admission = runtime.admission
+        self.lock = asyncio.Lock()
+
+    @guarded("callback")
+    async def handle(self, interaction, handler):
+        if not self.runtime.allowed(interaction):
+            await _notice(interaction, "請由本人在指定的私人年齡限制頻道操作。")
+            return
+        if self.lock.locked() or self.is_finished():
+            await _notice(interaction, "操作處理中或畫面已更新，請使用最新的按鈕。")
+            return
+        async with self.lock:
+            try:
+                await handler(interaction)
+            except REQUEST_ERRORS as exc:
+                await _notice(interaction, _failure(exc))
+
+    def action(self, item, handler):
+        async def callback(interaction):
+            if not item.disabled:
+                await self.handle(interaction, handler)
+
+        item.callback = callback
+        self.add_item(item)
+
+    def button(self, label, handler, *, row=0, style=SECONDARY, disabled=False):
+        self.action(discord.ui.Button(label=label, style=style, disabled=disabled, row=row), handler)
+
+    def picker(self, prompt, choices, selected, choose, page, turn):
+        # Use short opaque values even for long catalog labels and recipe IDs.
+        pages = (len(choices) + 24) // 25
+        start = page * 25
+        options = [
+            discord.SelectOption(label=_label(label, 100), description=_label(hint, 100),
+                                 value=str(i), default=i == selected)
+            for i, (label, hint) in enumerate(choices[start:start + 25], start)
+        ]
+        select = discord.ui.Select(placeholder=prompt, options=options, row=0)
+
+        async def picked(interaction):
+            index = int(select.values[0])
+            if start <= index < start + len(options):
+                await choose(interaction, index)
+
+        self.action(select, picked)
+        if pages > 1:
+            self.button("上一頁", lambda i: turn(i, page - 1), row=1, disabled=not page)
+            self.button(f"{page + 1} / {pages}", None, row=1, disabled=True)
+            self.button("下一頁", lambda i: turn(i, page + 1), row=1, disabled=page + 1 == pages)
+
+    async def change(self, interaction, view, *, deferred=False):
+        if not self.runtime.allowed(interaction):
+            return
+        edit = interaction.edit_original_response if deferred else interaction.response.edit_message
+        await edit(content=view.content, view=view, allowed_mentions=NO_MENTIONS)
+        self.stop()
+
+    async def cancel(self, interaction):
+        await interaction.response.edit_message(content="已取消，沒有送出圖片。", view=None)
+        self.stop()
+
+
+class _Input(discord.ui.Modal):
+    def __init__(self, parent, submit, *, count=False, default=None):
+        label = "自訂張數（1–25）" if count else "角色提示詞"
+        super().__init__(title=label, timeout=300)
+        self.parent = parent
+        self.submit = submit
+        self.value = discord.ui.TextInput(
+            label=label, max_length=2 if count else 4000, default=default,
+            style=discord.TextStyle.short if count else discord.TextStyle.paragraph,
+        )
+        self.add_item(self.value)
+
+    async def on_submit(self, interaction):
+        await self.parent.handle(interaction, self._submit)
+
+    async def _submit(self, interaction):
+        value = self.value.value
+        if not value.strip():
+            await _notice(interaction, "請填寫內容。")
+            return
+        await self.submit(interaction, value)
+
+
+def _amount(data):
+    groups = (data["selection"] or {}).get("count", 1)
+    each = data["images_per_group"]
+    return f"{groups} 組 × 每組 {each} 張，共 {groups * each} 張"
+
+
+@dataclass(frozen=True)
+class _Choice:
+    style: dict
+    mode: str = "plain"
+    count: int = 4
+    axis: str = ""
+    preset: dict | None = None
+    draft: str | None = None
+
+    def request(self, subject):
+        data = dict(recipe_id=self.style["id"], expected_revision=self.style["revision"],
+                    subject=subject, selection=None, images_per_group=self.count)
+        if self.preset:
+            p = self.preset
+            data.update(preset_id=p["id"], preset_revision=p["revision"],
+                        selection=p["selection"], images_per_group=p["images_per_group"])
+        elif self.mode != "plain":
+            selection = dict(count=self.count, action_mode="open", outfit_mode="open")
+            if self.mode == "a":
+                selection.update(action_mode="fixed", outfit_mode="vary", actions=[self.axis])
+            elif self.mode == "c":
+                selection.update(action_mode="vary", outfit_mode="fixed", outfits=[self.axis])
+            data.update(selection=selection, images_per_group=1)
+        return data
+
+
+def _restore(options):
+    styles = {item["id"]: item for item in options["styles"]}
+    last = options.get("last_input") or {}
+    style = styles.get(last.get("recipe_id"), options["styles"][0])
+    if last.get("preset_id"):
+        preset = next((p for p in options["presets"] if p["id"] == last["preset_id"]), None)
+        if preset:
+            return _Choice(styles[preset["recipe_id"]], preset=preset)
+        return _Choice(style)
+    spec = last.get("selection")
+    if not spec:
+        return _Choice(style, count=last.get("images_per_group", 4))
+    for key, labels in (("a", "actions"), ("c", "outfits")):
+        if spec.get(labels):
+            if spec[labels][0] not in options["labels"][key]:
+                return _Choice(style)
+            return _Choice(style, key, spec["count"], spec[labels][0])
+    return _Choice(style, "random", spec["count"])
+
+
+class _Builder(_View):
+    def __init__(self, runtime, options, choice, page=None):
+        super().__init__(runtime)
+        self.options, self.choice = options, choice
+        styles, presets = options["styles"], options["presets"]
+        choices = [(f"風格 · {s['title']}", s["id"]) for s in styles]
+        choices.extend((f"方案 · {p['name']}", f"{_amount(p)} · {p['recipe_id']}") for p in presets)
+        selected = (len(styles) + presets.index(choice.preset) if choice.preset else styles.index(choice.style))
+        self.picker("選擇共用風格或方案", choices, selected, self.pick,
+                    selected // 25 if page is None else page, self.turn)
+        self.content = f"**建立系列**　{_text(choice.style['title'])} · 每張隨機 Seed\n"
+        if choice.preset:
+            self.content += f"方案　{_text(choice.preset['name'])} · {_amount(choice.preset)}"
+            self.button("改用快速設定", lambda i: self.update(i, preset=None), row=2)
+        else:
+            axis = f" · {_text(choice.axis)}" if choice.axis else ""
+            self.content += f"{MODES[choice.mode]}{axis} · {choice.count} 張"
+            for mode, label in MODES.items():
+                self.button(label, lambda i, key=mode: self.mode(i, key), row=2,
+                            style=PRIMARY if choice.mode == mode else SECONDARY)
+            for n in (1, 4, 8, 12):
+                self.button(f"{n} 張", lambda i, count=n: self.update(i, count=count),
+                            row=3, style=PRIMARY if choice.count == n else SECONDARY)
+            self.button("自訂", lambda i: i.response.send_modal(_Input(self, self.custom, count=True)), row=3)
+        self.button("輸入角色提示詞", lambda i: i.response.send_modal(_Input(self, self.subject, default=choice.draft)),
+                    row=4, style=discord.ButtonStyle.success)
+        self.button("取消", self.cancel, row=4)
+
+    async def turn(self, interaction, page):
+        await self.change(interaction, _Builder(self.runtime, self.options, self.choice, page))
+
+    async def update(self, interaction, **values):
+        await self.change(interaction, _Builder(self.runtime, self.options, replace(self.choice, **values)))
+
+    async def pick(self, interaction, index):
+        styles = self.options["styles"]
+        if index < len(styles):
+            await self.update(interaction, style=styles[index], preset=None)
+        else:
+            preset = self.options["presets"][index - len(styles)]
+            style = next(s for s in styles if s["id"] == preset["recipe_id"])
+            await self.update(interaction, style=style, preset=preset)
+
+    async def mode(self, interaction, mode):
+        if mode not in ("a", "c"):
+            await self.update(interaction, mode=mode, axis="")
+            return
+        labels = self.options["labels"][mode]
+        if not labels:
+            await _notice(interaction, "尚無可選標籤，請先到工作台建立組合。")
+            return
+        await self.change(interaction, self.axis_picker(mode, labels, 0))
+
+    def axis_picker(self, mode, labels, page):
+        picker = _View(self.runtime)
+        picker.content = f"**{MODES[mode]}**　選擇一項，另一項每組不同。"
+        picker.picker(MODES[mode], [(value, f"#{i + 1}") for i, value in enumerate(labels)], None,
+                      lambda i, n: picker.change(i, _Builder(
+                          self.runtime, self.options, replace(self.choice, mode=mode, axis=labels[n]))),
+                      page, lambda i, n: picker.change(i, self.axis_picker(mode, labels, n)))
+        picker.button("返回", lambda i: picker.change(i, _Builder(self.runtime, self.options, self.choice)), row=2)
+        return picker
+
+    async def custom(self, interaction, value):
+        if not value.isdecimal() or not 1 <= int(value) <= 25:
+            await _notice(interaction, "請輸入 1 至 25 的整數。")
+            return
+        await self.update(interaction, count=int(value))
+
+    async def subject(self, interaction, value):
+        await interaction.response.defer()
+        preview = await self.api.preview(self.choice.request(value))
+        await self.change(interaction, _Preview(self.runtime, preview, self), deferred=True)
+
+
+def _can_draw_again(data):
+    spec = data["selection"]
+    return bool(spec and not spec.get("entry_ids") and spec.get("row_start") is None)
+
+
+def _summary(data):
+    if data.get("preset_id"):
+        return f"方案 #{data['preset_id']}"
+    spec = data["selection"]
+    if not spec:
+        return MODES["plain"]
+    if spec.get("actions"):
+        return f"固定動作 · {_text(spec['actions'][0])}"
+    if spec.get("outfits"):
+        return f"固定服裝 · {_text(spec['outfits'][0])}"
+    return MODES["random"]
+
+
+class _Preview(_View):
+    def __init__(self, runtime, preview, builder=None, retry_key=None):
+        super().__init__(runtime)
+        self.preview, self.builder = preview, builder
+        self.key = retry_key or uuid4().hex
+        if retry_key:
+            self.content = "送出結果尚未確認。請先查 /series_history，或重試同一請求，不會建立重複系列。"
+            self.button("重試上次送出", self.start, style=PRIMARY)
+            self.button("查詢紀錄", lambda i: open_history(i, self.runtime))
+            return
+        data, sampling = preview["input"], preview["sampling"]
+        expected = (data["selection"] or {}).get("count", 1)
+        ready = not preview["issues"] and len(preview["items"]) == expected
+        self.content = (
+            f"**系列預覽**　{_text(data['recipe_id'])} · v{preview['revision']}\n"
+            f"{_summary(data)} · {_amount(data)}\n"
+            f"角色　{_text(data['subject'], 150)}\n"
+            f"{sampling['width']} × {sampling['height']} · 每張隨機 Seed\n"
+        )
+        if not ready:
+            self.content += f"只選到 {len(preview['items'])} / {expected} 組。請重抽或調整設定。"
+        elif data["selection"]:
+            entries = [f"{_text(row['a'], 16)}／{_text(row['c'], 16)}" for row in preview["items"][:3]]
+            self.content += "、".join(entries) + (" …" if expected > 3 else "")
+        self.button("開始生成", self.start, style=discord.ButtonStyle.success, disabled=not ready)
+        if _can_draw_again(data):
+            self.button("重新抽選", self.redraw)
+        self.button("查看詳細提示詞", self.details, row=1)
+        if builder:
+            self.button("調整設定", self.back, row=1)
+        self.button("取消", self.cancel, row=1)
+
+    async def back(self, interaction):
+        choice = replace(self.builder.choice, draft=self.preview["input"]["subject"])
+        await self.change(interaction, _Builder(self.runtime, self.builder.options, choice))
+
+    async def redraw(self, interaction):
+        await interaction.response.defer()
+        data = self.preview["input"].copy()
+        data.pop("reuse_run_id", None)
+        preview = await self.api.preview(data)
+        await self.change(interaction, _Preview(self.runtime, preview, self.builder), deferred=True)
+
+    async def details(self, interaction):
+        rows = [f"第 {index} 組\n{row['positive_prompt']}" for index, row in enumerate(self.preview["items"], 1)]
+        rows.append(f"共用負向提示詞\n{self.preview['negative_prompt']}")
+        text = "\n\n".join(rows)
+        if len(text) < 1700 and "```" not in text:
+            await _notice(interaction, f"```\n{text}\n```")
+        else:
+            await interaction.response.send_message(
+                "完整提示詞", file=discord.File(BytesIO(text.encode()), "prompts.txt"),
+                ephemeral=True, allowed_mentions=NO_MENTIONS,
+            )
+
+    async def start(self, interaction):
+        await interaction.response.defer()
+        try:
+            run = await self.api.start(self.key, self.preview)
+        except REQUEST_ERRORS as exc:
+            code = getattr(exc, "status_code", None)
+            if code and 400 <= code < 500 and code != 408:
+                await interaction.edit_original_response(
+                    content=f"{_failure(exc)} 請用 /series 重新設定。", view=None, allowed_mentions=NO_MENTIONS)
+                self.stop()
+            else:
+                await self.change(interaction, _Preview(self.runtime, self.preview, retry_key=self.key), deferred=True)
+            return
+        self.stop()
+        await interaction.edit_original_response(
+            content=f"已建立系列 **#{run['id']}**，共 {run['total']} 張。完成後會自動回圖，可用 /series_history 查詢。",
+            view=None, allowed_mentions=NO_MENTIONS,
+        )
+
+
+def result_view(runtime, run):
+    """Buttons can be posted on the channel. Their previews always open privately."""
+    view = _View(runtime, timeout=3600)
+    run_id = run["id"]
+
+    async def repeat(interaction, *, subject=None, redraw=False):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        previous = await view.api.run(run_id)
+        data = previous["input"].copy()
+        if redraw:
+            if not _can_draw_again(data):
+                await interaction.edit_original_response(
+                    content="此系列沒有自動抽選設定。請選「同組合再生成」或使用 /series。")
+                return
+            data.pop("reuse_run_id", None)
+        else:
+            data["reuse_run_id"] = run_id
+        if subject is not None:
+            data["subject"] = subject
+        preview = _Preview(runtime, await view.api.preview(data))
+        if runtime.allowed(interaction):
+            await interaction.edit_original_response(content=preview.content, view=preview, allowed_mentions=NO_MENTIONS)
+
+    if run["outstanding"]:
+        view.button("查看已完成圖片", lambda i: runtime.images(i, run_id, originals=False), disabled=not run["completed"])
+    else:
+        view.button("同組合再生成", repeat, style=PRIMARY)
+        if run.get("input") and _can_draw_again(run["input"]):
+            view.button("重新抽選生成", lambda i: repeat(i, redraw=True))
+        view.button("更換角色", lambda i: i.response.send_modal(
+            _Input(view, lambda modal, value: repeat(modal, subject=value))))
+        view.button("取得原圖", lambda i: runtime.images(i, run_id, originals=True), row=1,
+                    disabled=not run["completed"])
+    return view
+
+
+def _progress(run):
+    status = STATUSES.get(run["status"], "待確認")
+    return f"#{run['id']} · {status} · 完成 {run['completed']} / {run['total']} 張"
+
+
+class _History(_View):
+    def __init__(self, runtime, runs, offset):
+        super().__init__(runtime)
+        self.content = f"**我的系列紀錄**　第 {offset // 10 + 1} 頁"
+        if runs:
+            self.picker("查看系列", [(_progress(run), run["recipe_id"]) for run in runs],
+                        None, lambda i, n: self.detail(i, runs[n]["id"]), 0, None)
+        else:
+            self.content += "\n沒有更早的系列。" if offset else "\n目前沒有紀錄，請使用 /series 建立系列。"
+        if offset:
+            self.button("上一頁", lambda i: self.page(i, offset - 10), row=1)
+        self.button("更新紀錄", lambda i: self.page(i, offset), row=1)
+        if len(runs) == 10:
+            self.button("下一頁", lambda i: self.page(i, offset + 10), row=1)
+
+    async def page(self, interaction, offset):
+        await interaction.response.defer()
+        await self.change(interaction, _History(self.runtime, await self.api.history(offset), offset), deferred=True)
+
+    async def detail(self, interaction, run_id):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        run = await self.api.run(run_id)
+        if not self.runtime.allowed(interaction):
+            return
+        content = (
+            f"**{_progress(run)}**\n{_text(run['recipe_id'])} · {_summary(run['input'])} · {_amount(run['input'])}\n"
+            f"角色　{_text(run['subject'], 150)}\n"
+            f"剩餘 {run['outstanding']} 張 · 失敗 {run['failed']} 張 · 待確認 {run['needs_review']} 張"
+        )
+        await interaction.edit_original_response(
+            content=content, view=result_view(self.runtime, run), allowed_mentions=NO_MENTIONS,
+        )
+
+
+async def open_series(interaction, runtime):
+    await interaction.response.defer(ephemeral=True, thinking=True)
+    try:
+        options = await runtime.api.options()
+    except REQUEST_ERRORS as exc:
+        await interaction.edit_original_response(content=_failure(exc))
+        return
+    if not runtime.allowed(interaction):
+        return
+    if not options["styles"]:
+        await interaction.edit_original_response(content="請先到工作台分享一個可用的圖片風格，再重新開啟 /series。")
+        return
+    view = _Builder(runtime, options, _restore(options))
+    await interaction.edit_original_response(content=view.content, view=view, allowed_mentions=NO_MENTIONS)
+
+
+async def open_history(interaction, runtime):
+    await interaction.response.defer(ephemeral=True, thinking=True)
+    try:
+        view = _History(runtime, await runtime.api.history(), 0)
+    except REQUEST_ERRORS as exc:
+        await interaction.edit_original_response(content=_failure(exc))
+        return
+    if runtime.allowed(interaction):
+        await interaction.edit_original_response(content=view.content, view=view, allowed_mentions=NO_MENTIONS)

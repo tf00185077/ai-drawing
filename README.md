@@ -16,7 +16,7 @@ Codex, AI Drawing and ComfyUI run on the same Windows RTX 4070 Ti machine for de
 | Frontend | `frontend/` | React + Vite + Tailwind. Dashboard, Generate, Gallery, Prompt Workbench, LoRA pages |
 | MCP server | `mcp-server/` | Python MCP SDK, stdio. Calls the Backend; a few tools call ComfyUI directly |
 | Windows worker | `worker/windows/` | Optional LAN proxy to a remote ComfyUI. Worker development is paused. |
-| Discord bot | `discord-bot/` | `/draw` from shared image recipes, fixed video commands, result delivery for MCP |
+| Discord bot | `discord-bot/` | `/draw` from shared image recipes, optional [private series and results](discord-bot/README.md#private-series), fixed video commands, result delivery for MCP |
 | Workflow templates | `backend/workflows/` | ComfyUI API graphs with `.meta.json` form metadata |
 | Prompt library | `prompt_library/` | Versioned prompt fragments, combinations and saved image recipes shared by MCP, Workbench and Discord |
 | Launcher | `setup.sh`, `setup.ps1`, `scripts/launcher/` | Bootstrap, start and stop the stack |

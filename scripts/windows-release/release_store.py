@@ -21,6 +21,7 @@ _FIELDS = frozenset({"schema_version", "request_id", "action", "expected", "comm
                      "approval_ref", "export_id", "migration_id"})
 PUBLISHING_MIGRATION = "phase10-publishing-v1"
 SERIES_MIGRATION = "series-generator-v1"
+DISCORD_SERIES_MIGRATION = "discord-series-v1"
 _ACTIONS = frozenset({"probe", "release", "bootstrap", "export-recipes"})
 _IN_PROGRESS = frozenset({"claimed", "staging", "staged", "running", "draining", "validating", "pending"})
 
@@ -63,7 +64,9 @@ class ReleaseRequest:
         approval = data.get("approval_ref")
         export_id = data.get("export_id")
         migration = data.get("migration_id")
-        if "migration_id" in data and (action != "release" or migration not in (PUBLISHING_MIGRATION, SERIES_MIGRATION)):
+        if "migration_id" in data and (action != "release" or migration not in (
+            PUBLISHING_MIGRATION, SERIES_MIGRATION, DISCORD_SERIES_MIGRATION,
+        )):
             raise ReleaseError("invalid_request")
         if not isinstance(action, str) or action not in _ACTIONS or not _matches(_OBJECT, expected):
             raise ReleaseError("invalid_request")

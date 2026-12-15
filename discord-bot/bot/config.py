@@ -1,11 +1,12 @@
 """環境變數載入；缺必要值即 fail-fast。"""
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import hashlib
 import uuid
 import sys
+from urllib.parse import urlsplit
 from importlib.metadata import version, PackageNotFoundError
 
 
@@ -27,6 +28,8 @@ class Config:
     maintenance_epoch: str = ""
     owner_user_id: int | None = None
     publishing_channel_id: int | None = None
+    series_channel_id: int | None = None
+    series_token: str | None = field(default=None, repr=False)
 
 
 def source_version() -> str:
@@ -55,6 +58,8 @@ def ledger_binding(config: Config | None = None, path: Path | None = None) -> di
         try:versions[name]=version(name)
         except PackageNotFoundError:versions[name]='unavailable'
     public['runtime']={'python':sys.version,'dependencies':versions}
+    if config and config.series_channel_id:
+        public['series'] = (config.owner_user_id, config.series_channel_id)
     return {'cwd':path_key(Path.cwd().resolve()),'root':path_key(path.parent.resolve()),
             'source':source_version(),
             'config':hashlib.sha256(json.dumps(public,sort_keys=True).encode()).hexdigest()}
@@ -155,6 +160,17 @@ def load_config(env: dict | None = None) -> Config:
     ledger_path=Path(env.get("DISCORD_DELIVERY_LEDGER_PATH", ".state/result-deliveries.json"))
     if not ledger_path.is_absolute():
         raise ConfigError("DISCORD_DELIVERY_LEDGER_PATH must be absolute and explicitly provisioned")
+    owner = _optional_discord_id(env, "DISCORD_OWNER_USER_ID")
+    series_channel = _optional_discord_id(env, "DISCORD_SERIES_CHANNEL_ID")
+    series_token = env.get("DISCORD_SERIES_TOKEN") or None
+    if series_channel or series_token:
+        if not owner or not series_channel or not series_token:
+            raise ConfigError("系列生成需要 DISCORD_OWNER_USER_ID、DISCORD_SERIES_CHANNEL_ID 與 DISCORD_SERIES_TOKEN")
+        if not series_token.isascii() or not series_token.isprintable() or " " in series_token:
+            raise ConfigError("DISCORD_SERIES_TOKEN 格式不符")
+        target = urlsplit(base)
+        if target.scheme not in ("http", "https") or target.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise ConfigError("系列生成只允許本機 Backend")
     return Config(
         discord_token=token,
         guild_id=guild_id,
@@ -166,6 +182,8 @@ def load_config(env: dict | None = None) -> Config:
         maintenance_closed=mode=="closed",
         maintenance_owner=env.get("AI_DRAWING_MAINTENANCE_OWNER","discord-bot"),
         maintenance_epoch=env.get("AI_DRAWING_MAINTENANCE_EPOCH") or str(uuid.uuid4()),
-        owner_user_id=_optional_discord_id(env, "DISCORD_OWNER_USER_ID"),
+        owner_user_id=owner,
+        series_channel_id=series_channel,
+        series_token=series_token,
         publishing_channel_id=_optional_discord_id(env, "DISCORD_PUBLISHING_CHANNEL_ID"),
     )

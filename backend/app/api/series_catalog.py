@@ -41,7 +41,8 @@ def catalog(db: Session = Depends(get_db)):
         for key in labels:
             col = getattr(Entry, key)
             labels[key] = list(db.scalars(select(col).distinct().where(*filters, col != "").order_by(col)))
-    return {"initialized": bool(import_id), "total": total, "labels": labels, "supports_variants": True}
+    return {"initialized": bool(import_id), "total": total, "labels": labels,
+            "supports_variants": True, "supports_presets": True}
 
 
 def _already_initialized():

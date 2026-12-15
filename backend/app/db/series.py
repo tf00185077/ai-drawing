@@ -4,6 +4,38 @@ from sqlalchemy import Boolean, Column, ForeignKey, Integer, JSON, String, Text,
 from app.db.database import Base
 
 
+class SeriesPreset(Base):
+    """Reusable selection only. Subjects and sampling overrides belong to a run."""
+    __tablename__ = "series_presets"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String(60), nullable=False, unique=True)
+    revision = Column(Integer, nullable=False, default=1)
+    recipe_id = Column(Text, nullable=False)
+    selection = Column(JSON)
+    images_per_group = Column(Integer, nullable=False)
+    discord_enabled = Column(Boolean, nullable=False, default=False)
+
+
+class DiscordSeries(Base):
+    """Bot ownership and an outbox committed with the ordinary series."""
+    __tablename__ = "discord_series"
+
+    run_id = Column(Integer, ForeignKey("series_runs.id"), primary_key=True)
+    scope = Column(String(64), nullable=False, index=True)
+    settings = Column(JSON, nullable=False)
+    notified = Column(Boolean, nullable=False, default=False)
+    notification_revision = Column(Integer, nullable=False, default=1)
+
+    @classmethod
+    def changed(cls, db, run_id):
+        source = db.get(cls, run_id)
+        if source:
+            source.notification_revision += 1
+            source.notified = False
+
+
 class SeriesRun(Base):
     __tablename__ = "series_runs"
 

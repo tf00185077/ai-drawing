@@ -91,6 +91,17 @@ class DeliveryLedger(AttemptStore):
     def provision(cls, path, *, binding=None):
         return super().provision(path, binding=binding or ledger_binding(path=path))
 
+    def delivered_series_jobs(self, destination: str, run_id: int) -> set[str]:
+        """A late image can change the chunk boundaries. Match exact job IDs."""
+        self._check()
+        prefix = f"{destination}:series:{run_id}:auto:"
+        return {
+            job_id
+            for attempt in self._data["attempts"].values()
+            if attempt["status"] == "complete" and attempt["key"].startswith(prefix)
+            for job_id in attempt["key"][len(prefix):].split(",")
+        }
+
 
 def _gallery_path(url) -> str | None:
     if not isinstance(url, str):
@@ -152,14 +163,17 @@ class ResultDeliveryService:
         force_resend: bool = False,
         destination_age_restricted: Callable[[], bool] | None = None,
     ) -> DeliveryReceipt:
+        return await self._admitted(
+            lambda: self._deliver(job_id, destination, send, force_resend, destination_age_restricted),
+        )
+
+    async def _admitted(self, operation: Callable[[], Awaitable[DeliveryReceipt]]) -> DeliveryReceipt:
         # Registration includes collection, lock waiters and every chunk send.
         try:
             with self.admission.enter('delivery'):
                 async with self._lock:
                     try:
-                        return await self._deliver(
-                            job_id, destination, send, force_resend, destination_age_restricted,
-                        )
+                        return await operation()
                     except DeliveryError as exc:
                         known_error = exc  # pre-send status/validation is a known rejection
             raise known_error
@@ -168,6 +182,45 @@ class ResultDeliveryService:
         except StoreError as exc:
             self.admission.hold('ledger')
             raise DeliveryError('delivery_uncertain','交付回執不完整；需由 owner 核對，勿重送',status_code=409) from exc
+
+    def _receipt(self, attempt: str, message) -> str:
+        mid = getattr(message, "id", None)
+        if not isinstance(mid, (str, int)) or isinstance(mid, bool):
+            raise StoreError("missing external receipt; hold")
+        self._ledger.receipt(attempt, str(mid))
+        return str(mid)
+
+    def delivered_series_jobs(self, destination: str, run_id: int) -> set[str]:
+        try:
+            if self._ledger is None:
+                raise StoreError("ledger unavailable")
+            return self._ledger.delivered_series_jobs(destination, run_id)
+        except StoreError as exc:
+            self.admission.hold("ledger")
+            raise DeliveryError("delivery_uncertain", "無法核對系列回執，請勿重送。", status_code=409) from exc
+
+    async def series_message(
+        self, operation: str, destination: str, send: SendMessage, *,
+        permitted: Callable[[], bool], artifact_count: int,
+    ) -> DeliveryReceipt:
+        """Serialize one series message with all other users of the same ledger."""
+        async def once():
+            if self._ledger is None:
+                raise StoreError("ledger unavailable")
+            if not permitted():
+                raise DeliveryError("series_channel", "系列頻道已變更，請檢查權限。", status_code=403)
+            key = f"{destination}:series:{operation}"
+            prior = self._ledger.get(key)
+            if prior is not None:
+                return DeliveryReceipt(operation, destination, prior[0], prior[1], True)
+            attempt = self._ledger.begin(
+                key, job_id=operation, destination=destination, epoch=self.admission.epoch,
+            )
+            mid = self._receipt(attempt, await send())
+            self._ledger.complete(attempt, artifact_count)
+            return DeliveryReceipt(operation, destination, (mid,), artifact_count, False)
+
+        return await self._admitted(once)
 
     async def _deliver(self, job_id, destination, send, force_resend, destination_age_restricted):
         if self._ledger is None:raise StoreError('ledger unavailable')
@@ -183,6 +236,10 @@ class ResultDeliveryService:
             raise DeliveryError("backend_error", f"後端錯誤：{exc}", status_code=502) from exc
         except Exception as exc:
             raise DeliveryError("backend_unavailable", "後端連不上，請確認 backend 有啟動", status_code=502) from exc
+
+        # A per-image job ID must not bypass the series owner and channel checks.
+        if any((_gallery_path(url) or "").startswith("series/") for url in outcome.get("urls") or []):
+            raise DeliveryError("series_private", "請在工作台查看系列，或在指定私人頻道使用 /series_history。", status_code=403)
 
         attempt = None
 
@@ -208,10 +265,7 @@ class ResultDeliveryService:
                                              epoch=self.admission.epoch,force=force_resend)
             # Durable intent exists BEFORE the external await, including no-return.
             message = await send(*args, **kwargs)
-            mid=getattr(message,'id',None)
-            if not isinstance(mid,(str,int)) or isinstance(mid,bool):
-                raise StoreError('missing external receipt; hold')
-            self._ledger.receipt(attempt,str(mid))
+            self._receipt(attempt, message)
             return message
         messages, artifact_count = await self._deliver_outcome(
             outcome, recorded_send, job_id=job_id, require_age_restriction=require_age_restriction,

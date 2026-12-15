@@ -20,6 +20,9 @@ from .main_types import normalize_job_id
 from .operator_api import OperatorConfig, OperatorDeliveryServer
 from .publishing import register_publishing
 from .publishing_views import is_age_restricted
+from .series_api import SeriesApi
+from .series_delivery import SeriesRuntime
+from .series_views import open_history, open_series
 from .views import FixedVideoModal, MiniMaxH3I2VModal, SharedStyleView
 from .validation import (
     ValidationError,
@@ -66,6 +69,26 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
         owner_user_id=config.owner_user_id,
         publishing_guild_id=config.guild_id,
     )
+    client.series_runtime = None
+    if config.owner_user_id and config.series_channel_id and config.series_token:
+        runtime = SeriesRuntime(client, config, SeriesApi(config), delivery)
+        client.series_runtime = runtime
+
+        async def open_if_allowed(interaction, handler):
+            if not runtime.allowed(interaction):
+                await interaction.response.send_message("系列功能僅供本人在指定的私人年齡限制頻道使用。", ephemeral=True)
+                return
+            await handler(interaction, runtime)
+
+        @tree.command(name="series", description="選擇共用風格或方案，建立系列", guild=guild)
+        @guarded("callback", resolve=lambda *a, **k: admission)
+        async def series(interaction: discord.Interaction):
+            await open_if_allowed(interaction, open_series)
+
+        @tree.command(name="series_history", description="查看我的系列進度、結果或再生成", guild=guild)
+        @guarded("callback", resolve=lambda *a, **k: admission)
+        async def series_history(interaction: discord.Interaction):
+            await open_if_allowed(interaction, open_history)
     operator_server: OperatorDeliveryServer | None = None
     if config.operator_token and config.operator_destinations:
         operator_server = OperatorDeliveryServer(
@@ -232,6 +255,8 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
                 await operator_server.start()
             if publishing is not None:
                 await publishing.start()
+            if client.series_runtime is not None:
+                await client.series_runtime.start()
         except Exception as exc:
             # discord.py logs event errors without stopping the gateway task.
             if not initial_ready and on_startup_failure is not None:
@@ -258,6 +283,10 @@ class ManagedClient(discord.Client):
         publishing = getattr(self, 'publishing_runtime', None)
         if publishing is not None:
             await publishing.close()
+        runtime = getattr(self, "series_runtime", None)
+        if runtime is not None:
+            await runtime.close()
+            await runtime.api.close()
         await self.api.close()
         if self.ledger is not None:self.ledger.close()
         await super().close()

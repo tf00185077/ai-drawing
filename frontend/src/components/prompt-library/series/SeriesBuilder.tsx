@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GenerationForm, RecipeResource, RecipeSampling, RecipeSummary } from "../../../types/api";
 import { card, EntryPrompt, EntryTitle, link, Notice, primary, PromptText, SamplingDetails, secondary } from "./controls";
 import { RunOptions, runOptionError } from "./RunOptions";
-import { initialSettings, makeSelection, SeriesSettings, type Kind, type Settings } from "./SeriesSettings";
+import { SeriesPresets } from "./SeriesPresets";
+import { initialSettings, makeSelection, presetSettings, SeriesSettings, type Kind, type Settings } from "./SeriesSettings";
 import {
-  errorText, series, SeriesError, type Catalog, type Entry, type EntryFields, type Preview, type Run, type StartRequest,
+  errorText, series, SeriesError, type Catalog, type Entry, type EntryFields, type Preset, type Preview, type Run, type StartRequest,
 } from "./seriesApi";
 
 export interface StyleProps {
@@ -97,11 +98,12 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
   const [preview, setPreview] = useState<{ target: typeof target; view: Preview }>();
   const [failure, setFailure] = useState<{ target: typeof target; error: string }>();
   const lastStyle = variants && preview?.view.recipe_id === settings.recipe_id ? preview.view : undefined;
-  const blocked = !style ? "請選擇已儲存的圖片配方。"
-    : !settings.subject.trim() ? "請輸入這一系列的角色提示詞。"
+  const selectionIssue = !style ? "請選擇已儲存的圖片配方。"
     : typeof selection === "string" ? selection
     : total > 25 ? "本次共 " + total + " 張，超過上限 25 張。請減少組合數或每組張數。"
-    : variants ? runOptionError(overrides, forms, lastStyle?.template) : "";
+    : "";
+  const blocked = selectionIssue || (!settings.subject.trim() ? "請輸入這一系列的角色提示詞。"
+    : variants ? runOptionError(overrides, forms, lastStyle?.template) : "");
   const view = !blocked && preview?.target === target ? preview.view : undefined;
   const error = !blocked && failure?.target === target ? failure.error : undefined;
   const complete = view && !view.issues.length && view.items.length === groups;
@@ -116,6 +118,19 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
     setStartError("");
     if (patch.recipe_id !== undefined) setOverrides(randomSeed);
     setSettings(previous => ({ ...previous, ...patch }));
+  }
+
+  function applyPreset(preset: Preset) {
+    const next = presetSettings(preset, settings.subject);
+    setSettings(next.settings);
+    setKind(next.kind);
+    onChoose(next.chosen);
+    setImagesPerGroup(preset.images_per_group);
+    setOverrides(randomSeed);
+    setLocked(undefined);
+    setDraw(undefined);
+    setConfirmed("");
+    setStartError("");
   }
 
   function repeatGroup(id: number) {
@@ -206,7 +221,9 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(400px,0.8fr)_minmax(0,1.2fr)]">
-      <fieldset className="min-w-0" disabled={busy}>
+      <fieldset className="min-w-0 space-y-3" disabled={busy}>
+        {catalog.supports_presets && <SeriesPresets style={style} selection={selection}
+          perGroup={perGroup} issue={selectionIssue} onApply={applyPreset} />}
         <SeriesSettings {...{ settings, change, kind, setKind, chosen, onChoose, catalog, onRefresh, groups, perGroup }}
           recipes={styles} onBrowse={() => onBrowse()} onPerGroup={setImagesPerGroup}>
           {lastStyle?.original_sampling && <RunOptions key={lastStyle.recipe_id} value={overrides}

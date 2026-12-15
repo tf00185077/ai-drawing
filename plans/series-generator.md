@@ -159,6 +159,8 @@ On an isolated Windows candidate, rehearse the following before the exit runs.
 - Cancel or interrupt import, retry, race two activations and recover a lost success reply. Verify a second import stays unavailable after restart and after deleting all entries. Restore local additions, edits, deletions and original links from backup.
 - Create a local entry, change labels without changing E, then edit E, delete and restore it. Verify existing series keep their captured values. Exercise all nine modes, locks, manual order, a missing combination and a short preview. Accept 1 and 25 images and reject 26.
 - Repeat one prompt, then several prompts in order. Generate without a catalog. Verify the total limit across groups, per-image seed assignment and retry, the effective workflow settings and the original recipe bytes after a temporary override.
+- Save and reapply local and Discord-enabled presets. Check that a newly entered subject survives applying a preset, and that a changed preset or withdrawn shared style cannot start from a stale Discord preview.
+- Exercise all four mobile modes, the group limit, same-key retries, subject swaps and fresh draws. Check owner and destination access, restart during progress, delivery receipts, uncertainties, late results and Gallery identity. Leave pause and resume in Workbench.
 - Preserve an unsaved draft. Check both insertion paths, repeated words across subject and E, grouped emphasis, a retained negative prompt, random seeds and a fixed seed above `2^53`. Save a result, reload and swap the character. Confirm the old E survives and starting another series keeps both E blocks.
 - Run two series alongside an ordinary job. Verify submission order, one outstanding series image globally, pause and automatic continuation. Interrupt before send, after acceptance without a reply, after PNG publication and after database commit. Check late results, confirmed retry, unresolved summaries and one original per successful attempt.
 - Rehearse managed drain, held startup, additive upgrade, predecessor recovery and reactivation using isolated copies. Verify both recipe formats remain readable and existing catalog changes, Gallery and publishing data survive.
@@ -173,4 +175,4 @@ Show first import on an isolated empty catalog, then add a combination. Choose o
 
 ## Later options
 
-After the local flow is proven, consider reusable filters, favorites, cross-series exclusion and a dedicated Gallery view. MCP and Discord entry points, advanced pose control and publishing integration each need a separate owner decision. No future option is required for the first release.
+The owner approved [reusable presets and private Discord series](../docs/series-generator.md#reusable-presets), with pause and resume remaining in Workbench. Favorites, cross-series exclusion, a dedicated Gallery view, MCP entry points, advanced pose control and publishing integration remain separate decisions.

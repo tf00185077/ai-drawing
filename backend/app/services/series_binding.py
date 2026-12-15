@@ -32,11 +32,11 @@ def _fixed_files(graph: dict) -> dict:
     return files
 
 
-def prepare(image: ImageRecipe, db):
+def prepare(image: ImageRecipe, db, *, inventory=None):
     # Use ordinary recipe admission, including the existing ordered SHA-256 pins.
     from app.api.prompt_recipes import _prepare_image
 
-    params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes)
+    params, source = _prepare_image(image, db, measure=False, pins=image.resource_hashes, inventory=inventory)
     graph = params["resolved_resource_workflow"]
     params["prompt_recipe_source"] = source
     return params, {

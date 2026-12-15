@@ -7,7 +7,7 @@ import secrets
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, ValidationError
@@ -15,15 +15,19 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session, load_only
 
 from app.api.gallery import _artifact_local_path, _artifact_url
+from app.api import prompt_recipes
 from app.api.prompt_recipes import RecipeRepository, RecipeRoute
 from app.db.database import get_db
 from app.db.models import GeneratedArtifact
-from app.db.series import SeriesAttempt, SeriesItem, SeriesRun
+from app.db.series import DiscordSeries, SeriesAttempt, SeriesItem, SeriesRun
 from app.schemas.prompt_recipes import FixedSeed, ImageRecipe, RecipeId, RecipeSampling, RecipeSelection
 from app.services.prompt_recipes import RecipeError, render_recipe_lane
 from app.services.series_binding import prepare
 from app.services.series_prompts import compose_series_image
 from app.services.series_selection import EntryId, Selection, select_entries, validated_entries
+
+if TYPE_CHECKING:
+    from app.api.series_discord import DiscordInput
 
 router = APIRouter(prefix="/api/series", tags=["Series"], route_class=RecipeRoute)
 
@@ -55,19 +59,22 @@ class SamplingOverrides(BaseModel):
             raise RecipeError("recipe_invalid", hint="請確認本次取樣設定與尺寸範圍。") from None
 
 
-class PreviewRequest(BaseModel):
+class SeriesSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
     recipe_id: RecipeId
-    subject: str = Field(min_length=1, max_length=32768)
     selection: Selection | None
     images_per_group: StrictInt = Field(default=1, ge=1, le=25)
-    overrides: SamplingOverrides = Field(default_factory=SamplingOverrides)
 
     def group_count(self) -> int:
         count = self.selection.count if self.selection else 1
         if count * self.images_per_group > 25:
             raise _error("series_image_limit", "每個系列最多 25 張。", "請減少組合數或每組張數。", 422)
         return count
+
+
+class PreviewRequest(SeriesSettings):
+    subject: str = Field(min_length=1, max_length=32768)
+    overrides: SamplingOverrides = Field(default_factory=SamplingOverrides)
 
 
 class SelectedEntry(BaseModel):
@@ -142,11 +149,15 @@ def _render(body: PreviewRequest, stored, rows, matching, issues) -> Preview:
 
 @router.post("/preview")
 def preview(body: PreviewRequest, store: RecipeRepository, db: Session = Depends(get_db)) -> Preview:
+    return render_selection(body, store.read(body.recipe_id), db)
+
+
+def render_selection(body: PreviewRequest, stored, db) -> Preview:
     body.group_count()
     if body.selection is None:
-        return _render(body, store.read(body.recipe_id), [], 0, [])
+        return _render(body, stored, [], 0, [])
     selected = select_entries(db, body.selection)
-    return _render(body, store.read(body.recipe_id), selected["items"], selected["matching"], selected["issues"])
+    return _render(body, stored, selected["items"], selected["matching"], selected["issues"])
 
 
 def _replay(db, key, request_hash):
@@ -174,14 +185,24 @@ def _check_rows(db, view):
 
 @router.post("/start")
 def start(body: StartRequest, store: RecipeRepository, db: Session = Depends(get_db)):
+    return _describe(db, admit(body, store, db))
+
+
+def admit(body: StartRequest, store, db, *, origin: DiscordInput | None = None, scope: str = ""):
+    """Commit the frozen images and, for the bot, their delivery destination atomically."""
     view = body.preview
     # Keep the exact fingerprint for a lost response from the previous release.
     new_fields = {"overrides", "images_per_group", "original_sampling"}
     legacy = not new_fields.intersection(view.model_fields_set)
     fingerprint = _digest(view.model_dump(mode="json", exclude=new_fields if legacy else set()))
-    existing = _replay(db, body.request_key, fingerprint)
+    key = body.request_key
+    if origin is not None:
+        # A period is outside the public Workbench key alphabet.
+        key = "discord." + _digest([scope, key])
+        fingerprint = _digest([fingerprint, origin.model_dump(mode="json")])
+    existing = _replay(db, key, fingerprint)
     if existing:
-        return _describe(db, existing)
+        return existing
     if legacy:
         raise _stale()
     try:
@@ -192,28 +213,35 @@ def start(body: StartRequest, store: RecipeRepository, db: Session = Depends(get
         raise
     if stored.etag != view.etag or stored.model.revision != view.revision:
         raise _stale()
+    if origin is not None:
+        origin.check(db, scope, stored.model, view)
     rows = _check_rows(db, view)
     current = _render(view, stored, rows, view.matching, [])
     if current != view:
         raise _stale()
     style = stored.model.model_copy(update={"sampling": current.sampling})
     first = compose_series_image(style, view.subject, rows[0]["e"] if rows else None)
-    _, binding = prepare(first, db)
+    _, binding = prepare(first, db, inventory=prompt_recipes._shared_style_inventory() if origin is not None else None)
     db.rollback()  # End the read snapshot before taking the writer locks.
     with store.locked_read(view.recipe_id) as locked:
         db.execute(text("BEGIN IMMEDIATE"))
-        run = _replay(db, body.request_key, fingerprint)
+        run = _replay(db, key, fingerprint)
         if not run:
             if locked.etag != stored.etag or locked.model.revision != style.revision:
                 raise _stale()
             _check_rows(db, view)
+            if origin is not None:
+                origin.check(db, scope, locked.model, view)
             run = SeriesRun(
-                request_key=body.request_key, request_hash=fingerprint,
+                request_key=key, request_hash=fingerprint,
                 subject=view.subject, recipe_id=style.id, recipe=style.model_dump(mode="json"),
                 binding=binding,
             )
             db.add(run)
             db.flush()
+            if origin is not None:
+                db.add(DiscordSeries(run_id=run.id, scope=scope,
+                                     settings=origin.model_dump(mode="json", exclude={"subject"})))
             total = len(current.items) * current.images_per_group
             if style.sampling.seed_policy == "fixed":
                 seeds = [style.sampling.seed] * total
@@ -226,7 +254,7 @@ def start(body: StartRequest, store: RecipeRepository, db: Session = Depends(get
                     seed=str(seed),
                 ))
         db.commit()
-    return _describe(db, run)
+    return run
 
 
 def _find(db, run_id):
@@ -270,7 +298,7 @@ def _rows(db, run_ids, *, detail):
     return db.execute(stmt)
 
 
-def _describe(db, run, *, summary_rows=None):
+def _describe(db, run, *, summary_rows=None, include_checksums=False):
     detail = summary_rows is None
     counts = Counter()
     items = []
@@ -288,6 +316,8 @@ def _describe(db, run, *, summary_rows=None):
                 job_id=row.job_id, image_id=record.image_id,
                 artifact_id=record.artifact_id, original_url=url,
             ))
+            if include_checksums:
+                items[-1]["png_sha256"] = record.png_sha256 if url else None
     outstanding = counts["pending"] + counts["queued"] + counts["running"]
     if not outstanding:
         state = "partial" if counts["failed"] + counts["needs_review"] else "completed"
@@ -311,14 +341,18 @@ def _describe(db, run, *, summary_rows=None):
 
 @router.get("/runs")
 def runs(offset: int = 0, db: Session = Depends(get_db)):
-    query = select(SeriesRun).options(load_only(
+    return {"items": summaries(db, select(SeriesRun), max(offset, 0), 50)}
+
+
+def summaries(db, query, offset: int, limit: int):
+    query = query.options(load_only(
         SeriesRun.subject, SeriesRun.recipe_id, SeriesRun.paused, SeriesRun.error
-    )).order_by(SeriesRun.id.desc()).offset(max(offset, 0)).limit(50)
+    )).order_by(SeriesRun.id.desc()).offset(offset).limit(limit)
     page = list(db.scalars(query))
     rows = {run.id: [] for run in page}
     for record in _rows(db, list(rows), detail=False):
         rows[record.SeriesItem.run_id].append(record)
-    return {"items": [_describe(db, run, summary_rows=rows[run.id]) for run in page]}
+    return [_describe(db, run, summary_rows=rows[run.id]) for run in page]
 
 
 @router.get("/runs/{run_id}")
@@ -354,5 +388,6 @@ def retry(run_id: int, position: int, db: Session = Depends(get_db)):
     if item is None or item.status != "failed":
         raise _error("series_retry_unsafe", "只有確定失敗的項目可以重試。", "請先檢查既有結果。")
     item.status, item.job_id, item.error = "pending", None, None
+    DiscordSeries.changed(db, run_id)
     db.commit()
     return _describe(db, run)

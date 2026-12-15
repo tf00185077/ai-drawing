@@ -36,6 +36,29 @@ The preview shows the exact positive prompts, common negative prompt, model, LoR
 
 **Generate** freezes the preview and expands each group into consecutive, individually tracked images. A changed selection, repeat count, override or recipe requires another preview. Random seeds are distinct within the series and assigned once. Closing the browser leaves the series on the Backend.
 
+## Reusable presets
+
+In **Create series**, select the style, the selection method, filters and counts. Choose **New preset**, enter a unique name and save. You can leave the subject blank. Select a preset to apply it or use **Manage preset** to update, copy or delete it.
+
+A preset stores the saved style ID and images per group. It can use a subject alone, automatic filters, an ordered list of entry IDs or an inclusive Excel range. Automatic filters draw fresh entries. To keep specific entries, save a manual selection. The subject, preview locks, seeds and temporary sampling edits stay out of the preset. Applying a preset keeps the current subject and starts with random seeds.
+
+Presets are local by default. With a ready shared image style, check **Use in Discord** to make the preset available to the configured owner. The bot reads the current list each time the picker opens. Editing or deleting a preset leaves previously admitted series untouched. Removing sharing blocks new Discord submissions.
+
+## Generate from Discord
+
+After [private series setup](../discord-bot/README.md#private-series), open `/series` in the configured private channel. Select a shared style or preset, enter a subject, review the preview and press **Start generation**. Only the final confirmation submits work. The four quick modes use the following rules.
+
+| Mode | Selection | Images |
+| --- | --- | --- |
+| Subject only | No new catalog entry | Repeat one prompt with a fresh seed per image |
+| Random combinations | Open action and outfit | One image per distinct E text |
+| Fixed outfit | Select one outfit and vary actions | One per distinct action in the same B/C/D group |
+| Fixed action | Select one action and vary outfits | One per distinct outfit |
+
+Choose 1, 4, 8 or 12 images, or enter a custom count from 1 through 25. Presets use their saved counts and filters. For example, a preset with two manual entries and four images per group produces eight images in order. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
+
+Discord and Workbench share the queue and Gallery. The bot remembers the last accepted style and mode for this user in this channel. The next subject starts empty. Use `/series_history` to reopen the channel's series after a restart or an expired button. The progress card lets you retrieve finished images during a run. After completion, repeat with new seeds, change just the subject, or redraw an automatic selection. All three reopen a preview. Changed or deleted source entries require a fresh selection. Pause, resume and confirmed-failure retries remain in Workbench.
+
 ## Progress and recovery
 
 Open **Generation history** to review progress and follow a result to its original PNG. The local queue admits one series image across all runnable series. Ordinary generation keeps its queue. Pausing lets an admitted image finish and skips the remaining rows until resumed. A changed model or workflow pauses the series. Restore the original dependency before resuming.
@@ -45,7 +68,7 @@ A lost response is reconciled against the local job ID, ComfyUI queue, history a
 ## Backup and restore
 
 1. Pause all series and let the current image finish. Close admission and drain writers through the installed Windows service procedure. Check ComfyUI is idle. Keep the service registration and the active release in place.
-2. Take a consistent SQLite backup using the SQLite backup API or the installed launcher's verified snapshot mechanism. Copy the matching Gallery tree, including `series/`, and the active recipe files and revisions while writes remain closed. Keep these private. The database includes the one-time marker, original and edited entries, revisions, deleted rows, run snapshots and attempts. An XLSX alone cannot restore them.
+2. Take a consistent SQLite backup using the SQLite backup API or the installed launcher's verified snapshot mechanism. Copy the matching Gallery tree, including `series/`, and the active recipe files and revisions while writes remain closed. Keep these private. The database includes the one-time marker, original and edited entries, revisions, deleted rows, run snapshots, attempts, presets and the Discord notification queue. Back up the stopped bot's ledger and checkpoint together. An XLSX alone cannot restore them.
 3. Restore to separate directories and a separate database first. Keep dispatch disabled while inspecting the copy. Verify SQLite integrity, the active catalog, an edited entry, the deleted view and a completed row's image and artifact IDs, original path and SHA-256. Reconcile outstanding attempts against the original ComfyUI before allowing any restored instance to generate.
 4. Preserve the current live data if a release rolls back. Never replace it automatically with a trial snapshot. See [Windows setup](setup.md#series-generator-release) for launcher and recipe compatibility.
 

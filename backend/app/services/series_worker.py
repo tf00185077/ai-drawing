@@ -23,7 +23,7 @@ from app.core.artifacts import get_output_artifacts
 from app.core.workflow import extract_model_files_from_workflow
 from app.db import database
 from app.db.models import GeneratedArtifact
-from app.db.series import SeriesAttempt, SeriesItem, SeriesRun
+from app.db.series import DiscordSeries, SeriesAttempt, SeriesItem, SeriesRun
 from app.schemas.prompt_recipes import RecipeJobSource
 from app.services.recipe_capture import (
     canonical_recipe_output, capture_effective_recipe_source, validate_recipe_png,
@@ -123,6 +123,10 @@ def _finish(job_id, state, message):
         attempt.slot = None
         attempt.state = item.status = state
         attempt.error = item.error = message
+        # Late evidence can settle an already acknowledged review. A second
+        # inconclusive history check must not open another notification.
+        if state == "failed":
+            DiscordSeries.changed(db, item.run_id)
         db.commit()
 
 
@@ -186,6 +190,7 @@ def _link(job_id, path: Path):
         ).one()
         attempt.image_id, attempt.slot = image.id, None
         attempt.state = item.status = "completed"
+        DiscordSeries.changed(db, item.run_id)
         db.commit()
     queue.acknowledge_recorded_job(job_id)
 

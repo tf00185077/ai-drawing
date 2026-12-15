@@ -9,7 +9,7 @@ import sqlite3
 import tempfile
 import time
 
-from release_store import PUBLISHING_MIGRATION, SERIES_MIGRATION, ReleaseError
+from release_store import DISCORD_SERIES_MIGRATION, PUBLISHING_MIGRATION, SERIES_MIGRATION, ReleaseError
 
 
 _COMMIT = re.compile(r"[0-9a-f]{40}\Z")
@@ -385,6 +385,21 @@ _SERIES_INDEXES = {
 }
 
 
+_DISCORD_SERIES_TABLES = {
+    "series_presets": (
+        "id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT", "name VARCHAR(60) NOT NULL",
+        "revision INTEGER NOT NULL", "recipe_id TEXT NOT NULL", "selection JSON",
+        "images_per_group INTEGER NOT NULL", "discord_enabled BOOLEAN NOT NULL", "UNIQUE (name)",
+    ),
+    "discord_series": (
+        "run_id INTEGER NOT NULL", "scope VARCHAR(64) NOT NULL", "settings JSON NOT NULL",
+        "notified BOOLEAN NOT NULL", "notification_revision INTEGER NOT NULL", "PRIMARY KEY (run_id)",
+        "FOREIGN KEY(run_id) REFERENCES series_runs (id)",
+    ),
+}
+_DISCORD_SERIES_INDEXES = {"ix_discord_series_scope": "discord_series (scope)"}
+
+
 def _apply_ddl(db: sqlite3.Connection, tables: dict, indexes: dict) -> None:
     statements = {}
     for name, columns in tables.items():
@@ -413,6 +428,8 @@ def apply_approved_migration(before: Path, target: Path, migration_id: str) -> N
         tables, indexes = _PUBLISHING_TABLES, _PUBLISHING_INDEXES
     elif migration_id == SERIES_MIGRATION:
         tables, indexes = _SERIES_TABLES, _SERIES_INDEXES
+    elif migration_id == DISCORD_SERIES_MIGRATION:
+        tables, indexes = _DISCORD_SERIES_TABLES, _DISCORD_SERIES_INDEXES
     else:
         raise ReleaseError("release_migration_unknown")
     before = _absolute(before, "invalid_release_database_path")

@@ -13,6 +13,7 @@ export type Entry = EntryFields & {
 export interface Catalog {
   initialized: boolean;
   supports_variants?: boolean;
+  supports_presets?: boolean;
   total: number;
   labels: Record<Label, string[]>;
 }
@@ -37,6 +38,17 @@ export interface Selection extends Filters {
   row_start?: number;
   row_end?: number;
   locked?: Record<number, number>;
+}
+export interface PresetInput {
+  name: string;
+  recipe_id: string;
+  selection: Omit<Selection, "locked"> | null;
+  images_per_group: number;
+  discord_enabled: boolean;
+}
+export interface Preset extends PresetInput {
+  id: number;
+  revision: number;
 }
 export interface PreviewRequest {
   recipe_id: string;
@@ -129,8 +141,14 @@ const root = "/api/series";
 const catalog = root + "/catalog";
 const entries = catalog + "/entries";
 const runs = root + "/runs";
+const presets = root + "/presets";
 export const series = {
   catalog: (signal: AbortSignal) => request<Catalog>(catalog, { signal }),
+  presets: (signal: AbortSignal) => request<{ items: Preset[] }>(presets, { signal }),
+  savePreset: (fields: PresetInput, previous?: Preset) => previous
+    ? write<Preset>(presets + "/" + previous.id, { ...fields, revision: previous.revision }, "PUT")
+    : write<Preset>(presets, fields),
+  deletePreset: (item: Preset) => write<void>(presets + "/" + item.id + "?revision=" + item.revision, undefined, "DELETE"),
   stage: (file: File, signal: AbortSignal) =>
     request<ImportSummary>(catalog + "/import", { method: "POST", body: file, signal }),
   activate: (id: string) => write(catalog + "/import/" + encodeURIComponent(id) + "/activate"),

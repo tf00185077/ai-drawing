@@ -220,6 +220,8 @@ else:
         publishing,
         series,
         series_catalog,
+        series_discord,
+        series_presets,
         system,
         workflow_catalog,
         workers,
@@ -237,6 +239,8 @@ else:
     app.include_router(prompt_recipes.router)
     app.include_router(series_catalog.router)
     app.include_router(series.router)
+    app.include_router(series_presets.router)
+    app.include_router(series_discord.router)
     app.include_router(publishing.router)
     app.include_router(analytics.router)
     app.include_router(comfyui.router)

@@ -93,13 +93,14 @@ editor flow and a 60-image working cap. Candidate verification includes an
 isolated SQLite migration and predecessor recovery before proposing an exact
 production release. [Windows candidate verification](tasks/p10-candidate-verification/evidence.md)
 
-## Workbench Series Generator candidate
+## Workbench Series Generator and Discord candidate
 
 The [Series Generator](series-generator.md) adds a local combination list,
 series previews and durable single-image dispatch. The
 [Windows candidate checks](tasks/series-generator/evidence.md) used isolated
-storage and CUDA ComfyUI. Production activation and the one-time production
-import remain pending. See [release setup](setup.md#series-generator-release).
+storage and CUDA ComfyUI. The Workbench generator and one-time import are active
+on Windows. The next candidate adds saved selection presets and optional private
+Discord commands. See [release setup](setup.md#discord-series-release).
 
 ## Worker work on hold
 

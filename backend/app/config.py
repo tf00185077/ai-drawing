@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
 # 專案根目錄（backend 的上層），.env 在此
@@ -69,6 +69,7 @@ if _load_project_env:
 
 
 class Settings(BaseSettings):
+    discord_series_token: SecretStr | None = None
     # 資料庫
     database_url: str = f"sqlite:///{_project_root_path('backend', 'auto_draw.db')}"
 
