@@ -7,17 +7,16 @@
   "aliases": [],
   "keywords": [],
   "order": 20,
-  "revision": 10,
+  "revision": 11,
   "archived": false,
   "parent_id": "clothing",
   "entries": [
     {
       "id": "flirt-clothing-opts-fully-clothed",
-      "name_zh": "穿好",
-      "description_zh": "加入「穿好」提示詞。",
+      "name_zh": "衣著完整",
+      "description_zh": "衣著完整",
       "prompt": "fully clothed",
       "aliases": [
-        "穿好 (Fully Clothed)",
         "fully clothed"
       ],
       "keywords": [
@@ -26,17 +25,16 @@
         "prompt"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-clothing-opts-half-undressed",
-      "name_zh": "半脫/掀起",
-      "description_zh": "加入「半脫/掀起」提示詞。",
+      "name_zh": "衣物半脫",
+      "description_zh": "衣物半脫",
       "prompt": "half-undressed",
       "aliases": [
-        "半脫/掀起 (Half-undressed)",
         "half-undressed"
       ],
       "keywords": [
@@ -45,7 +43,7 @@
         "prompt"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -64,17 +62,16 @@
         "prompt"
       ],
       "order": 30,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-clothing-opts-bra-only",
-      "name_zh": "只有內衣",
-      "description_zh": "加入「只有內衣」提示詞。",
+      "name_zh": "只穿胸罩",
+      "description_zh": "只穿胸罩",
       "prompt": "bra only",
       "aliases": [
-        "只有內衣 (Bra only)",
         "bra only"
       ],
       "keywords": [
@@ -83,22 +80,16 @@
         "prompt"
       ],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-shirt-over-head-face-visible-arms-u-shirt-over-head-f49a4dd8",
-      "name_zh": "上衣套過頭部",
-      "description_zh": "經人工拆分審閱的原子提示詞「shirt over head」，來源為「分鏡：上衣卡在頭上但露出臉」。",
+      "name_zh": "上衣套在頭上",
+      "description_zh": "上衣套在頭上",
       "prompt": "shirt over head",
       "aliases": [
-        "分鏡：上衣卡在頭上但露出臉 (shirt over head",
-        "face visible",
-        "arms up)",
-        "shirt over head",
-        "face visible",
-        "arms up",
         "shirt over head"
       ],
       "keywords": [
@@ -110,20 +101,16 @@
         "actions-interactions"
       ],
       "order": 42,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-shirt-removed-holding-clothes-shirt-removed-2765bc1b",
       "name_zh": "已脫下上衣",
-      "description_zh": "經人工拆分審閱的原子提示詞「shirt removed」，來源為「分鏡：單手拿著脫下的上衣」。",
+      "description_zh": "已脫下上衣",
       "prompt": "shirt removed",
       "aliases": [
-        "分鏡：單手拿著脫下的上衣 (shirt removed",
-        "holding clothes)",
-        "shirt removed",
-        "holding clothes",
         "shirt removed"
       ],
       "keywords": [
@@ -135,21 +122,16 @@
         "actions-interactions"
       ],
       "order": 43,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-shirt-open-unbuttoned-shirt-reveali-shirt-open-1a3f6450",
-      "name_zh": "敞開襯衫",
-      "description_zh": "經人工拆分審閱的原子提示詞「shirt open」，來源為「解開鈕扣露出內衣」。",
+      "name_zh": "襯衫敞開",
+      "description_zh": "襯衫敞開",
       "prompt": "shirt open",
       "aliases": [
-        "解開鈕扣露出內衣 (shirt open",
-        "unbuttoned shirt...)",
-        "shirt open",
-        "unbuttoned shirt",
-        "revealing bra",
         "shirt open"
       ],
       "keywords": [
@@ -161,20 +143,16 @@
         "actions-interactions"
       ],
       "order": 44,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-shirt-off-shoulder-bra-strap-slippi-bra-strap-slipping-96a35feb",
       "name_zh": "胸罩肩帶滑落",
-      "description_zh": "經人工拆分審閱的原子提示詞「bra strap slipping」，來源為「衣服滑落露肩」。",
+      "description_zh": "胸罩肩帶滑落",
       "prompt": "bra strap slipping",
       "aliases": [
-        "衣服滑落露肩 (shirt off shoulder",
-        "bra strap slipping)",
-        "shirt off shoulder",
-        "bra strap slipping",
         "bra strap slipping"
       ],
       "keywords": [
@@ -186,20 +164,16 @@
         "actions-interactions"
       ],
       "order": 46,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-shirt-off-shoulder-bra-strap-slippi-shirt-off-shoulder-bf0d4149",
-      "name_zh": "上衣滑落肩膀",
-      "description_zh": "經人工拆分審閱的原子提示詞「shirt off shoulder」，來源為「衣服滑落露肩」。",
+      "name_zh": "上衣滑落肩頭",
+      "description_zh": "上衣滑落肩頭",
       "prompt": "shirt off shoulder",
       "aliases": [
-        "衣服滑落露肩 (shirt off shoulder",
-        "bra strap slipping)",
-        "shirt off shoulder",
-        "bra strap slipping",
         "shirt off shoulder"
       ],
       "keywords": [
@@ -211,20 +185,16 @@
         "actions-interactions"
       ],
       "order": 46,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-taking-off-skirt-revealing-panties-revealing-panties-abb694f3",
       "name_zh": "露出內褲",
-      "description_zh": "經人工拆分審閱的原子提示詞「revealing panties」，來源為「脫下裙子露出內褲」。",
+      "description_zh": "露出內褲",
       "prompt": "revealing panties",
       "aliases": [
-        "脫下裙子露出內褲 (taking off skirt",
-        "revealing panties)",
-        "taking off skirt",
-        "revealing panties",
         "revealing panties"
       ],
       "keywords": [
@@ -236,17 +206,16 @@
         "actions-interactions"
       ],
       "order": 47,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-clothing-opts-panties-only",
-      "name_zh": "只有內褲",
-      "description_zh": "加入「只有內褲」提示詞。",
+      "name_zh": "只穿內褲",
+      "description_zh": "只穿內褲",
       "prompt": "panties only",
       "aliases": [
-        "只有內褲 (Panties only)",
         "panties only"
       ],
       "keywords": [
@@ -255,20 +224,16 @@
         "prompt"
       ],
       "order": 50,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-pulling-down-panties-panties-around-panties-around-thighs-b8993a9b",
-      "name_zh": "內褲停在大腿",
-      "description_zh": "經人工拆分審閱的原子提示詞「panties around thighs」，來源為「褪下內褲卡在大腿」。",
+      "name_zh": "內褲褪到大腿處",
+      "description_zh": "內褲褪到大腿處",
       "prompt": "panties around thighs",
       "aliases": [
-        "褪下內褲卡在大腿 (pulling down panties",
-        "panties around thighs)",
-        "pulling down panties",
-        "panties around thighs",
         "panties around thighs"
       ],
       "keywords": [
@@ -280,20 +245,16 @@
         "actions-interactions"
       ],
       "order": 50,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "teasing-milk-opts-squirting-milk-breast-milk-mes-messy-c1311fdc",
-      "name_zh": "凌亂狼藉",
-      "description_zh": "凌亂狼藉",
+      "name_zh": "凌亂",
+      "description_zh": "凌亂",
       "prompt": "messy",
       "aliases": [
-        "噴射乳汁 (squirting milk)",
-        "squirting milk",
-        "breast milk",
-        "messy",
         "messy"
       ],
       "keywords": [
@@ -305,17 +266,16 @@
         "actions-interactions"
       ],
       "order": 55,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-clothing-opts-nude",
       "name_zh": "全裸",
-      "description_zh": "加入「全裸」提示詞。",
+      "description_zh": "全裸",
       "prompt": "nude",
       "aliases": [
-        "全裸 (Nude)",
         "nude"
       ],
       "keywords": [
@@ -324,22 +284,16 @@
         "prompt"
       ],
       "order": 60,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-cums-heavy-semen-covered-in-cum-messy-body-messy-body-2fa9a38f",
-      "name_zh": "身體狼藉",
-      "description_zh": "身體狼藉",
+      "name_zh": "身體髒亂",
+      "description_zh": "身體髒亂",
       "prompt": "messy body",
       "aliases": [
-        "渾身精液 (heavy semen)",
-        "heavy semen",
-        "covered in cum",
-        "messy body",
-        "cum pool",
-        "cum everywhere",
         "messy body"
       ],
       "keywords": [
@@ -351,6 +305,486 @@
         "actions-interactions"
       ],
       "order": 66,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "areolae-peek",
+      "name_zh": "乳暈若隱若現",
+      "description_zh": "乳暈若隱若現",
+      "prompt": "areolae peek",
+      "aliases": [],
+      "keywords": [],
+      "order": 76,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bare-back",
+      "name_zh": "裸背",
+      "description_zh": "裸背",
+      "prompt": "bare back",
+      "aliases": [],
+      "keywords": [],
+      "order": 86,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bare-breasts",
+      "name_zh": "雙乳裸露",
+      "description_zh": "雙乳裸露",
+      "prompt": "bare breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 96,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bare-pussy",
+      "name_zh": "外陰外露",
+      "description_zh": "外陰外露",
+      "prompt": "bare pussy",
+      "aliases": [],
+      "keywords": [],
+      "order": 106,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bare-shoulders",
+      "name_zh": "裸肩",
+      "description_zh": "裸肩",
+      "prompt": "bare shoulders",
+      "aliases": [],
+      "keywords": [],
+      "order": 116,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "blanket-covering-lower-body",
+      "name_zh": "毯子蓋住下半身",
+      "description_zh": "毯子蓋住下半身",
+      "prompt": "blanket covering lower body",
+      "aliases": [],
+      "keywords": [],
+      "order": 126,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "boxer-briefs-around-thighs",
+      "name_zh": "四角褲拉至大腿",
+      "description_zh": "四角褲拉至大腿",
+      "prompt": "boxer briefs around thighs",
+      "aliases": [],
+      "keywords": [],
+      "order": 136,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "boxer-shorts-on-floor",
+      "name_zh": "四角褲落在地上",
+      "description_zh": "四角褲落在地上",
+      "prompt": "boxer shorts on floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 146,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "boxer-shorts-removed",
+      "name_zh": "四角內褲已脫下",
+      "description_zh": "四角內褲已脫下",
+      "prompt": "boxer shorts removed",
+      "aliases": [],
+      "keywords": [],
+      "order": 156,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bra-completely-removed",
+      "name_zh": "胸罩已完全脫下",
+      "description_zh": "胸罩已完全脫下",
+      "prompt": "bra completely removed",
+      "aliases": [],
+      "keywords": [],
+      "order": 166,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bulge-pressing-against-panties",
+      "name_zh": "隆起處頂著內褲",
+      "description_zh": "隆起處頂著內褲",
+      "prompt": "bulge pressing against panties",
+      "aliases": [],
+      "keywords": [],
+      "order": 176,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "buttocks-covering-vulva",
+      "name_zh": "臀部遮住外陰",
+      "description_zh": "臀部遮住外陰",
+      "prompt": "buttocks covering vulva",
+      "aliases": [],
+      "keywords": [],
+      "order": 186,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cameltoe",
+      "name_zh": "駱駝趾（陰唇輪廓）",
+      "description_zh": "駱駝趾（陰唇輪廓）",
+      "prompt": "cameltoe",
+      "aliases": [],
+      "keywords": [],
+      "order": 196,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "clothed",
+      "name_zh": "穿著衣物",
+      "description_zh": "穿著衣物",
+      "prompt": "clothed",
+      "aliases": [],
+      "keywords": [],
+      "order": 206,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "clothes-on-body",
+      "name_zh": "衣物穿在身上",
+      "description_zh": "衣物穿在身上",
+      "prompt": "clothes on body",
+      "aliases": [],
+      "keywords": [],
+      "order": 216,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "clothes-on-carpet",
+      "name_zh": "衣物落在地毯上",
+      "description_zh": "衣物落在地毯上",
+      "prompt": "clothes on carpet",
+      "aliases": [],
+      "keywords": [],
+      "order": 226,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "clothes-on-floor",
+      "name_zh": "衣服落在地板上",
+      "description_zh": "衣服落在地板上",
+      "prompt": "clothes on floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 236,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "completely-nude",
+      "name_zh": "完全裸露",
+      "description_zh": "完全裸露",
+      "prompt": "completely nude",
+      "aliases": [],
+      "keywords": [],
+      "order": 246,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "covered-up-to-waist",
+      "name_zh": "遮蓋至腰部",
+      "description_zh": "遮蓋至腰部",
+      "prompt": "covered up to waist",
+      "aliases": [],
+      "keywords": [],
+      "order": 256,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "exposed-nipples",
+      "name_zh": "乳頭外露",
+      "description_zh": "乳頭外露",
+      "prompt": "exposed nipples",
+      "aliases": [],
+      "keywords": [],
+      "order": 266,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "exposed-penis",
+      "name_zh": "陰莖露出",
+      "description_zh": "陰莖露出",
+      "prompt": "exposed penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 276,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "fully-removed-bra",
+      "name_zh": "完全脫下的胸罩",
+      "description_zh": "完全脫下的胸罩",
+      "prompt": "fully removed bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 286,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lowered-waistband",
+      "name_zh": "褲頭下拉",
+      "description_zh": "褲頭下拉",
+      "prompt": "lowered waistband",
+      "aliases": [],
+      "keywords": [],
+      "order": 296,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "nipples-peek",
+      "name_zh": "乳頭若隱若現",
+      "description_zh": "乳頭若隱若現",
+      "prompt": "nipples peek",
+      "aliases": [],
+      "keywords": [],
+      "order": 306,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "no-underwear",
+      "name_zh": "未穿內衣褲",
+      "description_zh": "未穿內衣褲",
+      "prompt": "no underwear",
+      "aliases": [],
+      "keywords": [],
+      "order": 316,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "open-bra",
+      "name_zh": "解開的胸罩",
+      "description_zh": "解開的胸罩",
+      "prompt": "open bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 326,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "panties-around-legs",
+      "name_zh": "內褲掛在雙腿上",
+      "description_zh": "內褲掛在雙腿上",
+      "prompt": "panties around legs",
+      "aliases": [],
+      "keywords": [],
+      "order": 336,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "panties-fully-removed",
+      "name_zh": "內褲完全脫下",
+      "description_zh": "內褲完全脫下",
+      "prompt": "panties fully removed",
+      "aliases": [],
+      "keywords": [],
+      "order": 346,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "panties-on-legs",
+      "name_zh": "內褲褪至腿上",
+      "description_zh": "內褲褪至腿上",
+      "prompt": "panties on legs",
+      "aliases": [],
+      "keywords": [],
+      "order": 356,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pulling-shirt",
+      "name_zh": "拉扯襯衫",
+      "description_zh": "拉扯襯衫",
+      "prompt": "pulling shirt",
+      "aliases": [],
+      "keywords": [],
+      "order": 366,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "removing-belt",
+      "name_zh": "取下皮帶",
+      "description_zh": "取下皮帶",
+      "prompt": "removing belt",
+      "aliases": [],
+      "keywords": [],
+      "order": 376,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "school-uniform-on-floor",
+      "name_zh": "校服落在地上",
+      "description_zh": "校服落在地上",
+      "prompt": "school uniform on floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 386,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sheet-covering-lower-body",
+      "name_zh": "床單遮住下半身",
+      "description_zh": "床單遮住下半身",
+      "prompt": "sheet covering lower body",
+      "aliases": [],
+      "keywords": [],
+      "order": 396,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "topless",
+      "name_zh": "上身赤裸",
+      "description_zh": "上身赤裸",
+      "prompt": "topless",
+      "aliases": [],
+      "keywords": [],
+      "order": 406,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "towel-covering-breasts",
+      "name_zh": "毛巾遮胸",
+      "description_zh": "毛巾遮胸",
+      "prompt": "towel covering breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 416,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "unbuttoning-shirt",
+      "name_zh": "解開襯衫鈕扣",
+      "description_zh": "解開襯衫鈕扣",
+      "prompt": "unbuttoning shirt",
+      "aliases": [],
+      "keywords": [],
+      "order": 426,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "undressing",
+      "name_zh": "脫衣中",
+      "description_zh": "脫衣中",
+      "prompt": "undressing",
+      "aliases": [],
+      "keywords": [],
+      "order": 436,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "unfastening-belt",
+      "name_zh": "解開皮帶",
+      "description_zh": "解開皮帶",
+      "prompt": "unfastening belt",
+      "aliases": [],
+      "keywords": [],
+      "order": 446,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "upper-breasts-visible",
+      "name_zh": "乳房上緣外露",
+      "description_zh": "乳房上緣外露",
+      "prompt": "upper breasts visible",
+      "aliases": [],
+      "keywords": [],
+      "order": 456,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wearing-school-uniform",
+      "name_zh": "穿著校服",
+      "description_zh": "穿著校服",
+      "prompt": "wearing school uniform",
+      "aliases": [],
+      "keywords": [],
+      "order": 466,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

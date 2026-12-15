@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "environment",
   "polarity": "positive",
-  "name_zh": "場景/地點",
-  "description_zh": "收錄「場景與氛圍」分類的提示詞。",
+  "name_zh": "場景與環境",
+  "description_zh": "場所、背景細節、道具與照明。",
   "aliases": [
     "場景與氛圍",
     "environment"
@@ -14,17 +14,16 @@
     "environment"
   ],
   "order": 90,
-  "revision": 28,
+  "revision": 29,
   "archived": false,
   "parent_id": null,
   "entries": [
     {
       "id": "loc-places-bedroom",
       "name_zh": "臥室",
-      "description_zh": "加入「臥室」提示詞。",
+      "description_zh": "臥室",
       "prompt": "bedroom",
       "aliases": [
-        "臥室 (bedroom)",
         "bedroom"
       ],
       "keywords": [
@@ -33,17 +32,16 @@
         "prompt"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-classroom",
       "name_zh": "教室",
-      "description_zh": "加入「教室」提示詞。",
+      "description_zh": "教室",
       "prompt": "classroom",
       "aliases": [
-        "教室 (classroom)",
         "classroom"
       ],
       "keywords": [
@@ -52,17 +50,16 @@
         "prompt"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-gym-storage-room",
       "name_zh": "體育器材室",
-      "description_zh": "加入「體育器材室」提示詞。",
+      "description_zh": "體育器材室",
       "prompt": "gym storage room",
       "aliases": [
-        "體育器材室 (gym storage room)",
         "gym storage room"
       ],
       "keywords": [
@@ -71,18 +68,16 @@
         "prompt"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-love-hotel-pink-room-black-bed-black-bed-700c1f9e",
       "name_zh": "黑色床鋪",
-      "description_zh": "經人工拆分審閱的原子提示詞「black bed」，來源為「愛情旅館」。",
+      "description_zh": "黑色床鋪",
       "prompt": "black bed",
       "aliases": [
-        "愛情旅館 (love hotel, pink room, black bed)",
-        "love hotel, pink room, black bed",
         "black bed"
       ],
       "keywords": [
@@ -94,7 +89,7 @@
         "environment"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -109,11 +104,9 @@
     {
       "id": "loc-places-love-hotel-pink-room-black-bed-love-hotel-6d25ee1d",
       "name_zh": "愛情旅館",
-      "description_zh": "經人工拆分審閱的原子提示詞「love hotel」，來源為「愛情旅館」。",
+      "description_zh": "愛情旅館",
       "prompt": "love hotel",
       "aliases": [
-        "愛情旅館 (love hotel, pink room, black bed)",
-        "love hotel, pink room, black bed",
         "love hotel"
       ],
       "keywords": [
@@ -125,7 +118,7 @@
         "environment"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -139,12 +132,10 @@
     },
     {
       "id": "loc-places-love-hotel-pink-room-black-bed-pink-room-44cade1e",
-      "name_zh": "粉紅房間",
-      "description_zh": "經人工拆分審閱的原子提示詞「pink room」，來源為「愛情旅館」。",
+      "name_zh": "粉紅色房間",
+      "description_zh": "粉紅色房間",
       "prompt": "pink room",
       "aliases": [
-        "愛情旅館 (love hotel, pink room, black bed)",
-        "love hotel, pink room, black bed",
         "pink room"
       ],
       "keywords": [
@@ -156,7 +147,7 @@
         "environment"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -171,10 +162,9 @@
     {
       "id": "loc-places-living-room",
       "name_zh": "客廳",
-      "description_zh": "加入「客廳」提示詞。",
+      "description_zh": "客廳",
       "prompt": "living room",
       "aliases": [
-        "客廳 (living room)",
         "living room"
       ],
       "keywords": [
@@ -183,17 +173,16 @@
         "prompt"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-bathroom",
       "name_zh": "浴室",
-      "description_zh": "加入「浴室」提示詞。",
+      "description_zh": "浴室",
       "prompt": "bathroom",
       "aliases": [
-        "浴室 (bathroom)",
         "bathroom"
       ],
       "keywords": [
@@ -202,17 +191,16 @@
         "prompt"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-shower-room",
       "name_zh": "淋浴間",
-      "description_zh": "加入「淋浴間」提示詞。",
+      "description_zh": "淋浴間",
       "prompt": "shower room",
       "aliases": [
-        "淋浴間 (shower room)",
         "shower room"
       ],
       "keywords": [
@@ -221,17 +209,16 @@
         "prompt"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-outdoors",
       "name_zh": "戶外",
-      "description_zh": "加入「戶外」提示詞。",
+      "description_zh": "戶外",
       "prompt": "outdoors",
       "aliases": [
-        "戶外 (outdoors)",
         "outdoors"
       ],
       "keywords": [
@@ -240,17 +227,16 @@
         "prompt"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-public-restroom",
       "name_zh": "公廁",
-      "description_zh": "加入「公廁」提示詞。",
+      "description_zh": "公廁",
       "prompt": "public restroom",
       "aliases": [
-        "公廁 (public restroom)",
         "public restroom"
       ],
       "keywords": [
@@ -259,17 +245,16 @@
         "prompt"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-library",
       "name_zh": "圖書館",
-      "description_zh": "加入「圖書館」提示詞。",
+      "description_zh": "圖書館",
       "prompt": "library",
       "aliases": [
-        "圖書館 (library)",
         "library"
       ],
       "keywords": [
@@ -278,18 +263,16 @@
         "prompt"
       ],
       "order": 19,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-places-rei-no-pool-poolside-poolside-02573782",
       "name_zh": "泳池邊",
-      "description_zh": "經人工拆分審閱的原子提示詞「poolside」，來源為「例のプール」。",
+      "description_zh": "泳池邊",
       "prompt": "poolside",
       "aliases": [
-        "例のプール (rei no pool, poolside)",
-        "rei no pool, poolside",
         "poolside"
       ],
       "keywords": [
@@ -301,7 +284,7 @@
         "environment"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -315,12 +298,10 @@
     },
     {
       "id": "loc-places-rei-no-pool-poolside-rei-no-pool-a88eedb8",
-      "name_zh": "例之泳池",
-      "description_zh": "經人工拆分審閱的原子提示詞「rei no pool」，來源為「例のプール」。",
+      "name_zh": "那個泳池（例のプール）",
+      "description_zh": "那個泳池（例のプール）",
       "prompt": "rei no pool",
       "aliases": [
-        "例のプール (rei no pool, poolside)",
-        "rei no pool, poolside",
         "rei no pool"
       ],
       "keywords": [
@@ -332,7 +313,7 @@
         "environment"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -346,11 +327,10 @@
     },
     {
       "id": "loc-places-changing-room-with-black-lockers",
-      "name_zh": "更衣室",
-      "description_zh": "加入「更衣室」提示詞。",
+      "name_zh": "附黑色置物櫃的更衣室",
+      "description_zh": "附黑色置物櫃的更衣室",
       "prompt": "changing room with black lockers",
       "aliases": [
-        "更衣室 (changing room with black lockers)",
         "changing room with black lockers"
       ],
       "keywords": [
@@ -359,17 +339,16 @@
         "prompt"
       ],
       "order": 21,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-atmos-messy-room",
-      "name_zh": "凌亂房間",
-      "description_zh": "加入「凌亂房間」提示詞。",
+      "name_zh": "凌亂的房間",
+      "description_zh": "凌亂的房間",
       "prompt": "messy room",
       "aliases": [
-        "凌亂房間 (messy room)",
         "messy room"
       ],
       "keywords": [
@@ -378,17 +357,16 @@
         "prompt"
       ],
       "order": 28,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "loc-atmos-pristine-room",
-      "name_zh": "整潔房間",
-      "description_zh": "加入「整潔房間」提示詞。",
+      "name_zh": "一塵不染的房間",
+      "description_zh": "一塵不染的房間",
       "prompt": "pristine room",
       "aliases": [
-        "整潔房間 (pristine room)",
         "pristine room"
       ],
       "keywords": [
@@ -397,17 +375,16 @@
         "prompt"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-condoms-used-condoms-scattered-around",
-      "name_zh": "用過的保險套散落",
-      "description_zh": "加入「用過的保險套散落」提示詞。",
+      "name_zh": "用過的保險套散落四周",
+      "description_zh": "用過的保險套散落四周",
       "prompt": "used condoms scattered around",
       "aliases": [
-        "用過的保險套散落 (used condoms scattered around)",
         "used condoms scattered around"
       ],
       "keywords": [
@@ -416,6 +393,510 @@
         "prompt"
       ],
       "order": 63,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "against-wall",
+      "name_zh": "貼牆",
+      "description_zh": "貼牆",
+      "prompt": "against wall",
+      "aliases": [],
+      "keywords": [],
+      "order": 73,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "back-of-classroom",
+      "name_zh": "教室後方",
+      "description_zh": "教室後方",
+      "prompt": "back of classroom",
+      "aliases": [],
+      "keywords": [],
+      "order": 83,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bath",
+      "name_zh": "浴池",
+      "description_zh": "浴池",
+      "prompt": "bath",
+      "aliases": [],
+      "keywords": [],
+      "order": 93,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bedside",
+      "name_zh": "床邊",
+      "description_zh": "床邊",
+      "prompt": "bedside",
+      "aliases": [],
+      "keywords": [],
+      "order": 103,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "by-the-wall",
+      "name_zh": "牆邊",
+      "description_zh": "牆邊",
+      "prompt": "by the wall",
+      "aliases": [],
+      "keywords": [],
+      "order": 113,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "by-the-window",
+      "name_zh": "窗邊",
+      "description_zh": "窗邊",
+      "prompt": "by the window",
+      "aliases": [],
+      "keywords": [],
+      "order": 123,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "by-wall",
+      "name_zh": "靠近牆邊",
+      "description_zh": "靠近牆邊",
+      "prompt": "by wall",
+      "aliases": [],
+      "keywords": [],
+      "order": 133,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "city",
+      "name_zh": "城市",
+      "description_zh": "城市",
+      "prompt": "city",
+      "aliases": [],
+      "keywords": [],
+      "order": 143,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cluttered-interior",
+      "name_zh": "雜亂的室內",
+      "description_zh": "雜亂的室內",
+      "prompt": "cluttered interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 153,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "compact-clothing-store",
+      "name_zh": "小型服飾店",
+      "description_zh": "小型服飾店",
+      "prompt": "compact clothing store",
+      "aliases": [],
+      "keywords": [],
+      "order": 163,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "corridor",
+      "name_zh": "走廊",
+      "description_zh": "走廊",
+      "prompt": "corridor",
+      "aliases": [],
+      "keywords": [],
+      "order": 173,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cream-colored-interior",
+      "name_zh": "奶油色室內空間",
+      "description_zh": "奶油色室內空間",
+      "prompt": "cream colored interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 183,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "elegant-interior",
+      "name_zh": "典雅的室內空間",
+      "description_zh": "典雅的室內空間",
+      "prompt": "elegant interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 193,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "elegant-store-interior",
+      "name_zh": "典雅的店內空間",
+      "description_zh": "典雅的店內空間",
+      "prompt": "elegant store interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 203,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "fitting-room",
+      "name_zh": "試衣間",
+      "description_zh": "試衣間",
+      "prompt": "fitting room",
+      "aliases": [],
+      "keywords": [],
+      "order": 213,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "gym-storeroom",
+      "name_zh": "體育器材室",
+      "description_zh": "體育器材室",
+      "prompt": "gym storeroom",
+      "aliases": [],
+      "keywords": [],
+      "order": 223,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "in-school",
+      "name_zh": "校園內",
+      "description_zh": "校園內",
+      "prompt": "in school",
+      "aliases": [],
+      "keywords": [],
+      "order": 233,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "indoor-bath",
+      "name_zh": "室內浴池",
+      "description_zh": "室內浴池",
+      "prompt": "indoor bath",
+      "aliases": [],
+      "keywords": [],
+      "order": 243,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "indoors",
+      "name_zh": "室內",
+      "description_zh": "室內",
+      "prompt": "indoors",
+      "aliases": [],
+      "keywords": [],
+      "order": 253,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "large-communal-bath",
+      "name_zh": "大型公共浴池",
+      "description_zh": "大型公共浴池",
+      "prompt": "large communal bath",
+      "aliases": [],
+      "keywords": [],
+      "order": 263,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "locker-room",
+      "name_zh": "更衣室",
+      "description_zh": "更衣室",
+      "prompt": "locker room",
+      "aliases": [],
+      "keywords": [],
+      "order": 273,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "long-corridor",
+      "name_zh": "長廊",
+      "description_zh": "長廊",
+      "prompt": "long corridor",
+      "aliases": [],
+      "keywords": [],
+      "order": 283,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "men-s-bath",
+      "name_zh": "男湯",
+      "description_zh": "男湯",
+      "prompt": "men's bath",
+      "aliases": [],
+      "keywords": [],
+      "order": 293,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "minimalist-retail-interior",
+      "name_zh": "極簡店面內裝",
+      "description_zh": "極簡店面內裝",
+      "prompt": "minimalist retail interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 303,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "modern-lingerie-boutique",
+      "name_zh": "現代內衣精品店",
+      "description_zh": "現代內衣精品店",
+      "prompt": "modern lingerie boutique",
+      "aliases": [],
+      "keywords": [],
+      "order": 313,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "music-room",
+      "name_zh": "音樂室",
+      "description_zh": "音樂室",
+      "prompt": "music room",
+      "aliases": [],
+      "keywords": [],
+      "order": 323,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "narrow-hallway",
+      "name_zh": "狹窄走廊",
+      "description_zh": "狹窄走廊",
+      "prompt": "narrow hallway",
+      "aliases": [],
+      "keywords": [],
+      "order": 333,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "on-bed",
+      "name_zh": "在床上",
+      "description_zh": "在床上",
+      "prompt": "on bed",
+      "aliases": [],
+      "keywords": [],
+      "order": 343,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "on-floor",
+      "name_zh": "在地板上",
+      "description_zh": "在地板上",
+      "prompt": "on floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 353,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "on-ground",
+      "name_zh": "在地面上",
+      "description_zh": "在地面上",
+      "prompt": "on ground",
+      "aliases": [],
+      "keywords": [],
+      "order": 363,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "on-white-bed",
+      "name_zh": "在白色床上",
+      "description_zh": "在白色床上",
+      "prompt": "on white bed",
+      "aliases": [],
+      "keywords": [],
+      "order": 373,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "on-white-mat",
+      "name_zh": "在白色墊子上",
+      "description_zh": "在白色墊子上",
+      "prompt": "on white mat",
+      "aliases": [],
+      "keywords": [],
+      "order": 383,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "onsen",
+      "name_zh": "溫泉",
+      "description_zh": "溫泉",
+      "prompt": "onsen",
+      "aliases": [],
+      "keywords": [],
+      "order": 393,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "room",
+      "name_zh": "房間",
+      "description_zh": "房間",
+      "prompt": "room",
+      "aliases": [],
+      "keywords": [],
+      "order": 403,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "room-interior",
+      "name_zh": "房間內部",
+      "description_zh": "房間內部",
+      "prompt": "room interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 413,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "spacious-room",
+      "name_zh": "寬敞房間",
+      "description_zh": "寬敞房間",
+      "prompt": "spacious room",
+      "aliases": [],
+      "keywords": [],
+      "order": 423,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "store-interior",
+      "name_zh": "店內",
+      "description_zh": "店內",
+      "prompt": "store interior",
+      "aliases": [],
+      "keywords": [],
+      "order": 433,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "subway-station-platform",
+      "name_zh": "地鐵月台",
+      "description_zh": "地鐵月台",
+      "prompt": "subway station platform",
+      "aliases": [],
+      "keywords": [],
+      "order": 443,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "tatami-room",
+      "name_zh": "榻榻米房間",
+      "description_zh": "榻榻米房間",
+      "prompt": "tatami room",
+      "aliases": [],
+      "keywords": [],
+      "order": 453,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "under-desk",
+      "name_zh": "桌下",
+      "description_zh": "桌下",
+      "prompt": "under desk",
+      "aliases": [],
+      "keywords": [],
+      "order": 463,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "underwear-department",
+      "name_zh": "內衣賣場",
+      "description_zh": "內衣賣場",
+      "prompt": "underwear department",
+      "aliases": [],
+      "keywords": [],
+      "order": 473,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "waist-deep-water",
+      "name_zh": "水深及腰",
+      "description_zh": "水深及腰",
+      "prompt": "waist-deep water",
+      "aliases": [],
+      "keywords": [],
+      "order": 483,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

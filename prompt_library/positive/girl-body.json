@@ -12,7 +12,7 @@
     "外表"
   ],
   "order": 10,
-  "revision": 8,
+  "revision": 9,
   "archived": false,
   "parent_id": "body-appearance",
   "entries": [
@@ -42,37 +42,37 @@
     },
     {
       "id": "breasts-large",
-      "name_zh": "大胸部",
-      "description_zh": "大胸部",
+      "name_zh": "大乳房",
+      "description_zh": "大乳房",
       "prompt": "large breasts",
       "aliases": [],
       "keywords": [],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "breasts-medium",
-      "name_zh": "中等胸部",
-      "description_zh": "中等胸部",
+      "name_zh": "中等大小的乳房",
+      "description_zh": "中等大小的乳房",
       "prompt": "medium breasts",
       "aliases": [],
       "keywords": [],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "breasts-small",
-      "name_zh": "小胸部",
-      "description_zh": "小胸部",
+      "name_zh": "小乳房",
+      "description_zh": "小乳房",
       "prompt": "small breasts",
       "aliases": [],
       "keywords": [],
       "order": 50,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -90,13 +90,10 @@
     },
     {
       "id": "wetness-opts-wet-panties-crotch-stained-crotch-stained-ada4e04e",
-      "name_zh": "下體沾濕",
-      "description_zh": "下體沾濕",
+      "name_zh": "胯部有污漬",
+      "description_zh": "胯部有污漬",
       "prompt": "crotch stained",
       "aliases": [
-        "內褲微濕 (wet panties)",
-        "wet panties",
-        "crotch stained",
         "crotch stained"
       ],
       "keywords": [
@@ -108,6 +105,90 @@
         "actions-interactions"
       ],
       "order": 61,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "areolae",
+      "name_zh": "乳暈",
+      "description_zh": "乳暈",
+      "prompt": "areolae",
+      "aliases": [],
+      "keywords": [],
+      "order": 71,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "asymmetrical-breasts",
+      "name_zh": "不對稱乳房",
+      "description_zh": "不對稱乳房",
+      "prompt": "asymmetrical breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 81,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "breasts",
+      "name_zh": "乳房",
+      "description_zh": "乳房",
+      "prompt": "breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 91,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cleavage",
+      "name_zh": "乳溝",
+      "description_zh": "乳溝",
+      "prompt": "cleavage",
+      "aliases": [],
+      "keywords": [],
+      "order": 101,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "flattened-breasts",
+      "name_zh": "乳房壓扁",
+      "description_zh": "乳房壓扁",
+      "prompt": "flattened breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 111,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "petite-bust",
+      "name_zh": "小胸部",
+      "description_zh": "小胸部",
+      "prompt": "petite bust",
+      "aliases": [],
+      "keywords": [],
+      "order": 121,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "squeezed-breasts",
+      "name_zh": "雙乳擠壓在一起",
+      "description_zh": "雙乳擠壓在一起",
+      "prompt": "squeezed breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 131,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

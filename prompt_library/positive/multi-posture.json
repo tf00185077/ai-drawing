@@ -11,7 +11,7 @@
     "姿勢"
   ],
   "order": 10,
-  "revision": 115,
+  "revision": 116,
   "archived": false,
   "parent_id": "action",
   "entries": [
@@ -21,10 +21,6 @@
       "description_zh": "法式深吻",
       "prompt": "french kiss",
       "aliases": [
-        "法式熱吻 (kissing)",
-        "kissing",
-        "french kiss",
-        "saliva",
         "french kiss"
       ],
       "keywords": [
@@ -36,7 +32,7 @@
         "actions-interactions"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -46,12 +42,6 @@
       "description_zh": "抓住雙手",
       "prompt": "grabbing hands",
       "aliases": [
-        "背後位/抓手壓制 (doggystyle",
-        "grabbing hands)",
-        "doggy style",
-        "from behind",
-        "grabbing hands",
-        "holding wrists",
         "grabbing hands"
       ],
       "keywords": [
@@ -63,22 +53,16 @@
         "poses"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-doggy-style-from-behind-grabbing-hands-holding-wrists-01563a06",
-      "name_zh": "抓住手腕",
-      "description_zh": "抓住手腕",
+      "name_zh": "握住手腕",
+      "description_zh": "握住手腕",
       "prompt": "holding wrists",
       "aliases": [
-        "背後位/抓手壓制 (doggystyle",
-        "grabbing hands)",
-        "doggy style",
-        "from behind",
-        "grabbing hands",
-        "holding wrists",
         "holding wrists"
       ],
       "keywords": [
@@ -90,21 +74,16 @@
         "poses"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "climaxes-facial-cum-on-face-ejaculation-on-face-cum-on-face-a226e56e",
-      "name_zh": "精液在臉上",
-      "description_zh": "精液在臉上",
+      "name_zh": "臉上沾有精液",
+      "description_zh": "臉上沾有精液",
       "prompt": "cum on face",
       "aliases": [
-        "顏射瞬間 (facial",
-        "ejaculation on face)",
-        "facial",
-        "cum on face",
-        "ejaculation on face",
         "cum on face"
       ],
       "keywords": [
@@ -116,7 +95,7 @@
         "actions-interactions"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -126,11 +105,6 @@
       "description_zh": "射在臉上",
       "prompt": "ejaculation on face",
       "aliases": [
-        "顏射瞬間 (facial",
-        "ejaculation on face)",
-        "facial",
-        "cum on face",
-        "ejaculation on face",
         "ejaculation on face"
       ],
       "keywords": [
@@ -142,7 +116,7 @@
         "actions-interactions"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -152,11 +126,6 @@
       "description_zh": "顏射",
       "prompt": "facial",
       "aliases": [
-        "顏射瞬間 (facial",
-        "ejaculation on face)",
-        "facial",
-        "cum on face",
-        "ejaculation on face",
         "facial"
       ],
       "keywords": [
@@ -168,21 +137,16 @@
         "actions-interactions"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "climaxes-cum-in-mouth-ejaculation-in-mouth-swall-cum-in-mouth-2ee08549",
-      "name_zh": "口中射精",
-      "description_zh": "口中射精",
+      "name_zh": "口中含有精液",
+      "description_zh": "口中含有精液",
       "prompt": "cum in mouth",
       "aliases": [
-        "射入口中 (cum in mouth",
-        "ejaculation in mouth)",
-        "cum in mouth",
-        "ejaculation in mouth",
-        "swallowing",
         "cum in mouth"
       ],
       "keywords": [
@@ -194,21 +158,16 @@
         "actions-interactions"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "climaxes-cum-in-mouth-ejaculation-in-mouth-swall-ejaculation-in-mouth-dc5882d4",
-      "name_zh": "射入口中",
-      "description_zh": "射入口中",
+      "name_zh": "在口中射精",
+      "description_zh": "在口中射精",
       "prompt": "ejaculation in mouth",
       "aliases": [
-        "射入口中 (cum in mouth",
-        "ejaculation in mouth)",
-        "cum in mouth",
-        "ejaculation in mouth",
-        "swallowing",
         "ejaculation in mouth"
       ],
       "keywords": [
@@ -220,7 +179,7 @@
         "actions-interactions"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -230,10 +189,6 @@
       "description_zh": "面對面",
       "prompt": "facing each other",
       "aliases": [
-        "站立正面位 (standing missionary)",
-        "standing sex",
-        "sex from front",
-        "facing each other",
         "facing each other"
       ],
       "keywords": [
@@ -245,17 +200,16 @@
         "poses"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-sitting-on-lap",
       "name_zh": "坐在大腿上",
-      "description_zh": "加入「坐在大腿上」提示詞。",
+      "description_zh": "坐在大腿上",
       "prompt": "sitting on lap",
       "aliases": [
-        "坐在大腿上 (sitting on lap)",
         "sitting on lap"
       ],
       "keywords": [
@@ -264,7 +218,7 @@
         "prompt"
       ],
       "order": 19,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -274,11 +228,6 @@
       "description_zh": "舔耳",
       "prompt": "licking ear",
       "aliases": [
-        "舔耳呢喃 (licking ear",
-        "teasing...)",
-        "licking ear",
-        "teasing",
-        "whispering",
         "licking ear"
       ],
       "keywords": [
@@ -290,7 +239,7 @@
         "actions-interactions"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -300,11 +249,6 @@
       "description_zh": "挑逗",
       "prompt": "teasing",
       "aliases": [
-        "舔耳呢喃 (licking ear",
-        "teasing...)",
-        "licking ear",
-        "teasing",
-        "whispering",
         "teasing"
       ],
       "keywords": [
@@ -316,7 +260,7 @@
         "actions-interactions"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -326,11 +270,6 @@
       "description_zh": "耳語",
       "prompt": "whispering",
       "aliases": [
-        "舔耳呢喃 (licking ear",
-        "teasing...)",
-        "licking ear",
-        "teasing",
-        "whispering",
         "whispering"
       ],
       "keywords": [
@@ -342,26 +281,16 @@
         "actions-interactions"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-lifting-person-carrying-holding-up-mid-carrying-28e795da",
-      "name_zh": "抱著",
-      "description_zh": "抱著",
+      "name_zh": "抱著人",
+      "description_zh": "抱著人",
       "prompt": "carrying",
       "aliases": [
-        "抱起火車便當 (held up)",
-        "lifting person",
-        "carrying",
-        "holding up",
-        "midair",
-        "suspended",
-        "facing each other",
-        "hugging",
-        "legs around waist",
-        "sex",
         "carrying"
       ],
       "keywords": [
@@ -373,26 +302,16 @@
         "poses"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-lifting-person-carrying-holding-up-mid-holding-up-4ba9b097",
-      "name_zh": "托起",
-      "description_zh": "托起",
+      "name_zh": "向上托舉",
+      "description_zh": "向上托舉",
       "prompt": "holding up",
       "aliases": [
-        "抱起火車便當 (held up)",
-        "lifting person",
-        "carrying",
-        "holding up",
-        "midair",
-        "suspended",
-        "facing each other",
-        "hugging",
-        "legs around waist",
-        "sex",
         "holding up"
       ],
       "keywords": [
@@ -404,7 +323,7 @@
         "poses"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -414,16 +333,6 @@
       "description_zh": "擁抱",
       "prompt": "hugging",
       "aliases": [
-        "抱起火車便當 (held up)",
-        "lifting person",
-        "carrying",
-        "holding up",
-        "midair",
-        "suspended",
-        "facing each other",
-        "hugging",
-        "legs around waist",
-        "sex",
         "hugging"
       ],
       "keywords": [
@@ -435,14 +344,14 @@
         "poses"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-lifting-person-carrying-holding-up-mid-lifting-person-4996e5cf",
-      "name_zh": "抱起",
-      "description_zh": "抱起",
+      "name_zh": "舉起對方",
+      "description_zh": "舉起對方",
       "prompt": "lifting person",
       "aliases": [
         "抱起"
@@ -456,7 +365,7 @@
         "poses"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -481,8 +390,8 @@
         "actions-interactions"
       ],
       "order": 26,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
@@ -491,10 +400,6 @@
       "description_zh": "深情相擁",
       "prompt": "romantic embrace",
       "aliases": [
-        "擁抱 (hugging",
-        "romantic embrace)",
-        "hugging",
-        "romantic embrace",
         "romantic embrace"
       ],
       "keywords": [
@@ -506,21 +411,16 @@
         "actions-interactions"
       ],
       "order": 26,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-acts-pinned-against-wall-blush-looking-up-pinned-against-wall-59928f9b",
-      "name_zh": "壁咚",
-      "description_zh": "壁咚",
+      "name_zh": "被壓在牆上",
+      "description_zh": "被壓在牆上",
       "prompt": "pinned against wall",
       "aliases": [
-        "壁咚 (pinned against wall",
-        "blush...)",
-        "pinned against wall",
-        "blush",
-        "looking up",
         "pinned against wall"
       ],
       "keywords": [
@@ -532,6 +432,366 @@
         "actions-interactions"
       ],
       "order": 27,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "arms-around-waist",
+      "name_zh": "雙臂環腰",
+      "description_zh": "雙臂環腰",
+      "prompt": "arms around waist",
+      "aliases": [],
+      "keywords": [],
+      "order": 37,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "back-hug",
+      "name_zh": "從背後擁抱",
+      "description_zh": "從背後擁抱",
+      "prompt": "back hug",
+      "aliases": [],
+      "keywords": [],
+      "order": 47,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "behind-partner",
+      "name_zh": "位於對方身後",
+      "description_zh": "位於對方身後",
+      "prompt": "behind partner",
+      "aliases": [],
+      "keywords": [],
+      "order": 57,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "face-to-face",
+      "name_zh": "面對面",
+      "description_zh": "面對面",
+      "prompt": "face to face",
+      "aliases": [],
+      "keywords": [],
+      "order": 67,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "face-to-face-653e98",
+      "name_zh": "面對面",
+      "description_zh": "面對面",
+      "prompt": "face-to-face",
+      "aliases": [],
+      "keywords": [],
+      "order": 77,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "gap-between-bodies",
+      "name_zh": "身體之間的間隙",
+      "description_zh": "身體之間的間隙",
+      "prompt": "gap between bodies",
+      "aliases": [],
+      "keywords": [],
+      "order": 87,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "grabbing-ponytail",
+      "name_zh": "抓住馬尾",
+      "description_zh": "抓住馬尾",
+      "prompt": "grabbing ponytail",
+      "aliases": [],
+      "keywords": [],
+      "order": 97,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "holding-wrists-down",
+      "name_zh": "按住手腕",
+      "description_zh": "按住手腕",
+      "prompt": "holding wrists down",
+      "aliases": [],
+      "keywords": [],
+      "order": 107,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "hugging-from-behind",
+      "name_zh": "從背後擁抱",
+      "description_zh": "從背後擁抱",
+      "prompt": "hugging from behind",
+      "aliases": [],
+      "keywords": [],
+      "order": 117,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "intimate-distance",
+      "name_zh": "親密距離",
+      "description_zh": "親密距離",
+      "prompt": "intimate distance",
+      "aliases": [],
+      "keywords": [],
+      "order": 127,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "kissing-neck",
+      "name_zh": "親吻頸部",
+      "description_zh": "親吻頸部",
+      "prompt": "kissing neck",
+      "aliases": [],
+      "keywords": [],
+      "order": 137,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying-parallel",
+      "name_zh": "平行躺臥",
+      "description_zh": "平行躺臥",
+      "prompt": "lying parallel",
+      "aliases": [],
+      "keywords": [],
+      "order": 147,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "man-behind-woman",
+      "name_zh": "男性在女性身後",
+      "description_zh": "男性在女性身後",
+      "prompt": "man behind woman",
+      "aliases": [],
+      "keywords": [],
+      "order": 157,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "man-on-bottom",
+      "name_zh": "男性在下方",
+      "description_zh": "男性在下方",
+      "prompt": "man on bottom",
+      "aliases": [],
+      "keywords": [],
+      "order": 167,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "man-on-top",
+      "name_zh": "男性在上方",
+      "description_zh": "男性在上方",
+      "prompt": "man on top",
+      "aliases": [],
+      "keywords": [],
+      "order": 177,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "man-straddling-partner",
+      "name_zh": "男性跨坐在對方身上",
+      "description_zh": "男性跨坐在對方身上",
+      "prompt": "man straddling partner",
+      "aliases": [],
+      "keywords": [],
+      "order": 187,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "not-touching-each-other",
+      "name_zh": "彼此未接觸",
+      "description_zh": "彼此未接觸",
+      "prompt": "not touching each other",
+      "aliases": [],
+      "keywords": [],
+      "order": 197,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pressed-together",
+      "name_zh": "彼此緊貼",
+      "description_zh": "彼此緊貼",
+      "prompt": "pressed together",
+      "aliases": [],
+      "keywords": [],
+      "order": 207,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-behind",
+      "name_zh": "站在身後",
+      "description_zh": "站在身後",
+      "prompt": "standing behind",
+      "aliases": [],
+      "keywords": [],
+      "order": 217,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-behind-another",
+      "name_zh": "站在另一人身後",
+      "description_zh": "站在另一人身後",
+      "prompt": "standing behind another",
+      "aliases": [],
+      "keywords": [],
+      "order": 227,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-close-together",
+      "name_zh": "靠近彼此站立",
+      "description_zh": "靠近彼此站立",
+      "prompt": "standing close together",
+      "aliases": [],
+      "keywords": [],
+      "order": 237,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-face-to-face",
+      "name_zh": "面對面站立",
+      "description_zh": "面對面站立",
+      "prompt": "standing face to face",
+      "aliases": [],
+      "keywords": [],
+      "order": 247,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-in-front",
+      "name_zh": "站在前方",
+      "description_zh": "站在前方",
+      "prompt": "standing in front",
+      "aliases": [],
+      "keywords": [],
+      "order": 257,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-side-by-side",
+      "name_zh": "並肩站立",
+      "description_zh": "並肩站立",
+      "prompt": "standing side by side",
+      "aliases": [],
+      "keywords": [],
+      "order": 267,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "straddling-another-person",
+      "name_zh": "跨坐在另一人身上",
+      "description_zh": "跨坐在另一人身上",
+      "prompt": "straddling another person",
+      "aliases": [],
+      "keywords": [],
+      "order": 277,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "straddling-stomach",
+      "name_zh": "跨坐腹部",
+      "description_zh": "跨坐腹部",
+      "prompt": "straddling stomach",
+      "aliases": [],
+      "keywords": [],
+      "order": 287,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "undoing-another-s-ponytail",
+      "name_zh": "解開對方馬尾",
+      "description_zh": "解開對方馬尾",
+      "prompt": "undoing another's ponytail",
+      "aliases": [],
+      "keywords": [],
+      "order": 297,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "untying-another-s-ponytail",
+      "name_zh": "鬆開對方的馬尾",
+      "description_zh": "鬆開對方的馬尾",
+      "prompt": "untying another's ponytail",
+      "aliases": [],
+      "keywords": [],
+      "order": 307,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "woman-on-top",
+      "name_zh": "女方在上",
+      "description_zh": "女方在上",
+      "prompt": "woman on top",
+      "aliases": [],
+      "keywords": [],
+      "order": 317,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wrists-grabbed",
+      "name_zh": "手腕被握住",
+      "description_zh": "手腕被握住",
+      "prompt": "wrists grabbed",
+      "aliases": [],
+      "keywords": [],
+      "order": 327,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

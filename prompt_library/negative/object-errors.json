@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "id": "object-errors",
+  "polarity": "negative",
+  "name_zh": "物件變形與穿模",
+  "description_zh": "排除衣物變形、物件重複及穿模等畫面瑕疵。",
+  "aliases": [],
+  "keywords": [],
+  "order": 50,
+  "revision": 1,
+  "archived": false,
+  "parent_id": null,
+  "entries": [
+    {
+      "id": "bra-twisted-excessively",
+      "name_zh": "胸罩過度扭曲",
+      "description_zh": "胸罩過度扭曲",
+      "prompt": "bra twisted excessively",
+      "aliases": [],
+      "keywords": [],
+      "order": 10,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bra-winding-around-itself",
+      "name_zh": "胸罩纏繞成一團",
+      "description_zh": "胸罩纏繞成一團",
+      "prompt": "bra winding around itself",
+      "aliases": [],
+      "keywords": [],
+      "order": 20,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "duplicate-bra",
+      "name_zh": "重複出現的胸罩",
+      "description_zh": "重複出現的胸罩",
+      "prompt": "duplicate bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 30,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "extra-bra",
+      "name_zh": "多餘的胸罩",
+      "description_zh": "多餘的胸罩",
+      "prompt": "extra bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 40,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "fingers-penetrating-fabric",
+      "name_zh": "手指與布料穿模",
+      "description_zh": "手指與布料穿模",
+      "prompt": "fingers penetrating fabric",
+      "aliases": [],
+      "keywords": [],
+      "order": 50,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "fingers-piercing-bra",
+      "name_zh": "手指與胸罩穿模",
+      "description_zh": "手指與胸罩穿模",
+      "prompt": "fingers piercing bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 60,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "spiral-bra",
+      "name_zh": "胸罩扭曲成螺旋狀",
+      "description_zh": "胸罩扭曲成螺旋狀",
+      "prompt": "spiral bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 70,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wrong-orientation",
+      "name_zh": "朝向錯誤",
+      "description_zh": "朝向錯誤",
+      "prompt": "wrong orientation",
+      "aliases": [],
+      "keywords": [],
+      "order": 80,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    }
+  ]
+}

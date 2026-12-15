@@ -14,31 +14,16 @@
     "accessories"
   ],
   "order": 50,
-  "revision": 16,
+  "revision": 17,
   "archived": false,
   "parent_id": "clothing",
   "entries": [
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-neck-ribbon-405f215a",
-      "name_zh": "頸部緞帶",
-      "description_zh": "經人工拆分審閱的原子提示詞「neck ribbon」，來源為「夏季水手服(整套)」。",
+      "name_zh": "頸間緞帶",
+      "description_zh": "頸間緞帶",
       "prompt": "neck ribbon",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt",
-        "dress",
-        "ribbon",
-        "school uniform",
-        "white shirt",
-        "short sleeves",
-        "collared shirt",
-        "red ribbon",
-        "neck ribbon",
-        "pinafore dress",
-        "grey dress",
-        "summer uniform",
-        "yuigaoka school uniform",
-        "opaque clothes",
         "neck ribbon"
       ],
       "keywords": [
@@ -50,31 +35,16 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-red-ribbon-fe798d17",
       "name_zh": "紅色緞帶",
-      "description_zh": "經人工拆分審閱的原子提示詞「red ribbon」，來源為「夏季水手服(整套)」。",
+      "description_zh": "紅色緞帶",
       "prompt": "red ribbon",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt",
-        "dress",
-        "ribbon",
-        "school uniform",
-        "white shirt",
-        "short sleeves",
-        "collared shirt",
-        "red ribbon",
-        "neck ribbon",
-        "pinafore dress",
-        "grey dress",
-        "summer uniform",
-        "yuigaoka school uniform",
-        "opaque clothes",
         "red ribbon"
       ],
       "keywords": [
@@ -86,31 +56,16 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-ribbon-5c030b14",
       "name_zh": "緞帶",
-      "description_zh": "經人工拆分審閱的原子提示詞「ribbon」，來源為「夏季水手服(整套)」。",
+      "description_zh": "緞帶",
       "prompt": "ribbon",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt",
-        "dress",
-        "ribbon",
-        "school uniform",
-        "white shirt",
-        "short sleeves",
-        "collared shirt",
-        "red ribbon",
-        "neck ribbon",
-        "pinafore dress",
-        "grey dress",
-        "summer uniform",
-        "yuigaoka school uniform",
-        "opaque clothes",
         "ribbon"
       ],
       "keywords": [
@@ -122,18 +77,16 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "special-acc-garter-straps-thighhighs-garter-straps-232590b2",
-      "name_zh": "吊襪帶",
-      "description_zh": "經人工拆分審閱的原子提示詞「garter straps」，來源為「吊帶襪」。",
+      "name_zh": "吊襪繫帶",
+      "description_zh": "吊襪繫帶",
       "prompt": "garter straps",
       "aliases": [
-        "吊帶襪 (garter straps, thighhighs)",
-        "garter straps, thighhighs",
         "garter straps"
       ],
       "keywords": [
@@ -145,7 +98,7 @@
         "accessories"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -159,11 +112,10 @@
     },
     {
       "id": "special-acc-choker",
-      "name_zh": "頸圈",
-      "description_zh": "加入「頸圈」提示詞。",
+      "name_zh": "貼頸項鍊",
+      "description_zh": "貼頸項鍊",
       "prompt": "choker",
       "aliases": [
-        "頸圈 (choker)",
         "choker"
       ],
       "keywords": [
@@ -172,17 +124,16 @@
         "prompt"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "special-acc-collar",
       "name_zh": "項圈",
-      "description_zh": "加入「項圈」提示詞。",
+      "description_zh": "項圈",
       "prompt": "collar",
       "aliases": [
-        "項圈 (collar)",
         "collar"
       ],
       "keywords": [
@@ -191,17 +142,16 @@
         "prompt"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "special-acc-harness",
-      "name_zh": "拘束帶/胸背帶",
-      "description_zh": "加入「拘束帶/胸背帶」提示詞。",
+      "name_zh": "胸背束帶",
+      "description_zh": "胸背束帶",
       "prompt": "harness",
       "aliases": [
-        "拘束帶/胸背帶 (harness)",
         "harness"
       ],
       "keywords": [
@@ -210,6 +160,210 @@
         "prompt"
       ],
       "order": 16,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "belt",
+      "name_zh": "皮帶",
+      "description_zh": "皮帶",
+      "prompt": "belt",
+      "aliases": [],
+      "keywords": [],
+      "order": 26,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "belt-buckle",
+      "name_zh": "皮帶扣",
+      "description_zh": "皮帶扣",
+      "prompt": "belt buckle",
+      "aliases": [],
+      "keywords": [],
+      "order": 36,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "black-bowtie",
+      "name_zh": "黑色領結",
+      "description_zh": "黑色領結",
+      "prompt": "black bowtie",
+      "aliases": [],
+      "keywords": [],
+      "order": 46,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "blue-ribbon",
+      "name_zh": "藍色緞帶",
+      "description_zh": "藍色緞帶",
+      "prompt": "blue ribbon",
+      "aliases": [],
+      "keywords": [],
+      "order": 56,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bow",
+      "name_zh": "蝴蝶結",
+      "description_zh": "蝴蝶結",
+      "prompt": "bow",
+      "aliases": [],
+      "keywords": [],
+      "order": 66,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "hair-elastic",
+      "name_zh": "髮圈",
+      "description_zh": "髮圈",
+      "prompt": "hair elastic",
+      "aliases": [],
+      "keywords": [],
+      "order": 76,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "hair-tie",
+      "name_zh": "髮圈",
+      "description_zh": "髮圈",
+      "prompt": "hair tie",
+      "aliases": [],
+      "keywords": [],
+      "order": 86,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "long-ribbon",
+      "name_zh": "長緞帶",
+      "description_zh": "長緞帶",
+      "prompt": "long ribbon",
+      "aliases": [],
+      "keywords": [],
+      "order": 96,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "red-hair-elastic",
+      "name_zh": "紅色髮圈",
+      "description_zh": "紅色髮圈",
+      "prompt": "red hair elastic",
+      "aliases": [],
+      "keywords": [],
+      "order": 106,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "red-hair-tie",
+      "name_zh": "紅色髮圈",
+      "description_zh": "紅色髮圈",
+      "prompt": "red hair tie",
+      "aliases": [],
+      "keywords": [],
+      "order": 116,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shoes",
+      "name_zh": "鞋子",
+      "description_zh": "鞋子",
+      "prompt": "shoes",
+      "aliases": [],
+      "keywords": [],
+      "order": 126,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "small-blue-ribbon",
+      "name_zh": "小藍緞帶",
+      "description_zh": "小藍緞帶",
+      "prompt": "small blue ribbon",
+      "aliases": [],
+      "keywords": [],
+      "order": 136,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "small-ribbon",
+      "name_zh": "小緞帶",
+      "description_zh": "小緞帶",
+      "prompt": "small ribbon",
+      "aliases": [],
+      "keywords": [],
+      "order": 146,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "small-ribbon-between-breasts",
+      "name_zh": "乳溝間小緞帶",
+      "description_zh": "乳溝間小緞帶",
+      "prompt": "small ribbon between breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 156,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "small-white-ribbon",
+      "name_zh": "小白緞帶",
+      "description_zh": "小白緞帶",
+      "prompt": "small white ribbon",
+      "aliases": [],
+      "keywords": [],
+      "order": 166,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "white-ribbon",
+      "name_zh": "白色緞帶",
+      "description_zh": "白色緞帶",
+      "prompt": "white ribbon",
+      "aliases": [],
+      "keywords": [],
+      "order": 176,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wristwatch",
+      "name_zh": "手錶",
+      "description_zh": "手錶",
+      "prompt": "wristwatch",
+      "aliases": [],
+      "keywords": [],
+      "order": 186,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

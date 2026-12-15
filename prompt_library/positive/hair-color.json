@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "hair-color",
+  "polarity": "positive",
+  "name_zh": "髮色",
+  "description_zh": "髮色",
+  "aliases": [],
+  "keywords": [],
+  "order": 80,
+  "revision": 1,
+  "archived": false,
+  "parent_id": "hair",
+  "entries": [
+    {
+      "id": "black-hair",
+      "name_zh": "黑髮",
+      "description_zh": "黑髮",
+      "prompt": "black hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 10,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "blonde-long-hair",
+      "name_zh": "金色長髮",
+      "description_zh": "金色長髮",
+      "prompt": "blonde long hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 20,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "brown-hair",
+      "name_zh": "棕髮",
+      "description_zh": "棕髮",
+      "prompt": "brown hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 30,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dark-hair",
+      "name_zh": "深色頭髮",
+      "description_zh": "深色頭髮",
+      "prompt": "dark hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 40,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "long-blonde-hair",
+      "name_zh": "金色長髮",
+      "description_zh": "金色長髮",
+      "prompt": "long blonde hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 50,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "purple-hair",
+      "name_zh": "紫髮",
+      "description_zh": "紫髮",
+      "prompt": "purple hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 60,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "short-brown-hair",
+      "name_zh": "棕色短髮",
+      "description_zh": "棕色短髮",
+      "prompt": "short brown hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 70,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    }
+  ]
+}

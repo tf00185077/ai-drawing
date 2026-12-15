@@ -2,25 +2,24 @@
   "schema_version": 1,
   "id": "underwear-upper",
   "polarity": "positive",
-  "name_zh": "內衣",
-  "description_zh": "內衣prompt",
+  "name_zh": "胸罩",
+  "description_zh": "胸罩的款式、大小、顏色與材質。",
   "aliases": [],
   "keywords": [
     "內衣",
     "胸罩"
   ],
   "order": 10,
-  "revision": 21,
+  "revision": 22,
   "archived": false,
   "parent_id": "underwear",
   "entries": [
     {
       "id": "bra-types-push-up-bra",
-      "name_zh": "集中托高",
-      "description_zh": "加入「集中托高」提示詞。",
+      "name_zh": "集中托高胸罩",
+      "description_zh": "集中托高胸罩",
       "prompt": "push-up bra",
       "aliases": [
-        "集中托高 (push-up bra)",
         "push-up bra"
       ],
       "keywords": [
@@ -29,17 +28,16 @@
         "prompt"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-types-sports-bra",
-      "name_zh": "運動內衣",
-      "description_zh": "加入「運動內衣」提示詞。",
+      "name_zh": "運動胸罩",
+      "description_zh": "運動胸罩",
       "prompt": "sports bra",
       "aliases": [
-        "運動內衣 (sports bra)",
         "sports bra"
       ],
       "keywords": [
@@ -48,17 +46,16 @@
         "prompt"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-types-strapless-bra",
-      "name_zh": "無肩帶內衣",
-      "description_zh": "加入「無肩帶內衣」提示詞。",
+      "name_zh": "無肩帶胸罩",
+      "description_zh": "無肩帶胸罩",
       "prompt": "strapless bra",
       "aliases": [
-        "無肩帶內衣 (strapless bra)",
         "strapless bra"
       ],
       "keywords": [
@@ -67,17 +64,16 @@
         "prompt"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-types-micro-bra",
-      "name_zh": "微型內衣",
-      "description_zh": "加入「微型內衣」提示詞。",
+      "name_zh": "迷你胸罩",
+      "description_zh": "迷你胸罩",
       "prompt": "micro bra",
       "aliases": [
-        "微型內衣 (micro bra)",
         "micro bra"
       ],
       "keywords": [
@@ -86,17 +82,16 @@
         "prompt"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-types-front-tie-bra",
-      "name_zh": "前綁帶內衣",
-      "description_zh": "加入「前綁帶內衣」提示詞。",
+      "name_zh": "前綁帶胸罩",
+      "description_zh": "前綁帶胸罩",
       "prompt": "front-tie bra",
       "aliases": [
-        "前綁帶內衣 (front-tie bra)",
         "front-tie bra"
       ],
       "keywords": [
@@ -105,17 +100,16 @@
         "prompt"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-types-lace-bra",
-      "name_zh": "蕾絲內衣",
-      "description_zh": "加入「蕾絲內衣」提示詞。",
+      "name_zh": "蕾絲胸罩",
+      "description_zh": "蕾絲胸罩",
       "prompt": "lace bra",
       "aliases": [
-        "蕾絲內衣 (lace bra)",
         "lace bra"
       ],
       "keywords": [
@@ -124,17 +118,16 @@
         "prompt"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-mats-lace-trimmed-bra",
-      "name_zh": "蕾絲邊",
-      "description_zh": "加入「蕾絲邊」提示詞。",
+      "name_zh": "蕾絲滾邊胸罩",
+      "description_zh": "蕾絲滾邊胸罩",
       "prompt": "lace-trimmed bra",
       "aliases": [
-        "蕾絲邊 (lace-trimmed bra)",
         "lace-trimmed bra"
       ],
       "keywords": [
@@ -143,17 +136,16 @@
         "prompt"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-mats-see-through-bra",
-      "name_zh": "透視/薄紗",
-      "description_zh": "加入「透視/薄紗」提示詞。",
+      "name_zh": "透視胸罩",
+      "description_zh": "透視胸罩",
       "prompt": "see-through bra",
       "aliases": [
-        "透視/薄紗 (see-through bra)",
         "see-through bra"
       ],
       "keywords": [
@@ -162,17 +154,16 @@
         "prompt"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-mats-silk-bra",
-      "name_zh": "絲綢",
-      "description_zh": "加入「絲綢」提示詞。",
+      "name_zh": "絲質胸罩",
+      "description_zh": "絲質胸罩",
       "prompt": "silk bra",
       "aliases": [
-        "絲綢 (silk bra)",
         "silk bra"
       ],
       "keywords": [
@@ -181,17 +172,16 @@
         "prompt"
       ],
       "order": 19,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-mats-leather-bra",
-      "name_zh": "皮革",
-      "description_zh": "加入「皮革」提示詞。",
+      "name_zh": "皮革胸罩",
+      "description_zh": "皮革胸罩",
       "prompt": "leather bra",
       "aliases": [
-        "皮革 (leather bra)",
         "leather bra"
       ],
       "keywords": [
@@ -200,17 +190,16 @@
         "prompt"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-mats-latex-bra",
-      "name_zh": "乳膠",
-      "description_zh": "加入「乳膠」提示詞。",
+      "name_zh": "乳膠胸罩",
+      "description_zh": "乳膠胸罩",
       "prompt": "latex bra",
       "aliases": [
-        "乳膠 (latex bra)",
         "latex bra"
       ],
       "keywords": [
@@ -219,17 +208,16 @@
         "prompt"
       ],
       "order": 21,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-mats-mesh-bra",
-      "name_zh": "網底",
-      "description_zh": "加入「網底」提示詞。",
+      "name_zh": "網眼胸罩",
+      "description_zh": "網眼胸罩",
       "prompt": "mesh bra",
       "aliases": [
-        "網底 (mesh bra)",
         "mesh bra"
       ],
       "keywords": [
@@ -238,20 +226,16 @@
         "prompt"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-black-black-bra-c771e267",
       "name_zh": "黑色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「black bra」，來源為「內衣褲顏色：黑色」。",
+      "description_zh": "黑色胸罩",
       "prompt": "black bra",
       "aliases": [
-        "黑 (black)",
-        "black",
-        "black bra",
-        "black panties",
         "black bra"
       ],
       "keywords": [
@@ -263,20 +247,16 @@
         "underwear"
       ],
       "order": 41,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-white-white-bra-6cbac0b7",
       "name_zh": "白色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「white bra」，來源為「內衣褲顏色：白色」。",
+      "description_zh": "白色胸罩",
       "prompt": "white bra",
       "aliases": [
-        "白 (white)",
-        "white",
-        "white bra",
-        "white panties",
         "white bra"
       ],
       "keywords": [
@@ -288,20 +268,16 @@
         "underwear"
       ],
       "order": 42,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-red-red-bra-8e55a5d6",
       "name_zh": "紅色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「red bra」，來源為「內衣褲顏色：紅色」。",
+      "description_zh": "紅色胸罩",
       "prompt": "red bra",
       "aliases": [
-        "紅 (red)",
-        "red",
-        "red bra",
-        "red panties",
         "red bra"
       ],
       "keywords": [
@@ -313,20 +289,16 @@
         "underwear"
       ],
       "order": 43,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-pink-pink-bra-8da88e5f",
       "name_zh": "粉紅色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「pink bra」，來源為「內衣褲顏色：粉紅色」。",
+      "description_zh": "粉紅色胸罩",
       "prompt": "pink bra",
       "aliases": [
-        "粉紅 (pink)",
-        "pink",
-        "pink bra",
-        "pink panties",
         "pink bra"
       ],
       "keywords": [
@@ -338,20 +310,16 @@
         "underwear"
       ],
       "order": 44,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-purple-purple-bra-4ef390f2",
       "name_zh": "紫色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「purple bra」，來源為「內衣褲顏色：紫色」。",
+      "description_zh": "紫色胸罩",
       "prompt": "purple bra",
       "aliases": [
-        "紫 (purple)",
-        "purple",
-        "purple bra",
-        "purple panties",
         "purple bra"
       ],
       "keywords": [
@@ -363,20 +331,16 @@
         "underwear"
       ],
       "order": 45,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-blue-blue-bra-c4633318",
       "name_zh": "藍色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「blue bra」，來源為「內衣褲顏色：藍色」。",
+      "description_zh": "藍色胸罩",
       "prompt": "blue bra",
       "aliases": [
-        "藍 (blue)",
-        "blue",
-        "blue bra",
-        "blue panties",
         "blue bra"
       ],
       "keywords": [
@@ -388,20 +352,16 @@
         "underwear"
       ],
       "order": 46,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-pastel-pink-pastel-pink-bra-ec7274db",
-      "name_zh": "淺粉色胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「pastel pink bra」，來源為「內衣褲顏色：淺粉色」。",
+      "name_zh": "淡粉紅色胸罩",
+      "description_zh": "淡粉紅色胸罩",
       "prompt": "pastel pink bra",
       "aliases": [
-        "淺粉 (pastel pink)",
-        "pastel pink",
-        "pastel pink bra",
-        "pastel pink panties",
         "pastel pink bra"
       ],
       "keywords": [
@@ -413,20 +373,16 @@
         "underwear"
       ],
       "order": 47,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "bra-colors-mint-green-mint-green-bra-93824e93",
       "name_zh": "薄荷綠胸罩",
-      "description_zh": "經人工拆分審閱的原子提示詞「mint green bra」，來源為「內衣褲顏色：薄荷綠色」。",
+      "description_zh": "薄荷綠胸罩",
       "prompt": "mint green bra",
       "aliases": [
-        "薄荷綠 (mint green)",
-        "mint green",
-        "mint green bra",
-        "mint green panties",
         "mint green bra"
       ],
       "keywords": [
@@ -438,6 +394,342 @@
         "underwear"
       ],
       "order": 48,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "black-lace-trimmed-bra",
+      "name_zh": "黑色蕾絲滾邊胸罩",
+      "description_zh": "黑色蕾絲滾邊胸罩",
+      "prompt": "black lace-trimmed bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 58,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bow-bra",
+      "name_zh": "蝴蝶結胸罩",
+      "description_zh": "蝴蝶結胸罩",
+      "prompt": "bow bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 68,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bow-trimmed-bra",
+      "name_zh": "蝴蝶結裝飾胸罩",
+      "description_zh": "蝴蝶結裝飾胸罩",
+      "prompt": "bow-trimmed bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 78,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bra",
+      "name_zh": "胸罩",
+      "description_zh": "胸罩",
+      "prompt": "bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 88,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cupless-bra",
+      "name_zh": "無罩杯胸罩",
+      "description_zh": "無罩杯胸罩",
+      "prompt": "cupless bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 98,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cutout-bra",
+      "name_zh": "鏤空胸罩",
+      "description_zh": "鏤空胸罩",
+      "prompt": "cutout bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 108,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "giant-bra",
+      "name_zh": "巨型胸罩",
+      "description_zh": "巨型胸罩",
+      "prompt": "giant bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 118,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "huge-bra",
+      "name_zh": "超大胸罩",
+      "description_zh": "超大胸罩",
+      "prompt": "huge bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 128,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "medium-sized-bra",
+      "name_zh": "中等尺寸胸罩",
+      "description_zh": "中等尺寸胸罩",
+      "prompt": "medium-sized bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 138,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "more-than-one-bra",
+      "name_zh": "超過一件胸罩",
+      "description_zh": "超過一件胸罩",
+      "prompt": "more than one bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 148,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "multicolored-bras",
+      "name_zh": "多色胸罩",
+      "description_zh": "多色胸罩",
+      "prompt": "multicolored bras",
+      "aliases": [],
+      "keywords": [],
+      "order": 158,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "multiple-bras",
+      "name_zh": "多件胸罩",
+      "description_zh": "多件胸罩",
+      "prompt": "multiple bras",
+      "aliases": [],
+      "keywords": [],
+      "order": 168,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "normal-sized-bra",
+      "name_zh": "一般尺寸胸罩",
+      "description_zh": "一般尺寸胸罩",
+      "prompt": "normal-sized bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 178,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "one-bra",
+      "name_zh": "單件胸罩",
+      "description_zh": "單件胸罩",
+      "prompt": "one bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 188,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "over-sized-bra",
+      "name_zh": "過大胸罩",
+      "description_zh": "過大胸罩",
+      "prompt": "over-sized bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 198,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "oversized-bra",
+      "name_zh": "過大胸罩",
+      "description_zh": "過大胸罩",
+      "prompt": "oversized bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 208,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "padded-bra",
+      "name_zh": "襯墊胸罩",
+      "description_zh": "襯墊胸罩",
+      "prompt": "padded bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 218,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "plain-bra",
+      "name_zh": "素面胸罩",
+      "description_zh": "素面胸罩",
+      "prompt": "plain bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 228,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "plain-white-bra",
+      "name_zh": "白色素面胸罩",
+      "description_zh": "白色素面胸罩",
+      "prompt": "plain white bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 238,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "plunge-style-bra",
+      "name_zh": "深 V 胸罩",
+      "description_zh": "深 V 胸罩",
+      "prompt": "plunge style bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 248,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "second-bra",
+      "name_zh": "第二件胸罩",
+      "description_zh": "第二件胸罩",
+      "prompt": "second bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 258,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shelf-bra",
+      "name_zh": "半托胸罩",
+      "description_zh": "半托胸罩",
+      "prompt": "shelf bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 268,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shiny-satin-bra",
+      "name_zh": "亮面緞質胸罩",
+      "description_zh": "亮面緞質胸罩",
+      "prompt": "shiny satin bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 278,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shiny-satin-pink-bra",
+      "name_zh": "粉紅亮面緞質胸罩",
+      "description_zh": "粉紅亮面緞質胸罩",
+      "prompt": "shiny satin pink bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 288,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "single-bra",
+      "name_zh": "單件胸罩",
+      "description_zh": "單件胸罩",
+      "prompt": "single bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 298,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "small-bra",
+      "name_zh": "小尺寸胸罩",
+      "description_zh": "小尺寸胸罩",
+      "prompt": "small bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 308,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "white-lace-bra",
+      "name_zh": "白色蕾絲胸罩",
+      "description_zh": "白色蕾絲胸罩",
+      "prompt": "white lace bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 318,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "white-lace-trimmed-bra",
+      "name_zh": "白色蕾絲滾邊胸罩",
+      "description_zh": "白色蕾絲滾邊胸罩",
+      "prompt": "white lace-trimmed bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 328,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

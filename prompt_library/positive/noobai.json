@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "noobai",
   "polarity": "positive",
-  "name_zh": "noobAI",
-  "description_zh": "noobAI",
+  "name_zh": "NoobAI",
+  "description_zh": "NoobAI 的品質與分級標籤。",
   "aliases": [],
   "keywords": [
     "noobAI",
@@ -11,14 +11,14 @@
     "分級"
   ],
   "order": 10,
-  "revision": 9,
+  "revision": 10,
   "archived": false,
   "parent_id": "quality-ratings",
   "entries": [
     {
       "id": "noobai-quality-absurdres-8a4ddaf1",
       "name_zh": "超高解析度（NoobAI）",
-      "description_zh": "經人工拆分審閱的原子提示詞「absurdres」，來源為「NoobAI 品質詞」。",
+      "description_zh": "超高解析度（NoobAI）",
       "prompt": "absurdres",
       "aliases": [
         "NoobAI",
@@ -34,14 +34,14 @@
         "quality-ratings"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-quality-best-quality-f5173132",
       "name_zh": "最佳品質（NoobAI）",
-      "description_zh": "經人工拆分審閱的原子提示詞「best quality」，來源為「NoobAI 品質詞」。",
+      "description_zh": "最佳品質（NoobAI）",
       "prompt": "best quality",
       "aliases": [
         "NoobAI",
@@ -57,14 +57,14 @@
         "quality-ratings"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-quality-highres-b2fe9ee7",
       "name_zh": "高解析度（NoobAI）",
-      "description_zh": "經人工拆分審閱的原子提示詞「highres」，來源為「NoobAI 品質詞」。",
+      "description_zh": "高解析度（NoobAI）",
       "prompt": "highres",
       "aliases": [
         "NoobAI",
@@ -80,14 +80,14 @@
         "quality-ratings"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-quality-masterpiece-6812d6c3",
       "name_zh": "傑作（NoobAI）",
-      "description_zh": "經人工拆分審閱的原子提示詞「masterpiece」，來源為「NoobAI 品質詞」。",
+      "description_zh": "傑作（NoobAI）",
       "prompt": "masterpiece",
       "aliases": [
         "NoobAI",
@@ -103,14 +103,14 @@
         "quality-ratings"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-quality-newest-3e8f4562",
-      "name_zh": "最新風格（NoobAI）",
-      "description_zh": "經人工拆分審閱的原子提示詞「newest」，來源為「NoobAI 品質詞」。",
+      "name_zh": "最新畫風（NoobAI）",
+      "description_zh": "最新畫風（NoobAI）",
       "prompt": "newest",
       "aliases": [
         "NoobAI",
@@ -126,14 +126,14 @@
         "quality-ratings"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-rating-safe",
-      "name_zh": "NoobAI 分級：普遍",
-      "description_zh": "加入「NoobAI 分級：普遍」提示詞。",
+      "name_zh": "一般分級（NoobAI）",
+      "description_zh": "一般分級（NoobAI）",
       "prompt": "general",
       "aliases": [
         "NoobAI",
@@ -146,14 +146,14 @@
         "ltj"
       ],
       "order": 19,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-rating-questionable",
-      "name_zh": "NoobAI 分級：輔導",
-      "description_zh": "加入「NoobAI 分級：輔導」提示詞。",
+      "name_zh": "疑似成人內容（NoobAI）",
+      "description_zh": "疑似成人內容（NoobAI）",
       "prompt": "questionable",
       "aliases": [
         "NoobAI",
@@ -166,14 +166,14 @@
         "ltj"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "noobai-rating-explicit",
-      "name_zh": "NoobAI 分級：限制",
-      "description_zh": "加入「NoobAI 分級：限制」提示詞。",
+      "name_zh": "露骨內容（NoobAI）",
+      "description_zh": "露骨內容（NoobAI）",
       "prompt": "explicit",
       "aliases": [
         "NoobAI",
@@ -186,7 +186,7 @@
         "ltj"
       ],
       "order": 21,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     }

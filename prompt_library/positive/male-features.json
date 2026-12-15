@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 25,
-  "revision": 2,
+  "revision": 3,
   "archived": false,
   "parent_id": "body-appearance",
   "entries": [
@@ -20,29 +20,32 @@
       "keywords": [],
       "order": 10,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "muscular-male",
-      "name_zh": "肌肉男性",
-      "description_zh": "肌肉男性",
+      "name_zh": "肌肉發達的男性",
+      "description_zh": "肌肉發達的男性",
       "prompt": "muscular male",
       "aliases": [],
       "keywords": [],
       "order": 20,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "dark-skinned-male",
-      "name_zh": "黝黑膚色男性",
-      "description_zh": "黝黑膚色男性",
+      "name_zh": "深膚色男性",
+      "description_zh": "深膚色男性",
       "prompt": "dark-skinned male",
       "aliases": [],
       "keywords": [],
       "order": 30,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "blonde-hair",
@@ -53,18 +56,20 @@
       "keywords": [],
       "order": 40,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "dark-skin",
-      "name_zh": "黝黑膚色",
-      "description_zh": "黝黑膚色",
+      "name_zh": "深膚色",
+      "description_zh": "深膚色",
       "prompt": "dark skin",
       "aliases": [],
       "keywords": [],
       "order": 50,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "dyed-hair",
@@ -75,18 +80,20 @@
       "keywords": [],
       "order": 60,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "piercings",
-      "name_zh": "穿孔／穿環",
-      "description_zh": "穿孔／穿環",
+      "name_zh": "身體穿環",
+      "description_zh": "身體穿環",
       "prompt": "piercings",
       "aliases": [],
       "keywords": [],
       "order": 70,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "shota",
@@ -97,7 +104,8 @@
       "keywords": [],
       "order": 80,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "cute-male",
@@ -108,40 +116,44 @@
       "keywords": [],
       "order": 90,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "delinquent-male",
-      "name_zh": "不良少年",
-      "description_zh": "不良少年",
+      "name_zh": "不良男子",
+      "description_zh": "不良男子",
       "prompt": "delinquent male",
       "aliases": [],
       "keywords": [],
       "order": 100,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "ugly-bastard",
-      "name_zh": "醜男",
-      "description_zh": "醜男",
+      "name_zh": "猥瑣醜男",
+      "description_zh": "猥瑣醜男",
       "prompt": "ugly bastard",
       "aliases": [],
       "keywords": [],
       "order": 110,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "overweight-male",
-      "name_zh": "肥胖男性",
-      "description_zh": "肥胖男性",
+      "name_zh": "體重過重的男性",
+      "description_zh": "體重過重的男性",
       "prompt": "overweight male",
       "aliases": [],
       "keywords": [],
       "order": 120,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "old-man",
@@ -152,18 +164,20 @@
       "keywords": [],
       "order": 130,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "wrinkled-skin",
-      "name_zh": "皺紋肌膚",
-      "description_zh": "皺紋肌膚",
+      "name_zh": "佈滿皺紋的皮膚",
+      "description_zh": "佈滿皺紋的皮膚",
       "prompt": "wrinkled skin",
       "aliases": [],
       "keywords": [],
       "order": 140,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "full-face",
@@ -174,40 +188,164 @@
       "keywords": [],
       "order": 150,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "male-focus",
-      "name_zh": "男性主體",
-      "description_zh": "男性主體",
+      "name_zh": "男性為焦點",
+      "description_zh": "男性為焦點",
       "prompt": "male focus",
       "aliases": [],
       "keywords": [],
       "order": 160,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "young-boy",
-      "name_zh": "少年男孩",
-      "description_zh": "少年男孩",
+      "name_zh": "小男孩",
+      "description_zh": "小男孩",
       "prompt": "young boy",
       "aliases": [],
       "keywords": [],
       "order": 170,
-      "revision": 1,
-      "archived": false
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
     },
     {
       "id": "fat-man",
-      "name_zh": "胖男",
-      "description_zh": "胖男",
+      "name_zh": "胖男人",
+      "description_zh": "胖男人",
       "prompt": "fat man",
       "aliases": [],
       "keywords": [],
       "order": 180,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-arm",
+      "name_zh": "男性手臂",
+      "description_zh": "男性手臂",
+      "prompt": "male arm",
+      "aliases": [],
+      "keywords": [],
+      "order": 190,
       "revision": 1,
-      "archived": false
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-arms",
+      "name_zh": "男性手臂",
+      "description_zh": "男性手臂",
+      "prompt": "male arms",
+      "aliases": [],
+      "keywords": [],
+      "order": 200,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-face",
+      "name_zh": "男性臉部",
+      "description_zh": "男性臉部",
+      "prompt": "male face",
+      "aliases": [],
+      "keywords": [],
+      "order": 210,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-feet",
+      "name_zh": "男性雙腳",
+      "description_zh": "男性雙腳",
+      "prompt": "male feet",
+      "aliases": [],
+      "keywords": [],
+      "order": 220,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-hands",
+      "name_zh": "男性雙手",
+      "description_zh": "男性雙手",
+      "prompt": "male hands",
+      "aliases": [],
+      "keywords": [],
+      "order": 230,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-head",
+      "name_zh": "男性頭部",
+      "description_zh": "男性頭部",
+      "prompt": "male head",
+      "aliases": [],
+      "keywords": [],
+      "order": 240,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-legs",
+      "name_zh": "男性腿部",
+      "description_zh": "男性腿部",
+      "prompt": "male legs",
+      "aliases": [],
+      "keywords": [],
+      "order": 250,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-pubic-hair",
+      "name_zh": "男性陰毛",
+      "description_zh": "男性陰毛",
+      "prompt": "male pubic hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 260,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "male-torso",
+      "name_zh": "男性軀幹",
+      "description_zh": "男性軀幹",
+      "prompt": "male torso",
+      "aliases": [],
+      "keywords": [],
+      "order": 270,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "medium-sized-male-hands",
+      "name_zh": "中等大小的男性雙手",
+      "description_zh": "中等大小的男性雙手",
+      "prompt": "medium-sized male hands",
+      "aliases": [],
+      "keywords": [],
+      "order": 280,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
     }
   ]
 }

@@ -14,17 +14,16 @@
     "physical-effects"
   ],
   "order": 110,
-  "revision": 8,
+  "revision": 9,
   "archived": false,
+  "parent_id": null,
   "entries": [
     {
       "id": "after-effects-panting-breath-steam-breathing-ste-panting-6354dba3",
       "name_zh": "喘息",
-      "description_zh": "經人工拆分審閱的原子提示詞「panting」，來源為「喘氣白煙」。",
+      "description_zh": "喘息",
       "prompt": "panting",
       "aliases": [
-        "喘氣白煙 (panting, breath steam)",
-        "panting, breath steam, breathing steam visible",
         "panting"
       ],
       "keywords": [
@@ -36,7 +35,7 @@
         "physical-effects"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -50,12 +49,10 @@
     },
     {
       "id": "after-effects-panting-breath-steam-breathing-ste-breath-steam-201f3edc",
-      "name_zh": "呼吸白霧",
-      "description_zh": "經人工拆分審閱的原子提示詞「breath steam」，來源為「喘氣白煙」。",
+      "name_zh": "呼出的白霧",
+      "description_zh": "呼出的白霧",
       "prompt": "breath steam",
       "aliases": [
-        "喘氣白煙 (panting, breath steam)",
-        "panting, breath steam, breathing steam visible",
         "breath steam"
       ],
       "keywords": [
@@ -67,7 +64,7 @@
         "physical-effects"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -81,12 +78,10 @@
     },
     {
       "id": "after-effects-panting-breath-steam-breathing-ste-breathing-steam-visible-c0b89942",
-      "name_zh": "可見呼吸白霧",
-      "description_zh": "經人工拆分審閱的原子提示詞「breathing steam visible」，來源為「喘氣白煙」。",
+      "name_zh": "呼氣可見白霧",
+      "description_zh": "呼氣可見白霧",
       "prompt": "breathing steam visible",
       "aliases": [
-        "喘氣白煙 (panting, breath steam)",
-        "panting, breath steam, breathing steam visible",
         "breathing steam visible"
       ],
       "keywords": [
@@ -98,7 +93,7 @@
         "physical-effects"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -129,8 +124,8 @@
         "physical-effects"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
         "source_category_id": "physical-effects",
@@ -160,8 +155,8 @@
         "physical-effects"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
         "source_category_id": "physical-effects",
@@ -174,12 +169,10 @@
     },
     {
       "id": "after-effects-sweaty-glistening-skin-sweaty-1c3dcd26",
-      "name_zh": "滿身汗水",
-      "description_zh": "經人工拆分審閱的原子提示詞「sweaty」，來源為「滿身大汗/肌膚泛光」。",
+      "name_zh": "身上有汗",
+      "description_zh": "身上有汗",
       "prompt": "sweaty",
       "aliases": [
-        "滿身大汗/肌膚泛光 (sweaty, glistening skin)",
-        "sweaty, glistening skin",
         "sweaty"
       ],
       "keywords": [
@@ -191,7 +184,7 @@
         "physical-effects"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -205,12 +198,10 @@
     },
     {
       "id": "after-effects-sweaty-glistening-skin-glistening-skin-5266dd94",
-      "name_zh": "泛光肌膚",
-      "description_zh": "經人工拆分審閱的原子提示詞「glistening skin」，來源為「滿身大汗/肌膚泛光」。",
+      "name_zh": "皮膚泛著光澤",
+      "description_zh": "皮膚泛著光澤",
       "prompt": "glistening skin",
       "aliases": [
-        "滿身大汗/肌膚泛光 (sweaty, glistening skin)",
-        "sweaty, glistening skin",
         "glistening skin"
       ],
       "keywords": [
@@ -222,7 +213,7 @@
         "physical-effects"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -237,11 +228,9 @@
     {
       "id": "after-effects-heart-symbol-floating-hearts-heart-symbol-b191ab45",
       "name_zh": "愛心符號",
-      "description_zh": "經人工拆分審閱的原子提示詞「heart symbol」，來源為「動漫心跳/愛心符號」。",
+      "description_zh": "愛心符號",
       "prompt": "heart symbol",
       "aliases": [
-        "動漫心跳/愛心符號 (heart symbol)",
-        "heart symbol, floating hearts",
         "heart symbol"
       ],
       "keywords": [
@@ -253,7 +242,7 @@
         "physical-effects"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -268,11 +257,9 @@
     {
       "id": "after-effects-heart-symbol-floating-hearts-floating-hearts-c178ddd2",
       "name_zh": "漂浮愛心",
-      "description_zh": "經人工拆分審閱的原子提示詞「floating hearts」，來源為「動漫心跳/愛心符號」。",
+      "description_zh": "漂浮愛心",
       "prompt": "floating hearts",
       "aliases": [
-        "動漫心跳/愛心符號 (heart symbol)",
-        "heart symbol, floating hearts",
         "floating hearts"
       ],
       "keywords": [
@@ -284,7 +271,7 @@
         "physical-effects"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -298,12 +285,10 @@
     },
     {
       "id": "after-effects-after-sex-disheveled-after-sex-7128edd9",
-      "name_zh": "性交後",
-      "description_zh": "經人工拆分審閱的原子提示詞「after sex」，來源為「高潮餘韻」。",
+      "name_zh": "性交之後",
+      "description_zh": "性交之後",
       "prompt": "after sex",
       "aliases": [
-        "高潮餘韻 (after sex, disheveled)",
-        "after sex, disheveled",
         "after sex"
       ],
       "keywords": [
@@ -315,7 +300,7 @@
         "physical-effects"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -329,12 +314,10 @@
     },
     {
       "id": "after-effects-after-sex-disheveled-disheveled-3f8a9e8a",
-      "name_zh": "凌亂儀容",
-      "description_zh": "經人工拆分審閱的原子提示詞「disheveled」，來源為「高潮餘韻」。",
+      "name_zh": "儀容凌亂",
+      "description_zh": "儀容凌亂",
       "prompt": "disheveled",
       "aliases": [
-        "高潮餘韻 (after sex, disheveled)",
-        "after sex, disheveled",
         "disheveled"
       ],
       "keywords": [
@@ -346,7 +329,7 @@
         "physical-effects"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -357,6 +340,162 @@
         "raw_segment_sha256": "a7b7b701fce28f8d9b61f0fc94d8f3d2aabc9db332bd617b61a185e32b3b2676",
         "identity_sha256": "3f8a9e8ac7fac3bd9206a0f9a9ecd493537555dddc51bc08a063ba4dbf7aa3ce"
       }
+    },
+    {
+      "id": "breath",
+      "name_zh": "呼氣",
+      "description_zh": "呼氣",
+      "prompt": "breath",
+      "aliases": [],
+      "keywords": [],
+      "order": 24,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "glossy-skin",
+      "name_zh": "光澤肌膚",
+      "description_zh": "光澤肌膚",
+      "prompt": "glossy skin",
+      "aliases": [],
+      "keywords": [],
+      "order": 34,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "quivering",
+      "name_zh": "輕顫",
+      "description_zh": "輕顫",
+      "prompt": "quivering",
+      "aliases": [],
+      "keywords": [],
+      "order": 44,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shaking",
+      "name_zh": "抖動",
+      "description_zh": "抖動",
+      "prompt": "shaking",
+      "aliases": [],
+      "keywords": [],
+      "order": 54,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "steam",
+      "name_zh": "蒸氣",
+      "description_zh": "蒸氣",
+      "prompt": "steam",
+      "aliases": [],
+      "keywords": [],
+      "order": 64,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "subtle-skin-indentation",
+      "name_zh": "輕微皮膚凹痕",
+      "description_zh": "輕微皮膚凹痕",
+      "prompt": "subtle skin indentation",
+      "aliases": [],
+      "keywords": [],
+      "order": 74,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sweat",
+      "name_zh": "汗水",
+      "description_zh": "汗水",
+      "prompt": "sweat",
+      "aliases": [],
+      "keywords": [],
+      "order": 84,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sweat-drops",
+      "name_zh": "汗珠",
+      "description_zh": "汗珠",
+      "prompt": "sweat drops",
+      "aliases": [],
+      "keywords": [],
+      "order": 94,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sweatdrop",
+      "name_zh": "漫畫汗滴",
+      "description_zh": "漫畫汗滴",
+      "prompt": "sweatdrop",
+      "aliases": [],
+      "keywords": [],
+      "order": 104,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "trembling",
+      "name_zh": "顫抖",
+      "description_zh": "顫抖",
+      "prompt": "trembling",
+      "aliases": [],
+      "keywords": [],
+      "order": 114,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wet",
+      "name_zh": "濕潤",
+      "description_zh": "濕潤",
+      "prompt": "wet",
+      "aliases": [],
+      "keywords": [],
+      "order": 124,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wet-skin",
+      "name_zh": "濕潤的肌膚",
+      "description_zh": "濕潤的肌膚",
+      "prompt": "wet skin",
+      "aliases": [],
+      "keywords": [],
+      "order": 134,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "wet-spot-on-crotch",
+      "name_zh": "胯部濕痕",
+      "description_zh": "胯部濕痕",
+      "prompt": "wet spot on crotch",
+      "aliases": [],
+      "keywords": [],
+      "order": 144,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
     }
   ]
 }

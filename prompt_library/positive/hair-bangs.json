@@ -10,7 +10,7 @@
     "瀏海"
   ],
   "order": 20,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "hair",
   "entries": [
@@ -52,25 +52,25 @@
     },
     {
       "id": "parted-bangs",
-      "name_zh": "中分瀏海",
-      "description_zh": "中分瀏海",
+      "name_zh": "分開的瀏海",
+      "description_zh": "分開的瀏海",
       "prompt": "parted bangs",
       "aliases": [],
       "keywords": [],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "swept-bangs",
-      "name_zh": "撥向一側的瀏海",
-      "description_zh": "撥向一側的瀏海",
+      "name_zh": "側撥瀏海",
+      "description_zh": "側撥瀏海",
       "prompt": "swept bangs",
       "aliases": [],
       "keywords": [],
       "order": 50,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },

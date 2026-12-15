@@ -12,7 +12,7 @@
     "手部"
   ],
   "order": 20,
-  "revision": 7,
+  "revision": 8,
   "archived": false,
   "parent_id": null,
   "entries": [
@@ -78,7 +78,7 @@
     },
     {
       "id": "floating-hands",
-      "name_zh": "R18・懸空斷手",
+      "name_zh": "R18・與身體分離的手",
       "description_zh": "用在雙人同框出現無主手掌時。第一人稱只露手時先移除。",
       "prompt": "disembodied hands",
       "aliases": [],
@@ -87,13 +87,13 @@
         "手部"
       ],
       "order": 50,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "look-camera",
-      "name_zh": "R18・直視鏡頭",
+      "name_zh": "R18・看向觀者",
       "description_zh": "兩人應互看或看手，卻看向鏡頭時使用。主觀對視時先移除。",
       "prompt": "looking at viewer",
       "aliases": [],
@@ -102,7 +102,7 @@
         "視線"
       ],
       "order": 60,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     }

@@ -11,19 +11,19 @@
     "lovelive!!"
   ],
   "order": 10,
-  "revision": 3,
+  "revision": 4,
   "archived": false,
   "parent_id": "lovelive",
   "entries": [
     {
       "id": "lovelive-superstar",
-      "name_zh": "LoveLive! Superstar!!",
-      "description_zh": "標題",
+      "name_zh": "動畫《LoveLive! Superstar!!》",
+      "description_zh": "動畫《LoveLive! Superstar!!》",
       "prompt": "LoveLive! Superstar!!",
       "aliases": [],
       "keywords": [],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },

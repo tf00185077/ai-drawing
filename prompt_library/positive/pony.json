@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "pony",
   "polarity": "positive",
-  "name_zh": "pony",
-  "description_zh": "pony",
+  "name_zh": "Pony",
+  "description_zh": "Pony 的評分、來源與分級標籤。",
   "aliases": [],
   "keywords": [
     "pony",
@@ -11,14 +11,14 @@
     "品質"
   ],
   "order": 10,
-  "revision": 8,
+  "revision": 9,
   "archived": false,
   "parent_id": "quality-ratings",
   "entries": [
     {
       "id": "pony-quality-score-7-up-64eefb3e",
-      "name_zh": "評分七以上（Pony）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_7_up」，來源為「Pony 品質詞」。",
+      "name_zh": "評分 7 以上（Pony）",
+      "description_zh": "評分 7 以上（Pony）",
       "prompt": "score_7_up",
       "aliases": [
         "Pony",
@@ -34,14 +34,14 @@
         "quality-ratings"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pony-quality-score-8-up-00f075e5",
-      "name_zh": "評分八以上（Pony）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_8_up」，來源為「Pony 品質詞」。",
+      "name_zh": "評分 8 以上（Pony）",
+      "description_zh": "評分 8 以上（Pony）",
       "prompt": "score_8_up",
       "aliases": [
         "Pony",
@@ -57,14 +57,14 @@
         "quality-ratings"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pony-quality-score-9-88364ce6",
-      "name_zh": "評分九（Pony）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_9」，來源為「Pony 品質詞」。",
+      "name_zh": "評分 9（Pony）",
+      "description_zh": "評分 9（Pony）",
       "prompt": "score_9",
       "aliases": [
         "Pony",
@@ -80,14 +80,14 @@
         "quality-ratings"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pony-quality-source-anime-7e53856d",
-      "name_zh": "動漫來源（Pony）",
-      "description_zh": "經人工拆分審閱的原子提示詞「source_anime」，來源為「Pony 品質詞」。",
+      "name_zh": "動畫來源（Pony）",
+      "description_zh": "動畫來源（Pony）",
       "prompt": "source_anime",
       "aliases": [
         "Pony",
@@ -103,14 +103,14 @@
         "quality-ratings"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pony-rating-safe",
-      "name_zh": "Pony 分級：普遍",
-      "description_zh": "加入「Pony 分級：普遍」提示詞。",
+      "name_zh": "安全分級（Pony）",
+      "description_zh": "安全分級（Pony）",
       "prompt": "rating_safe",
       "aliases": [
         "Pony",
@@ -123,14 +123,14 @@
         "ltj"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pony-rating-questionable",
-      "name_zh": "Pony 分級：輔導",
-      "description_zh": "加入「Pony 分級：輔導」提示詞。",
+      "name_zh": "疑似成人內容（Pony）",
+      "description_zh": "疑似成人內容（Pony）",
       "prompt": "rating_questionable",
       "aliases": [
         "Pony",
@@ -143,14 +143,14 @@
         "ltj"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pony-rating-explicit",
-      "name_zh": "Pony 分級：限制",
-      "description_zh": "加入「Pony 分級：限制」提示詞。",
+      "name_zh": "露骨內容（Pony）",
+      "description_zh": "露骨內容（Pony）",
       "prompt": "rating_explicit",
       "aliases": [
         "Pony",
@@ -163,7 +163,7 @@
         "ltj"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     }

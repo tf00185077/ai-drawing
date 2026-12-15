@@ -12,13 +12,14 @@
     "negative"
   ],
   "order": 10,
-  "revision": 7,
+  "revision": 8,
   "archived": false,
+  "parent_id": null,
   "entries": [
     {
       "id": "pony-negative-score-4-a70c2e44",
-      "name_zh": "Pony 基礎負向詞・第 1 詞（score_4）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_4」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "評分 4（Pony）",
+      "description_zh": "評分 4（Pony）",
       "prompt": "score_4",
       "aliases": [
         "Pony",
@@ -33,7 +34,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -47,8 +48,8 @@
     },
     {
       "id": "pony-negative-score-3-67d34b41",
-      "name_zh": "Pony 基礎負向詞・第 2 詞（score_3）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_3」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "評分 3（Pony）",
+      "description_zh": "評分 3（Pony）",
       "prompt": " score_3",
       "aliases": [
         "Pony",
@@ -63,7 +64,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -77,8 +78,8 @@
     },
     {
       "id": "pony-negative-score-2-75dc3a22",
-      "name_zh": "Pony 基礎負向詞・第 3 詞（score_2）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_2」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "評分 2（Pony）",
+      "description_zh": "評分 2（Pony）",
       "prompt": " score_2",
       "aliases": [
         "Pony",
@@ -93,7 +94,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -107,8 +108,8 @@
     },
     {
       "id": "pony-negative-score-1-25a212cc",
-      "name_zh": "Pony 基礎負向詞・第 4 詞（score_1）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_1」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "評分 1（Pony）",
+      "description_zh": "評分 1（Pony）",
       "prompt": " score_1",
       "aliases": [
         "Pony",
@@ -123,7 +124,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -138,22 +139,26 @@
     {
       "id": "pony-negative-monochrome-6e9f2039",
       "name_zh": "單色",
-      "description_zh": "經人工拆分審閱的原子提示詞「monochrome」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "單色",
       "prompt": " monochrome",
       "aliases": [
         "Pony",
         "negative",
-        "monochrome"
+        "monochrome",
+        "NoobAI",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "noobai",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -168,22 +173,26 @@
     {
       "id": "pony-negative-text-c9d4e026",
       "name_zh": "文字",
-      "description_zh": "經人工拆分審閱的原子提示詞「text」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "文字",
       "prompt": " text",
       "aliases": [
         "Pony",
         "negative",
-        "text"
+        "text",
+        "Illustrious",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -198,22 +207,30 @@
     {
       "id": "pony-negative-signature-58a0378c",
       "name_zh": "簽名",
-      "description_zh": "經人工拆分審閱的原子提示詞「signature」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "簽名",
       "prompt": " signature",
       "aliases": [
         "Pony",
         "negative",
-        "signature"
+        "signature",
+        "Illustrious",
+        "NoobAI",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "noobai",
+        "anima",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -228,22 +245,30 @@
     {
       "id": "pony-negative-watermark-564634b7",
       "name_zh": "浮水印",
-      "description_zh": "經人工拆分審閱的原子提示詞「watermark」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "浮水印",
       "prompt": " watermark",
       "aliases": [
         "Pony",
         "negative",
-        "watermark"
+        "watermark",
+        "Illustrious",
+        "NoobAI",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "noobai",
+        "anima",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -257,23 +282,25 @@
     },
     {
       "id": "pony-negative-artist-name-bcdab1af",
-      "name_zh": "藝術家名稱",
-      "description_zh": "經人工拆分審閱的原子提示詞「artist name」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "藝術家姓名",
+      "description_zh": "藝術家姓名",
       "prompt": " artist name",
       "aliases": [
         "Pony",
         "negative",
-        "artist name"
+        "artist name",
+        "Anima"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "anima"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -288,7 +315,7 @@
     {
       "id": "pony-negative-twitter-username-97dcd766",
       "name_zh": "推特使用者名稱",
-      "description_zh": "經人工拆分審閱的原子提示詞「twitter username」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "推特使用者名稱",
       "prompt": " twitter username",
       "aliases": [
         "Pony",
@@ -303,7 +330,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -318,7 +345,7 @@
     {
       "id": "pony-negative-patreon-username-c10da6de",
       "name_zh": "Patreon 使用者名稱",
-      "description_zh": "經人工拆分審閱的原子提示詞「patreon username」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "Patreon 使用者名稱",
       "prompt": " patreon username",
       "aliases": [
         "Pony",
@@ -333,7 +360,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -348,7 +375,7 @@
     {
       "id": "pony-negative-weibo-username-deefc246",
       "name_zh": "微博使用者名稱",
-      "description_zh": "經人工拆分審閱的原子提示詞「weibo username」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "微博使用者名稱",
       "prompt": " weibo username",
       "aliases": [
         "Pony",
@@ -363,7 +390,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -378,7 +405,7 @@
     {
       "id": "pony-negative-english-text-a5c90b61",
       "name_zh": "英文文字",
-      "description_zh": "經人工拆分審閱的原子提示詞「english text」，來源為「Pony 基礎負向詞」。",
+      "description_zh": "英文文字",
       "prompt": " english text",
       "aliases": [
         "Pony",
@@ -393,7 +420,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -407,8 +434,8 @@
     },
     {
       "id": "pony-negative-chinese-text-a9b8b673",
-      "name_zh": "中文字",
-      "description_zh": "經人工拆分審閱的原子提示詞「chinese text」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "中文文字",
+      "description_zh": "中文文字",
       "prompt": " chinese text",
       "aliases": [
         "Pony",
@@ -423,7 +450,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -437,23 +464,31 @@
     },
     {
       "id": "pony-negative-bad-anatomy-85cf16c8",
-      "name_zh": "錯誤人體結構",
-      "description_zh": "經人工拆分審閱的原子提示詞「bad anatomy」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "人體結構錯誤",
+      "description_zh": "人體結構錯誤",
       "prompt": " bad anatomy",
       "aliases": [
         "Pony",
         "negative",
-        "bad anatomy"
+        "bad anatomy",
+        "Illustrious",
+        "NoobAI",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "noobai",
+        "anima",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -467,23 +502,31 @@
     },
     {
       "id": "pony-negative-bad-hands-d7982e2c",
-      "name_zh": "錯誤手部",
-      "description_zh": "經人工拆分審閱的原子提示詞「bad hands」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "手部結構異常",
+      "description_zh": "手部結構異常",
       "prompt": " bad hands",
       "aliases": [
         "Pony",
         "negative",
-        "bad hands"
+        "bad hands",
+        "Illustrious",
+        "NoobAI",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "noobai",
+        "anima",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -497,23 +540,29 @@
     },
     {
       "id": "pony-negative-missing-fingers-2bd9c66a",
-      "name_zh": "手指缺失",
-      "description_zh": "經人工拆分審閱的原子提示詞「missing fingers」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "缺少手指",
+      "description_zh": "缺少手指",
       "prompt": " missing fingers",
       "aliases": [
         "Pony",
         "negative",
-        "missing fingers"
+        "missing fingers",
+        "Illustrious",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "anima",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -527,8 +576,8 @@
     },
     {
       "id": "pony-negative-extra-digits-e4d76bae",
-      "name_zh": "多餘指頭",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra digits」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "手指或腳趾過多",
+      "description_zh": "手指或腳趾過多",
       "prompt": " extra digits",
       "aliases": [
         "Pony",
@@ -543,7 +592,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -557,23 +606,29 @@
     },
     {
       "id": "pony-negative-fewer-digits-f435f8c6",
-      "name_zh": "指頭數量不足",
-      "description_zh": "經人工拆分審閱的原子提示詞「fewer digits」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "手指或腳趾過少",
+      "description_zh": "手指或腳趾過少",
       "prompt": " fewer digits",
       "aliases": [
         "Pony",
         "negative",
-        "fewer digits"
+        "fewer digits",
+        "Illustrious",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "illustrious",
+        "anima",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -587,8 +642,8 @@
     },
     {
       "id": "pony-negative-extra-limbs-04d5c31d",
-      "name_zh": "多餘肢體",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra limbs」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "多餘的肢體",
+      "description_zh": "多餘的肢體",
       "prompt": " extra limbs",
       "aliases": [
         "Pony",
@@ -603,7 +658,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -617,23 +672,27 @@
     },
     {
       "id": "pony-negative-extra-arms-6ed2ebc0",
-      "name_zh": "多餘手臂",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra arms」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "多餘的手臂",
+      "description_zh": "多餘的手臂",
       "prompt": " extra arms",
       "aliases": [
         "Pony",
         "negative",
-        "extra arms"
+        "extra arms",
+        "NoobAI",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "noobai",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -647,23 +706,25 @@
     },
     {
       "id": "pony-negative-extra-legs-252f2d03",
-      "name_zh": "多餘腿部",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra legs」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "多餘的腿",
+      "description_zh": "多餘的腿",
       "prompt": " extra legs",
       "aliases": [
         "Pony",
         "negative",
-        "extra legs"
+        "extra legs",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "sd1.5"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -677,8 +738,8 @@
     },
     {
       "id": "pony-negative-extra-hands-6f19d6bc",
-      "name_zh": "多餘手掌",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra hands」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "多餘的手",
+      "description_zh": "多餘的手",
       "prompt": " extra hands",
       "aliases": [
         "Pony",
@@ -693,7 +754,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -707,23 +768,25 @@
     },
     {
       "id": "pony-negative-mutated-hands-e4b190e5",
-      "name_zh": "變形手部",
-      "description_zh": "經人工拆分審閱的原子提示詞「mutated hands」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "手部變形",
+      "description_zh": "手部變形",
       "prompt": " mutated hands",
       "aliases": [
         "Pony",
         "negative",
-        "mutated hands"
+        "mutated hands",
+        "NoobAI"
       ],
       "keywords": [
         "negative",
         "pony",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "noobai"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -737,8 +800,8 @@
     },
     {
       "id": "pony-negative-poorly-drawn-hands-44d2177d",
-      "name_zh": "手部繪製不良",
-      "description_zh": "經人工拆分審閱的原子提示詞「poorly drawn hands」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "手部畫得不自然",
+      "description_zh": "手部畫得不自然",
       "prompt": " poorly drawn hands",
       "aliases": [
         "Pony",
@@ -753,7 +816,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -767,8 +830,8 @@
     },
     {
       "id": "pony-negative-deformed-0ebf9b98",
-      "name_zh": "身體變形",
-      "description_zh": "經人工拆分審閱的原子提示詞「deformed」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "形體扭曲",
+      "description_zh": "形體扭曲",
       "prompt": " deformed",
       "aliases": [
         "Pony",
@@ -783,7 +846,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -797,8 +860,8 @@
     },
     {
       "id": "pony-negative-disconnected-limbs-ff30e3c3",
-      "name_zh": "肢體斷裂",
-      "description_zh": "經人工拆分審閱的原子提示詞「disconnected limbs」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "肢體與身體脫離",
+      "description_zh": "肢體與身體脫離",
       "prompt": " disconnected limbs",
       "aliases": [
         "Pony",
@@ -813,7 +876,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -827,8 +890,8 @@
     },
     {
       "id": "pony-negative-backwards-hands-bbae1383",
-      "name_zh": "手掌方向錯誤",
-      "description_zh": "經人工拆分審閱的原子提示詞「backwards hands」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "手掌方向顛倒",
+      "description_zh": "手掌方向顛倒",
       "prompt": " backwards hands",
       "aliases": [
         "Pony",
@@ -843,7 +906,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -857,8 +920,8 @@
     },
     {
       "id": "pony-negative-multiple-heads-f4ad232d",
-      "name_zh": "多個頭部",
-      "description_zh": "經人工拆分審閱的原子提示詞「multiple heads」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "多顆頭",
+      "description_zh": "多顆頭",
       "prompt": " multiple heads",
       "aliases": [
         "Pony",
@@ -873,7 +936,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -887,8 +950,8 @@
     },
     {
       "id": "pony-negative-two-heads-dcf494d2",
-      "name_zh": "兩個頭部",
-      "description_zh": "經人工拆分審閱的原子提示詞「two heads」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "兩顆頭",
+      "description_zh": "兩顆頭",
       "prompt": " two heads",
       "aliases": [
         "Pony",
@@ -903,7 +966,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -917,8 +980,8 @@
     },
     {
       "id": "pony-negative-disembodied-head-aedf9ec1",
-      "name_zh": "無身體頭部",
-      "description_zh": "經人工拆分審閱的原子提示詞「disembodied head」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "與身體分離的頭部",
+      "description_zh": "與身體分離的頭部",
       "prompt": " disembodied head",
       "aliases": [
         "Pony",
@@ -933,7 +996,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -947,8 +1010,8 @@
     },
     {
       "id": "pony-negative-floating-head-0dda824e",
-      "name_zh": "漂浮頭部",
-      "description_zh": "經人工拆分審閱的原子提示詞「floating head」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "漂浮的頭部",
+      "description_zh": "漂浮的頭部",
       "prompt": " floating head",
       "aliases": [
         "Pony",
@@ -963,7 +1026,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -977,8 +1040,8 @@
     },
     {
       "id": "pony-negative-amputee-4591a631",
-      "name_zh": "肢體截斷",
-      "description_zh": "經人工拆分審閱的原子提示詞「amputee」，來源為「Pony 基礎負向詞」。",
+      "name_zh": "截肢者",
+      "description_zh": "截肢者",
       "prompt": " amputee",
       "aliases": [
         "Pony",
@@ -993,7 +1056,7 @@
         "base-negative"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1007,8 +1070,8 @@
     },
     {
       "id": "illustrious-negative-lowres-0a7b6d07",
-      "name_zh": "低解析度",
-      "description_zh": "經人工拆分審閱的原子提示詞「lowres」，來源為「Illustrious 基礎負向詞」。",
+      "name_zh": "低解析度（Illustrious）",
+      "description_zh": "低解析度（Illustrious）",
       "prompt": "lowres",
       "aliases": [
         "Illustrious",
@@ -1023,7 +1086,7 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1053,8 +1116,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1083,8 +1146,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1113,8 +1176,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1128,22 +1191,24 @@
     {
       "id": "illustrious-negative-error-9ee6d8f0",
       "name_zh": "畫面錯誤",
-      "description_zh": "經人工拆分審閱的原子提示詞「error」，來源為「Illustrious 基礎負向詞」。",
+      "description_zh": "畫面錯誤",
       "prompt": " error",
       "aliases": [
         "Illustrious",
         "negative",
-        "error"
+        "error",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "illustrious",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "sd1.5"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1173,8 +1238,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1187,23 +1252,27 @@
     },
     {
       "id": "illustrious-negative-extra-digit-60196bb7",
-      "name_zh": "多餘指頭",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra digit」，來源為「Illustrious 基礎負向詞」。",
+      "name_zh": "多出一根手指或腳趾",
+      "description_zh": "多出一根手指或腳趾",
       "prompt": " extra digit",
       "aliases": [
         "Illustrious",
         "negative",
-        "extra digit"
+        "extra digit",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "illustrious",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "anima",
+        "sd1.5"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1233,8 +1302,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1247,23 +1316,27 @@
     },
     {
       "id": "illustrious-negative-cropped-647ba075",
-      "name_zh": "裁切不完整",
-      "description_zh": "經人工拆分審閱的原子提示詞「cropped」，來源為「Illustrious 基礎負向詞」。",
+      "name_zh": "畫面遭裁切",
+      "description_zh": "畫面遭裁切",
       "prompt": " cropped",
       "aliases": [
         "Illustrious",
         "negative",
-        "cropped"
+        "cropped",
+        "NoobAI",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "illustrious",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "noobai",
+        "sd1.5"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1277,8 +1350,8 @@
     },
     {
       "id": "illustrious-negative-worst-quality-54bb5b55",
-      "name_zh": "最差品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「worst quality」，來源為「Illustrious 基礎負向詞」。",
+      "name_zh": "最差品質（Illustrious）",
+      "description_zh": "最差品質（Illustrious）",
       "prompt": " worst quality",
       "aliases": [
         "Illustrious",
@@ -1293,7 +1366,7 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1307,8 +1380,8 @@
     },
     {
       "id": "illustrious-negative-low-quality-d6e69259",
-      "name_zh": "低品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「low quality」，來源為「Illustrious 基礎負向詞」。",
+      "name_zh": "低品質（Illustrious）",
+      "description_zh": "低品質（Illustrious）",
       "prompt": " low quality",
       "aliases": [
         "Illustrious",
@@ -1323,7 +1396,7 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1337,8 +1410,8 @@
     },
     {
       "id": "illustrious-negative-normal-quality-9f274c32",
-      "name_zh": "普通品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「normal quality」，來源為「Illustrious 基礎負向詞」。",
+      "name_zh": "普通品質（Illustrious）",
+      "description_zh": "普通品質（Illustrious）",
       "prompt": " normal quality",
       "aliases": [
         "Illustrious",
@@ -1353,7 +1426,7 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1368,22 +1441,24 @@
     {
       "id": "illustrious-negative-jpeg-artifacts-e1b9fd40",
       "name_zh": "JPEG 壓縮瑕疵",
-      "description_zh": "經人工拆分審閱的原子提示詞「jpeg artifacts」，來源為「Illustrious 基礎負向詞」。",
+      "description_zh": "JPEG 壓縮瑕疵",
       "prompt": " jpeg artifacts",
       "aliases": [
         "Illustrious",
         "negative",
-        "jpeg artifacts"
+        "jpeg artifacts",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "illustrious",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "sd1.5"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1413,8 +1488,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1443,8 +1518,8 @@
         "base-negative"
       ],
       "order": 11,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1458,22 +1533,28 @@
     {
       "id": "illustrious-negative-blurry-63ebdc25",
       "name_zh": "模糊",
-      "description_zh": "經人工拆分審閱的原子提示詞「blurry」，來源為「Illustrious 基礎負向詞」。",
+      "description_zh": "模糊",
       "prompt": " blurry",
       "aliases": [
         "Illustrious",
         "negative",
-        "blurry"
+        "blurry",
+        "NoobAI",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "illustrious",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "noobai",
+        "anima",
+        "sd1.5"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1488,22 +1569,26 @@
     {
       "id": "illustrious-negative-username-354bb6b7",
       "name_zh": "使用者名稱",
-      "description_zh": "經人工拆分審閱的原子提示詞「username」，來源為「Illustrious 基礎負向詞」。",
+      "description_zh": "使用者名稱",
       "prompt": " username",
       "aliases": [
         "Illustrious",
         "negative",
-        "username"
+        "username",
+        "Anima",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "illustrious",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "anima",
+        "sd1.5"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1517,8 +1602,8 @@
     },
     {
       "id": "noobai-negative-lowres-04515550",
-      "name_zh": "低解析度",
-      "description_zh": "經人工拆分審閱的原子提示詞「lowres」，來源為「NoobAI 基礎負向詞」。",
+      "name_zh": "低解析度（NoobAI）",
+      "description_zh": "低解析度（NoobAI）",
       "prompt": "lowres",
       "aliases": [
         "NoobAI",
@@ -1533,7 +1618,7 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1563,8 +1648,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1593,8 +1678,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1607,8 +1692,8 @@
     },
     {
       "id": "noobai-negative-worst-quality-67127dab",
-      "name_zh": "最差品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「worst quality」，來源為「NoobAI 基礎負向詞」。",
+      "name_zh": "最差品質（NoobAI）",
+      "description_zh": "最差品質（NoobAI）",
       "prompt": " worst quality",
       "aliases": [
         "NoobAI",
@@ -1623,7 +1708,7 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1637,8 +1722,8 @@
     },
     {
       "id": "noobai-negative-low-quality-d08cc1a8",
-      "name_zh": "低品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「low quality」，來源為「NoobAI 基礎負向詞」。",
+      "name_zh": "低品質（NoobAI）",
+      "description_zh": "低品質（NoobAI）",
       "prompt": " low quality",
       "aliases": [
         "NoobAI",
@@ -1653,7 +1738,7 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1683,8 +1768,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1713,8 +1798,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1743,8 +1828,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1757,8 +1842,8 @@
     },
     {
       "id": "noobai-negative-duplicate-e416e1ec",
-      "name_zh": "重複物件",
-      "description_zh": "經人工拆分審閱的原子提示詞「duplicate」，來源為「NoobAI 基礎負向詞」。",
+      "name_zh": "重複影像",
+      "description_zh": "重複影像",
       "prompt": " duplicate",
       "aliases": [
         "NoobAI",
@@ -1773,7 +1858,7 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1803,8 +1888,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1833,8 +1918,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1863,8 +1948,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1878,22 +1963,24 @@
     {
       "id": "noobai-negative-ugly-419388aa",
       "name_zh": "醜陋",
-      "description_zh": "經人工拆分審閱的原子提示詞「ugly」，來源為「NoobAI 基礎負向詞」。",
+      "description_zh": "醜陋",
       "prompt": " ugly",
       "aliases": [
         "NoobAI",
         "negative",
-        "ugly"
+        "ugly",
+        "SD1.5"
       ],
       "keywords": [
         "negative",
         "noobai",
         "ltj",
         "comma-atomic",
-        "base-negative"
+        "base-negative",
+        "sd1.5"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1923,8 +2010,8 @@
         "base-negative"
       ],
       "order": 12,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -1937,8 +2024,8 @@
     },
     {
       "id": "anima-negative-worst-quality-01a25207",
-      "name_zh": "最差品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「worst quality」，來源為「Anima 基礎負向詞」。",
+      "name_zh": "最差品質（Anima）",
+      "description_zh": "最差品質（Anima）",
       "prompt": "worst quality",
       "aliases": [
         "Anima",
@@ -1953,7 +2040,7 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1967,8 +2054,8 @@
     },
     {
       "id": "anima-negative-low-quality-bb110d45",
-      "name_zh": "低品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「low quality」，來源為「Anima 基礎負向詞」。",
+      "name_zh": "低品質（Anima）",
+      "description_zh": "低品質（Anima）",
       "prompt": " low quality",
       "aliases": [
         "Anima",
@@ -1983,7 +2070,7 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -1997,8 +2084,8 @@
     },
     {
       "id": "anima-negative-score-1-daea52c5",
-      "name_zh": "Anima 基礎負向詞・第 3 詞（score_1）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_1」，來源為「Anima 基礎負向詞」。",
+      "name_zh": "評分 1（Anima）",
+      "description_zh": "評分 1（Anima）",
       "prompt": " score_1",
       "aliases": [
         "Anima",
@@ -2013,7 +2100,7 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2027,8 +2114,8 @@
     },
     {
       "id": "anima-negative-score-2-eae9ed73",
-      "name_zh": "Anima 基礎負向詞・第 4 詞（score_2）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_2」，來源為「Anima 基礎負向詞」。",
+      "name_zh": "評分 2（Anima）",
+      "description_zh": "評分 2（Anima）",
       "prompt": " score_2",
       "aliases": [
         "Anima",
@@ -2043,7 +2130,7 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2057,8 +2144,8 @@
     },
     {
       "id": "anima-negative-score-3-0e8328ca",
-      "name_zh": "Anima 基礎負向詞・第 5 詞（score_3）",
-      "description_zh": "經人工拆分審閱的原子提示詞「score_3」，來源為「Anima 基礎負向詞」。",
+      "name_zh": "評分 3（Anima）",
+      "description_zh": "評分 3（Anima）",
       "prompt": " score_3",
       "aliases": [
         "Anima",
@@ -2073,7 +2160,7 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2103,8 +2190,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2133,8 +2220,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2163,8 +2250,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2193,8 +2280,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2223,8 +2310,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2253,8 +2340,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2283,8 +2370,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2313,8 +2400,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2343,8 +2430,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2373,8 +2460,8 @@
         "base-negative"
       ],
       "order": 13,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2387,8 +2474,8 @@
     },
     {
       "id": "sd1-5-negative-lowres-d42b22f2",
-      "name_zh": "低解析度",
-      "description_zh": "經人工拆分審閱的原子提示詞「lowres」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "低解析度（SD1.5）",
+      "description_zh": "低解析度（SD1.5）",
       "prompt": "lowres",
       "aliases": [
         "SD1.5",
@@ -2403,7 +2490,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2433,8 +2520,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2463,8 +2550,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2493,8 +2580,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2523,8 +2610,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2553,8 +2640,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2583,8 +2670,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2613,8 +2700,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2643,8 +2730,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2657,8 +2744,8 @@
     },
     {
       "id": "sd1-5-negative-worst-quality-78181e3b",
-      "name_zh": "最差品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「worst quality」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "最差品質（SD1.5）",
+      "description_zh": "最差品質（SD1.5）",
       "prompt": " worst quality",
       "aliases": [
         "SD1.5",
@@ -2673,7 +2760,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2687,8 +2774,8 @@
     },
     {
       "id": "sd1-5-negative-low-quality-f1f836ed",
-      "name_zh": "低品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「low quality」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "低品質（SD1.5）",
+      "description_zh": "低品質（SD1.5）",
       "prompt": " low quality",
       "aliases": [
         "SD1.5",
@@ -2703,7 +2790,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2717,8 +2804,8 @@
     },
     {
       "id": "sd1-5-negative-normal-quality-76fe4e27",
-      "name_zh": "普通品質",
-      "description_zh": "經人工拆分審閱的原子提示詞「normal quality」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "普通品質（SD1.5）",
+      "description_zh": "普通品質（SD1.5）",
       "prompt": " normal quality",
       "aliases": [
         "SD1.5",
@@ -2733,7 +2820,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2763,8 +2850,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2793,8 +2880,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2823,8 +2910,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2837,8 +2924,8 @@
     },
     {
       "id": "sd1-5-negative-extra-feet-09e0942f",
-      "name_zh": "多餘腳部",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra feet」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "多餘的腳",
+      "description_zh": "多餘的腳",
       "prompt": " extra feet",
       "aliases": [
         "SD1.5",
@@ -2853,7 +2940,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2883,8 +2970,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -2897,8 +2984,8 @@
     },
     {
       "id": "sd1-5-negative-extra-fingers-d7fb0c0d",
-      "name_zh": "多餘手指",
-      "description_zh": "經人工拆分審閱的原子提示詞「extra fingers」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "多餘的手指",
+      "description_zh": "多餘的手指",
       "prompt": " extra fingers",
       "aliases": [
         "SD1.5",
@@ -2913,7 +3000,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2927,8 +3014,8 @@
     },
     {
       "id": "sd1-5-negative-missing-legs-89a487b7",
-      "name_zh": "腿部缺失",
-      "description_zh": "經人工拆分審閱的原子提示詞「missing legs」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "缺少腿部",
+      "description_zh": "缺少腿部",
       "prompt": " missing legs",
       "aliases": [
         "SD1.5",
@@ -2943,7 +3030,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -2957,8 +3044,8 @@
     },
     {
       "id": "sd1-5-negative-missing-arms-7fb7ea6d",
-      "name_zh": "手臂缺失",
-      "description_zh": "經人工拆分審閱的原子提示詞「missing arms」，來源為「SD1.5 基礎負向詞」。",
+      "name_zh": "缺少手臂",
+      "description_zh": "缺少手臂",
       "prompt": " missing arms",
       "aliases": [
         "SD1.5",
@@ -2973,7 +3060,7 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
@@ -3003,8 +3090,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -3033,8 +3120,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -3063,8 +3150,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -3093,8 +3180,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",
@@ -3123,8 +3210,8 @@
         "base-negative"
       ],
       "order": 14,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": {
         "source_polarity": "negative",
         "source_category_id": "base-negative",

@@ -11,14 +11,14 @@
     "分級"
   ],
   "order": 10,
-  "revision": 7,
+  "revision": 8,
   "archived": false,
   "parent_id": "quality-ratings",
   "entries": [
     {
       "id": "anima-quality-best-quality-b870f8e8",
       "name_zh": "最佳品質（Anima）",
-      "description_zh": "經人工拆分審閱的原子提示詞「best quality」，來源為「Anima 品質詞」。",
+      "description_zh": "最佳品質（Anima）",
       "prompt": "best quality",
       "aliases": [
         "Anima",
@@ -34,14 +34,14 @@
         "quality-ratings"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "anima-quality-masterpiece-5d3c18a5",
       "name_zh": "傑作（Anima）",
-      "description_zh": "經人工拆分審閱的原子提示詞「masterpiece」，來源為「Anima 品質詞」。",
+      "description_zh": "傑作（Anima）",
       "prompt": "masterpiece",
       "aliases": [
         "Anima",
@@ -57,14 +57,14 @@
         "quality-ratings"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "anima-quality-very-aesthetic-caea0057",
-      "name_zh": "高度美感（Anima）",
-      "description_zh": "經人工拆分審閱的原子提示詞「very aesthetic」，來源為「Anima 品質詞」。",
+      "name_zh": "極具美感（Anima）",
+      "description_zh": "極具美感（Anima）",
       "prompt": "very aesthetic",
       "aliases": [
         "Anima",
@@ -80,14 +80,14 @@
         "quality-ratings"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "anima-rating-safe",
-      "name_zh": "Anima 分級：普遍",
-      "description_zh": "加入「Anima 分級：普遍」提示詞。",
+      "name_zh": "安全分級（Anima）",
+      "description_zh": "安全分級（Anima）",
       "prompt": "safe",
       "aliases": [
         "Anima",
@@ -100,14 +100,14 @@
         "ltj"
       ],
       "order": 23,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "anima-rating-questionable",
-      "name_zh": "Anima 分級：輔導",
-      "description_zh": "加入「Anima 分級：輔導」提示詞。",
+      "name_zh": "敏感內容（Anima）",
+      "description_zh": "敏感內容（Anima）",
       "prompt": "sensitive",
       "aliases": [
         "Anima",
@@ -120,14 +120,14 @@
         "ltj"
       ],
       "order": 24,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "anima-rating-explicit",
-      "name_zh": "Anima 分級：限制",
-      "description_zh": "加入「Anima 分級：限制」提示詞。",
+      "name_zh": "露骨內容（Anima）",
+      "description_zh": "露骨內容（Anima）",
       "prompt": "explicit",
       "aliases": [
         "Anima",
@@ -140,7 +140,7 @@
         "ltj"
       ],
       "order": 25,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     }

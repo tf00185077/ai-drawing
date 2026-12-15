@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "liquid",
   "polarity": "positive",
-  "name_zh": "精液/母乳/愛液體相關",
-  "description_zh": "精液/母乳/愛液體相關",
+  "name_zh": "體液與液體",
+  "description_zh": "唾液、體液及液體的型態與分布。",
   "aliases": [],
   "keywords": [
     "精液",
@@ -13,7 +13,7 @@
     "口水"
   ],
   "order": 10,
-  "revision": 8,
+  "revision": 9,
   "archived": false,
   "parent_id": null,
   "entries": [
@@ -23,11 +23,6 @@
       "description_zh": "愛液牽絲",
       "prompt": "pussy juice trail",
       "aliases": [
-        "微濕牽絲 (wet",
-        "pussy juice trail)",
-        "wet",
-        "saliva trail",
-        "pussy juice trail",
         "pussy juice trail"
       ],
       "keywords": [
@@ -39,21 +34,16 @@
         "actions-interactions"
       ],
       "order": 52,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "teasing-wet-opts-wet-saliva-trail-pussy-juice-tr-saliva-trail-94660725",
       "name_zh": "唾液牽絲",
-      "description_zh": "經人工拆分審閱的原子提示詞「saliva trail」，來源為「微濕牽絲」。",
+      "description_zh": "唾液牽絲",
       "prompt": "saliva trail",
       "aliases": [
-        "微濕牽絲 (wet",
-        "pussy juice trail)",
-        "wet",
-        "saliva trail",
-        "pussy juice trail",
         "saliva trail"
       ],
       "keywords": [
@@ -65,7 +55,7 @@
         "actions-interactions"
       ],
       "order": 52,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -75,11 +65,6 @@
       "description_zh": "大量愛液",
       "prompt": "heavy pussy juice",
       "aliases": [
-        "淫水滴落/水灘 (dripping",
-        "puddle)",
-        "dripping",
-        "puddle on floor",
-        "heavy pussy juice",
         "heavy pussy juice"
       ],
       "keywords": [
@@ -91,21 +76,16 @@
         "actions-interactions"
       ],
       "order": 53,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "teasing-wet-opts-dripping-puddle-on-floor-heavy-puddle-on-floor-3a36b0f1",
-      "name_zh": "地上水灘",
-      "description_zh": "地上水灘",
+      "name_zh": "地上的水窪",
+      "description_zh": "地上的水窪",
       "prompt": "puddle on floor",
       "aliases": [
-        "淫水滴落/水灘 (dripping",
-        "puddle)",
-        "dripping",
-        "puddle on floor",
-        "heavy pussy juice",
         "puddle on floor"
       ],
       "keywords": [
@@ -117,7 +97,7 @@
         "actions-interactions"
       ],
       "order": 53,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -127,13 +107,6 @@
       "description_zh": "大量精液",
       "prompt": "heavy semen",
       "aliases": [
-        "大量精液飛濺 (heavy flying semen",
-        "bukkake)",
-        "flying semen",
-        "bukkake",
-        "cum in midair",
-        "heavy semen",
-        "thick semen",
         "heavy semen"
       ],
       "keywords": [
@@ -145,22 +118,16 @@
         "actions-interactions"
       ],
       "order": 58,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "wetness-opts-wet-panties-crotch-stained-dripping-bodily-fluids-on-floor-28be2c64",
-      "name_zh": "地上體液",
-      "description_zh": "地上體液",
+      "name_zh": "地面上的體液",
+      "description_zh": "地面上的體液",
       "prompt": "bodily fluids on floor",
       "aliases": [
-        "愛液滿地/淫汁 (dripping on floor)",
-        "wet panties",
-        "crotch stained",
-        "dripping",
-        "puddle",
-        "bodily fluids on floor",
         "bodily fluids on floor"
       ],
       "keywords": [
@@ -172,22 +139,16 @@
         "actions-interactions"
       ],
       "order": 62,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "wetness-opts-wet-panties-crotch-stained-dripping-puddle-8293dc2d",
-      "name_zh": "水灘",
-      "description_zh": "水灘",
+      "name_zh": "水窪",
+      "description_zh": "水窪",
       "prompt": "puddle",
       "aliases": [
-        "愛液滿地/淫汁 (dripping on floor)",
-        "wet panties",
-        "crotch stained",
-        "dripping",
-        "puddle",
-        "bodily fluids on floor",
         "puddle"
       ],
       "keywords": [
@@ -199,6 +160,30 @@
         "actions-interactions"
       ],
       "order": 62,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dripping",
+      "name_zh": "滴落",
+      "description_zh": "滴落",
+      "prompt": "dripping",
+      "aliases": [],
+      "keywords": [],
+      "order": 72,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "droplets",
+      "name_zh": "液滴",
+      "description_zh": "液滴",
+      "prompt": "droplets",
+      "aliases": [],
+      "keywords": [],
+      "order": 82,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

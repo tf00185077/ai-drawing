@@ -3,7 +3,7 @@
   "id": "camera-composition",
   "polarity": "positive",
   "name_zh": "鏡頭與構圖",
-  "description_zh": "收錄「鏡頭與構圖」分類的提示詞。",
+  "description_zh": "景別、鏡位、焦點、取景與分格。",
   "aliases": [
     "鏡頭與構圖",
     "camera-composition"
@@ -14,17 +14,16 @@
     "camera-composition"
   ],
   "order": 100,
-  "revision": 44,
+  "revision": 45,
   "archived": false,
   "parent_id": null,
   "entries": [
     {
       "id": "angles-from-front",
-      "name_zh": "正面",
-      "description_zh": "加入「正面」提示詞。",
+      "name_zh": "正面取景",
+      "description_zh": "正面取景",
       "prompt": "from front",
       "aliases": [
-        "正面 (from front)",
         "from front"
       ],
       "keywords": [
@@ -33,7 +32,7 @@
         "prompt"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -51,13 +50,13 @@
     },
     {
       "id": "full-shot",
-      "name_zh": "全身景",
-      "description_zh": "全身景",
+      "name_zh": "全身鏡頭",
+      "description_zh": "全身鏡頭",
       "prompt": "full shot",
       "aliases": [],
       "keywords": [],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -77,11 +76,10 @@
     },
     {
       "id": "angles-from-above",
-      "name_zh": "由上往下",
-      "description_zh": "加入「由上往下」提示詞。",
+      "name_zh": "俯拍",
+      "description_zh": "俯拍",
       "prompt": "from above",
       "aliases": [
-        "由上往下 (from above)",
         "from above"
       ],
       "keywords": [
@@ -90,17 +88,16 @@
         "prompt"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-from-below",
-      "name_zh": "由下往上",
-      "description_zh": "加入「由下往上」提示詞。",
+      "name_zh": "仰拍",
+      "description_zh": "仰拍",
       "prompt": "from below",
       "aliases": [
-        "由下往上 (from below)",
         "from below"
       ],
       "keywords": [
@@ -109,17 +106,16 @@
         "prompt"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-from-behind",
-      "name_zh": "從背後",
-      "description_zh": "加入「從背後」提示詞。",
+      "name_zh": "從背後取景",
+      "description_zh": "從背後取景",
       "prompt": "from behind",
       "aliases": [
-        "從背後 (from behind)",
         "from behind"
       ],
       "keywords": [
@@ -128,17 +124,16 @@
         "prompt"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-from-side",
-      "name_zh": "從側面",
-      "description_zh": "加入「從側面」提示詞。",
+      "name_zh": "從側面取景",
+      "description_zh": "從側面取景",
       "prompt": "from side",
       "aliases": [
-        "從側面 (from side)",
         "from side"
       ],
       "keywords": [
@@ -147,17 +142,16 @@
         "prompt"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-close-up",
       "name_zh": "特寫",
-      "description_zh": "加入「特寫」提示詞。",
+      "description_zh": "特寫",
       "prompt": "close-up",
       "aliases": [
-        "特寫 (close-up)",
         "close-up"
       ],
       "keywords": [
@@ -166,17 +160,16 @@
         "prompt"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-cowboy-shot",
-      "name_zh": "牛仔視角/半身",
-      "description_zh": "加入「牛仔視角/半身」提示詞。",
+      "name_zh": "牛仔鏡頭（大腿以上）",
+      "description_zh": "牛仔鏡頭（大腿以上）",
       "prompt": "cowboy shot",
       "aliases": [
-        "牛仔視角/半身 (cowboy shot)",
         "cowboy shot"
       ],
       "keywords": [
@@ -185,17 +178,16 @@
         "prompt"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-wide-shot",
-      "name_zh": "廣角全景",
-      "description_zh": "加入「廣角全景」提示詞。",
+      "name_zh": "全景鏡頭",
+      "description_zh": "全景鏡頭",
       "prompt": "wide shot",
       "aliases": [
-        "廣角全景 (wide shot)",
         "wide shot"
       ],
       "keywords": [
@@ -204,18 +196,16 @@
         "prompt"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "angles-profile-side-view-full-body-full-body-59821560",
       "name_zh": "全身",
-      "description_zh": "經人工拆分審閱的原子提示詞「full body」，來源為「側面全身」。",
+      "description_zh": "全身",
       "prompt": "full body",
       "aliases": [
-        "側面全身 (side view full body)",
-        "profile, side view, full body",
         "full body"
       ],
       "keywords": [
@@ -227,7 +217,7 @@
         "camera-composition"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -241,12 +231,10 @@
     },
     {
       "id": "angles-profile-side-view-full-body-profile-1f56f8ed",
-      "name_zh": "側面輪廓",
-      "description_zh": "經人工拆分審閱的原子提示詞「profile」，來源為「側面全身」。",
+      "name_zh": "側臉輪廓",
+      "description_zh": "側臉輪廓",
       "prompt": "profile",
       "aliases": [
-        "側面全身 (side view full body)",
-        "profile, side view, full body",
         "profile"
       ],
       "keywords": [
@@ -258,7 +246,7 @@
         "camera-composition"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -273,11 +261,9 @@
     {
       "id": "angles-profile-side-view-full-body-side-view-5819d747",
       "name_zh": "側面視角",
-      "description_zh": "經人工拆分審閱的原子提示詞「side view」，來源為「側面全身」。",
+      "description_zh": "側面視角",
       "prompt": "side view",
       "aliases": [
-        "側面全身 (side view full body)",
-        "profile, side view, full body",
         "side view"
       ],
       "keywords": [
@@ -289,7 +275,7 @@
         "camera-composition"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -303,11 +289,10 @@
     },
     {
       "id": "pg-angles-dutch-angle-shot",
-      "name_zh": "斜角",
-      "description_zh": "加入「斜角」提示詞。",
+      "name_zh": "荷蘭角（傾斜鏡頭）",
+      "description_zh": "荷蘭角（傾斜鏡頭）",
       "prompt": "dutch angle shot",
       "aliases": [
-        "斜角 (dutch angle shot)",
         "dutch angle shot"
       ],
       "keywords": [
@@ -316,17 +301,16 @@
         "prompt"
       ],
       "order": 26,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pg-shot-sizes-upper-body",
       "name_zh": "上半身",
-      "description_zh": "加入「上半身」提示詞。",
+      "description_zh": "上半身",
       "prompt": "upper body",
       "aliases": [
-        "上半身 (upper body)",
         "upper body"
       ],
       "keywords": [
@@ -335,17 +319,16 @@
         "prompt"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "pg-shot-sizes-bust-shot",
-      "name_zh": "胸像",
-      "description_zh": "加入「胸像」提示詞。",
+      "name_zh": "胸部以上近景",
+      "description_zh": "胸部以上近景",
       "prompt": "bust shot",
       "aliases": [
-        "胸像 (bust shot)",
         "bust shot"
       ],
       "keywords": [
@@ -354,18 +337,16 @@
         "prompt"
       ],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-angles-crotch-close-up-faceless-groin-crotch-close-up-c2b792e8",
-      "name_zh": "下體特寫",
-      "description_zh": "下體特寫",
+      "name_zh": "胯部特寫",
+      "description_zh": "胯部特寫",
       "prompt": "crotch close-up",
       "aliases": [
-        "下體/陰部特寫 (crotch close-up, faceless, groin)",
-        "crotch close-up, faceless, groin",
         "crotch close-up"
       ],
       "keywords": [
@@ -377,7 +358,7 @@
         "camera-composition"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -391,12 +372,10 @@
     },
     {
       "id": "after-angles-crotch-close-up-faceless-groin-faceless-92fc4655",
-      "name_zh": "不露臉",
-      "description_zh": "不露臉",
+      "name_zh": "無臉",
+      "description_zh": "無臉",
       "prompt": "faceless",
       "aliases": [
-        "下體/陰部特寫 (crotch close-up, faceless, groin)",
-        "crotch close-up, faceless, groin",
         "faceless"
       ],
       "keywords": [
@@ -408,7 +387,7 @@
         "camera-composition"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -422,12 +401,10 @@
     },
     {
       "id": "after-angles-crotch-close-up-faceless-groin-groin-0ad72728",
-      "name_zh": "胯下",
-      "description_zh": "胯下",
+      "name_zh": "鼠蹊部",
+      "description_zh": "鼠蹊部",
       "prompt": "groin",
       "aliases": [
-        "下體/陰部特寫 (crotch close-up, faceless, groin)",
-        "crotch close-up, faceless, groin",
         "groin"
       ],
       "keywords": [
@@ -439,7 +416,7 @@
         "camera-composition"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -453,12 +430,10 @@
     },
     {
       "id": "after-angles-upper-body-close-up-breasts-visible-breasts-visible-5b429460",
-      "name_zh": "可見胸部",
-      "description_zh": "經人工拆分審閱的原子提示詞「breasts visible」，來源為「上半身特寫」。",
+      "name_zh": "胸部入鏡",
+      "description_zh": "胸部入鏡",
       "prompt": "breasts visible",
       "aliases": [
-        "上半身特寫 (upper body close-up, breasts visible)",
-        "upper body close-up, breasts visible",
         "breasts visible"
       ],
       "keywords": [
@@ -470,7 +445,7 @@
         "camera-composition"
       ],
       "order": 32,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -485,11 +460,9 @@
     {
       "id": "after-angles-upper-body-close-up-breasts-visible-upper-body-close-up-d88896ec",
       "name_zh": "上半身特寫",
-      "description_zh": "經人工拆分審閱的原子提示詞「upper body close-up」，來源為「上半身特寫」。",
+      "description_zh": "上半身特寫",
       "prompt": "upper body close-up",
       "aliases": [
-        "上半身特寫 (upper body close-up, breasts visible)",
-        "upper body close-up, breasts visible",
         "upper body close-up"
       ],
       "keywords": [
@@ -501,7 +474,7 @@
         "camera-composition"
       ],
       "order": 32,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -515,12 +488,10 @@
     },
     {
       "id": "after-angles-close-up-face-focus-face-focus-c8b2f2d6",
-      "name_zh": "臉部焦點",
-      "description_zh": "經人工拆分審閱的原子提示詞「face focus」，來源為「臉部特寫」。",
+      "name_zh": "臉部為焦點",
+      "description_zh": "臉部為焦點",
       "prompt": "face focus",
       "aliases": [
-        "臉部特寫 (face close-up)",
-        "close-up, face focus",
         "face focus"
       ],
       "keywords": [
@@ -532,7 +503,7 @@
         "camera-composition"
       ],
       "order": 33,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -546,12 +517,10 @@
     },
     {
       "id": "after-angles-from-below-thighs-focus-thighs-focus-75b75d4e",
-      "name_zh": "大腿特寫",
-      "description_zh": "大腿特寫",
+      "name_zh": "大腿為焦點",
+      "description_zh": "大腿為焦點",
       "prompt": "thighs focus",
       "aliases": [
-        "仰角大腿特寫 (from below, thighs focus)",
-        "from below, thighs focus",
         "thighs focus"
       ],
       "keywords": [
@@ -563,7 +532,7 @@
         "camera-composition"
       ],
       "order": 35,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -577,12 +546,10 @@
     },
     {
       "id": "cum-shower-angles-upper-body-close-up-breasts-fo-breasts-focus-f51add8b",
-      "name_zh": "胸部焦點",
-      "description_zh": "經人工拆分審閱的原子提示詞「breasts focus」，來源為「特寫：強調頭部與胸部」。",
+      "name_zh": "胸部為焦點",
+      "description_zh": "胸部為焦點",
       "prompt": "breasts focus",
       "aliases": [
-        "特寫：強調頭部與胸部 (upper body close-up, breasts focus, face focus)",
-        "upper body close-up, breasts focus, face focus",
         "breasts focus"
       ],
       "keywords": [
@@ -594,7 +561,7 @@
         "camera-composition"
       ],
       "order": 36,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -608,12 +575,10 @@
     },
     {
       "id": "cum-shower-angles-cowboy-shot-thighs-visible-thighs-visible-3ef1a243",
-      "name_zh": "可見大腿",
-      "description_zh": "經人工拆分審閱的原子提示詞「thighs visible」，來源為「半身/能看見腿」。",
+      "name_zh": "大腿入鏡",
+      "description_zh": "大腿入鏡",
       "prompt": "thighs visible",
       "aliases": [
-        "半身/能看見腿 (cowboy shot, thighs visible)",
-        "cowboy shot, thighs visible",
         "thighs visible"
       ],
       "keywords": [
@@ -625,7 +590,7 @@
         "camera-composition"
       ],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -640,10 +605,9 @@
     {
       "id": "perspectives-third-person",
       "name_zh": "第三人稱視角",
-      "description_zh": "加入「第三人稱視角」提示詞。",
+      "description_zh": "第三人稱視角",
       "prompt": "Third Person",
       "aliases": [
-        "Third Person (第三人稱 - 推薦)",
         "Third Person"
       ],
       "keywords": [
@@ -652,17 +616,16 @@
         "prompt"
       ],
       "order": 42,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "perspectives-pov",
       "name_zh": "第一人稱視角（POV）",
-      "description_zh": "加入「第一人稱視角（POV）」提示詞。",
+      "description_zh": "第一人稱視角（POV）",
       "prompt": "POV",
       "aliases": [
-        "POV (第一人稱)",
         "POV"
       ],
       "keywords": [
@@ -671,6 +634,102 @@
         "prompt"
       ],
       "order": 43,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "candid-moment",
+      "name_zh": "自然抓拍瞬間",
+      "description_zh": "自然抓拍瞬間",
+      "prompt": "candid moment",
+      "aliases": [],
+      "keywords": [],
+      "order": 53,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lower-body",
+      "name_zh": "下半身",
+      "description_zh": "下半身",
+      "prompt": "lower body",
+      "aliases": [],
+      "keywords": [],
+      "order": 63,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "medium-shot",
+      "name_zh": "中景",
+      "description_zh": "中景",
+      "prompt": "medium shot",
+      "aliases": [],
+      "keywords": [],
+      "order": 73,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "negative-space",
+      "name_zh": "構圖留白",
+      "description_zh": "構圖留白",
+      "prompt": "negative space",
+      "aliases": [],
+      "keywords": [],
+      "order": 83,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "portrait",
+      "name_zh": "人像構圖",
+      "description_zh": "人像構圖",
+      "prompt": "portrait",
+      "aliases": [],
+      "keywords": [],
+      "order": 93,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "small-figure",
+      "name_zh": "較小的人影",
+      "description_zh": "較小的人影",
+      "prompt": "small figure",
+      "aliases": [],
+      "keywords": [],
+      "order": 103,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "viewfinder",
+      "name_zh": "觀景窗",
+      "description_zh": "觀景窗",
+      "prompt": "viewfinder",
+      "aliases": [],
+      "keywords": [],
+      "order": 113,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "x-ray",
+      "name_zh": "透視剖面",
+      "description_zh": "透視剖面",
+      "prompt": "x-ray",
+      "aliases": [],
+      "keywords": [],
+      "order": 123,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

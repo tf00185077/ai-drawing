@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "id": "fluids",
+  "polarity": "positive",
+  "name_zh": "射精前液與其他體液",
+  "description_zh": "射精前液與其他體液",
+  "aliases": [],
+  "keywords": [],
+  "order": 30,
+  "revision": 1,
+  "archived": false,
+  "parent_id": "liquid",
+  "entries": [
+    {
+      "id": "pee",
+      "name_zh": "尿液",
+      "description_zh": "尿液",
+      "prompt": "pee",
+      "aliases": [],
+      "keywords": [],
+      "order": 10,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum",
+      "name_zh": "射精前液",
+      "description_zh": "射精前液",
+      "prompt": "precum",
+      "aliases": [],
+      "keywords": [],
+      "order": 20,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum-drip",
+      "name_zh": "前液液滴",
+      "description_zh": "前液液滴",
+      "prompt": "precum drip",
+      "aliases": [],
+      "keywords": [],
+      "order": 30,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum-dripping",
+      "name_zh": "前液滴落",
+      "description_zh": "前液滴落",
+      "prompt": "precum dripping",
+      "aliases": [],
+      "keywords": [],
+      "order": 40,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum-dripping-from-penis",
+      "name_zh": "陰莖滴下前液",
+      "description_zh": "陰莖滴下前液",
+      "prompt": "precum dripping from penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 50,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum-dripping-from-tip",
+      "name_zh": "前液從前端滴落",
+      "description_zh": "前液從前端滴落",
+      "prompt": "precum dripping from tip",
+      "aliases": [],
+      "keywords": [],
+      "order": 60,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum-on-glans",
+      "name_zh": "龜頭上的前液",
+      "description_zh": "龜頭上的前液",
+      "prompt": "precum on glans",
+      "aliases": [],
+      "keywords": [],
+      "order": 70,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "precum-strings",
+      "name_zh": "前液拉絲",
+      "description_zh": "前液拉絲",
+      "prompt": "precum strings",
+      "aliases": [],
+      "keywords": [],
+      "order": 80,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "saliva-strings",
+      "name_zh": "唾液拉絲",
+      "description_zh": "唾液拉絲",
+      "prompt": "saliva strings",
+      "aliases": [],
+      "keywords": [],
+      "order": 90,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    }
+  ]
+}

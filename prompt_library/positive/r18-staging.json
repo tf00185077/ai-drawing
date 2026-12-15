@@ -14,13 +14,13 @@
     "手部"
   ],
   "order": 30,
-  "revision": 31,
+  "revision": 32,
   "archived": false,
   "parent_id": "action",
   "entries": [
     {
       "id": "adult-pair",
-      "name_zh": "R18・成年男女伴侶",
+      "name_zh": "R18・一男一女（皆成年）",
       "description_zh": "雙人畫面的人數與成人身分。與單人或群像人數詞擇一。",
       "prompt": "one adult woman and one adult man",
       "aliases": [],
@@ -29,7 +29,7 @@
         "人物"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -65,7 +65,7 @@
     },
     {
       "id": "overhead",
-      "name_zh": "R18・正上方俯拍",
+      "name_zh": "R18・從正上方俯拍床面",
       "description_zh": "從床面正上方取景，讓兩人的相對位置清楚可見。",
       "prompt": "overhead view straight down onto the bed",
       "aliases": [],
@@ -74,13 +74,13 @@
         "鏡位"
       ],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "partner-pov",
-      "name_zh": "R18・伴侶第一人稱",
+      "name_zh": "R18・她的伴侶視角（第一人稱）",
       "description_zh": "從伴侶視角看她。可加從畫面下緣入鏡的手。",
       "prompt": "first-person view from her partner's perspective",
       "aliases": [],
@@ -89,7 +89,7 @@
         "鏡位"
       ],
       "order": 50,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -110,7 +110,7 @@
     },
     {
       "id": "pillow-level",
-      "name_zh": "R18・枕邊平視",
+      "name_zh": "R18・鏡頭與枕頭同高",
       "description_zh": "讓鏡頭貼近床面，適合側躺近景。",
       "prompt": "camera at pillow height",
       "aliases": [],
@@ -119,13 +119,13 @@
         "鏡位"
       ],
       "order": 70,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "two-shot",
-      "name_zh": "R18・雙人同框",
+      "name_zh": "R18・伴侶雙人同框",
       "description_zh": "第三人稱同框構圖。避免與只露手的主觀鏡頭並用。",
       "prompt": "both partners in the same frame",
       "aliases": [],
@@ -134,13 +134,13 @@
         "取景"
       ],
       "order": 80,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "waist-crop",
-      "name_zh": "R18・肩到腰近景",
+      "name_zh": "R18・取景從肩到腰",
       "description_zh": "突出背扣、手勢或腰帶，臉部大多在畫面外。",
       "prompt": "framed from shoulders to waist",
       "aliases": [],
@@ -149,13 +149,13 @@
         "取景"
       ],
       "order": 90,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "hands-enter",
-      "name_zh": "R18・雙手從下緣入鏡",
+      "name_zh": "R18・觀者雙手從下緣入鏡",
       "description_zh": "第一人稱手部特寫。由手勢片段補上接觸點。",
       "prompt": "the viewer's hands enter from the bottom of the frame",
       "aliases": [],
@@ -164,13 +164,13 @@
         "取景"
       ],
       "order": 100,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "foreground-shoulder",
-      "name_zh": "R18・前景肩膀虛焦",
+      "name_zh": "R18・前景肩膀略微失焦",
       "description_zh": "以近側肩膀作為前景，保留對方臉部焦點。",
       "prompt": "a softly blurred shoulder in the foreground",
       "aliases": [],
@@ -179,13 +179,13 @@
         "取景"
       ],
       "order": 110,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "look-each-other",
-      "name_zh": "R18・互相凝視",
+      "name_zh": "R18・彼此對望",
       "description_zh": "兩人面對面時使用。與直視鏡頭或低頭擇一。",
       "prompt": "looking at each other",
       "aliases": [],
@@ -194,13 +194,13 @@
         "視線"
       ],
       "order": 120,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "look-back",
-      "name_zh": "R18・回眸看伴侶",
+      "name_zh": "R18・她回頭看向伴侶",
       "description_zh": "保留背面姿勢，僅轉頭看向身後的伴侶。",
       "prompt": "she looks back over her shoulder at her partner",
       "aliases": [],
@@ -209,13 +209,13 @@
         "視線"
       ],
       "order": 130,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "look-hands",
-      "name_zh": "R18・她低頭看雙手",
+      "name_zh": "R18・她低頭看自己的雙手",
       "description_zh": "把視線引向自己手上的動作，可替換互相凝視。",
       "prompt": "she looks down at her hands",
       "aliases": [],
@@ -224,7 +224,7 @@
         "視線"
       ],
       "order": 140,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -260,7 +260,7 @@
     },
     {
       "id": "head-pillow",
-      "name_zh": "R18・他仰躺枕上",
+      "name_zh": "R18・他仰躺，頭靠枕頭",
       "description_zh": "把仰躺角色和枕頭位置綁在一起，適合正上方俯拍。",
       "prompt": "he lies on his back with his head on a pillow",
       "aliases": [],
@@ -269,7 +269,7 @@
         "體位"
       ],
       "order": 170,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -290,7 +290,7 @@
     },
     {
       "id": "side-by-side",
-      "name_zh": "R18・側躺背貼胸",
+      "name_zh": "R18・側躺，她的背貼著他的胸",
       "description_zh": "標示側躺的前後關係，適合側入或相擁。",
       "prompt": "both lying on their sides with her back against his chest",
       "aliases": [],
@@ -299,13 +299,13 @@
         "體位"
       ],
       "order": 190,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "hands-hips",
-      "name_zh": "R18・他雙手扶她的腰臀",
+      "name_zh": "R18・他雙手放在她的髖部",
       "description_zh": "讓雙手各落在一側，和她的上半身動作分開控制。",
       "prompt": "his hands rest on her hips",
       "aliases": [],
@@ -314,7 +314,7 @@
         "手部"
       ],
       "order": 200,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -335,7 +335,7 @@
     },
     {
       "id": "interlaced",
-      "name_zh": "R18・枕邊十指交扣",
+      "name_zh": "R18・兩人在枕頭上十指交扣",
       "description_zh": "把兩人的手安排在枕頭上的同一接觸點。",
       "prompt": "their fingers interlace on the pillow",
       "aliases": [],
@@ -344,7 +344,7 @@
         "手部"
       ],
       "order": 220,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -380,7 +380,7 @@
     },
     {
       "id": "clasp",
-      "name_zh": "R18・伴侶解開她的內衣背扣",
+      "name_zh": "R18・伴侶解開她的胸罩背扣",
       "description_zh": "背部近景，主體仍穿著有背扣的內衣。",
       "prompt": "her partner unfastens the clasp on the back of her bra",
       "aliases": [],
@@ -389,13 +389,13 @@
         "衣著"
       ],
       "order": 250,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cups-down",
-      "name_zh": "R18・內衣罩杯下拉",
+      "name_zh": "R18・胸罩罩杯拉至胸下",
       "description_zh": "罩杯移到胸下，保留胸帶。與只穿內褲或全裸擇一。",
       "prompt": "bra cups pulled below the breasts",
       "aliases": [],
@@ -404,7 +404,7 @@
         "衣著"
       ],
       "order": 260,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -440,7 +440,7 @@
     },
     {
       "id": "entrance",
-      "name_zh": "R18・陰莖抵在陰道口",
+      "name_zh": "R18・陰莖前端抵著陰道口",
       "description_zh": "插入前的接觸點，和插入狀態擇一。",
       "prompt": "the tip of his penis rests against her vaginal opening",
       "aliases": [],
@@ -449,7 +449,7 @@
         "接觸階段"
       ],
       "order": 290,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },

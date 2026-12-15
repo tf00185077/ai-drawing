@@ -9,7 +9,7 @@
     "母乳"
   ],
   "order": 10,
-  "revision": 5,
+  "revision": 6,
   "archived": false,
   "parent_id": "liquid",
   "entries": [
@@ -19,9 +19,6 @@
       "description_zh": "母乳",
       "prompt": "breast milk",
       "aliases": [
-        "流出乳汁/滴乳 (leaking milk)",
-        "leaking milk",
-        "breast milk",
         "breast milk"
       ],
       "keywords": [
@@ -33,7 +30,7 @@
         "actions-interactions"
       ],
       "order": 54,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -43,9 +40,6 @@
       "description_zh": "溢乳",
       "prompt": "leaking milk",
       "aliases": [
-        "流出乳汁/滴乳 (leaking milk)",
-        "leaking milk",
-        "breast milk",
         "leaking milk"
       ],
       "keywords": [
@@ -57,7 +51,7 @@
         "actions-interactions"
       ],
       "order": 54,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -67,10 +61,6 @@
       "description_zh": "噴乳",
       "prompt": "squirting milk",
       "aliases": [
-        "噴射乳汁 (squirting milk)",
-        "squirting milk",
-        "breast milk",
-        "messy",
         "squirting milk"
       ],
       "keywords": [
@@ -82,7 +72,7 @@
         "actions-interactions"
       ],
       "order": 55,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     }

@@ -14,18 +14,16 @@
     "underwear"
   ],
   "order": 40,
-  "revision": 81,
+  "revision": 82,
   "archived": false,
   "parent_id": "clothing",
   "entries": [
     {
       "id": "bra-types-two-piece-lingerie-set-lingerie-matchi-two-piece-lingerie-set-547392fb",
       "name_zh": "兩件式內衣套裝",
-      "description_zh": "經人工拆分審閱的原子提示詞「two-piece lingerie set」，來源為「性感內衣套裝(兩件式)」。",
+      "description_zh": "兩件式內衣套裝",
       "prompt": "two-piece lingerie set",
       "aliases": [
-        "性感內衣套裝(兩件式) (lingerie set)",
-        "two-piece lingerie set, lingerie, matching underwear, bra and panties",
         "two-piece lingerie set"
       ],
       "keywords": [
@@ -37,7 +35,7 @@
         "underwear"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -52,11 +50,9 @@
     {
       "id": "bra-types-two-piece-lingerie-set-lingerie-matchi-lingerie-f31cfc0c",
       "name_zh": "性感內衣",
-      "description_zh": "經人工拆分審閱的原子提示詞「lingerie」，來源為「性感內衣套裝(兩件式)」。",
+      "description_zh": "性感內衣",
       "prompt": "lingerie",
       "aliases": [
-        "性感內衣套裝(兩件式) (lingerie set)",
-        "two-piece lingerie set, lingerie, matching underwear, bra and panties",
         "lingerie"
       ],
       "keywords": [
@@ -68,7 +64,7 @@
         "underwear"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -82,12 +78,10 @@
     },
     {
       "id": "bra-types-two-piece-lingerie-set-lingerie-matchi-matching-underwear-c7ee67a4",
-      "name_zh": "成套內衣",
-      "description_zh": "經人工拆分審閱的原子提示詞「matching underwear」，來源為「性感內衣套裝(兩件式)」。",
+      "name_zh": "成套內衣褲",
+      "description_zh": "成套內衣褲",
       "prompt": "matching underwear",
       "aliases": [
-        "性感內衣套裝(兩件式) (lingerie set)",
-        "two-piece lingerie set, lingerie, matching underwear, bra and panties",
         "matching underwear"
       ],
       "keywords": [
@@ -99,7 +93,7 @@
         "underwear"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -114,11 +108,9 @@
     {
       "id": "bra-types-two-piece-lingerie-set-lingerie-matchi-bra-and-panties-fd00c50b",
       "name_zh": "胸罩與內褲",
-      "description_zh": "經人工拆分審閱的原子提示詞「bra and panties」，來源為「性感內衣套裝(兩件式)」。",
+      "description_zh": "胸罩與內褲",
       "prompt": "bra and panties",
       "aliases": [
-        "性感內衣套裝(兩件式) (lingerie set)",
-        "two-piece lingerie set, lingerie, matching underwear, bra and panties",
         "bra and panties"
       ],
       "keywords": [
@@ -130,7 +122,7 @@
         "underwear"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -141,6 +133,18 @@
         "raw_segment_sha256": "5fa7139511b84f37bf39ccaea4ee6d9d0b9163d2f9d7beb27347a5894e6f4acd",
         "identity_sha256": "fd00c50bd45f84291d6f1ece07b85cd9ac3db369fb9215221d5500cb9f58a45e"
       }
+    },
+    {
+      "id": "underwear",
+      "name_zh": "內衣褲",
+      "description_zh": "內衣褲",
+      "prompt": "underwear",
+      "aliases": [],
+      "keywords": [],
+      "order": 20,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
     }
   ]
 }

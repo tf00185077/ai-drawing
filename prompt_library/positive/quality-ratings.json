@@ -14,14 +14,14 @@
     "rating"
   ],
   "order": 10,
-  "revision": 51,
+  "revision": 52,
   "archived": false,
   "parent_id": null,
   "entries": [
     {
       "id": "sd1-5-quality-masterpiece-934c50a1",
       "name_zh": "傑作（SD1.5）",
-      "description_zh": "經人工拆分審閱的原子提示詞「masterpiece」，來源為「SD1.5 品質詞」。",
+      "description_zh": "傑作（SD1.5）",
       "prompt": "masterpiece",
       "aliases": [
         "SD1.5",
@@ -37,7 +37,7 @@
         "quality-ratings"
       ],
       "order": 26,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -52,7 +52,7 @@
     {
       "id": "sd1-5-quality-best-quality-7064319a",
       "name_zh": "最佳品質（SD1.5）",
-      "description_zh": "經人工拆分審閱的原子提示詞「best quality」，來源為「SD1.5 品質詞」。",
+      "description_zh": "最佳品質（SD1.5）",
       "prompt": "best quality",
       "aliases": [
         "SD1.5",
@@ -68,7 +68,7 @@
         "quality-ratings"
       ],
       "order": 26,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -82,8 +82,8 @@
     },
     {
       "id": "sd1-5-rating-safe",
-      "name_zh": "SD1.5 分級：普遍",
-      "description_zh": "加入「SD1.5 分級：普遍」提示詞。",
+      "name_zh": "一般分級（SD1.5）",
+      "description_zh": "一般分級（SD1.5）",
       "prompt": "general",
       "aliases": [
         "SD1.5",
@@ -96,14 +96,14 @@
         "ltj"
       ],
       "order": 27,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "sd1-5-rating-questionable",
-      "name_zh": "SD1.5 分級：輔導",
-      "description_zh": "加入「SD1.5 分級：輔導」提示詞。",
+      "name_zh": "敏感內容（SD1.5）",
+      "description_zh": "敏感內容（SD1.5）",
       "prompt": "sensitive",
       "aliases": [
         "SD1.5",
@@ -116,14 +116,14 @@
         "ltj"
       ],
       "order": 28,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "sd1-5-rating-explicit",
-      "name_zh": "SD1.5 分級：限制",
-      "description_zh": "加入「SD1.5 分級：限制」提示詞。",
+      "name_zh": "露骨內容（SD1.5）",
+      "description_zh": "露骨內容（SD1.5）",
       "prompt": "explicit",
       "aliases": [
         "SD1.5",
@@ -136,6 +136,18 @@
         "ltj"
       ],
       "order": 29,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "nsfw",
+      "name_zh": "成人向內容",
+      "description_zh": "成人向內容",
+      "prompt": "nsfw",
+      "aliases": [],
+      "keywords": [],
+      "order": 39,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

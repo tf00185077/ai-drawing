@@ -3,26 +3,23 @@
   "id": "self-posture",
   "polarity": "positive",
   "name_zh": "單人姿勢",
-  "description_zh": "單人姿勢",
+  "description_zh": "身體姿勢、四肢動作與頭部朝向。",
   "aliases": [],
   "keywords": [
     "單人姿勢",
     "姿勢"
   ],
   "order": 10,
-  "revision": 56,
+  "revision": 57,
   "archived": false,
   "parent_id": "action",
   "entries": [
     {
       "id": "p-extra-acts-touching-breasts-squeezing-breasts-squeezing-breasts-23b9ac32",
-      "name_zh": "揉胸",
-      "description_zh": "揉胸",
+      "name_zh": "捏握乳房",
+      "description_zh": "捏握乳房",
       "prompt": "squeezing breasts",
       "aliases": [
-        "揉捏胸部 (touching breasts)",
-        "touching breasts",
-        "squeezing breasts",
         "squeezing breasts"
       ],
       "keywords": [
@@ -34,19 +31,16 @@
         "actions-interactions"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "p-extra-acts-touching-breasts-squeezing-breasts-touching-breasts-c8660976",
-      "name_zh": "摸胸",
-      "description_zh": "摸胸",
+      "name_zh": "撫摸乳房",
+      "description_zh": "撫摸乳房",
       "prompt": "touching breasts",
       "aliases": [
-        "揉捏胸部 (touching breasts)",
-        "touching breasts",
-        "squeezing breasts",
         "touching breasts"
       ],
       "keywords": [
@@ -58,7 +52,7 @@
         "actions-interactions"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -68,10 +62,6 @@
       "description_zh": "接吻",
       "prompt": "kissing",
       "aliases": [
-        "法式熱吻 (kissing)",
-        "kissing",
-        "french kiss",
-        "saliva",
         "kissing"
       ],
       "keywords": [
@@ -83,7 +73,7 @@
         "actions-interactions"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -93,12 +83,6 @@
       "description_zh": "跪姿",
       "prompt": "kneeling",
       "aliases": [
-        "狗爬式 (on all fours",
-        "kneeling",
-        "doggystyle)",
-        "on all fours",
-        "kneeling",
-        "doggystyle",
         "kneeling"
       ],
       "keywords": [
@@ -110,23 +94,16 @@
         "poses"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "climaxes-orgasm-cum-ejaculation-heavy-breathing-heavy-breathing-fb482df9",
-      "name_zh": "喘息",
-      "description_zh": "喘息",
+      "name_zh": "呼吸粗重",
+      "description_zh": "呼吸粗重",
       "prompt": "heavy breathing",
       "aliases": [
-        "射精瞬間/高潮 (orgasm",
-        "cum",
-        "ejaculation)",
-        "orgasm",
-        "cum",
-        "ejaculation",
-        "heavy breathing",
         "heavy breathing"
       ],
       "keywords": [
@@ -138,20 +115,16 @@
         "actions-interactions"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-lateral-position-spooning-sex-lateral-position-15fe9200",
-      "name_zh": "側臥位",
-      "description_zh": "側臥位",
+      "name_zh": "側躺",
+      "description_zh": "側躺",
       "prompt": "lateral position",
       "aliases": [
-        "側臥位 (lateral position",
-        "spooning sex)",
-        "lateral position",
-        "spooning sex",
         "lateral position"
       ],
       "keywords": [
@@ -163,7 +136,7 @@
         "poses"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -173,11 +146,6 @@
       "description_zh": "前傾",
       "prompt": "leaning forward",
       "aliases": [
-        "站立後入位 (standing doggystyle)",
-        "standing sex",
-        "doggy style",
-        "from behind",
-        "leaning forward",
         "leaning forward"
       ],
       "keywords": [
@@ -189,22 +157,16 @@
         "poses"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-acts-kissing-french-kiss-saliva-closed-eye-closed-eyes-47d17798",
       "name_zh": "閉眼",
-      "description_zh": "經人工拆分審閱的原子提示詞「closed eyes」，來源為「法式熱吻」。",
+      "description_zh": "閉眼",
       "prompt": "closed eyes",
       "aliases": [
-        "法式熱吻 (kissing",
-        "french kiss...)",
-        "kissing",
-        "french kiss",
-        "saliva",
-        "closed eyes",
         "closed eyes"
       ],
       "keywords": [
@@ -216,7 +178,7 @@
         "actions-interactions"
       ],
       "order": 19,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -226,10 +188,6 @@
       "description_zh": "趴臥",
       "prompt": "lying on stomach",
       "aliases": [
-        "俯臥位/趴躺後入 (prone bone)",
-        "prone bone",
-        "from behind",
-        "lying on stomach",
         "lying on stomach"
       ],
       "keywords": [
@@ -241,7 +199,7 @@
         "poses"
       ],
       "order": 21,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -251,10 +209,6 @@
       "description_zh": "仰躺",
       "prompt": "lying on back",
       "aliases": [
-        "仰躺大開腿/M字腿 (spread eagle)",
-        "spread eagle",
-        "lying on back",
-        "spread legs",
         "lying on back"
       ],
       "keywords": [
@@ -266,20 +220,16 @@
         "poses"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-spread-eagle-lying-on-back-spread-legs-spread-eagle-14735b41",
-      "name_zh": "大字仰躺",
-      "description_zh": "大字仰躺",
+      "name_zh": "四肢張開呈大字形",
+      "description_zh": "四肢張開呈大字形",
       "prompt": "spread eagle",
       "aliases": [
-        "仰躺大開腿/M字腿 (spread eagle)",
-        "spread eagle",
-        "lying on back",
-        "spread legs",
         "spread eagle"
       ],
       "keywords": [
@@ -291,7 +241,7 @@
         "poses"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -301,10 +251,6 @@
       "description_zh": "張開雙腿",
       "prompt": "spread legs",
       "aliases": [
-        "仰躺大開腿/M字腿 (spread eagle)",
-        "spread eagle",
-        "lying on back",
-        "spread legs",
         "spread legs"
       ],
       "keywords": [
@@ -316,7 +262,7 @@
         "poses"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -326,11 +272,6 @@
       "description_zh": "坐姿",
       "prompt": "sitting",
       "aliases": [
-        "面對面跨坐/蓮花坐 (lotus position)",
-        "lotus position",
-        "facing each other",
-        "sitting",
-        "hugging",
         "sitting"
       ],
       "keywords": [
@@ -342,21 +283,16 @@
         "poses"
       ],
       "order": 23,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-cowgirl-position-leaning-back-arching-arching-back-f870a945",
-      "name_zh": "弓背",
-      "description_zh": "弓背",
+      "name_zh": "背部拱起",
+      "description_zh": "背部拱起",
       "prompt": "arching back",
       "aliases": [
-        "後仰騎乘位 (cowgirl position",
-        "leaning back)",
-        "cowgirl position",
-        "leaning back",
-        "arching back",
         "arching back"
       ],
       "keywords": [
@@ -368,7 +304,7 @@
         "poses"
       ],
       "order": 24,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -378,11 +314,6 @@
       "description_zh": "後仰",
       "prompt": "leaning back",
       "aliases": [
-        "後仰騎乘位 (cowgirl position",
-        "leaning back)",
-        "cowgirl position",
-        "leaning back",
-        "arching back",
         "leaning back"
       ],
       "keywords": [
@@ -394,7 +325,7 @@
         "poses"
       ],
       "order": 24,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -404,11 +335,6 @@
       "description_zh": "磨蹭",
       "prompt": "grinding",
       "aliases": [
-        "跨坐/隔衣摩擦 (straddling",
-        "grinding...)",
-        "straddling",
-        "grinding",
-        "dry humping",
         "grinding"
       ],
       "keywords": [
@@ -420,7 +346,7 @@
         "actions-interactions"
       ],
       "order": 25,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -430,11 +356,6 @@
       "description_zh": "跨坐",
       "prompt": "straddling",
       "aliases": [
-        "跨坐/隔衣摩擦 (straddling",
-        "grinding...)",
-        "straddling",
-        "grinding",
-        "dry humping",
         "straddling"
       ],
       "keywords": [
@@ -446,7 +367,7 @@
         "actions-interactions"
       ],
       "order": 25,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -456,10 +377,6 @@
       "description_zh": "坐在桌上",
       "prompt": "sitting on desk",
       "aliases": [
-        "桌上交合/坐在桌邊 (sex on desk)",
-        "sex on desk",
-        "sitting on desk",
-        "spread legs",
         "sitting on desk"
       ],
       "keywords": [
@@ -471,7 +388,7 @@
         "poses"
       ],
       "order": 25,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -481,11 +398,6 @@
       "description_zh": "單腿抬高",
       "prompt": "one leg up",
       "aliases": [
-        "站立單腿抬高 (standing sex",
-        "one leg up)",
-        "standing sex",
-        "one leg up",
-        "leaning forward",
         "one leg up"
       ],
       "keywords": [
@@ -497,21 +409,16 @@
         "poses"
       ],
       "order": 26,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-acts-pinned-against-wall-blush-looking-up-looking-up-d5a07bc2",
-      "name_zh": "抬頭仰望",
-      "description_zh": "抬頭仰望",
+      "name_zh": "向上看",
+      "description_zh": "向上看",
       "prompt": "looking up",
       "aliases": [
-        "壁咚 (pinned against wall",
-        "blush...)",
-        "pinned against wall",
-        "blush",
-        "looking up",
         "looking up"
       ],
       "keywords": [
@@ -523,20 +430,16 @@
         "actions-interactions"
       ],
       "order": 27,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-hands-on-own-breasts-pushing-br-hands-on-own-breasts-40d2232f",
-      "name_zh": "雙手托胸",
-      "description_zh": "雙手托胸",
+      "name_zh": "雙手放在自己的乳房上",
+      "description_zh": "雙手放在自己的乳房上",
       "prompt": "hands on own breasts",
       "aliases": [
-        "雙手捧托雙乳 (hands on own breasts)",
-        "hands on own breasts",
-        "pushing breasts together",
-        "presenting breasts",
         "hands on own breasts"
       ],
       "keywords": [
@@ -548,20 +451,16 @@
         "poses"
       ],
       "order": 28,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-hands-on-own-breasts-pushing-br-presenting-breasts-972a9d17",
-      "name_zh": "挺胸展示",
-      "description_zh": "挺胸展示",
+      "name_zh": "展示乳房",
+      "description_zh": "展示乳房",
       "prompt": "presenting breasts",
       "aliases": [
-        "雙手捧托雙乳 (hands on own breasts)",
-        "hands on own breasts",
-        "pushing breasts together",
-        "presenting breasts",
         "presenting breasts"
       ],
       "keywords": [
@@ -573,20 +472,16 @@
         "poses"
       ],
       "order": 28,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-hands-on-own-breasts-pushing-br-pushing-breasts-together-499940f2",
-      "name_zh": "擠壓雙乳",
-      "description_zh": "擠壓雙乳",
+      "name_zh": "將雙乳往中間擠",
+      "description_zh": "將雙乳往中間擠",
       "prompt": "pushing breasts together",
       "aliases": [
-        "雙手捧托雙乳 (hands on own breasts)",
-        "hands on own breasts",
-        "pushing breasts together",
-        "presenting breasts",
         "pushing breasts together"
       ],
       "keywords": [
@@ -598,20 +493,16 @@
         "poses"
       ],
       "order": 28,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-hands-resting-on-breasts-palms-hands-resting-on-breasts-cdb44f48",
-      "name_zh": "雙手放胸上",
-      "description_zh": "雙手放胸上",
+      "name_zh": "雙手放在乳房上",
+      "description_zh": "雙手放在乳房上",
       "prompt": "hands resting on breasts",
       "aliases": [
-        "雙手手掌朝下放在胸的上方 (palms down on breasts)",
-        "hands resting on breasts",
-        "palms down",
-        "presenting breasts",
         "hands resting on breasts"
       ],
       "keywords": [
@@ -623,7 +514,7 @@
         "poses"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -633,10 +524,6 @@
       "description_zh": "手掌朝下",
       "prompt": "palms down",
       "aliases": [
-        "雙手手掌朝下放在胸的上方 (palms down on breasts)",
-        "hands resting on breasts",
-        "palms down",
-        "presenting breasts",
         "palms down"
       ],
       "keywords": [
@@ -648,7 +535,7 @@
         "poses"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -658,11 +545,6 @@
       "description_zh": "吸吮",
       "prompt": "suck",
       "aliases": [
-        "口交 (blowjob)",
-        "blowjob",
-        "fellatio",
-        "penis in mouth",
-        "suck",
         "suck"
       ],
       "keywords": [
@@ -674,19 +556,16 @@
         "actions-interactions"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-hands-behind-head-exposing-ches-exposing-chest-89f79fc6",
-      "name_zh": "挺露胸部",
-      "description_zh": "挺露胸部",
+      "name_zh": "露出胸部",
+      "description_zh": "露出胸部",
       "prompt": "exposing chest",
       "aliases": [
-        "雙手放腦後 (hands behind head)",
-        "hands behind head",
-        "exposing chest",
         "exposing chest"
       ],
       "keywords": [
@@ -698,19 +577,16 @@
         "poses"
       ],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-hands-behind-head-exposing-ches-hands-behind-head-d011b7fd",
-      "name_zh": "雙手枕頭後",
-      "description_zh": "雙手枕頭後",
+      "name_zh": "雙手放在腦後",
+      "description_zh": "雙手放在腦後",
       "prompt": "hands behind head",
       "aliases": [
-        "雙手放腦後 (hands behind head)",
-        "hands behind head",
-        "exposing chest",
         "hands behind head"
       ],
       "keywords": [
@@ -722,7 +598,7 @@
         "poses"
       ],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -732,11 +608,6 @@
       "description_zh": "手掌朝上",
       "prompt": "palms up",
       "aliases": [
-        "雙手掌心向上往前伸 (reaching out",
-        "palms up)",
-        "reaching out",
-        "palms up",
-        "waiting for cum",
         "palms up"
       ],
       "keywords": [
@@ -748,7 +619,7 @@
         "poses"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -758,11 +629,6 @@
       "description_zh": "伸出手",
       "prompt": "reaching out",
       "aliases": [
-        "雙手掌心向上往前伸 (reaching out",
-        "palms up)",
-        "reaching out",
-        "palms up",
-        "waiting for cum",
         "reaching out"
       ],
       "keywords": [
@@ -774,17 +640,16 @@
         "poses"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-poses-double-peace",
-      "name_zh": "雙手比 YA",
-      "description_zh": "加入「雙手比 YA」提示詞。",
+      "name_zh": "雙手比 V",
+      "description_zh": "雙手比 V",
       "prompt": "double peace",
       "aliases": [
-        "雙手比 YA (double peace)",
         "double peace"
       ],
       "keywords": [
@@ -793,21 +658,16 @@
         "prompt"
       ],
       "order": 32,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-body-kneeling-legs-visible-thighs-vis-legs-visible-8223335b",
-      "name_zh": "露出雙腿",
-      "description_zh": "露出雙腿",
+      "name_zh": "雙腿入鏡",
+      "description_zh": "雙腿入鏡",
       "prompt": "legs visible",
       "aliases": [
-        "跪姿 (kneeling",
-        "legs visible)",
-        "kneeling",
-        "legs visible",
-        "thighs visible",
         "legs visible"
       ],
       "keywords": [
@@ -819,7 +679,7 @@
         "poses"
       ],
       "order": 33,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -845,17 +705,16 @@
         "poses"
       ],
       "order": 33,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-body-standing",
       "name_zh": "站姿",
-      "description_zh": "加入「站姿」提示詞。",
+      "description_zh": "站姿",
       "prompt": "standing",
       "aliases": [
-        "站姿 (standing)",
         "standing"
       ],
       "keywords": [
@@ -864,20 +723,16 @@
         "prompt"
       ],
       "order": 34,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-armpit-sex-penis-in-armpit-holding-own-holding-own-arm-d23c55e0",
-      "name_zh": "抱著自己手臂",
-      "description_zh": "抱著自己手臂",
+      "name_zh": "握住自己的手臂",
+      "description_zh": "握住自己的手臂",
       "prompt": "holding own arm",
       "aliases": [
-        "腋下交 (armpit sex)",
-        "armpit sex",
-        "penis in armpit",
-        "holding own arm",
         "holding own arm"
       ],
       "keywords": [
@@ -889,7 +744,7 @@
         "actions-interactions"
       ],
       "order": 34,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -899,11 +754,6 @@
       "description_zh": "抬起雙腿",
       "prompt": "legs up",
       "aliases": [
-        "躺姿/M字腿 (lying down",
-        "spread legs)",
-        "lying down",
-        "spread legs",
-        "legs up",
         "legs up"
       ],
       "keywords": [
@@ -915,7 +765,7 @@
         "poses"
       ],
       "order": 36,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -925,11 +775,6 @@
       "description_zh": "躺著",
       "prompt": "lying down",
       "aliases": [
-        "躺姿/M字腿 (lying down",
-        "spread legs)",
-        "lying down",
-        "spread legs",
-        "legs up",
         "lying down"
       ],
       "keywords": [
@@ -941,7 +786,7 @@
         "poses"
       ],
       "order": 36,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -951,12 +796,6 @@
       "description_zh": "露出腹部",
       "prompt": "exposing midriff",
       "aliases": [
-        "分鏡：雙手掀起上衣露出下乳 (lifting shirt",
-        "exposing midriff",
-        "underbust)",
-        "lifting shirt",
-        "exposing midriff",
-        "underbust",
         "exposing midriff"
       ],
       "keywords": [
@@ -968,22 +807,16 @@
         "actions-interactions"
       ],
       "order": 41,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-lifting-shirt-exposing-midriff-unde-lifting-shirt-7196fca4",
       "name_zh": "掀起上衣",
-      "description_zh": "經人工拆分審閱的原子提示詞「lifting shirt」，來源為「分鏡：雙手掀起上衣露出下乳」。",
+      "description_zh": "掀起上衣",
       "prompt": "lifting shirt",
       "aliases": [
-        "分鏡：雙手掀起上衣露出下乳 (lifting shirt",
-        "exposing midriff",
-        "underbust)",
-        "lifting shirt",
-        "exposing midriff",
-        "underbust",
         "lifting shirt"
       ],
       "keywords": [
@@ -995,7 +828,7 @@
         "actions-interactions"
       ],
       "order": 41,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -1005,12 +838,6 @@
       "description_zh": "舉起雙臂",
       "prompt": "arms up",
       "aliases": [
-        "分鏡：上衣卡在頭上但露出臉 (shirt over head",
-        "face visible",
-        "arms up)",
-        "shirt over head",
-        "face visible",
-        "arms up",
         "arms up"
       ],
       "keywords": [
@@ -1022,20 +849,16 @@
         "actions-interactions"
       ],
       "order": 42,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "undress-acts-hands-behind-back-unhooking-bra-hands-behind-back-fbf1581e",
       "name_zh": "雙手置於背後",
-      "description_zh": "經人工拆分審閱的原子提示詞「hands behind back」，來源為「雙手放在背後解內衣」。",
+      "description_zh": "雙手置於背後",
       "prompt": "hands behind back",
       "aliases": [
-        "雙手放在背後解內衣 (hands behind back",
-        "unhooking bra)",
-        "hands behind back",
-        "unhooking bra",
         "hands behind back"
       ],
       "keywords": [
@@ -1047,7 +870,7 @@
         "actions-interactions"
       ],
       "order": 49,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -1066,8 +889,8 @@
         "prompt"
       ],
       "order": 56,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
@@ -1076,10 +899,6 @@
       "description_zh": "張嘴",
       "prompt": "open mouth",
       "aliases": [
-        "張嘴接/想喝 (open mouth)",
-        "open mouth",
-        "catching cum",
-        "(tongue out:1.4)",
         "open mouth"
       ],
       "keywords": [
@@ -1091,6 +910,510 @@
         "actions-interactions"
       ],
       "order": 57,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "arched-forward",
+      "name_zh": "弓身前傾",
+      "description_zh": "弓身前傾",
+      "prompt": "arched forward",
+      "aliases": [],
+      "keywords": [],
+      "order": 67,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bent-over",
+      "name_zh": "彎腰",
+      "description_zh": "彎腰",
+      "prompt": "bent over",
+      "aliases": [],
+      "keywords": [],
+      "order": 77,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "body-horizontal",
+      "name_zh": "身體呈水平",
+      "description_zh": "身體呈水平",
+      "prompt": "body horizontal",
+      "aliases": [],
+      "keywords": [],
+      "order": 87,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "body-leaning-forward",
+      "name_zh": "身體前傾",
+      "description_zh": "身體前傾",
+      "prompt": "body leaning forward",
+      "aliases": [],
+      "keywords": [],
+      "order": 97,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "body-straight",
+      "name_zh": "身體挺直",
+      "description_zh": "身體挺直",
+      "prompt": "body straight",
+      "aliases": [],
+      "keywords": [],
+      "order": 107,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dropping-towel",
+      "name_zh": "浴巾滑落",
+      "description_zh": "浴巾滑落",
+      "prompt": "dropping towel",
+      "aliases": [],
+      "keywords": [],
+      "order": 117,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dynamic-pose",
+      "name_zh": "動態姿勢",
+      "description_zh": "動態姿勢",
+      "prompt": "dynamic pose",
+      "aliases": [],
+      "keywords": [],
+      "order": 127,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "extreme-arch",
+      "name_zh": "大幅拱背",
+      "description_zh": "大幅拱背",
+      "prompt": "extreme arch",
+      "aliases": [],
+      "keywords": [],
+      "order": 137,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "frozen-in-place",
+      "name_zh": "僵在原地",
+      "description_zh": "僵在原地",
+      "prompt": "frozen in place",
+      "aliases": [],
+      "keywords": [],
+      "order": 147,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "fully-reclined",
+      "name_zh": "完全躺平",
+      "description_zh": "完全躺平",
+      "prompt": "fully reclined",
+      "aliases": [],
+      "keywords": [],
+      "order": 157,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "horizontal-body",
+      "name_zh": "身體完全水平",
+      "description_zh": "身體完全水平",
+      "prompt": "horizontal body",
+      "aliases": [],
+      "keywords": [],
+      "order": 167,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "hunched-over",
+      "name_zh": "弓身前傾",
+      "description_zh": "弓身前傾",
+      "prompt": "hunched over",
+      "aliases": [],
+      "keywords": [],
+      "order": 177,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "leaning",
+      "name_zh": "身體傾斜",
+      "description_zh": "身體傾斜",
+      "prompt": "leaning",
+      "aliases": [],
+      "keywords": [],
+      "order": 187,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lifting-breasts",
+      "name_zh": "托起乳房",
+      "description_zh": "托起乳房",
+      "prompt": "lifting breasts",
+      "aliases": [],
+      "keywords": [],
+      "order": 197,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying",
+      "name_zh": "躺臥",
+      "description_zh": "躺臥",
+      "prompt": "lying",
+      "aliases": [],
+      "keywords": [],
+      "order": 207,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying-flat",
+      "name_zh": "平躺",
+      "description_zh": "平躺",
+      "prompt": "lying flat",
+      "aliases": [],
+      "keywords": [],
+      "order": 217,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying-flat-on-bed",
+      "name_zh": "平躺床上",
+      "description_zh": "平躺床上",
+      "prompt": "lying flat on bed",
+      "aliases": [],
+      "keywords": [],
+      "order": 227,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying-on-bed",
+      "name_zh": "躺在床上",
+      "description_zh": "躺在床上",
+      "prompt": "lying on bed",
+      "aliases": [],
+      "keywords": [],
+      "order": 237,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying-on-floor",
+      "name_zh": "躺在地板上",
+      "description_zh": "躺在地板上",
+      "prompt": "lying on floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 247,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lying-on-side",
+      "name_zh": "側躺",
+      "description_zh": "側躺",
+      "prompt": "lying on side",
+      "aliases": [],
+      "keywords": [],
+      "order": 257,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "mid-stride",
+      "name_zh": "正在跨步",
+      "description_zh": "正在跨步",
+      "prompt": "mid-stride",
+      "aliases": [],
+      "keywords": [],
+      "order": 267,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "natural-walking-pose",
+      "name_zh": "自然走姿",
+      "description_zh": "自然走姿",
+      "prompt": "natural walking pose",
+      "aliases": [],
+      "keywords": [],
+      "order": 277,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "on-back",
+      "name_zh": "仰躺",
+      "description_zh": "仰躺",
+      "prompt": "on back",
+      "aliases": [],
+      "keywords": [],
+      "order": 287,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "playing-flute",
+      "name_zh": "吹奏長笛",
+      "description_zh": "吹奏長笛",
+      "prompt": "playing flute",
+      "aliases": [],
+      "keywords": [],
+      "order": 297,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "push-up-position",
+      "name_zh": "伏地挺身姿勢",
+      "description_zh": "伏地挺身姿勢",
+      "prompt": "push-up position",
+      "aliases": [],
+      "keywords": [],
+      "order": 307,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "resting",
+      "name_zh": "休息",
+      "description_zh": "休息",
+      "prompt": "resting",
+      "aliases": [],
+      "keywords": [],
+      "order": 317,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shoulders-flat",
+      "name_zh": "雙肩平放",
+      "description_zh": "雙肩平放",
+      "prompt": "shoulders flat",
+      "aliases": [],
+      "keywords": [],
+      "order": 327,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-in-bath",
+      "name_zh": "坐在浴池裡",
+      "description_zh": "坐在浴池裡",
+      "prompt": "sitting in bath",
+      "aliases": [],
+      "keywords": [],
+      "order": 337,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-on-bench",
+      "name_zh": "坐在長椅上",
+      "description_zh": "坐在長椅上",
+      "prompt": "sitting on bench",
+      "aliases": [],
+      "keywords": [],
+      "order": 347,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-on-chair",
+      "name_zh": "坐在椅子上",
+      "description_zh": "坐在椅子上",
+      "prompt": "sitting on chair",
+      "aliases": [],
+      "keywords": [],
+      "order": 357,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-on-floor",
+      "name_zh": "坐在地上",
+      "description_zh": "坐在地上",
+      "prompt": "sitting on floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 367,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-on-the-floor",
+      "name_zh": "坐在地板上",
+      "description_zh": "坐在地板上",
+      "prompt": "sitting on the floor",
+      "aliases": [],
+      "keywords": [],
+      "order": 377,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-on-wooden-chair",
+      "name_zh": "坐在木椅上",
+      "description_zh": "坐在木椅上",
+      "prompt": "sitting on wooden chair",
+      "aliases": [],
+      "keywords": [],
+      "order": 387,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-up",
+      "name_zh": "坐起身",
+      "description_zh": "坐起身",
+      "prompt": "sitting up",
+      "aliases": [],
+      "keywords": [],
+      "order": 397,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sitting-upright",
+      "name_zh": "坐直",
+      "description_zh": "坐直",
+      "prompt": "sitting upright",
+      "aliases": [],
+      "keywords": [],
+      "order": 407,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "stand",
+      "name_zh": "站立",
+      "description_zh": "站立",
+      "prompt": "stand",
+      "aliases": [],
+      "keywords": [],
+      "order": 417,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-by-bed",
+      "name_zh": "站在床邊",
+      "description_zh": "站在床邊",
+      "prompt": "standing by bed",
+      "aliases": [],
+      "keywords": [],
+      "order": 427,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-straight",
+      "name_zh": "站直",
+      "description_zh": "站直",
+      "prompt": "standing straight",
+      "aliases": [],
+      "keywords": [],
+      "order": 437,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "standing-upright",
+      "name_zh": "站直身體",
+      "description_zh": "站直身體",
+      "prompt": "standing upright",
+      "aliases": [],
+      "keywords": [],
+      "order": 447,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "upright",
+      "name_zh": "直立",
+      "description_zh": "直立",
+      "prompt": "upright",
+      "aliases": [],
+      "keywords": [],
+      "order": 457,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "upright-body",
+      "name_zh": "軀幹直立",
+      "description_zh": "軀幹直立",
+      "prompt": "upright body",
+      "aliases": [],
+      "keywords": [],
+      "order": 467,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "walking",
+      "name_zh": "行走",
+      "description_zh": "行走",
+      "prompt": "walking",
+      "aliases": [],
+      "keywords": [],
+      "order": 477,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

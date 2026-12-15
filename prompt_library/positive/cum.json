@@ -10,7 +10,7 @@
     "射精"
   ],
   "order": 10,
-  "revision": 11,
+  "revision": 12,
   "archived": false,
   "parent_id": "liquid",
   "entries": [
@@ -20,10 +20,6 @@
       "description_zh": "唾液",
       "prompt": "saliva",
       "aliases": [
-        "法式熱吻 (kissing)",
-        "kissing",
-        "french kiss",
-        "saliva",
         "saliva"
       ],
       "keywords": [
@@ -35,7 +31,7 @@
         "actions-interactions"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -45,13 +41,6 @@
       "description_zh": "精液",
       "prompt": "cum",
       "aliases": [
-        "射精瞬間/高潮 (orgasm",
-        "cum",
-        "ejaculation)",
-        "orgasm",
-        "cum",
-        "ejaculation",
-        "heavy breathing",
         "cum"
       ],
       "keywords": [
@@ -63,23 +52,16 @@
         "actions-interactions"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-dynamics-flying-semen-bukkake-cum-in-cum-in-midair-6a1f5abf",
-      "name_zh": "半空中精液",
-      "description_zh": "半空中精液",
+      "name_zh": "半空中的精液",
+      "description_zh": "半空中的精液",
       "prompt": "cum in midair",
       "aliases": [
-        "大量精液飛濺 (heavy flying semen",
-        "bukkake)",
-        "flying semen",
-        "bukkake",
-        "cum in midair",
-        "heavy semen",
-        "thick semen",
         "cum in midair"
       ],
       "keywords": [
@@ -91,7 +73,7 @@
         "actions-interactions"
       ],
       "order": 58,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -101,13 +83,6 @@
       "description_zh": "精液飛濺",
       "prompt": "flying semen",
       "aliases": [
-        "大量精液飛濺 (heavy flying semen",
-        "bukkake)",
-        "flying semen",
-        "bukkake",
-        "cum in midair",
-        "heavy semen",
-        "thick semen",
         "flying semen"
       ],
       "keywords": [
@@ -119,7 +94,7 @@
         "actions-interactions"
       ],
       "order": 58,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -129,13 +104,6 @@
       "description_zh": "濃稠精液",
       "prompt": "thick semen",
       "aliases": [
-        "大量精液飛濺 (heavy flying semen",
-        "bukkake)",
-        "flying semen",
-        "bukkake",
-        "cum in midair",
-        "heavy semen",
-        "thick semen",
         "thick semen"
       ],
       "keywords": [
@@ -147,7 +115,7 @@
         "actions-interactions"
       ],
       "order": 58,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -157,12 +125,6 @@
       "description_zh": "滿身精液",
       "prompt": "covered in cum",
       "aliases": [
-        "渾身精液 (heavy semen)",
-        "heavy semen",
-        "covered in cum",
-        "messy body",
-        "cum pool",
-        "cum everywhere",
         "covered in cum"
       ],
       "keywords": [
@@ -174,22 +136,16 @@
         "actions-interactions"
       ],
       "order": 66,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-cums-heavy-semen-covered-in-cum-messy-body-cum-everywhere-f21b1667",
-      "name_zh": "精液四濺",
-      "description_zh": "精液四濺",
+      "name_zh": "到處都是精液",
+      "description_zh": "到處都是精液",
       "prompt": "cum everywhere",
       "aliases": [
-        "渾身精液 (heavy semen)",
-        "heavy semen",
-        "covered in cum",
-        "messy body",
-        "cum pool",
-        "cum everywhere",
         "cum everywhere"
       ],
       "keywords": [
@@ -201,22 +157,16 @@
         "actions-interactions"
       ],
       "order": 66,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-cums-heavy-semen-covered-in-cum-messy-body-cum-pool-f5c4618e",
-      "name_zh": "精液池",
-      "description_zh": "精液池",
+      "name_zh": "一灘精液",
+      "description_zh": "一灘精液",
       "prompt": "cum pool",
       "aliases": [
-        "渾身精液 (heavy semen)",
-        "heavy semen",
-        "covered in cum",
-        "messy body",
-        "cum pool",
-        "cum everywhere",
         "cum pool"
       ],
       "keywords": [
@@ -228,20 +178,16 @@
         "actions-interactions"
       ],
       "order": 66,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-cums-creampie-leaking-cum-pooling-cum-pooling-44cfff57",
-      "name_zh": "精液積聚",
-      "description_zh": "精液積聚",
+      "name_zh": "精液積成一灘",
+      "description_zh": "精液積成一灘",
       "prompt": "cum pooling",
       "aliases": [
-        "中出溢流 (creampie leaking",
-        "cum pooling)",
-        "creampie leaking",
-        "cum pooling",
         "cum pooling"
       ],
       "keywords": [
@@ -253,6 +199,606 @@
         "actions-interactions"
       ],
       "order": 68,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "covered-in-semen",
+      "name_zh": "沾滿精液",
+      "description_zh": "沾滿精液",
+      "prompt": "covered in semen",
+      "aliases": [],
+      "keywords": [],
+      "order": 78,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-covered-penis",
+      "name_zh": "沾滿精液的陰莖",
+      "description_zh": "沾滿精液的陰莖",
+      "prompt": "cum covered penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 88,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-dripping-from-hair",
+      "name_zh": "精液從頭髮滴落",
+      "description_zh": "精液從頭髮滴落",
+      "prompt": "cum dripping from hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 98,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-in-bangs",
+      "name_zh": "瀏海沾有精液",
+      "description_zh": "瀏海沾有精液",
+      "prompt": "cum in bangs",
+      "aliases": [],
+      "keywords": [],
+      "order": 108,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-in-hair",
+      "name_zh": "髮間的精液",
+      "description_zh": "髮間的精液",
+      "prompt": "cum in hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 118,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-leaking-from-vagina",
+      "name_zh": "精液從陰道流出",
+      "description_zh": "精液從陰道流出",
+      "prompt": "cum leaking from vagina",
+      "aliases": [],
+      "keywords": [],
+      "order": 128,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-bangs",
+      "name_zh": "精液沾在瀏海上",
+      "description_zh": "精液沾在瀏海上",
+      "prompt": "cum on bangs",
+      "aliases": [],
+      "keywords": [],
+      "order": 138,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-bra",
+      "name_zh": "精液沾在胸罩上",
+      "description_zh": "精液沾在胸罩上",
+      "prompt": "cum on bra",
+      "aliases": [],
+      "keywords": [],
+      "order": 148,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-cheek",
+      "name_zh": "精液沾在臉頰上",
+      "description_zh": "精液沾在臉頰上",
+      "prompt": "cum on cheek",
+      "aliases": [],
+      "keywords": [],
+      "order": 158,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-chests",
+      "name_zh": "精液沾在胸前",
+      "description_zh": "精液沾在胸前",
+      "prompt": "cum on chests",
+      "aliases": [],
+      "keywords": [],
+      "order": 168,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-chin",
+      "name_zh": "精液沾在下巴上",
+      "description_zh": "精液沾在下巴上",
+      "prompt": "cum on chin",
+      "aliases": [],
+      "keywords": [],
+      "order": 178,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-collarbone",
+      "name_zh": "精液沾在鎖骨上",
+      "description_zh": "精液沾在鎖骨上",
+      "prompt": "cum on collarbone",
+      "aliases": [],
+      "keywords": [],
+      "order": 188,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-eyes",
+      "name_zh": "精液沾在眼睛上",
+      "description_zh": "精液沾在眼睛上",
+      "prompt": "cum on eyes",
+      "aliases": [],
+      "keywords": [],
+      "order": 198,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-forehead",
+      "name_zh": "精液沾在額頭上",
+      "description_zh": "精液沾在額頭上",
+      "prompt": "cum on forehead",
+      "aliases": [],
+      "keywords": [],
+      "order": 208,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-glans",
+      "name_zh": "精液沾在龜頭上",
+      "description_zh": "精液沾在龜頭上",
+      "prompt": "cum on glans",
+      "aliases": [],
+      "keywords": [],
+      "order": 218,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-hair",
+      "name_zh": "精液沾在頭髮上",
+      "description_zh": "精液沾在頭髮上",
+      "prompt": "cum on hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 228,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-lips",
+      "name_zh": "精液沾濕嘴唇",
+      "description_zh": "精液沾濕嘴唇",
+      "prompt": "cum on lips",
+      "aliases": [],
+      "keywords": [],
+      "order": 238,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-mouth",
+      "name_zh": "精液沾在嘴上",
+      "description_zh": "精液沾在嘴上",
+      "prompt": "cum on mouth",
+      "aliases": [],
+      "keywords": [],
+      "order": 248,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-neck",
+      "name_zh": "精液沾在頸部",
+      "description_zh": "精液沾在頸部",
+      "prompt": "cum on neck",
+      "aliases": [],
+      "keywords": [],
+      "order": 258,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-nose",
+      "name_zh": "精液沾在鼻子上",
+      "description_zh": "精液沾在鼻子上",
+      "prompt": "cum on nose",
+      "aliases": [],
+      "keywords": [],
+      "order": 268,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-penis",
+      "name_zh": "精液沾在陰莖上",
+      "description_zh": "精液沾在陰莖上",
+      "prompt": "cum on penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 278,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-on-tip",
+      "name_zh": "陰莖前端沾有精液",
+      "description_zh": "陰莖前端沾有精液",
+      "prompt": "cum on tip",
+      "aliases": [],
+      "keywords": [],
+      "order": 288,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-overflow",
+      "name_zh": "精液溢出",
+      "description_zh": "精液溢出",
+      "prompt": "cum overflow",
+      "aliases": [],
+      "keywords": [],
+      "order": 298,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-splashed-out",
+      "name_zh": "精液向外飛濺",
+      "description_zh": "精液向外飛濺",
+      "prompt": "cum splashed out",
+      "aliases": [],
+      "keywords": [],
+      "order": 308,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-strings",
+      "name_zh": "多條精液拉絲",
+      "description_zh": "多條精液拉絲",
+      "prompt": "cum strings",
+      "aliases": [],
+      "keywords": [],
+      "order": 318,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-with-penis",
+      "name_zh": "精液與陰莖同框",
+      "description_zh": "精液與陰莖同框",
+      "prompt": "cum with penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 328,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cum-covered-hair",
+      "name_zh": "頭髮沾滿精液",
+      "description_zh": "頭髮沾滿精液",
+      "prompt": "cum-covered hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 338,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cumdrip",
+      "name_zh": "精液滴落",
+      "description_zh": "精液滴落",
+      "prompt": "cumdrip",
+      "aliases": [],
+      "keywords": [],
+      "order": 348,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "cumstring",
+      "name_zh": "精液拉絲",
+      "description_zh": "精液拉絲",
+      "prompt": "cumstring",
+      "aliases": [],
+      "keywords": [],
+      "order": 358,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dripping-cum",
+      "name_zh": "滴落的精液",
+      "description_zh": "滴落的精液",
+      "prompt": "dripping cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 368,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dripping-semen",
+      "name_zh": "精液滴淌",
+      "description_zh": "精液滴淌",
+      "prompt": "dripping semen",
+      "aliases": [],
+      "keywords": [],
+      "order": 378,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "ejaculation-to-chests",
+      "name_zh": "射精至胸部",
+      "description_zh": "射精至胸部",
+      "prompt": "ejaculation to chests",
+      "aliases": [],
+      "keywords": [],
+      "order": 388,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "ejaculation-to-face",
+      "name_zh": "射精至臉部",
+      "description_zh": "射精至臉部",
+      "prompt": "ejaculation to face",
+      "aliases": [],
+      "keywords": [],
+      "order": 398,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "ejaculation-to-hair",
+      "name_zh": "射精至頭髮",
+      "description_zh": "射精至頭髮",
+      "prompt": "ejaculation to hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 408,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "excessive-cum",
+      "name_zh": "過量精液",
+      "description_zh": "過量精液",
+      "prompt": "excessive cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 418,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "internal-cumshot",
+      "name_zh": "體內射精",
+      "description_zh": "體內射精",
+      "prompt": "internal cumshot",
+      "aliases": [],
+      "keywords": [],
+      "order": 428,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "lots-of-cum",
+      "name_zh": "大量精液",
+      "description_zh": "大量精液",
+      "prompt": "lots of cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 438,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "penis-covered-in-cum",
+      "name_zh": "陰莖沾滿精液",
+      "description_zh": "陰莖沾滿精液",
+      "prompt": "penis covered in cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 448,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "projectile-cum",
+      "name_zh": "精液噴射",
+      "description_zh": "精液噴射",
+      "prompt": "projectile cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 458,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "saliva-cum",
+      "name_zh": "唾液混合精液",
+      "description_zh": "唾液混合精液",
+      "prompt": "saliva cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 468,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen",
+      "name_zh": "精液",
+      "description_zh": "精液",
+      "prompt": "semen",
+      "aliases": [],
+      "keywords": [],
+      "order": 478,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen-covered-penis",
+      "name_zh": "精液覆蓋陰莖",
+      "description_zh": "精液覆蓋陰莖",
+      "prompt": "semen covered penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 488,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen-on-hair",
+      "name_zh": "髮上沾有精液",
+      "description_zh": "髮上沾有精液",
+      "prompt": "semen on hair",
+      "aliases": [],
+      "keywords": [],
+      "order": 498,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen-on-mouth",
+      "name_zh": "嘴上沾有精液",
+      "description_zh": "嘴上沾有精液",
+      "prompt": "semen on mouth",
+      "aliases": [],
+      "keywords": [],
+      "order": 508,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen-on-penis",
+      "name_zh": "陰莖上有精液",
+      "description_zh": "陰莖上有精液",
+      "prompt": "semen on penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 518,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen-splatter",
+      "name_zh": "精液飛濺",
+      "description_zh": "精液飛濺",
+      "prompt": "semen splatter",
+      "aliases": [],
+      "keywords": [],
+      "order": 528,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "semen-covered-face",
+      "name_zh": "臉上沾滿精液",
+      "description_zh": "臉上沾滿精液",
+      "prompt": "semen-covered face",
+      "aliases": [],
+      "keywords": [],
+      "order": 538,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sticky-cum",
+      "name_zh": "黏稠的精液",
+      "description_zh": "黏稠的精液",
+      "prompt": "sticky cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 548,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "thick-cum",
+      "name_zh": "濃稠精液",
+      "description_zh": "濃稠精液",
+      "prompt": "thick cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 558,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "thick-white-cum",
+      "name_zh": "濃稠的白色精液",
+      "description_zh": "濃稠的白色精液",
+      "prompt": "thick white cum",
+      "aliases": [],
+      "keywords": [],
+      "order": 568,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

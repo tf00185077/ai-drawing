@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "illustrious",
   "polarity": "positive",
-  "name_zh": "illustrious",
-  "description_zh": "Illustrious",
+  "name_zh": "Illustrious",
+  "description_zh": "Illustrious 的品質與分級標籤。",
   "aliases": [],
   "keywords": [
     "Illustrious",
@@ -11,14 +11,14 @@
     "分級"
   ],
   "order": 12,
-  "revision": 8,
+  "revision": 9,
   "archived": false,
   "parent_id": "quality-ratings",
   "entries": [
     {
       "id": "illustrious-quality-absurdres-d8cdf00b",
       "name_zh": "超高解析度（Illustrious）",
-      "description_zh": "經人工拆分審閱的原子提示詞「absurdres」，來源為「Illustrious 品質詞」。",
+      "description_zh": "超高解析度（Illustrious）",
       "prompt": "absurdres",
       "aliases": [
         "Illustrious",
@@ -34,14 +34,14 @@
         "quality-ratings"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "illustrious-quality-amazing-quality-bd0b636a",
-      "name_zh": "驚艷品質（Illustrious）",
-      "description_zh": "經人工拆分審閱的原子提示詞「amazing quality」，來源為「Illustrious 品質詞」。",
+      "name_zh": "絕佳品質（Illustrious）",
+      "description_zh": "絕佳品質（Illustrious）",
       "prompt": "amazing quality",
       "aliases": [
         "Illustrious",
@@ -57,14 +57,14 @@
         "quality-ratings"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "illustrious-quality-best-quality-94d0f8f7",
       "name_zh": "最佳品質（Illustrious）",
-      "description_zh": "經人工拆分審閱的原子提示詞「best quality」，來源為「Illustrious 品質詞」。",
+      "description_zh": "最佳品質（Illustrious）",
       "prompt": "best quality",
       "aliases": [
         "Illustrious",
@@ -80,14 +80,14 @@
         "quality-ratings"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "illustrious-quality-masterpiece-905adc41",
       "name_zh": "傑作（Illustrious）",
-      "description_zh": "經人工拆分審閱的原子提示詞「masterpiece」，來源為「Illustrious 品質詞」。",
+      "description_zh": "傑作（Illustrious）",
       "prompt": "masterpiece",
       "aliases": [
         "Illustrious",
@@ -103,14 +103,14 @@
         "quality-ratings"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "illustrious-rating-safe",
-      "name_zh": "Illustrious 分級：普遍",
-      "description_zh": "加入「Illustrious 分級：普遍」提示詞。",
+      "name_zh": "一般分級（Illustrious）",
+      "description_zh": "一般分級（Illustrious）",
       "prompt": "general",
       "aliases": [
         "Illustrious",
@@ -123,14 +123,14 @@
         "ltj"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "illustrious-rating-questionable",
-      "name_zh": "Illustrious 分級：輔導",
-      "description_zh": "加入「Illustrious 分級：輔導」提示詞。",
+      "name_zh": "敏感內容（Illustrious）",
+      "description_zh": "敏感內容（Illustrious）",
       "prompt": "sensitive",
       "aliases": [
         "Illustrious",
@@ -143,14 +143,14 @@
         "ltj"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "illustrious-rating-explicit",
-      "name_zh": "Illustrious 分級：限制",
-      "description_zh": "加入「Illustrious 分級：限制」提示詞。",
+      "name_zh": "露骨內容（Illustrious）",
+      "description_zh": "露骨內容（Illustrious）",
       "prompt": "explicit",
       "aliases": [
         "Illustrious",
@@ -163,7 +163,7 @@
         "ltj"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     }

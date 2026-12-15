@@ -13,17 +13,16 @@
     "性姿勢"
   ],
   "order": 10,
-  "revision": 52,
+  "revision": 53,
   "archived": false,
   "parent_id": "multi-posture",
   "entries": [
     {
       "id": "positions-missionary",
-      "name_zh": "傳教士",
-      "description_zh": "加入「傳教士」提示詞。",
+      "name_zh": "傳教士體位",
+      "description_zh": "傳教士體位",
       "prompt": "missionary",
       "aliases": [
-        "傳教士 (missionary)",
         "missionary"
       ],
       "keywords": [
@@ -32,7 +31,7 @@
         "prompt"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -42,10 +41,6 @@
       "description_zh": "親吻胸部",
       "prompt": "kissing breasts",
       "aliases": [
-        "吸吮乳頭 (sucking breasts)",
-        "sucking nipples",
-        "kissing breasts",
-        "sucking breasts",
         "kissing breasts"
       ],
       "keywords": [
@@ -57,7 +52,7 @@
         "actions-interactions"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -67,10 +62,6 @@
       "description_zh": "吸吮胸部",
       "prompt": "sucking breasts",
       "aliases": [
-        "吸吮乳頭 (sucking breasts)",
-        "sucking nipples",
-        "kissing breasts",
-        "sucking breasts",
         "sucking breasts"
       ],
       "keywords": [
@@ -82,7 +73,7 @@
         "actions-interactions"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -92,10 +83,6 @@
       "description_zh": "吸吮乳頭",
       "prompt": "sucking nipples",
       "aliases": [
-        "吸吮乳頭 (sucking breasts)",
-        "sucking nipples",
-        "kissing breasts",
-        "sucking breasts",
         "sucking nipples"
       ],
       "keywords": [
@@ -107,17 +94,16 @@
         "actions-interactions"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-cowgirl-position",
-      "name_zh": "女上位/騎乘位",
-      "description_zh": "加入「女上位/騎乘位」提示詞。",
+      "name_zh": "女上位（騎乘位）",
+      "description_zh": "女上位（騎乘位）",
       "prompt": "cowgirl position",
       "aliases": [
-        "女上位/騎乘位 (cowgirl position)",
         "cowgirl position"
       ],
       "keywords": [
@@ -126,17 +112,16 @@
         "prompt"
       ],
       "order": 11,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-reverse-cowgirl-position",
-      "name_zh": "背後騎乘",
-      "description_zh": "加入「背後騎乘」提示詞。",
+      "name_zh": "背對式女上位",
+      "description_zh": "背對式女上位",
       "prompt": "reverse cowgirl position",
       "aliases": [
-        "背後騎乘 (reverse cowgirl position)",
         "reverse cowgirl position"
       ],
       "keywords": [
@@ -145,17 +130,16 @@
         "prompt"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "p-extra-acts-hair-pulling",
-      "name_zh": "抓扯頭髮",
-      "description_zh": "加入「抓扯頭髮」提示詞。",
+      "name_zh": "拉扯頭髮",
+      "description_zh": "拉扯頭髮",
       "prompt": "hair pulling",
       "aliases": [
-        "抓扯頭髮 (hair pulling)",
         "hair pulling"
       ],
       "keywords": [
@@ -164,22 +148,16 @@
         "prompt"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-on-all-fours-kneeling-doggystyle-doggystyle-fba08b56",
-      "name_zh": "後入式",
-      "description_zh": "後入式",
+      "name_zh": "跪姿後入式",
+      "description_zh": "跪姿後入式",
       "prompt": "doggystyle",
       "aliases": [
-        "狗爬式 (on all fours",
-        "kneeling",
-        "doggystyle)",
-        "on all fours",
-        "kneeling",
-        "doggystyle",
         "doggystyle"
       ],
       "keywords": [
@@ -191,22 +169,16 @@
         "poses"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-doggy-style-from-behind-grabbing-hands-doggy-style-88b1771e",
-      "name_zh": "後入式",
-      "description_zh": "後入式",
+      "name_zh": "跪姿後入式",
+      "description_zh": "跪姿後入式",
       "prompt": "doggy style",
       "aliases": [
-        "背後位/抓手壓制 (doggystyle",
-        "grabbing hands)",
-        "doggy style",
-        "from behind",
-        "grabbing hands",
-        "holding wrists",
         "doggy style"
       ],
       "keywords": [
@@ -218,7 +190,7 @@
         "poses"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -228,12 +200,6 @@
       "description_zh": "中出",
       "prompt": "creampie",
       "aliases": [
-        "體內射精/中出 (creampie",
-        "orgasm)",
-        "creampie",
-        "orgasm",
-        "cum in pussy",
-        "ejaculation",
         "creampie"
       ],
       "keywords": [
@@ -245,22 +211,16 @@
         "actions-interactions"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "climaxes-creampie-orgasm-cum-in-pussy-ejaculatio-cum-in-pussy-fdca1321",
-      "name_zh": "陰道內射",
-      "description_zh": "陰道內射",
+      "name_zh": "陰道內有精液",
+      "description_zh": "陰道內有精液",
       "prompt": "cum in pussy",
       "aliases": [
-        "體內射精/中出 (creampie",
-        "orgasm)",
-        "creampie",
-        "orgasm",
-        "cum in pussy",
-        "ejaculation",
         "cum in pussy"
       ],
       "keywords": [
@@ -272,20 +232,16 @@
         "actions-interactions"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-lateral-position-spooning-sex-spooning-sex-bca52c70",
-      "name_zh": "側臥後入",
-      "description_zh": "側臥後入",
+      "name_zh": "側躺後入式",
+      "description_zh": "側躺後入式",
       "prompt": "spooning sex",
       "aliases": [
-        "側臥位 (lateral position",
-        "spooning sex)",
-        "lateral position",
-        "spooning sex",
         "spooning sex"
       ],
       "keywords": [
@@ -297,7 +253,7 @@
         "poses"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -307,11 +263,6 @@
       "description_zh": "站立性交",
       "prompt": "standing sex",
       "aliases": [
-        "站立後入位 (standing doggystyle)",
-        "standing sex",
-        "doggy style",
-        "from behind",
-        "leaning forward",
         "standing sex"
       ],
       "keywords": [
@@ -323,7 +274,7 @@
         "poses"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -333,10 +284,6 @@
       "description_zh": "正面性交",
       "prompt": "sex from front",
       "aliases": [
-        "站立正面位 (standing missionary)",
-        "standing sex",
-        "sex from front",
-        "facing each other",
         "sex from front"
       ],
       "keywords": [
@@ -348,17 +295,16 @@
         "poses"
       ],
       "order": 17,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-mating-press",
-      "name_zh": "交尾姿勢",
-      "description_zh": "加入「交尾壓制」提示詞。",
+      "name_zh": "抬腿壓身式（交尾壓制）",
+      "description_zh": "抬腿壓身式（交尾壓制）",
       "prompt": "mating press",
       "aliases": [
-        "交尾壓制 (mating press)",
         "mating press"
       ],
       "keywords": [
@@ -367,26 +313,16 @@
         "prompt"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-lifting-person-carrying-holding-up-mid-legs-around-waist-4d516670",
-      "name_zh": "雙腿環腰",
-      "description_zh": "雙腿環腰",
+      "name_zh": "雙腿環住對方的腰",
+      "description_zh": "雙腿環住對方的腰",
       "prompt": "legs around waist",
       "aliases": [
-        "抱起火車便當 (held up)",
-        "lifting person",
-        "carrying",
-        "holding up",
-        "midair",
-        "suspended",
-        "facing each other",
-        "hugging",
-        "legs around waist",
-        "sex",
         "legs around waist"
       ],
       "keywords": [
@@ -398,7 +334,7 @@
         "poses"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -408,16 +344,6 @@
       "description_zh": "性交",
       "prompt": "sex",
       "aliases": [
-        "抱起火車便當 (held up)",
-        "lifting person",
-        "carrying",
-        "holding up",
-        "midair",
-        "suspended",
-        "facing each other",
-        "hugging",
-        "legs around waist",
-        "sex",
         "sex"
       ],
       "keywords": [
@@ -429,20 +355,16 @@
         "poses"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-prone-bone-from-behind-lying-on-stomac-prone-bone-0de81179",
-      "name_zh": "趴姿後入",
-      "description_zh": "趴姿後入",
+      "name_zh": "俯臥後入式",
+      "description_zh": "俯臥後入式",
       "prompt": "prone bone",
       "aliases": [
-        "俯臥位/趴躺後入 (prone bone)",
-        "prone bone",
-        "from behind",
-        "lying on stomach",
         "prone bone"
       ],
       "keywords": [
@@ -454,7 +376,7 @@
         "poses"
       ],
       "order": 21,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -464,10 +386,6 @@
       "description_zh": "指交",
       "prompt": "fingering",
       "aliases": [
-        "指交/撫摸下體 (fingering",
-        "rubbing crotch)",
-        "fingering",
-        "rubbing crotch",
         "fingering"
       ],
       "keywords": [
@@ -479,21 +397,16 @@
         "actions-interactions"
       ],
       "order": 24,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-acts-straddling-grinding-dry-humping-dry-humping-e8cb0942",
-      "name_zh": "隔衣摩擦",
-      "description_zh": "隔衣摩擦",
+      "name_zh": "隔著衣物磨蹭",
+      "description_zh": "隔著衣物磨蹭",
       "prompt": "dry humping",
       "aliases": [
-        "跨坐/隔衣摩擦 (straddling",
-        "grinding...)",
-        "straddling",
-        "grinding",
-        "dry humping",
         "dry humping"
       ],
       "keywords": [
@@ -505,20 +418,16 @@
         "actions-interactions"
       ],
       "order": 25,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-sex-on-desk-sitting-on-desk-spread-leg-sex-on-desk-5e5b022d",
-      "name_zh": "桌上性交",
-      "description_zh": "桌上性交",
+      "name_zh": "書桌上性交",
+      "description_zh": "書桌上性交",
       "prompt": "sex on desk",
       "aliases": [
-        "桌上交合/坐在桌邊 (sex on desk)",
-        "sex on desk",
-        "sitting on desk",
-        "spread legs",
         "sex on desk"
       ],
       "keywords": [
@@ -530,20 +439,16 @@
         "poses"
       ],
       "order": 25,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-69-position-mutual-oral-blowjob-69-position-48329523",
-      "name_zh": "69式",
-      "description_zh": "69式",
+      "name_zh": "69 式",
+      "description_zh": "69 式",
       "prompt": "69 position",
       "aliases": [
-        "69式互舔 (69 position)",
-        "69 position",
-        "mutual oral",
-        "blowjob",
         "69 position"
       ],
       "keywords": [
@@ -555,20 +460,16 @@
         "poses"
       ],
       "order": 27,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-69-position-mutual-oral-blowjob-blowjob-7cd107f1",
-      "name_zh": "口交",
-      "description_zh": "口交",
+      "name_zh": "口交（含吮陰莖）",
+      "description_zh": "口交（含吮陰莖）",
       "prompt": "blowjob",
       "aliases": [
-        "69式互舔 (69 position)",
-        "69 position",
-        "mutual oral",
-        "blowjob",
         "blowjob"
       ],
       "keywords": [
@@ -580,20 +481,16 @@
         "poses"
       ],
       "order": 27,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "positions-69-position-mutual-oral-blowjob-mutual-oral-8e6f7348",
-      "name_zh": "互相口交",
-      "description_zh": "互相口交",
+      "name_zh": "相互口交",
+      "description_zh": "相互口交",
       "prompt": "mutual oral",
       "aliases": [
-        "69式互舔 (69 position)",
-        "69 position",
-        "mutual oral",
-        "blowjob",
         "mutual oral"
       ],
       "keywords": [
@@ -605,17 +502,16 @@
         "poses"
       ],
       "order": 27,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "flirt-acts-cunnilingus",
       "name_zh": "舔陰",
-      "description_zh": "加入「舔陰」提示詞。",
+      "description_zh": "舔陰",
       "prompt": "cunnilingus",
       "aliases": [
-        "舔陰 (cunnilingus)",
         "cunnilingus"
       ],
       "keywords": [
@@ -624,7 +520,7 @@
         "prompt"
       ],
       "order": 28,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -650,21 +546,16 @@
         "actions-interactions"
       ],
       "order": 29,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-blowjob-fellatio-penis-in-mouth-suck-fellatio-dedb18df",
-      "name_zh": "口交吸吮",
-      "description_zh": "口交吸吮",
+      "name_zh": "口交（含吮陰莖）",
+      "description_zh": "口交（含吮陰莖）",
       "prompt": "fellatio",
       "aliases": [
-        "口交 (blowjob)",
-        "blowjob",
-        "fellatio",
-        "penis in mouth",
-        "suck",
         "fellatio"
       ],
       "keywords": [
@@ -676,21 +567,16 @@
         "actions-interactions"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-blowjob-fellatio-penis-in-mouth-suck-penis-in-mouth-e7476bd3",
-      "name_zh": "陰莖含口中",
-      "description_zh": "陰莖含口中",
+      "name_zh": "口含陰莖",
+      "description_zh": "口含陰莖",
       "prompt": "penis in mouth",
       "aliases": [
-        "口交 (blowjob)",
-        "blowjob",
-        "fellatio",
-        "penis in mouth",
-        "suck",
         "penis in mouth"
       ],
       "keywords": [
@@ -702,7 +588,7 @@
         "actions-interactions"
       ],
       "order": 29,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -712,10 +598,6 @@
       "description_zh": "握住陰莖",
       "prompt": "grasping penis",
       "aliases": [
-        "手交 (handjob)",
-        "handjob",
-        "grasping penis",
-        "rubbing penis",
         "grasping penis"
       ],
       "keywords": [
@@ -727,7 +609,7 @@
         "actions-interactions"
       ],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -737,10 +619,6 @@
       "description_zh": "手交",
       "prompt": "handjob",
       "aliases": [
-        "手交 (handjob)",
-        "handjob",
-        "grasping penis",
-        "rubbing penis",
         "handjob"
       ],
       "keywords": [
@@ -752,7 +630,7 @@
         "actions-interactions"
       ],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -762,10 +640,6 @@
       "description_zh": "摩擦陰莖",
       "prompt": "rubbing penis",
       "aliases": [
-        "手交 (handjob)",
-        "handjob",
-        "grasping penis",
-        "rubbing penis",
         "rubbing penis"
       ],
       "keywords": [
@@ -777,7 +651,7 @@
         "actions-interactions"
       ],
       "order": 30,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -787,11 +661,6 @@
       "description_zh": "等待射精",
       "prompt": "waiting for cum",
       "aliases": [
-        "雙手掌心向上往前伸 (reaching out",
-        "palms up)",
-        "reaching out",
-        "palms up",
-        "waiting for cum",
         "waiting for cum"
       ],
       "keywords": [
@@ -803,7 +672,7 @@
         "poses"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -813,10 +682,6 @@
       "description_zh": "乳交",
       "prompt": "paizuri",
       "aliases": [
-        "乳交 (paizuri)",
-        "paizuri",
-        "penis between breasts",
-        "titjob",
         "paizuri"
       ],
       "keywords": [
@@ -828,20 +693,16 @@
         "actions-interactions"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-paizuri-penis-between-breasts-titjob-penis-between-breasts-53c9ee16",
-      "name_zh": "陰莖夾雙乳間",
-      "description_zh": "陰莖夾雙乳間",
+      "name_zh": "陰莖位於雙乳之間",
+      "description_zh": "陰莖位於雙乳之間",
       "prompt": "penis between breasts",
       "aliases": [
-        "乳交 (paizuri)",
-        "paizuri",
-        "penis between breasts",
-        "titjob",
         "penis between breasts"
       ],
       "keywords": [
@@ -853,7 +714,7 @@
         "actions-interactions"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -863,10 +724,6 @@
       "description_zh": "乳交",
       "prompt": "titjob",
       "aliases": [
-        "乳交 (paizuri)",
-        "paizuri",
-        "penis between breasts",
-        "titjob",
         "titjob"
       ],
       "keywords": [
@@ -878,20 +735,16 @@
         "actions-interactions"
       ],
       "order": 31,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-footjob-foot-on-penis-feet-foot-on-penis-c7519652",
-      "name_zh": "腳踩陰莖",
-      "description_zh": "腳踩陰莖",
+      "name_zh": "腳放在陰莖上",
+      "description_zh": "腳放在陰莖上",
       "prompt": "foot on penis",
       "aliases": [
-        "足交 (footjob)",
-        "footjob",
-        "foot on penis",
-        "feet",
         "foot on penis"
       ],
       "keywords": [
@@ -903,7 +756,7 @@
         "actions-interactions"
       ],
       "order": 32,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -913,10 +766,6 @@
       "description_zh": "足交",
       "prompt": "footjob",
       "aliases": [
-        "足交 (footjob)",
-        "footjob",
-        "foot on penis",
-        "feet",
         "footjob"
       ],
       "keywords": [
@@ -928,19 +777,16 @@
         "actions-interactions"
       ],
       "order": 32,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-thighjob-penis-between-thighs-penis-between-thighs-5d3df9f5",
-      "name_zh": "陰莖夾大腿間",
-      "description_zh": "陰莖夾大腿間",
+      "name_zh": "陰莖位於雙腿之間",
+      "description_zh": "陰莖位於雙腿之間",
       "prompt": "penis between thighs",
       "aliases": [
-        "大腿交 (thighjob)",
-        "thighjob",
-        "penis between thighs",
         "penis between thighs"
       ],
       "keywords": [
@@ -952,19 +798,16 @@
         "actions-interactions"
       ],
       "order": 33,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-thighjob-penis-between-thighs-thighjob-9953fc4e",
-      "name_zh": "大腿交",
-      "description_zh": "大腿交",
+      "name_zh": "腿交",
+      "description_zh": "腿交",
       "prompt": "thighjob",
       "aliases": [
-        "大腿交 (thighjob)",
-        "thighjob",
-        "penis between thighs",
         "thighjob"
       ],
       "keywords": [
@@ -976,7 +819,7 @@
         "actions-interactions"
       ],
       "order": 33,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -986,10 +829,6 @@
       "description_zh": "腋交",
       "prompt": "armpit sex",
       "aliases": [
-        "腋下交 (armpit sex)",
-        "armpit sex",
-        "penis in armpit",
-        "holding own arm",
         "armpit sex"
       ],
       "keywords": [
@@ -1001,20 +840,16 @@
         "actions-interactions"
       ],
       "order": 34,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-armpit-sex-penis-in-armpit-holding-own-penis-in-armpit-b1923fc9",
-      "name_zh": "陰莖夾腋下",
-      "description_zh": "陰莖夾腋下",
+      "name_zh": "陰莖位於腋下",
+      "description_zh": "陰莖位於腋下",
       "prompt": "penis in armpit",
       "aliases": [
-        "腋下交 (armpit sex)",
-        "armpit sex",
-        "penis in armpit",
-        "holding own arm",
         "penis in armpit"
       ],
       "keywords": [
@@ -1026,7 +861,7 @@
         "actions-interactions"
       ],
       "order": 34,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -1036,10 +871,6 @@
       "description_zh": "舔陰",
       "prompt": "oral on vagina",
       "aliases": [
-        "被舔陰 (cunnilingus)",
-        "cunnilingus",
-        "receiving oral",
-        "oral on vagina",
         "oral on vagina"
       ],
       "keywords": [
@@ -1051,20 +882,16 @@
         "actions-interactions"
       ],
       "order": 38,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "oral-acts-cunnilingus-receiving-oral-oral-on-vag-receiving-oral-a615da69",
-      "name_zh": "被口交",
-      "description_zh": "被口交",
+      "name_zh": "接受口交",
+      "description_zh": "接受口交",
       "prompt": "receiving oral",
       "aliases": [
-        "被舔陰 (cunnilingus)",
-        "cunnilingus",
-        "receiving oral",
-        "oral on vagina",
         "receiving oral"
       ],
       "keywords": [
@@ -1076,7 +903,7 @@
         "actions-interactions"
       ],
       "order": 38,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -1104,8 +931,8 @@
         "actions-interactions"
       ],
       "order": 39,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
@@ -1132,8 +959,8 @@
         "actions-interactions"
       ],
       "order": 39,
-      "revision": 1,
-      "archived": false,
+      "revision": 2,
+      "archived": true,
       "comma_atomic_provenance": null
     },
     {
@@ -1142,9 +969,6 @@
       "description_zh": "舔肛",
       "prompt": "anilingus",
       "aliases": [
-        "被舔肛 (anilingus)",
-        "anilingus",
-        "rimming",
         "anilingus"
       ],
       "keywords": [
@@ -1156,7 +980,7 @@
         "actions-interactions"
       ],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -1166,9 +990,6 @@
       "description_zh": "舔肛",
       "prompt": "rimming",
       "aliases": [
-        "被舔肛 (anilingus)",
-        "anilingus",
-        "rimming",
         "rimming"
       ],
       "keywords": [
@@ -1180,23 +1001,16 @@
         "actions-interactions"
       ],
       "order": 40,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-dynamics-flying-semen-bukkake-cum-in-bukkake-6598a903",
-      "name_zh": "顏射（bukkake）",
-      "description_zh": "顏射（bukkake）",
+      "name_zh": "多人射精淋身",
+      "description_zh": "多人射精淋身",
       "prompt": "bukkake",
       "aliases": [
-        "大量精液飛濺 (heavy flying semen",
-        "bukkake)",
-        "flying semen",
-        "bukkake",
-        "cum in midair",
-        "heavy semen",
-        "thick semen",
         "bukkake"
       ],
       "keywords": [
@@ -1208,20 +1022,16 @@
         "actions-interactions"
       ],
       "order": 58,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-dynamics-flying-semen-cum-towards-fac-cum-towards-face-36143bfc",
-      "name_zh": "精液射向臉",
-      "description_zh": "精液射向臉",
+      "name_zh": "精液射向臉部",
+      "description_zh": "精液射向臉部",
       "prompt": "cum towards face",
       "aliases": [
-        "精液飛濺向臉部 (semen flying to face)",
-        "flying semen",
-        "cum towards face",
-        "cum in midair",
         "cum towards face"
       ],
       "keywords": [
@@ -1233,20 +1043,16 @@
         "actions-interactions"
       ],
       "order": 59,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "cum-shower-dynamics-flying-semen-cum-towards-bre-cum-towards-breasts-c4d3784d",
-      "name_zh": "精液射向胸",
-      "description_zh": "精液射向胸",
+      "name_zh": "精液射向乳房",
+      "description_zh": "精液射向乳房",
       "prompt": "cum towards breasts",
       "aliases": [
-        "精液飛濺向胸部 (semen flying to breasts)",
-        "flying semen",
-        "cum towards breasts",
-        "cum in midair",
         "cum towards breasts"
       ],
       "keywords": [
@@ -1258,20 +1064,16 @@
         "actions-interactions"
       ],
       "order": 60,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
     {
       "id": "after-cums-creampie-leaking-cum-pooling-creampie-leaking-a7b78279",
-      "name_zh": "中出溢流",
-      "description_zh": "中出溢流",
+      "name_zh": "內射後精液流出",
+      "description_zh": "內射後精液流出",
       "prompt": "creampie leaking",
       "aliases": [
-        "中出溢流 (creampie leaking",
-        "cum pooling)",
-        "creampie leaking",
-        "cum pooling",
         "creampie leaking"
       ],
       "keywords": [
@@ -1283,6 +1085,402 @@
         "actions-interactions"
       ],
       "order": 68,
+      "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "both-hands-holding-penis",
+      "name_zh": "雙手握住陰莖",
+      "description_zh": "雙手握住陰莖",
+      "prompt": "both hands holding penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 78,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "clothed-sex",
+      "name_zh": "穿衣性交",
+      "description_zh": "穿衣性交",
+      "prompt": "clothed sex",
+      "aliases": [],
+      "keywords": [],
+      "order": 88,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "competing-for-oral-sex",
+      "name_zh": "競相口交",
+      "description_zh": "競相口交",
+      "prompt": "competing for oral sex",
+      "aliases": [],
+      "keywords": [],
+      "order": 98,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "deep-insertion",
+      "name_zh": "深入插入",
+      "description_zh": "深入插入",
+      "prompt": "deep insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 108,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "deep-penetration",
+      "name_zh": "深度插入",
+      "description_zh": "深度插入",
+      "prompt": "deep penetration",
+      "aliases": [],
+      "keywords": [],
+      "order": 118,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "deep-throat",
+      "name_zh": "深喉口交",
+      "description_zh": "深喉口交",
+      "prompt": "deep throat",
+      "aliases": [],
+      "keywords": [],
+      "order": 128,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "gangbang",
+      "name_zh": "多人對一人性交",
+      "description_zh": "多人對一人性交",
+      "prompt": "gangbang",
+      "aliases": [],
+      "keywords": [],
+      "order": 138,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "glans-insertion",
+      "name_zh": "龜頭插入",
+      "description_zh": "龜頭插入",
+      "prompt": "glans insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 148,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "hand-job",
+      "name_zh": "手交",
+      "description_zh": "手交",
+      "prompt": "hand job",
+      "aliases": [],
+      "keywords": [],
+      "order": 158,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "imminent-penetration",
+      "name_zh": "即將插入",
+      "description_zh": "即將插入",
+      "prompt": "imminent penetration",
+      "aliases": [],
+      "keywords": [],
+      "order": 168,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "insertion",
+      "name_zh": "插入",
+      "description_zh": "插入",
+      "prompt": "insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 178,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "just-the-tip",
+      "name_zh": "僅插入龜頭",
+      "description_zh": "僅插入龜頭",
+      "prompt": "just the tip",
+      "aliases": [],
+      "keywords": [],
+      "order": 188,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "just-the-tip-inside",
+      "name_zh": "僅前端進入",
+      "description_zh": "僅前端進入",
+      "prompt": "just the tip inside",
+      "aliases": [],
+      "keywords": [],
+      "order": 198,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "masturbating-over-her-face",
+      "name_zh": "在她臉部上方自慰",
+      "description_zh": "在她臉部上方自慰",
+      "prompt": "masturbating over her face",
+      "aliases": [],
+      "keywords": [],
+      "order": 208,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "oral-sex",
+      "name_zh": "口交",
+      "description_zh": "口交",
+      "prompt": "oral sex",
+      "aliases": [],
+      "keywords": [],
+      "order": 218,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "partial-insertion",
+      "name_zh": "部分插入",
+      "description_zh": "部分插入",
+      "prompt": "partial insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 228,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pelvic-thrust",
+      "name_zh": "骨盆前挺",
+      "description_zh": "骨盆前挺",
+      "prompt": "pelvic thrust",
+      "aliases": [],
+      "keywords": [],
+      "order": 238,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "penetration",
+      "name_zh": "性插入",
+      "description_zh": "性插入",
+      "prompt": "penetration",
+      "aliases": [],
+      "keywords": [],
+      "order": 248,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "penile-insertion",
+      "name_zh": "陰莖插入",
+      "description_zh": "陰莖插入",
+      "prompt": "penile insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 258,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "penis-between-bra-cups",
+      "name_zh": "陰莖夾在罩杯間",
+      "description_zh": "陰莖夾在罩杯間",
+      "prompt": "penis between bra cups",
+      "aliases": [],
+      "keywords": [],
+      "order": 268,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "penis-near-mouth",
+      "name_zh": "陰莖靠近嘴邊",
+      "description_zh": "陰莖靠近嘴邊",
+      "prompt": "penis near mouth",
+      "aliases": [],
+      "keywords": [],
+      "order": 278,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "reverse-insertion",
+      "name_zh": "反向插入",
+      "description_zh": "反向插入",
+      "prompt": "reverse insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 288,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "reverse-suspended-congress",
+      "name_zh": "反向抱起式性交",
+      "description_zh": "反向抱起式性交",
+      "prompt": "reverse suspended congress",
+      "aliases": [],
+      "keywords": [],
+      "order": 298,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "sex-from-behind",
+      "name_zh": "後入式性交",
+      "description_zh": "後入式性交",
+      "prompt": "sex from behind",
+      "aliases": [],
+      "keywords": [],
+      "order": 308,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shallow-insertion",
+      "name_zh": "淺插",
+      "description_zh": "淺插",
+      "prompt": "shallow insertion",
+      "aliases": [],
+      "keywords": [],
+      "order": 318,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "shallow-penetration",
+      "name_zh": "淺插",
+      "description_zh": "淺插",
+      "prompt": "shallow penetration",
+      "aliases": [],
+      "keywords": [],
+      "order": 328,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "straddling-paizuri",
+      "name_zh": "跨坐式乳交",
+      "description_zh": "跨坐式乳交",
+      "prompt": "straddling paizuri",
+      "aliases": [],
+      "keywords": [],
+      "order": 338,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "stroking-penis",
+      "name_zh": "撫弄陰莖",
+      "description_zh": "撫弄陰莖",
+      "prompt": "stroking penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 348,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "thrusting",
+      "name_zh": "抽動",
+      "description_zh": "抽動",
+      "prompt": "thrusting",
+      "aliases": [],
+      "keywords": [],
+      "order": 358,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "two-people-holding-penis",
+      "name_zh": "兩人一起握住陰莖",
+      "description_zh": "兩人一起握住陰莖",
+      "prompt": "two people holding penis",
+      "aliases": [],
+      "keywords": [],
+      "order": 368,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "two-handed-handjob",
+      "name_zh": "雙手手交",
+      "description_zh": "雙手手交",
+      "prompt": "two-handed handjob",
+      "aliases": [],
+      "keywords": [],
+      "order": 378,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "vaginal",
+      "name_zh": "陰道性交（簡寫）",
+      "description_zh": "陰道性交（簡寫）",
+      "prompt": "vaginal",
+      "aliases": [],
+      "keywords": [],
+      "order": 388,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "vaginal-sex",
+      "name_zh": "陰道性交",
+      "description_zh": "陰道性交",
+      "prompt": "vaginal sex",
+      "aliases": [],
+      "keywords": [],
+      "order": 398,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

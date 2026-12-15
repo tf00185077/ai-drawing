@@ -10,7 +10,7 @@
     "綁髮"
   ],
   "order": 30,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "hair",
   "entries": [
@@ -172,13 +172,13 @@
     },
     {
       "id": "side-bun",
-      "name_zh": "側包頭",
-      "description_zh": "側包頭",
+      "name_zh": "側邊包包頭",
+      "description_zh": "側邊包包頭",
       "prompt": "side bun",
       "aliases": [],
       "keywords": [],
       "order": 140,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },
@@ -202,6 +202,18 @@
       "aliases": [],
       "keywords": [],
       "order": 160,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "loose-ponytail",
+      "name_zh": "鬆散馬尾",
+      "description_zh": "鬆散馬尾",
+      "prompt": "loose ponytail",
+      "aliases": [],
+      "keywords": [],
+      "order": 170,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

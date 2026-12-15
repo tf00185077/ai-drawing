@@ -10,7 +10,7 @@
     "長度"
   ],
   "order": 10,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "hair",
   "entries": [
@@ -88,13 +88,13 @@
     },
     {
       "id": "shoulder-length-hair",
-      "name_zh": "肩膀長度",
-      "description_zh": "肩膀長度",
+      "name_zh": "及肩髮",
+      "description_zh": "及肩髮",
       "prompt": "shoulder-length hair",
       "aliases": [],
       "keywords": [],
       "order": 70,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": null
     },

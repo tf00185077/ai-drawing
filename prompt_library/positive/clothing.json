@@ -14,18 +14,16 @@
     "clothing"
   ],
   "order": 30,
-  "revision": 33,
+  "revision": 34,
   "archived": false,
   "parent_id": null,
   "entries": [
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-shirt-0c4786ef",
       "name_zh": "襯衫",
-      "description_zh": "經人工拆分審閱的原子提示詞「shirt」，來源為「夏季水手服(整套)」。",
+      "description_zh": "襯衫",
       "prompt": "shirt",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "shirt"
       ],
       "keywords": [
@@ -37,7 +35,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -52,11 +50,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-dress-0345e4f1",
       "name_zh": "連身裙",
-      "description_zh": "經人工拆分審閱的原子提示詞「dress」，來源為「夏季水手服(整套)」。",
+      "description_zh": "連身裙",
       "prompt": "dress",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "dress"
       ],
       "keywords": [
@@ -68,7 +64,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -82,12 +78,10 @@
     },
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-school-uniform-d0c6cbfe",
-      "name_zh": "學校制服",
-      "description_zh": "經人工拆分審閱的原子提示詞「school uniform」，來源為「夏季水手服(整套)」。",
+      "name_zh": "校服",
+      "description_zh": "校服",
       "prompt": "school uniform",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "school uniform"
       ],
       "keywords": [
@@ -99,7 +93,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -114,11 +108,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-white-shirt-7a7c8520",
       "name_zh": "白襯衫",
-      "description_zh": "經人工拆分審閱的原子提示詞「white shirt」，來源為「夏季水手服(整套)」。",
+      "description_zh": "白襯衫",
       "prompt": "white shirt",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "white shirt"
       ],
       "keywords": [
@@ -130,7 +122,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -145,11 +137,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-short-sleeves-48cd3e1e",
       "name_zh": "短袖",
-      "description_zh": "經人工拆分審閱的原子提示詞「short sleeves」，來源為「夏季水手服(整套)」。",
+      "description_zh": "短袖",
       "prompt": "short sleeves",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "short sleeves"
       ],
       "keywords": [
@@ -161,7 +151,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -176,11 +166,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-collared-shirt-8e03be18",
       "name_zh": "有領襯衫",
-      "description_zh": "經人工拆分審閱的原子提示詞「collared shirt」，來源為「夏季水手服(整套)」。",
+      "description_zh": "有領襯衫",
       "prompt": "collared shirt",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "collared shirt"
       ],
       "keywords": [
@@ -192,7 +180,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -206,12 +194,10 @@
     },
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-pinafore-dress-783a8656",
-      "name_zh": "背心連身裙",
-      "description_zh": "經人工拆分審閱的原子提示詞「pinafore dress」，來源為「夏季水手服(整套)」。",
+      "name_zh": "無袖背心裙",
+      "description_zh": "無袖背心裙",
       "prompt": "pinafore dress",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "pinafore dress"
       ],
       "keywords": [
@@ -223,7 +209,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -238,11 +224,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-grey-dress-7c22695b",
       "name_zh": "灰色連身裙",
-      "description_zh": "經人工拆分審閱的原子提示詞「grey dress」，來源為「夏季水手服(整套)」。",
+      "description_zh": "灰色連身裙",
       "prompt": "grey dress",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "grey dress"
       ],
       "keywords": [
@@ -254,7 +238,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -269,11 +253,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-summer-uniform-2e774487",
       "name_zh": "夏季制服",
-      "description_zh": "經人工拆分審閱的原子提示詞「summer uniform」，來源為「夏季水手服(整套)」。",
+      "description_zh": "夏季制服",
       "prompt": "summer uniform",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "summer uniform"
       ],
       "keywords": [
@@ -285,7 +267,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -300,11 +282,9 @@
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-yuigaoka-school-uniform-20e4d782",
       "name_zh": "結丘女子高中制服",
-      "description_zh": "經人工拆分審閱的原子提示詞「yuigaoka school uniform」，來源為「夏季水手服(整套)」。",
+      "description_zh": "結丘女子高中制服",
       "prompt": "yuigaoka school uniform",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "yuigaoka school uniform"
       ],
       "keywords": [
@@ -316,7 +296,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -330,12 +310,10 @@
     },
     {
       "id": "outerwears-shirt-dress-ribbon-school-uniform-whi-opaque-clothes-b54502c7",
-      "name_zh": "不透膚衣物",
-      "description_zh": "經人工拆分審閱的原子提示詞「opaque clothes」，來源為「夏季水手服(整套)」。",
+      "name_zh": "不透明衣物",
+      "description_zh": "不透明衣物",
       "prompt": "opaque clothes",
       "aliases": [
-        "夏季水手服(整套) (summer uniform)",
-        "shirt, dress, ribbon, school uniform, white shirt, short sleeves, collared shirt, red ribbon, neck ribbon, pinafore dress, grey dress, summer uniform, yuigaoka school uniform, opaque clothes",
         "opaque clothes"
       ],
       "keywords": [
@@ -347,7 +325,7 @@
         "clothing"
       ],
       "order": 10,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -361,12 +339,10 @@
     },
     {
       "id": "outerwears-white-buttoned-shirt-pleated-skirt-op-white-buttoned-shirt-70075336",
-      "name_zh": "白色鈕扣襯衫",
-      "description_zh": "經人工拆分審閱的原子提示詞「white buttoned shirt」，來源為「白襯衫+百褶裙」。",
+      "name_zh": "白色排扣襯衫",
+      "description_zh": "白色排扣襯衫",
       "prompt": "white buttoned shirt",
       "aliases": [
-        "白襯衫+百褶裙 (white buttoned shirt, pleated skirt)",
-        "white buttoned shirt, pleated skirt, opaque clothes",
         "white buttoned shirt"
       ],
       "keywords": [
@@ -378,7 +354,7 @@
         "clothing"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -393,11 +369,9 @@
     {
       "id": "outerwears-white-buttoned-shirt-pleated-skirt-op-pleated-skirt-97e40d4d",
       "name_zh": "百褶裙",
-      "description_zh": "經人工拆分審閱的原子提示詞「pleated skirt」，來源為「白襯衫+百褶裙」。",
+      "description_zh": "百褶裙",
       "prompt": "pleated skirt",
       "aliases": [
-        "白襯衫+百褶裙 (white buttoned shirt, pleated skirt)",
-        "white buttoned shirt, pleated skirt, opaque clothes",
         "pleated skirt"
       ],
       "keywords": [
@@ -409,7 +383,7 @@
         "clothing"
       ],
       "order": 12,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -424,11 +398,9 @@
     {
       "id": "outerwears-gym-uniform-buruma-opaque-clothes-gym-uniform-4b2cfb08",
       "name_zh": "體育服",
-      "description_zh": "經人工拆分審閱的原子提示詞「gym uniform」，來源為「體育服+布魯馬」。",
+      "description_zh": "體育服",
       "prompt": "gym uniform",
       "aliases": [
-        "體育服+布魯馬 (gym uniform, buruma)",
-        "gym uniform, buruma, opaque clothes",
         "gym uniform"
       ],
       "keywords": [
@@ -440,7 +412,7 @@
         "clothing"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -454,12 +426,10 @@
     },
     {
       "id": "outerwears-gym-uniform-buruma-opaque-clothes-buruma-98aaa60f",
-      "name_zh": "燈籠運動短褲",
-      "description_zh": "經人工拆分審閱的原子提示詞「buruma」，來源為「體育服+布魯馬」。",
+      "name_zh": "日式貼身運動短褲",
+      "description_zh": "日式貼身運動短褲",
       "prompt": "buruma",
       "aliases": [
-        "體育服+布魯馬 (gym uniform, buruma)",
-        "gym uniform, buruma, opaque clothes",
         "buruma"
       ],
       "keywords": [
@@ -471,7 +441,7 @@
         "clothing"
       ],
       "order": 13,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -486,11 +456,9 @@
     {
       "id": "outerwears-casual-oversized-sweater-opaque-cloth-casual-oversized-sweater-83fd77c5",
       "name_zh": "休閒寬鬆毛衣",
-      "description_zh": "經人工拆分審閱的原子提示詞「casual oversized sweater」，來源為「寬鬆大毛衣」。",
+      "description_zh": "休閒寬鬆毛衣",
       "prompt": "casual oversized sweater",
       "aliases": [
-        "寬鬆大毛衣 (casual oversized sweater)",
-        "casual oversized sweater, opaque clothes",
         "casual oversized sweater"
       ],
       "keywords": [
@@ -502,7 +470,7 @@
         "clothing"
       ],
       "order": 14,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -516,12 +484,10 @@
     },
     {
       "id": "outerwears-office-lady-suit-tight-skirt-opaque-c-office-lady-suit-85061aef",
-      "name_zh": "女性辦公套裝",
-      "description_zh": "經人工拆分審閱的原子提示詞「office lady suit」，來源為「OL套裝+窄裙」。",
+      "name_zh": "女性上班族套裝",
+      "description_zh": "女性上班族套裝",
       "prompt": "office lady suit",
       "aliases": [
-        "OL套裝+窄裙 (office lady suit, tight skirt)",
-        "office lady suit, tight skirt, opaque clothes",
         "office lady suit"
       ],
       "keywords": [
@@ -533,7 +499,7 @@
         "clothing"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -548,11 +514,9 @@
     {
       "id": "outerwears-office-lady-suit-tight-skirt-opaque-c-tight-skirt-c93b3d28",
       "name_zh": "緊身裙",
-      "description_zh": "經人工拆分審閱的原子提示詞「tight skirt」，來源為「OL套裝+窄裙」。",
+      "description_zh": "緊身裙",
       "prompt": "tight skirt",
       "aliases": [
-        "OL套裝+窄裙 (office lady suit, tight skirt)",
-        "office lady suit, tight skirt, opaque clothes",
         "tight skirt"
       ],
       "keywords": [
@@ -564,7 +528,7 @@
         "clothing"
       ],
       "order": 15,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -579,11 +543,9 @@
     {
       "id": "outerwears-maid-outfit-opaque-clothes-maid-outfit-84419eba",
       "name_zh": "女僕裝",
-      "description_zh": "經人工拆分審閱的原子提示詞「maid outfit」，來源為「女僕裝」。",
+      "description_zh": "女僕裝",
       "prompt": "maid outfit",
       "aliases": [
-        "女僕裝 (maid outfit)",
-        "maid outfit, opaque clothes",
         "maid outfit"
       ],
       "keywords": [
@@ -595,7 +557,7 @@
         "clothing"
       ],
       "order": 16,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -610,11 +572,9 @@
     {
       "id": "innerwears-collared-shirt-long-sleeves-opaque-cl-long-sleeves-8af5d8d2",
       "name_zh": "長袖",
-      "description_zh": "經人工拆分審閱的原子提示詞「long sleeves」，來源為「長袖襯衫」。",
+      "description_zh": "長袖",
       "prompt": "long sleeves",
       "aliases": [
-        "長袖襯衫 (collared shirt, long sleeves)",
-        "collared shirt, long sleeves, opaque clothes",
         "long sleeves"
       ],
       "keywords": [
@@ -626,7 +586,7 @@
         "clothing"
       ],
       "order": 18,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -641,11 +601,9 @@
     {
       "id": "innerwears-camisole-opaque-clothes-camisole-5b1dd0f2",
       "name_zh": "細肩帶背心",
-      "description_zh": "經人工拆分審閱的原子提示詞「camisole」，來源為「細肩帶背心」。",
+      "description_zh": "細肩帶背心",
       "prompt": "camisole",
       "aliases": [
-        "細肩帶背心 (camisole)",
-        "camisole, opaque clothes",
         "camisole"
       ],
       "keywords": [
@@ -657,7 +615,7 @@
         "clothing"
       ],
       "order": 20,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -672,11 +630,9 @@
     {
       "id": "innerwears-tank-top-opaque-clothes-tank-top-ec01dad5",
       "name_zh": "無袖背心",
-      "description_zh": "經人工拆分審閱的原子提示詞「tank top」，來源為「無袖背心」。",
+      "description_zh": "無袖背心",
       "prompt": "tank top",
       "aliases": [
-        "無袖背心 (tank top)",
-        "tank top, opaque clothes",
         "tank top"
       ],
       "keywords": [
@@ -688,7 +644,7 @@
         "clothing"
       ],
       "order": 21,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -703,11 +659,9 @@
     {
       "id": "innerwears-turtleneck-sweater-opaque-clothes-turtleneck-sweater-dfd00c5e",
       "name_zh": "高領毛衣",
-      "description_zh": "經人工拆分審閱的原子提示詞「turtleneck sweater」，來源為「高領毛衣」。",
+      "description_zh": "高領毛衣",
       "prompt": "turtleneck sweater",
       "aliases": [
-        "高領毛衣 (turtleneck sweater)",
-        "turtleneck sweater, opaque clothes",
         "turtleneck sweater"
       ],
       "keywords": [
@@ -719,7 +673,7 @@
         "clothing"
       ],
       "order": 22,
-      "revision": 1,
+      "revision": 2,
       "archived": false,
       "comma_atomic_provenance": {
         "source_polarity": "positive",
@@ -730,6 +684,150 @@
         "raw_segment_sha256": "0b9c6a8aea913f887c801576b243d9a886f177a8d4bbc02052ddd97eda2634f9",
         "identity_sha256": "dfd00c5e86402004f0b685ffb5d160c915369452041261c1c0ba1e06d795c71d"
       }
+    },
+    {
+      "id": "bikini",
+      "name_zh": "比基尼",
+      "description_zh": "比基尼",
+      "prompt": "bikini",
+      "aliases": [],
+      "keywords": [],
+      "order": 32,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "black-pants",
+      "name_zh": "黑色長褲",
+      "description_zh": "黑色長褲",
+      "prompt": "black pants",
+      "aliases": [],
+      "keywords": [],
+      "order": 42,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "casual",
+      "name_zh": "休閒風",
+      "description_zh": "休閒風",
+      "prompt": "casual",
+      "aliases": [],
+      "keywords": [],
+      "order": 52,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "casual-fashion",
+      "name_zh": "休閒穿搭",
+      "description_zh": "休閒穿搭",
+      "prompt": "casual fashion",
+      "aliases": [],
+      "keywords": [],
+      "order": 62,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "clothes",
+      "name_zh": "衣物",
+      "description_zh": "衣物",
+      "prompt": "clothes",
+      "aliases": [],
+      "keywords": [],
+      "order": 72,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "frilled-white-dress",
+      "name_zh": "白色荷葉邊洋裝",
+      "description_zh": "白色荷葉邊洋裝",
+      "prompt": "frilled white dress",
+      "aliases": [],
+      "keywords": [],
+      "order": 82,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "frills",
+      "name_zh": "荷葉邊",
+      "description_zh": "荷葉邊",
+      "prompt": "frills",
+      "aliases": [],
+      "keywords": [],
+      "order": 92,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pajama",
+      "name_zh": "睡衣",
+      "description_zh": "睡衣",
+      "prompt": "pajama",
+      "aliases": [],
+      "keywords": [],
+      "order": 102,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pajamas",
+      "name_zh": "睡衣",
+      "description_zh": "睡衣",
+      "prompt": "pajamas",
+      "aliases": [],
+      "keywords": [],
+      "order": 112,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pants",
+      "name_zh": "長褲",
+      "description_zh": "長褲",
+      "prompt": "pants",
+      "aliases": [],
+      "keywords": [],
+      "order": 122,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "skirt",
+      "name_zh": "裙子",
+      "description_zh": "裙子",
+      "prompt": "skirt",
+      "aliases": [],
+      "keywords": [],
+      "order": 132,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "white-dress",
+      "name_zh": "白色洋裝",
+      "description_zh": "白色洋裝",
+      "prompt": "white dress",
+      "aliases": [],
+      "keywords": [],
+      "order": 142,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
     }
   ]
 }
