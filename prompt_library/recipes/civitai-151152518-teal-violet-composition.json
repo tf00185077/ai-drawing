@@ -1,0 +1,147 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Original adult female anime lantern keeper",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Short warm chestnut brown hair",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "A layered satin travel cloak with broad folds",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Holding a rounded glass lantern with thin brass frame and a candle inside",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Vertical medium-wide composition showing the figure from the knees up in an old arched passage",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "The foreground contains wet stone paving and shallow puddles",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "The stone arch opens to a luminous far courtyard",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Lemon-yellow opening framed by dark teal architecture with violet shadows and magenta trim",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Wet teal paving with turquoise violet pink and broken yellow reflections",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Satin cloak with cyan-teal folds and ink-dark shadows shifting to amethyst and rose below",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "Translucent cyan-to-violet-and-pink lantern glass with a visible golden candle and crisp glass and brass glints",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    }
+  ],
+  "negative": [],
+  "positive_prompt": "Original adult female anime lantern keeper,Short warm chestnut brown hair,A layered satin travel cloak with broad folds,Holding a rounded glass lantern with thin brass frame and a candle inside,Vertical medium-wide composition showing the figure from the knees up in an old arched passage,The foreground contains wet stone paving and shallow puddles,The stone arch opens to a luminous far courtyard,Lemon-yellow opening framed by dark teal architecture with violet shadows and magenta trim,Wet teal paving with turquoise violet pink and broken yellow reflections,Satin cloak with cyan-teal folds and ink-dark shadows shifting to amethyst and rose below,Translucent cyan-to-violet-and-pink lantern glass with a visible golden candle and crisp glass and brass glints",
+  "negative_prompt": "",
+  "template": "gen_txt2img_krea2_turbo_lora_model_only",
+  "resource_selection": {
+    "checkpoint_id": 122,
+    "loras": [
+      {
+        "resource_id": 131,
+        "strength_model": 1.0,
+        "strength_clip": null
+      }
+    ],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 122,
+      "sha256": "b0dbc2e7a34bad42af112a822150ec3dc137e7dd9a6881262d98fb486d60ca6c"
+    },
+    {
+      "resource_id": 131,
+      "sha256": "4d34d1d7da18d2df12d759782444fd0019b8033c0281b4c103c2ac4737c969ae"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "151152518",
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "steps": 8,
+    "cfg": 1.0,
+    "denoise": 1.0,
+    "width": 840,
+    "height": 1496
+  },
+  "replaceable_snapshots": [
+    "Original adult female anime lantern keeper",
+    "Short warm chestnut brown hair",
+    "A layered satin travel cloak with broad folds",
+    "Holding a rounded glass lantern with thin brass frame and a candle inside",
+    "Vertical medium-wide composition showing the figure from the knees up in an old arched passage",
+    "The foreground contains wet stone paving and shallow puddles",
+    "The stone arch opens to a luminous far courtyard"
+  ],
+  "schema_version": 1,
+  "id": "civitai-151152518-teal-violet-composition",
+  "revision": 1,
+  "title": "青紫全圖配色",
+  "archived": false,
+  "kind": "image",
+  "shared_style": true,
+  "legacy_source": null,
+  "source_artifact_id": 4294
+}
