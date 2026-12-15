@@ -14,6 +14,7 @@ from pydantic import (
     StrictInt,
     StrictStr,
     StringConstraints,
+    model_serializer,
     model_validator,
 )
 
@@ -149,6 +150,27 @@ class ImageRecipeInputs(RecipePrompts):
     # Exact positive fragment snapshots that form the character part; a
     # generation with ``character`` substitutes them and keeps the rest.
     replaceable_snapshots: list[str] | None = None
+    # Zero-based occurrences in stable render order. An empty list means the
+    # last subject fragment was removed, never a fallback to text matching.
+    replaceable_positions: list[StrictInt] | None = None
+
+    @model_validator(mode="after")
+    def validate_character_positions(self) -> ImageRecipeInputs:
+        positions = self.replaceable_positions
+        if positions is not None:
+            if self.replaceable_snapshots:
+                raise ValueError("use either character positions or legacy snapshots")
+            if positions != sorted(set(positions)) or any(i < 0 or i >= len(self.positive) for i in positions):
+                raise ValueError("character positions must be unique ordered positive fragment indices")
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize_positions(self, handler):
+        # Older strict recipe readers reject even a null unknown field.
+        data = handler(self)
+        if self.replaceable_positions is None:
+            data.pop("replaceable_positions", None)
+        return data
 
 
 class ImageRecipe(RecipeBase, ImageRecipeInputs):

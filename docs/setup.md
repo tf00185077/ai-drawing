@@ -153,6 +153,29 @@ previous Backend binding. The publishing tables and any subsequent rows stay
 in the database. An exact retry takes a fresh backup and accepts the complete
 matching schema. Keep the protected original backup for recovery evidence.
 
+### Series Generator release
+
+Use the same managed handoff and approval process as above. Confirm the
+publishing schema is already installed. Refresh the protected launcher from
+reviewed source in an authorized maintenance window and retain the existing
+service. Include the approved `-MigrationId series-generator-v1` with the
+exact release tuple for the first series upgrade. Verify the receipt.
+The launcher adds six tables and four explicit indexes. Partial or conflicting
+objects, changed snapshot rows and an occupied series slot prevent a switch.
+Queued rows with no active attempt can survive the switch. A held startup
+does not dispatch images. A failed activation must establish both durable
+and ComfyUI idleness before restoring a confirmed predecessor.
+
+Managed recipe files need a compatible rollback reader. Leave
+`AI_DRAWING_RECIPE_POSITION_WRITES` unset for the first reader release.
+It can read both formats and keeps new position metadata in Gallery.
+After verifying the rollback target can also list, edit and export both
+formats, set `AI_DRAWING_RECIPE_POSITION_WRITES=1` in the approved service
+environment for a subsequent activation. Verify saving a series result and
+an ordinary character swap on an isolated copy before enabling writes.
+Follow the [paired backup and restore procedure](series-generator.md#backup-and-restore)
+before switching. A rollback preserves new database rows and originals.
+
 ### Native Discord bot
 
 Run the bot from its own PowerShell window in `discord-bot` with Python 3.11. Set `BACKEND_BASE_URL=http://127.0.0.1:8001` and configure its token, guild and absolute ledger path in the process environment or an absolute `DISCORD_CONFIG_FILE`. An operator token and destination allowlist enable delivery on `127.0.0.1:8765`. Start with `.\.venv\Scripts\python.exe -m bot.main` and press Ctrl+C to drain and release ownership.

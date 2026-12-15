@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import stat
 import unicodedata
 from collections.abc import Generator, Iterable
@@ -30,6 +31,10 @@ from app.schemas.prompt_recipes import (
 
 
 _ERRORS = {
+    "recipe_position_writes_held": (
+        409, "The managed release is still in recipe compatibility mode.",
+        "Enable position writes only after the rollback release can also read them.",
+    ),
     "recipe_invalid_seed": (422, "Recipe seed is invalid.", "Provide a fixed ASCII decimal seed from 0 to 9223372036854775807, or choose random."),
     "recipe_clipboard_seed_out_of_range": (
         422, "ComfyUI cannot preserve this fixed seed in the browser.",
@@ -194,6 +199,12 @@ class RecipeStore:
         with self._storage() as store:
             return self._find(store, recipe_id)
 
+    @contextmanager
+    def locked_read(self, recipe_id: str) -> Generator[StoredDocument[RecipeDocument], None, None]:
+        """Allow an admission transaction to recheck a version under the editor's lock."""
+        with self._storage() as store, self._locked(store):
+            yield self._find(store, recipe_id)
+
     def create(
         self, document: RecipeDocument, *, preserve_revision: bool = False
     ) -> StoredDocument[RecipeDocument]:
@@ -246,6 +257,10 @@ class RecipeStore:
     def _write(
         store: PromptLibraryStore, path: Path, document: RecipeDocument
     ) -> StoredDocument[RecipeDocument]:
+        if (isinstance(document, ImageRecipe) and document.replaceable_positions is not None
+                and os.environ.get("AI_DRAWING_RELEASE_CONTROL_DIR")
+                and os.environ.get("AI_DRAWING_RECIPE_POSITION_WRITES") != "1"):
+            raise RecipeError("recipe_position_writes_held")
         store.replace_json(path, RecipeFile(document), temp_prefix=".recipe-")
         return RecipeStore._read(store, path)
 

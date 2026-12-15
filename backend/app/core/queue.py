@@ -118,6 +118,7 @@ class QueueFullError(Exception):
 
 
 class GenerateParams(TypedDict, total=False):
+    series_job_id: str
     revision_context: dict[str, Any] | None
     resource_selection: dict[str, Any]
     resource_binding: dict[str, Any]
@@ -544,10 +545,12 @@ def submit_shared_style_batch(params: GenerateParams, count: int) -> str:
     return _submit(params, shared_style_count=count)
 
 
-def _submit(params: GenerateParams, *, shared_style_count: int | None = None) -> str:
+def _submit(params: GenerateParams, *, shared_style_count: int | None = None,
+            series_job_id: str | None = None) -> str:
     # Snapshot before publishing any job/batch: callers and siblings own no
     # mutable references into the canonical annotation.
     params = dict(params)
+    params.pop("series_job_id", None)  # Only the reservation owner can set this.
     recipe_source = params.get(RECIPE_SOURCE_KEY)
     if recipe_source is not None:
         if (
@@ -591,7 +594,9 @@ def _submit(params: GenerateParams, *, shared_style_count: int | None = None) ->
         if len(_pending) + required_slots > MAX_PENDING:
             raise QueueFullError("生圖佇列已滿，請稍後再試")
 
-        public_job_id = str(uuid.uuid4())
+        public_job_id = series_job_id or str(uuid.uuid4())
+        if series_job_id is not None:
+            params["series_job_id"] = series_job_id
         submitted_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         if batch_seed_mode == "independent":
             if params.get("workflow") or params.get("server_owned_verbatim"):
@@ -761,6 +766,12 @@ def get_job_status(job_id: str) -> dict[str, Any] | None:
     return None
 
 
+def acknowledge_recorded_job(job_id: str) -> None:
+    """Allow the durable Gallery result to supersede a transport failure."""
+    with _lock:
+        _failed.pop(job_id, None)
+
+
 def cancel(job_id: str) -> bool:
     """
     取消 pending 中的 job。
@@ -866,6 +877,7 @@ def _model_choice_failure_hint(
 def _process_pending(comfy: ComfyUIClient | None = None) -> None:
     """從 pending 取一筆提交至 ComfyUI，移入 running"""
     global _running
+    from app.services import series_worker
     with _lock:
         if _running or not _pending or _stop_event.is_set():
             return
@@ -1213,22 +1225,38 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
         input_root = getattr(settings, "comfyui_input_dir", None)
         if input_root:
             _upload_workflow_local_inputs(prompt, comfy, Path(input_root))
+        if job.params.get("series_job_id"):
+            for node in prompt.values():
+                if node["class_type"] == "SaveImage":
+                    node["inputs"]["filename_prefix"] = f"series/{job.job_id}"
         job.params["workflow_json"] = copy.deepcopy(prompt)
         if job.params.get("image"):
             job.params["source_image"] = job.params["image"]
         if job.params.get("mask"):
             job.params["source_mask"] = job.params["mask"]
-        prompt_id = comfy.submit_prompt(prompt)
+        if job.params.get("series_job_id"):
+            extra = series_worker.before_send(job.job_id, prompt, job.params[RECIPE_SOURCE_KEY])
+            prompt_id = comfy.submit_prompt(prompt, extra_data=extra)
+        else:
+            prompt_id = comfy.submit_prompt(prompt)
         if not isinstance(prompt_id, str) or not prompt_id.strip():
             raise ValueError(
                 "ComfyUI response is missing a non-empty string prompt_id"
             )
+        if job.params.get("series_job_id"):
+            series_worker.accepted(job.job_id, prompt_id)
         with _lock:
             if _running and _running.execution_id == job.execution_id:
                 _running.prompt_id = prompt_id
             _our_prompt_ids.add(prompt_id)
         logger.info("Job %s submitted to ComfyUI, prompt_id=%s", job.job_id, prompt_id)
     except ComfyUIError as e:
+        if job.params.get("series_job_id"):
+            _release_running(job)
+            _record_failure(job, RuntimeError("Check series progress for the verified outcome."))
+            if getattr(e, "rejected", False):
+                series_worker.confirmed_failure(job.job_id)
+            return
         # ComfyUI /prompt 驗證/執行被拒：永久性失敗，不重試（過去插回隊首會無限重試而堵塞隊列）。
         # 把 node_errors 結構化記錄，供 agent 查 job 狀態後自我修正並重送。
         try:
@@ -1269,7 +1297,11 @@ def _process_pending(comfy: ComfyUIClient | None = None) -> None:
         _release_running(job)
         _record_failure(job, RuntimeError(f"{e} {e.hint}"), failure_code=e.code, failure_hint=e.hint)
     except Exception as e:
-        logger.exception("Job %s submission failed: %s", job.job_id, e)
+        if job.params.get("series_job_id"):
+            logger.warning("Series submission interrupted for %s (%s)", job.job_id, type(e).__name__)
+            e = RuntimeError("Check series progress for the verified outcome.")
+        else:
+            logger.exception("Job %s submission failed: %s", job.job_id, e)
         _release_running(job)
         _record_failure(job, e, failure_code="submission_failed")
 
@@ -1729,7 +1761,7 @@ def _check_running_complete(comfy: ComfyUIClient | None = None) -> None:
 
     job.completion_polls = 0
     try:
-        _record_terminal_result(comfy, job, status, status_str, artifacts_info)
+        _record_terminal_result(comfy, job, status, status_str, artifacts_info, entry.get("outputs"))
     finally:
         # Until recording publishes the outcome, status readers need the running job.
         _release_running(job)
@@ -1741,8 +1773,22 @@ def _record_terminal_result(
     status: Mapping,
     status_str: str,
     artifacts_info: list[dict[str, Any]],
+    raw_outputs=None,
 ) -> None:
     phase4 = job.params.get("phase4_resource_bindings") is not None
+    if job.params.get("series_job_id"):
+        from app.services import series_worker
+        try:
+            if status_str == "error" and raw_outputs == {}:
+                series_worker.confirmed_failure(job.job_id)
+                _record_failure(job, RuntimeError("ComfyUI execution failed."))
+            else:
+                series_worker.capture(job.job_id, comfy, artifacts_info)
+                _record_success(job)
+        except Exception as exc:
+            logger.warning("Series capture interrupted for %s (%s)", job.job_id, type(exc).__name__)
+            _record_failure(job, RuntimeError("Check series progress for the verified outcome."))
+        return
     if status_str == "error":
         try:
             node_errors = structure_execution_error(status)
@@ -1831,7 +1877,13 @@ def _record_terminal_result(
 
 def _worker_loop() -> None:
     """背景 worker 迴圈"""
+    from app.services import series_worker
     while not _stop_event.is_set() or _running is not None:
+        if not _stop_event.is_set():
+            try:
+                series_worker.tick()
+            except Exception as exc:
+                logger.warning("Series dispatch deferred (%s)", type(exc).__name__)
         try:
             _process_pending()
             _check_running_complete()

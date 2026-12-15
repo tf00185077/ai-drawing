@@ -101,8 +101,8 @@ save the same kind of recipe with `recipe_save(shared_style=true)` through MCP.
 
 To derive a new style from an existing one, load it, edit the prompt or
 settings, enter a new recipe ID and choose **另存為新風格預設**. The copy keeps
-sharing on and the source's `replaceable_snapshots` that are still in its
-positive fragments, so character swaps keep working.
+sharing on and carries forward the [character designation](#keep-and-replace-parts)
+for the remaining positive fragments.
 
 Discord reads ready shared styles from `GET /api/recipes?shared_styles=true`
 on each invocation. A shared style must be unarchived and have compatible,
@@ -120,9 +120,9 @@ saved recipe still uses its saved seed policy and generates one image.
 
 ### Keep and replace parts
 
-An image recipe may list `replaceable_snapshots`: the exact positive
-fragment snapshots that form its character part. Every other fragment is
-the kept part (quality tags, style, LoRA triggers). Generate a saved recipe
+An image recipe can designate positive fragments for character replacement.
+Every other fragment stays in place, including quality tags, style and
+LoRA triggers. Generate a saved recipe
 with `{"recipe_id": ..., "character": "1boy, (silver hair:1.1)"}` to reuse it
 for another character. The Backend removes the replaceable fragments, splits
 `character` into comma-free atoms and inserts them as literal fragments at
@@ -131,10 +131,27 @@ stay unchanged, and the stored recipe gets no new revision. The generated
 artifact's source lists the inserted atoms as its replaceable part, so a
 recipe saved from it keeps the split.
 
-An update whose document omits `replaceable_snapshots`, as Workbench saves
-do, keeps the stored list, limited to snapshots still present in the new
-positive fragments. When none remain, or the recipe never had a list,
-generation with `character` fails with `recipe_has_no_replaceable_part`
-instead of appending the character. A blank `character` is invalid.
+Older recipes use `replaceable_snapshots`. Every occurrence of each listed
+snapshot is replaceable. An update omitting this field retains only the
+snapshots still present in the edited positive fragments.
+
+[Series results](series-generator.md) use `replaceable_positions`, a list of
+zero-based indices in positive prompt render order, with ties kept in file
+order. Only the subject occurrences are marked, including when the series
+appended a subject to a style with no designation. The same words elsewhere
+stay intact. An ordinary swap keeps the action and outfit. Starting another
+series adds the new entry directly after the new subject and keeps the prior
+entry too.
+
+Workbench labels the occurrences that will be replaced. Edit or move their cards to
+keep the designation, or remove a card to drop that occurrence. Copies and
+draft generations carry the updated positions. API clients editing a
+position-marked positive lane must send the new positions, including an
+empty list to remove the last mark. Discord text overrides do not carry
+occurrence information, so a changed positive prompt drops the designation
+on that result. The saved style remains unchanged.
+
+If no designated fragments remain, generation with `character` fails with
+`recipe_has_no_replaceable_part`. A blank `character` is invalid.
 
 See the [MCP contract](mcp.md) for generation by saved ID.

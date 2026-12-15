@@ -317,15 +317,16 @@ class ReleaseMonitor:
         if self.stop_requested:
             raise ServiceStopping
         if self.journal.confirmed == candidate:
-            if self.child and self.child.running:
-                # An open command can admit work before its receipt is visible.
-                # Roll back only once the same process proves closed and drained.
-                try:
+            # An open command can admit work before its receipt is visible.
+            # Even after a child exits, ComfyUI and a durable attempt may be
+            # active. Keep the confirmed binding until both checks pass.
+            try:
+                if self.child and self.child.running:
                     self.child.admission("close", stopping=self._stopping, timeout=45)
-                    self._comfy_idle()
-                    self._persisted_idle()
-                except ReleaseError as error:
-                    raise ReleaseError("confirmed_release_recovery_required") from error
+                self._comfy_idle()
+                self._persisted_idle()
+            except (ReleaseError, OSError) as error:
+                raise ReleaseError("confirmed_release_recovery_required") from error
             self._stop_child()
             self.journal.restore(predecessor, candidate.commit)
         elif self.journal.pending is not None:

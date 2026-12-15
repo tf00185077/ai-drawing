@@ -23,7 +23,7 @@ const MAX_IMAGES = 8;
 
 type CopyState = { phase: "idle" | "pending" | "success" } | { phase: "failed"; error: string };
 
-function SaveRecipeForm({
+export function SaveRecipeForm({
   result,
   onSave,
 }: {
@@ -147,6 +147,7 @@ interface GenerationPanelProps {
   disabledReason?: string;
   savedResourcePins?: readonly RecipeResourceHash[];
   savedReplaceableSnapshots?: readonly string[] | null;
+  replaceablePositions?: number[];
 }
 
 function ResourceSelect({
@@ -175,7 +176,7 @@ function ResourceSelect({
 
 export default function GenerationPanel({
   forms, resources, capabilitySource, editor, onEditorChange, positive, negative,
-  onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, savedReplaceableSnapshots,
+  onInsertTrigger, onRecipeSaved, preflight, disabledReason, savedResourcePins, savedReplaceableSnapshots, replaceablePositions,
 }: GenerationPanelProps) {
   const [preflightError, setPreflightError] = useState("");
   const [count, setCount] = useState("1");
@@ -223,6 +224,7 @@ export default function GenerationPanel({
       ...inputs, positive, negative,
       ...(pinsMatch ? { resource_hashes: [...savedResourcePins] } : {}),
       ...(replaceable ? { replaceable_snapshots: replaceable } : {}),
+      ...(replaceablePositions && { replaceable_positions: replaceablePositions }),
     };
   }
 

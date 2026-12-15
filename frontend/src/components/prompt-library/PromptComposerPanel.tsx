@@ -13,7 +13,7 @@ interface Props {
     fragment: WorkbenchFragment,
   ) => { key: string; displayName: string; order: number } | null;
   onReapplySort: () => void;
-  onFinalTextChange: (text: string) => void;
+  onFinalTextChange: (text: string, caret: number) => void;
   onTextChange: (id: string, text: string) => void;
   onWeightChange: (id: string, weight: string) => void;
   onMove: (id: string, direction: -1 | 1) => void;
@@ -158,6 +158,7 @@ export default function PromptComposerPanel({
                 <span className="rounded-full bg-slate-900 px-2 py-0.5 text-xs text-slate-400">{categoryLabel}</span>
                 <span>{label}</span>
                 <span className="text-xs text-slate-500">第 {index + 1} 段</span>
+                {fragment.replaceable && <span className="text-xs text-emerald-300">換角時替換</span>}
                 {invalid && (
                   <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs text-red-300">必須填寫</span>
                 )}
@@ -233,7 +234,7 @@ export default function PromptComposerPanel({
               end: event.currentTarget.selectionEnd,
               direction: event.currentTarget.selectionDirection,
             };
-            onFinalTextChange(event.currentTarget.value);
+            onFinalTextChange(event.currentTarget.value, event.currentTarget.selectionStart);
           }}
           className="mt-2 min-h-28 w-full resize-y rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-sm text-slate-100 focus:border-emerald-600 focus:outline-none"
         />

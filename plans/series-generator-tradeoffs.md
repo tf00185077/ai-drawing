@@ -2,66 +2,55 @@
 
 **Revised after CTY review · 2026-12-15**
 
-Companion to the [Workbench plan](series-generator.md). CTY confirmed the product choices below. The catalog lifecycle and dispatch policy remain design recommendations.
+Companion to the [Workbench plan](series-generator.md). The first section records CTY's choices. The implementation notes explain how to protect those choices. This proposal leaves [current priorities](../docs/CURRENT.md) unchanged and schedules neither the Windows First check nor a deployment.
 
 ## Confirmed first release
 
-Start with **one local workbook import, one saved style and three different actions with the same outfit**. The user can maintain combinations and override both action and outfit from Workbench. The preview shows the final prompt. The user decides whether its parts fit together.
-
 | Product choice | Reason | Cost accepted |
 | --- | --- | --- |
-| XLSX import plus local create, read, update and delete controls | Users can maintain combinations without round trips through Excel. | Local edits and the external workbook can diverge. |
-| Fixed outfit with varying actions by default, with both controls independently adjustable | The default favors continuity. Manual choices also support outfit comparisons and exact pairings. | The chosen pair may be absent or have too few entries. Show counts and offer entry creation. |
-| No prompt conflict handling | The user knows the intended emphasis. Automated checks would add interpretation rules and interruptions. | Contradictory prompts pass through unchanged. The user reviews the preview. |
-| Workbench with both private and shared saved styles | Keep style selection, editing and comparison together without changing access. | Applying readiness checks to private recipes requires additional Backend work. |
-| Three images by default, 25 per series maximum | The default keeps a comparison small. The maximum covers the observed action vocabulary. | Longer random or ordered runs must be split. |
+| Import an XLSX once, then maintain one local catalog in Workbench | Users can add, find, edit, delete and restore entries without reopening Excel. | Later workbook changes stay separate. Local edits depend on a recoverable database backup. |
+| Default to one outfit and different actions. Allow independent action and outfit controls. | The default favors continuity. Users can also compare outfits or select exact entries. | A filtered set may yield fewer usable rows than the estimate. The preview shows what was selected. |
+| Start with three images and allow 1–25 per series | Three actions make drift visible at low cost. The source has 25 actions. | Longer runs must be split. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
+| Use private and shared saved styles in Workbench | A personal recipe can be used without sharing it. | Without a separate private-style preflight, a missing model may surface at submission. |
+| Leave prompt interpretation to the user | The preview shows exactly what will be sent, including repeated terms and conflicting descriptions. | The user decides whether to change the text or style. |
+| Save the subject by position when deriving a style | Later character swaps preserve the action, outfit and identical words elsewhere. | Starting another series with that style retains both the old and new E text. |
+| Allow one outstanding image across all series | Pausing stays predictable and ordinary jobs can still use the queue. | Later series wait behind earlier runnable series. There may be a gap between images. |
+| Automatically continue definitely unsent rows and list uncertain results for review | Losing a reply does not establish whether ComfyUI executed a request. | Some rows may need a human decision after recovery. |
 
-**Why 3 and 25?** Three different actions make drift visible at low cost. The observed catalog has 25 action labels. A qualifying outfit can cover the entire set in one run. The limit also applies to modes that could draw more. It is a launch choice, independent of the Backend queue capacity.
+At an illustrative 10 seconds and 2 MB per image, 25 images take about 4 minutes 10 seconds and 50 MB before overhead. Measure actual time and disk use during the Windows First check.
 
-For scale, at an illustrative 10 seconds and 2 MB per image, 25 images take about 4 minutes 10 seconds and 50 MB. Rendering 70,906 rows would take about 8.2 days and 142 GB before overhead. The Windows First check will replace these assumptions with actual measurements.
+## Implementation notes
 
-## How I would implement these choices
+### Make the first successful import durable
 
-### Keep edits separate from workbook refreshes
+Read the workbook within the import limits and stage the rows privately. Show the summary before activation. A failed, interrupted or cancelled attempt can be retried before activation. Commit the catalog and its initialized state together so concurrent tabs cannot activate it twice. A lost success response can be resolved by reading that state. Deleting every active row leaves the catalog initialized. There is no subsequent import, refresh, merge or catalog switch.
 
-Treat each imported workbook as a local catalog with stable entry IDs. Save imported cell references for traceability. A locally authored combination can exist without a workbook row. Keep deletion reversible so an accidental removal is recoverable, and snapshot the version each generation actually used.
+Keep the original source references and E text alongside editable revisions in SQLite. Local additions have stable IDs and revisions without a spreadsheet row. The workbook cannot reconstruct later edits. Rehearse restoring the initialized catalog, edits, deletions, series snapshots and Gallery links from backup.
 
-On reimport, stage a separate catalog and let the user choose whether to switch. A spreadsheet row number can change after sorting, and the prompt itself is editable. Neither makes a reliable key for merging. Replacing the old catalog in place could lose the user's edits.
+### Select existing rows
 
-**Cost** — Previous catalogs occupy disk space. Changes remain in their original catalog, so a fresh import may include a previously deleted entry again. Show this before switching. If users frequently alternate between editing Excel and Workbench, revisit a stable ID column and an explicit merge preview.
+Apply B and D filters first. For each axis, **Open** leaves values unrestricted, **Fixed** keeps one value throughout, and **Vary** uses a distinct allowed value per image. When both vary, N rows require N distinct actions and N distinct outfits in existing pairs. The default also keeps B/C/D together. When both are open, sample distinct E texts. Fixed pairs can use different entries with the same A and C.
 
-### Choose existing combinations and preserve E
+A count estimate is enough. Preview the actual choices and preserve locked rows on resampling. If the selection falls short, offer fewer images or different filters. A zero match can open the entry editor with labels filled in and E blank. Changing a label never rewrites E. There is no requirement to compute the maximum possible pairing.
 
-Changing A or C in the generator narrows which entries can be drawn. Editing A or C in the combination manager changes how the entry can be found. Only editing E changes its prompt. This separation avoids inventing text when a user changes a filter or corrects a label.
+### Preserve the subject boundary
 
-For the default series, keep B/C/D together and sample distinct actions. If the user pins A and C, use only entries with both values. A missing pair can be added directly with those labels. Require the user to supply the complete E text. The system does not generate missing combinations.
+Insert the subject followed by the current E at the first removed character position. Without a designated part, append both. Keep inner punctuation, emphasis, repetitions and weights intact. Use the existing submission checks for input format and resources. Add no private-style preflight, prompt completeness check, conflict warning or automatic rewrite.
 
-**Cost** — Labels and prompt text can disagree. The user can inspect and edit both in the same form. Input format, missing rows and model availability remain operational checks. The system never checks whether words conflict within or across prompts.
+A word can occur in the character, style and outfit. A text match would replace every occurrence. Record which fragments belong to the new subject and preserve that identity through saving and editing. A normal swap leaves the saved E alone. A new series inserts its E immediately after the new subject, before the saved E. Verify older readers can still load the recipe collection before enabling writes in a new format.
 
-### Reuse the saved style without overwriting it
+Catalog and series history stay outside Git. An explicit recipe save follows the normal [Workbench release handoff](../AGENTS.md#workbench-saves-and-windows-releases) and its prompt can enter Git. Keep catalog provenance and operational history out of that file. Users with Gallery access may see the effective prompt.
 
-Use active saved image recipes in Workbench, including private recipes. The shared-only picker would reuse more of the current discovery logic, but it could force a personal style to become visible to Discord users. Apply readiness checks to private selections without changing their sharing state.
+### Recover without duplicate jobs or originals
 
-Insert the subject and E together where the preset marks a replaceable character. Preserve kept words on both sides. When the preset has no slot, append both blocks. This keeps simple lighting-only styles useful. Guessing which tags to remove could silently delete a LoRA trigger or intentional emphasis.
+A [recipe batch](../docs/prompt-dashboard.md#prompt-workbench) varies seeds for one prompt. A series uses a separate single-image job for each entry. Keep unsent rows in SQLite. Serve runnable series in submission order under one global limit of one queued or running series image. Ordinary jobs keep their [existing queue](../backend/app/core/queue.py). A user pause stops further dispatch for that series and lets an admitted image finish.
 
-**Cost** — A retained character, pose or outfit can still influence the image. The user decides whether to edit the input or choose another style. A fixed seed helps comparisons but cannot guarantee an identical face or correct anatomy. Assess those visually before considering extra pose-control workflows.
+Persist the attempt, job ID, actual seed, workflow and dispatch intent before sending. Record the ComfyUI prompt ID as soon as it arrives. After a timeout or restart, reconcile exact IDs and existing originals. Keep unresolved attempts in **Needs review** without automatic replay. Once the earlier job can no longer occupy the slot, automatically continue definitely unsent rows of runnable series. Respect explicit pauses and include unresolved rows in the final summary.
 
-### Use a series of single-image jobs
+Coordinate the external history watcher with Gallery recording so a late result cannot be imported twice or logged as an external prompt. If the PNG survived a recording interruption, verify its identity and repair the link where possible. Reuse the canonical original. Series generation does not enroll images in publishing.
 
-The existing [recipe batch](../docs/prompt-dashboard.md#prompt-workbench) produces several seeds from one prompt. The [queue](../backend/app/core/queue.py) currently accepts up to 50 pending entries. I recommend one outstanding image per series and durable storage for the remaining entries. This leaves space for unrelated work and makes pausing predictable. Each entry gets an independent job and one canonical result. The browser can close while the Backend continues.
+### Protect the managed Windows release
 
-**Cost** — There may be a small gap between images. Increase the number of outstanding jobs only if measured idle time justifies it. A lost response can occur after ComfyUI accepted work and single-job history may disappear on restart. Keep uncertain attempts in **Needs review**. Exactly-once GPU execution cannot be guaranteed.
+The [Windows launcher](../scripts/windows-release/release_trial.py) compares the trial database against an approved snapshot. New tables and indexes need an approved additive migration and a corresponding update to the installed launcher. Follow the [managed release procedure](../docs/setup.md#windows-local-deployment) and rehearse predecessor recovery with the added data intact. Start with ordinary indexes compatible with the trial checks.
 
-### Keep the first release local
-
-Workbench provides the place to inspect row choices, prompt changes and output. Reuse Gallery originals without copying image files or enrolling results in publishing. Keep prompt data local, out of Git and out of diagnostic logs. Users with access to Gallery may still see the effective prompt.
-
-**Cost** — The first release has no agent command, Discord control or dedicated series gallery. Add an MCP entry point when the selection and recovery contract is proven. If the main daily entry point must be a one-sentence chat request, prioritize MCP ahead of these other extensions.
-
-## What would change my recommendation
-
-- If real images already drift on three rows, investigate the style and prompt split before increasing volume.
-- If the XLSX lacks cached E values or refreshes are frequent, prioritize a read-only sheet connector that creates the same local snapshot.
-- If the Backend cannot distinguish an interrupted attempt from a completed one, keep the affected row in review and prove recovery before unattended expansion.
-
-The review records the first-release product choices. Scheduling the Windows First check and deploying the feature remain separate from this document revision.
+Keep series dispatch disabled during held startup and trial runs. Stop dispatch before drain. Both the Backend and launcher must account for active writes and admitted jobs while allowing paused rows and inactive review records to survive a restart.

@@ -4,6 +4,8 @@ export type EditableWeight = string;
 
 export interface WorkbenchFragment {
   id: string;
+  /** Carried by this occurrence through edits and moves, never inferred from its text. */
+  replaceable?: boolean;
   kind: "entry" | "literal";
   displayName: string;
   source?: {
@@ -141,15 +143,22 @@ export function materializeRawText(
   rawText: string,
   idFactory: () => string,
   literalLabel: (snapshotRaw: string) => string = () => "自訂文字",
+  caret?: number,
 ): CompositionState {
   if (rawText === "") return emptyComposition();
 
   const editedAtoms = rawText.split(",");
   const previous = originalState.fragments;
+  // The caret disambiguates a raw insertion or deletion next to an identical
+  // atom. A shared textual prefix must not claim the edited occurrence.
+  const prefixLimit = caret !== undefined && previous.some((item) => item.replaceable)
+    ? caret - Math.max(0, rawText.length - originalState.text.length)
+    : Infinity;
   let prefix = 0;
   while (
     prefix < editedAtoms.length &&
     prefix < previous.length &&
+    previous[prefix].range.end <= prefixLimit &&
     editedAtoms[prefix] === previous[prefix].renderedRaw
   ) {
     prefix += 1;
@@ -169,7 +178,8 @@ export function materializeRawText(
     .map((fragment) => ({ ...fragment }));
   const changedAtoms = editedAtoms.slice(prefix, editedAtoms.length - suffix);
   const changedPrevious = previous.slice(prefix, previous.length - suffix);
-  changedAtoms.forEach((snapshotRaw) => {
+  const subjectOnly = changedPrevious.length > 0 && changedPrevious.every((item) => item.replaceable);
+  changedAtoms.forEach((snapshotRaw, index) => {
     const reusable =
       changedAtoms.length === 1 &&
       changedPrevious.length === 1 &&
@@ -178,6 +188,7 @@ export function materializeRawText(
         : undefined;
     fragments.push({
       id: reusable?.id ?? idFactory(),
+      replaceable: subjectOnly || (changedAtoms.length === changedPrevious.length && changedPrevious[index].replaceable),
       kind: "literal",
       displayName: literalLabel(snapshotRaw),
       snapshotRaw,

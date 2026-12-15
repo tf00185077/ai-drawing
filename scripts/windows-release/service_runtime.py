@@ -334,6 +334,11 @@ def require_idle_jobs(db, database_role):
         ).fetchone()
         if active:
             raise RuntimeError(f"{database_role} has unfinished or unknown job status in {table}")
+    # An incumbent may predate series. Paused runs, queued rows and reviews can
+    # survive a release. A held GPU slot must drain before the database moves.
+    if db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='series_attempts'").fetchone():
+        if db.execute("SELECT 1 FROM series_attempts WHERE slot IS NOT NULL LIMIT 1").fetchone():
+            raise RuntimeError(f"{database_role} has an active series attempt")
 
 
 def check_idle_database(path):

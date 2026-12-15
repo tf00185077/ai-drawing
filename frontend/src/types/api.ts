@@ -771,6 +771,7 @@ export interface RecipeImageInputs extends RecipeFragments {
   resource_hashes?: RecipeResourceHash[];
   sampling: RecipeSampling;
   replaceable_snapshots?: string[] | null;
+  replaceable_positions?: number[] | null;
 }
 
 export interface RecipeCombinationSource {

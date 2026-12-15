@@ -27,7 +27,7 @@ param(
     [string]$ExportId,
 
     [Parameter(ParameterSetName = 'Release')]
-    [ValidateSet('phase10-publishing-v1', IgnoreCase = $false)]
+    [ValidateSet('phase10-publishing-v1', 'series-generator-v1', IgnoreCase = $false)]
     [string]$MigrationId,
 
     [Parameter(Mandatory, ParameterSetName = 'Bootstrap')]

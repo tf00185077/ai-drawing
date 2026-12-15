@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenerationForm, GenerationFormsResponse, RecipeComposition, RecipeComposeInput, RecipeDocument, RecipeResource, RecipeSummary, VersionedRecipe, PromptFragment, PromptPolarity } from "../../types/api";
 import { appendFragment, appendFragmentsDeduped, appendLiteralText, blankSegmentMessage, blankSegmentPreflight, buildLiteralLabelIndex, deserializeFragments, emptyComposition, materializeRawText, moveFragment, refreshEntrySnapshot, removeFragment, resolveLiteralDisplayLabel, serializeFragments, setFragmentText, setFragmentWeight, sortFragmentsByRecommendation, type CompositionState, type WorkbenchFragment } from "./compositionState";
 import GenerationPanel from "./GenerationPanel";
+import SeriesPanel from "./series/SeriesPanel";
 import RecipeToolbar from "./RecipeToolbar";
 import { emptyRecipeGenerationEditor, generationEditorFromRecipe, recipeInputsFromEditor } from "./recipeGenerationForm";
 import PromptEntryBrowser, { promptEntryContent, promptEntryLabel, type BrowserCategory, type BrowserEntry } from "./PromptEntryBrowser";
@@ -77,6 +78,7 @@ function deserializeWithReferenceLabels(
 }
 
 export default function PromptWorkbench() {
+  const [mode, setMode] = useState<"initial" | "editor" | "series">("initial");
   const [readiness, setReadiness] = useState<"checking" | "blocked" | "ready">("checking");
   const [readinessMessage, setReadinessMessage] = useState("");
   const [categories, setCategories] = useState<BrowserCategory[]>([]);
@@ -131,6 +133,8 @@ export default function PromptWorkbench() {
     };
   }, [allEntries, libraryComplete]);
   const loadedImage = loadedRecipe?.document.kind === "image" ? loadedRecipe.document : null;
+  const replaceablePositions = loadedImage?.replaceable_positions == null ? undefined
+    : positive.fragments.flatMap((fragment, index) => fragment.replaceable ? [index] : []);
   const dirty = contentDirty || sharedStyle !== !!loadedImage?.shared_style;
 
   useEffect(() => {
@@ -469,12 +473,13 @@ export default function PromptWorkbench() {
       setArrangement((current) => ({ ...current, [polarity]: "manual" }));
     },
     onRemove: (id: string) => mutate(setter, (current) => removeFragment(current, id)),
-    onFinalTextChange: (text: string) => {
+    onFinalTextChange: (text: string, caret: number) => {
       setter((current) => materializeRawText(
         current,
         text,
         () => nextId("literal"),
         literalLabelFor(polarity),
+        caret,
       ));
       markDirty();
     },
@@ -585,6 +590,10 @@ export default function PromptWorkbench() {
         setRecipeSuccess("已按原順序加入配方提示詞。");
         return;
       }
+      if (value.kind === "image" && value.replaceable_positions) {
+        // Deserialization has already put the fragments in stable render order.
+        for (const index of value.replaceable_positions) nextPositive.fragments[index].replaceable = true;
+      }
       setPositive(nextPositive);
       setNegative(nextNegative);
       setRecipeEditor(value.kind === "image" ? generationEditorFromRecipe(value) : emptyRecipeGenerationEditor());
@@ -660,6 +669,7 @@ export default function PromptWorkbench() {
       ? {
         ...common, ...inputs, kind: "image", shared_style: sharedStyle,
         ...(keptReplaceable?.length ? { replaceable_snapshots: keptReplaceable } : {}),
+        ...(replaceablePositions && { replaceable_positions: replaceablePositions }),
       }
       : { ...common, kind: "draft" };
     const previous = active?.document.kind === "image" ? active.document.resource_selection : null;
@@ -787,7 +797,23 @@ export default function PromptWorkbench() {
 
   return (
     <div className="space-y-6">
-      <header><h1 className="text-2xl font-bold text-white">Prompt Workbench</h1><p className="mt-1 text-sm text-slate-400">每個 ASCII 逗號都會建立一個 prompt；括號、引號與權重語法內的逗號也不例外。</p></header>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Prompt Workbench</h1>
+          <p className="mt-1 text-sm text-slate-400">{mode === "series"
+            ? "選擇已儲存的風格，搭配角色與本機組合，逐張生成系列圖片。"
+            : "每個 ASCII 逗號都會建立一個 prompt；括號、引號與權重語法內的逗號也不例外。"}</p>
+        </div>
+        <div role="group" aria-label="工作台模式" className="flex rounded-xl border border-slate-700 bg-slate-900 p-1 text-sm">
+          <button className="rounded-lg px-4 py-2 text-slate-400 aria-pressed:bg-violet-700 aria-pressed:text-white" aria-pressed={mode !== "series"} onClick={() => setMode(previous => previous === "initial" ? previous : "editor")}>配方編輯</button>
+          <button className="rounded-lg px-4 py-2 text-slate-400 aria-pressed:bg-violet-700 aria-pressed:text-white" aria-pressed={mode === "series"} onClick={() => setMode("series")}>系列生成</button>
+        </div>
+      </header>
+      {mode !== "initial" && <div hidden={mode !== "series"}>
+        <SeriesPanel active={mode === "series"} recipes={recipes} resources={resources}
+          dirty={dirty} draftVersion={recipeEditVersion.current} onRefresh={() => void refreshRecipeList()} />
+      </div>}
+      <div hidden={mode === "series"} className="space-y-6">
       <RecipeToolbar
         recipes={recipes} selected={selectedRecipeId} onSelect={setSelectedRecipeId}
         current={loadedRecipe?.document ?? null} id={newRecipeId} onId={setNewRecipeId}
@@ -833,8 +859,10 @@ export default function PromptWorkbench() {
         onRecipeSaved={(id) => void refreshRecipeList(id)}
         savedResourcePins={loadedImage?.resource_hashes}
         savedReplaceableSnapshots={loadedImage?.replaceable_snapshots}
+        replaceablePositions={replaceablePositions}
         disabledReason={loadedRecipe?.document.archived ? "請先還原封存的配方。" : undefined}
       />
+      </div>
     </div>
   );
 }

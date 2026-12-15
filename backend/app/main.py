@@ -38,6 +38,7 @@ else:
         submit as queue_submit,
     )
     from app.services import comfyui_history_watcher as _history, lora_trainer, watcher as _caption
+    from app.services import series_worker
     from app.services.comfyui_history_watcher import start_watcher as start_comfyui_watcher
     from app.services.comfyui_history_watcher import stop_watcher as stop_comfyui_watcher
     from app.services.watcher import start_watching, stop_watching
@@ -63,6 +64,7 @@ else:
     def _start_managed_autonomous() -> None:
         _caption.resume_watching()
         start_comfyui_watcher(preserve_baseline=True)
+        series_worker.enable()
 
 
     def _stop_managed_consumers() -> bool:
@@ -74,6 +76,7 @@ else:
 
 
     def _stop_managed_autonomous() -> bool:
+        series_worker.disable()
         _history.request_stop()
         history_stopped = stop_comfyui_watcher(timeout=0)
         captions_drained = _caption.pause_watching()
@@ -88,7 +91,7 @@ else:
             DownloadJob, GenerationBatch, GenerationBatchMember, PublishSettings, ResourceRegistrationJob,
         )
 
-        if any(_queue.get_status().values()):
+        if not series_worker.idle() or any(_queue.get_status().values()):
             return False
         training = lora_trainer.get_status()
         durable_training = training["durable"]
@@ -152,11 +155,13 @@ else:
                 lora_trainer.register_on_complete(_on_lora_complete)
                 lora_trainer.ensure_worker()
                 start_watching()
+                series_worker.enable()
                 start_queue_worker()
                 start_comfyui_watcher()
 
             yield
         finally:
+            series_worker.disable()
             if release_task is not None:
                 release_control.stop()
                 try:
@@ -213,6 +218,8 @@ else:
         prompt_library,
         prompt_recipes,
         publishing,
+        series,
+        series_catalog,
         system,
         workflow_catalog,
         workers,
@@ -228,6 +235,8 @@ else:
     app.include_router(lora_train.router)
     app.include_router(prompt_library.router)
     app.include_router(prompt_recipes.router)
+    app.include_router(series_catalog.router)
+    app.include_router(series.router)
     app.include_router(publishing.router)
     app.include_router(analytics.router)
     app.include_router(comfyui.router)

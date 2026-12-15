@@ -53,6 +53,7 @@ from app.services.prompt_recipes import (
 from app.services.recipe_capture import eligible_recipe_source
 from app.services.recipe_generation import RecipeResourceError, verify_resource_hash
 from app.services.resource_generation import ResourceSelectionError
+from app.services.series_prompts import swap_series_subject
 
 
 _STRONG_ETAG = re.compile(r'"([0-9a-f]{64})"')
@@ -246,6 +247,7 @@ def _prepare_image(
         resource_hashes=applied_pins,
         sampling=image.sampling,
         replaceable_snapshots=image.replaceable_snapshots,
+        replaceable_positions=image.replaceable_positions,
         recipe_id=image.id if isinstance(image, ImageRecipe) and not measure else None,
         recipe_revision=image.revision if isinstance(image, ImageRecipe) and not measure else None,
     )
@@ -263,6 +265,8 @@ def _kept_replaceable(old: RecipeDocument, positive: list[PromptFragment]) -> li
 
 def _with_character(image: ImageRecipe, character: str) -> ImageRecipe:
     """Swap the replaceable positive fragments for the character atoms, in place."""
+    if image.replaceable_positions is not None:
+        return swap_series_subject(image, character)
     replaceable = set(image.replaceable_snapshots or ())
     removed = [index for index, fragment in enumerate(image.positive) if fragment.snapshot in replaceable]
     if not removed:
@@ -303,6 +307,8 @@ def _with_draw_overrides(image: ImageRecipe, draw: SharedStyleDrawOverrides) -> 
         "positive": positive,
         "negative": _draw_lane(image.negative, draw.negative_prompt),
         "replaceable_snapshots": _kept_replaceable(image, positive),
+        # A free-form Discord edit carries no fragment identities.
+        "replaceable_positions": image.replaceable_positions if positive is image.positive else None,
         "sampling": image.sampling.model_copy(update={
             "width": draw.width, "height": draw.height, "seed_policy": "random", "seed": None,
         }),
@@ -469,7 +475,14 @@ def update_recipe(
         raise RecipeError("recipe_invalid")
     if isinstance(document, ImageRecipe):
         old = current.model
-        if "replaceable_snapshots" not in document.model_fields_set:
+        if isinstance(old, ImageRecipe) and old.replaceable_positions is not None:
+            if document.replaceable_snapshots:
+                raise RecipeError("recipe_invalid", hint="Keep the character split by position.")
+            if document.replaceable_positions is None:
+                if old.replaceable_positions and document.positive != old.positive:
+                    raise RecipeError("recipe_invalid", hint="Include character positions for the edited fragments.")
+                document = document.model_copy(update={"replaceable_positions": old.replaceable_positions})
+        elif document.replaceable_positions is None and "replaceable_snapshots" not in document.model_fields_set:
             document = document.model_copy(update={
                 "replaceable_snapshots": _kept_replaceable(old, document.positive),
             })

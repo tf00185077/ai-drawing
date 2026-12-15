@@ -87,6 +87,7 @@ def clear_object_info_cache() -> None:
 
 class ComfyUIError(Exception):
     """ComfyUI API 錯誤"""
+    rejected = False
 
     def __init__(self, message: str, node_errors: dict[str, str] | None = None):
         super().__init__(message)
@@ -232,10 +233,17 @@ class ComfyUIClient:
             payload["client_id"] = client_id
         if extra_data:
             payload["extra_data"] = extra_data
+            if "ai_drawing_series_attempt" in extra_data:
+                payload["prompt_id"] = extra_data["ai_drawing_series_attempt"]
 
         with httpx.Client(timeout=self._timeout_submit) as client:
             r = client.post(self._url("/prompt"), json=payload)
             if not r.is_success:
+                if extra_data and "ai_drawing_series_attempt" in extra_data:
+                    # Validation details may echo entire private text inputs.
+                    error = ComfyUIError("Series submission was rejected.")
+                    error.rejected = r.status_code == 400
+                    raise error
                 try:
                     err_body = r.json()
                     msg = err_body.get("error", r.text or r.reason_phrase)

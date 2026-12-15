@@ -7,7 +7,7 @@ interface PanelActions {
   onMove: (id: string, direction: -1 | 1) => void;
   onRemove: (id: string) => void;
   onRefreshEntry?: (id: string) => void;
-  onFinalTextChange: (text: string) => void;
+  onFinalTextChange: (text: string, caret: number) => void;
   onReapplySort: () => void;
 }
 

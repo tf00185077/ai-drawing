@@ -105,6 +105,7 @@ def save(
     revision_context: dict[str, Any] | None = None,
     resource_binding: dict[str, Any] | None = None,
     prompt_recipe_source: RecipeJobSource | None = None,
+    commit: bool = True,
     db: Session,
 ) -> GeneratedImage:
     """
@@ -189,7 +190,10 @@ def save(
                 metadata_json=_json_or_none(artifact_metadata),
             )
         )
-        db.commit()
+        if commit:
+            db.commit()
+        else:
+            db.flush()
     except Exception:
         db.rollback()
         raise

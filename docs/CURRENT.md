@@ -93,6 +93,14 @@ editor flow and a 60-image working cap. Candidate verification includes an
 isolated SQLite migration and predecessor recovery before proposing an exact
 production release. [Windows candidate verification](tasks/p10-candidate-verification/evidence.md)
 
+## Workbench Series Generator candidate
+
+The [Series Generator](series-generator.md) adds a local combination list,
+series previews and durable single-image dispatch. The
+[Windows candidate checks](tasks/series-generator/evidence.md) used isolated
+storage and CUDA ComfyUI. Production activation and the one-time production
+import remain pending. See [release setup](setup.md#series-generator-release).
+
 ## Worker work on hold
 
 - Corrected preparation `752b0b65` from [AID-303](/AID/issues/AID-303) passed

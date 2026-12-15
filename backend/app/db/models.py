@@ -536,3 +536,7 @@ class PublishAttempt(Base):
     claimed_tier = Column(String(128), nullable=True)
     published_at = Column(DateTime, nullable=True)  # verified Patreon timestamp in Taipei wall time
     resolved_published = Column(Boolean, nullable=True)  # owner settlement of an unknown outcome
+
+
+# Register the series tables on the same metadata used by startup and managed trials.
+from app.db import series, series_catalog  # noqa: E402,F401

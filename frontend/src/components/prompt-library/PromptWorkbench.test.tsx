@@ -275,3 +275,58 @@ it("saves an edited style preset as a new preset that keeps its character slot",
     replaceable_snapshots: ["trees"],
   });
 });
+
+it("tracks individual subject occurrences through raw deletion, card edits, reorder, copy and reload", async () => {
+  const style: RecipeImageDocument = {
+    ...imageStyle,
+    positive: [
+      { ...draft.positive[0], snapshot: "blue", order: 20 },
+      { ...draft.positive[0], snapshot: "Alex", order: 10 },
+      { ...draft.positive[0], snapshot: "blue", order: 20 },
+    ],
+    replaceable_positions: [0, 1],
+  };
+  let copy: RecipeImageDocument | undefined;
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === LIST_URL) return jsonResponse({ items: copy ? [style, copy] : [style] });
+    if (url === "/api/recipes/woodcut") return jsonResponse(style, '"first"');
+    if (url === "/api/recipes" && init?.method === "POST") {
+      copy = JSON.parse(String(init.body));
+      return jsonResponse(copy, '"copy"');
+    }
+    if (url === "/api/recipes/derived") {
+      if (init?.method === "PUT") copy = { ...JSON.parse(String(init.body)).document, revision: 2 };
+      return jsonResponse(copy, '"saved"');
+    }
+    if (url === "/api/workflow-catalog/generation-forms") return jsonResponse({ items: [form], capability_source: "live" });
+    if (url.startsWith("/api/resources?")) return jsonResponse({ items: [checkpoint], total: 1 });
+    return standardResponse(url);
+  }));
+
+  render(<PromptWorkbench />);
+  await screen.findByRole("option", { name: "SDXL" });
+  await loadRecipe("woodcut");
+  fireEvent.change(await screen.findByDisplayValue("Alex"), { target: { value: "Sam,Bob" } });
+  const lane = screen.getByLabelText("Positive Prompt 最終文字");
+  expect(lane).toHaveValue("Sam,Bob,blue,blue");
+  // Remove the subject's "blue," and leave the identical outfit occurrence.
+  fireEvent.change(lane, { target: { value: "Sam,Bob,blue", selectionStart: 8, selectionEnd: 8 } });
+  fireEvent.click(screen.getAllByRole("button", { name: "上移" })[2]);
+  fireEvent.change(screen.getByLabelText("新配方 ID"), { target: { value: "derived" } });
+  fireEvent.click(screen.getByRole("button", { name: "儲存新生圖配方" }));
+  await screen.findByText("已儲存配方 derived");
+  expect(copy?.positive.map((fragment) => fragment.snapshot)).toEqual(["Sam", "blue", "Bob"]);
+  expect(copy?.replaceable_positions).toEqual([0, 2]);
+  expect(copy?.replaceable_snapshots).toBeUndefined();
+
+  await loadRecipe("woodcut");
+  await screen.findByDisplayValue("Alex");
+  await loadRecipe("derived");
+  await screen.findByDisplayValue("Sam");
+  fireEvent.click(screen.getAllByRole("button", { name: "刪除" })[2]);
+  fireEvent.click(screen.getAllByRole("button", { name: "刪除" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "更新配方" }));
+  await screen.findByText(/derived · revision 2/);
+  expect(copy?.positive.map((fragment) => fragment.snapshot)).toEqual(["blue"]);
+  expect(copy?.replaceable_positions).toEqual([]);
+});
