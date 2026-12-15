@@ -1,0 +1,180 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "anime illustration",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "adult-pair"
+      },
+      "snapshot": "one adult woman and one adult man",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "environment",
+        "entry_id": "loc-places-bedroom"
+      },
+      "snapshot": "bedroom",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "camera-composition",
+        "entry_id": "angles-from-side"
+      },
+      "snapshot": "from side",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "camera-composition",
+        "entry_id": "after-angles-crotch-close-up-faceless-groin-crotch-close-up-c2b792e8"
+      },
+      "snapshot": "crotch close-up",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "undress-state",
+        "entry_id": "flirt-clothing-opts-nude"
+      },
+      "snapshot": "nude",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "astride"
+      },
+      "snapshot": "she straddles his waist",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "hands-hips"
+      },
+      "snapshot": "his hands rest on her hips",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "entrance"
+      },
+      "snapshot": "the tip of his penis rests against her vaginal opening",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 90
+    }
+  ],
+  "negative": [
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "extra-people"
+      },
+      "snapshot": "extra people",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "multiple-views"
+      },
+      "snapshot": "multiple views",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "base-negative",
+        "entry_id": "pony-negative-extra-hands-6f19d6bc"
+      },
+      "snapshot": " extra hands",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "split-screen"
+      },
+      "snapshot": "split screen",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "fused-fingers"
+      },
+      "snapshot": "fused fingers",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    }
+  ],
+  "positive_prompt": "anime illustration,one adult woman and one adult man,bedroom,from side,crotch close-up,nude,she straddles his waist,his hands rest on her hips,the tip of his penis rests against her vaginal opening",
+  "negative_prompt": "extra people,multiple views, extra hands,split screen,fused fingers",
+  "schema_version": 1,
+  "id": "r18-05a-contact",
+  "revision": 1,
+  "title": "R18 05A｜女上位側拍・入口接觸",
+  "archived": false,
+  "kind": "draft",
+  "legacy_source": null,
+  "next_action": "Choose a workflow and bind resources and generation settings."
+}

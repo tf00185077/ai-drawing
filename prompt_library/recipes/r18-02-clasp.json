@@ -1,0 +1,168 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "anime illustration",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "adult-pair"
+      },
+      "snapshot": "one adult woman and one adult man",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "environment",
+        "entry_id": "loc-places-bedroom"
+      },
+      "snapshot": "bedroom",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "partner-pov"
+      },
+      "snapshot": "first-person view from her partner's perspective",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "camera-composition",
+        "entry_id": "angles-from-behind"
+      },
+      "snapshot": "from behind",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "waist-crop"
+      },
+      "snapshot": "framed from shoulders to waist",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "underwear-upper",
+        "entry_id": "bra-types-lace-bra"
+      },
+      "snapshot": "lace bra",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "hands-enter"
+      },
+      "snapshot": "the viewer's hands enter from the bottom of the frame",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "clasp"
+      },
+      "snapshot": "her partner unfastens the clasp on the back of her bra",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 90
+    }
+  ],
+  "negative": [
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "multiple-views"
+      },
+      "snapshot": "multiple views",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "split-screen"
+      },
+      "snapshot": "split screen",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "base-negative",
+        "entry_id": "pony-negative-extra-hands-6f19d6bc"
+      },
+      "snapshot": " extra hands",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "fused-fingers"
+      },
+      "snapshot": "fused fingers",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    }
+  ],
+  "positive_prompt": "anime illustration,one adult woman and one adult man,bedroom,first-person view from her partner's perspective,from behind,framed from shoulders to waist,lace bra,the viewer's hands enter from the bottom of the frame,her partner unfastens the clasp on the back of her bra",
+  "negative_prompt": "multiple views,split screen, extra hands,fused fingers",
+  "schema_version": 1,
+  "id": "r18-02-clasp",
+  "revision": 1,
+  "title": "R18 02｜背後 POV・解內衣背扣",
+  "archived": false,
+  "kind": "draft",
+  "legacy_source": null,
+  "next_action": "Choose a workflow and bind resources and generation settings."
+}

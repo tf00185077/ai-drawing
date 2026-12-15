@@ -1,0 +1,204 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "anime illustration",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "adult-pair"
+      },
+      "snapshot": "one adult woman and one adult man",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "environment",
+        "entry_id": "loc-places-bedroom"
+      },
+      "snapshot": "bedroom",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "pillow-level"
+      },
+      "snapshot": "camera at pillow height",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "two-shot"
+      },
+      "snapshot": "both partners in the same frame",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "side-by-side"
+      },
+      "snapshot": "both lying on their sides with her back against his chest",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "waist-embrace"
+      },
+      "snapshot": "his arm wraps around her waist",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "kiss-neck"
+      },
+      "snapshot": "he kisses the side of her neck",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "half-lidded"
+      },
+      "snapshot": "half-lidded eyes",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "parted-lips"
+      },
+      "snapshot": "parted lips",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "atmosphere-lighting",
+        "entry_id": "loc-atmos-morning-light"
+      },
+      "snapshot": "morning light",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 110
+    }
+  ],
+  "negative": [
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "extra-people"
+      },
+      "snapshot": "extra people",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "multiple-views"
+      },
+      "snapshot": "multiple views",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "base-negative",
+        "entry_id": "pony-negative-extra-hands-6f19d6bc"
+      },
+      "snapshot": " extra hands",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "floating-hands"
+      },
+      "snapshot": "disembodied hands",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "look-camera"
+      },
+      "snapshot": "looking at viewer",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    }
+  ],
+  "positive_prompt": "anime illustration,one adult woman and one adult man,bedroom,camera at pillow height,both partners in the same frame,both lying on their sides with her back against his chest,his arm wraps around her waist,he kisses the side of her neck,half-lidded eyes,parted lips,morning light",
+  "negative_prompt": "extra people,multiple views, extra hands,disembodied hands,looking at viewer",
+  "schema_version": 1,
+  "id": "r18-03-embrace",
+  "revision": 1,
+  "title": "R18 03｜枕邊側躺・從背後親吻",
+  "archived": false,
+  "kind": "draft",
+  "legacy_source": null,
+  "next_action": "Choose a workflow and bind resources and generation settings."
+}

@@ -1,0 +1,180 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "anime illustration",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "adult-pair"
+      },
+      "snapshot": "one adult woman and one adult man",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "environment",
+        "entry_id": "loc-places-bedroom"
+      },
+      "snapshot": "bedroom",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "camera-composition",
+        "entry_id": "cum-shower-angles-upper-body-close-up-breasts-fo-breasts-focus-f51add8b"
+      },
+      "snapshot": "breasts focus",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "waist-crop"
+      },
+      "snapshot": "framed from shoulders to waist",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "underwear-upper",
+        "entry_id": "bra-colors-black-black-bra-c771e267"
+      },
+      "snapshot": "black bra",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "cups-down"
+      },
+      "snapshot": "bra cups pulled below the breasts",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "people-sex",
+        "entry_id": "oral-acts-paizuri-penis-between-breasts-titjob-paizuri-778f2b8c"
+      },
+      "snapshot": "paizuri",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "positive",
+        "category_id": "r18-staging",
+        "entry_id": "breast-contact"
+      },
+      "snapshot": "she presses her breasts around his penis",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 90
+    }
+  ],
+  "negative": [
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "extra-people"
+      },
+      "snapshot": "extra people",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "multiple-views"
+      },
+      "snapshot": "multiple views",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "base-negative",
+        "entry_id": "pony-negative-extra-hands-6f19d6bc"
+      },
+      "snapshot": " extra hands",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "split-screen"
+      },
+      "snapshot": "split screen",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "entry",
+      "ref": {
+        "polarity": "negative",
+        "category_id": "r18-framing",
+        "entry_id": "fused-fingers"
+      },
+      "snapshot": "fused fingers",
+      "source_revision": 1,
+      "weight": 1.0,
+      "order": 50
+    }
+  ],
+  "positive_prompt": "anime illustration,one adult woman and one adult man,bedroom,breasts focus,framed from shoulders to waist,black bra,bra cups pulled below the breasts,paizuri,she presses her breasts around his penis",
+  "negative_prompt": "extra people,multiple views, extra hands,split screen,fused fingers",
+  "schema_version": 1,
+  "id": "r18-04-bust",
+  "revision": 1,
+  "title": "R18 04｜胸前近景・罩杯下拉乳交",
+  "archived": false,
+  "kind": "draft",
+  "legacy_source": null,
+  "next_action": "Choose a workflow and bind resources and generation settings."
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "id": "r18-framing",
+  "polarity": "negative",
+  "name_zh": "R18 構圖修正",
+  "description_zh": "依畫面問題選用，針對多餘人物、分格、手部與視線。",
+  "aliases": [],
+  "keywords": [
+    "R18",
+    "負向",
+    "構圖",
+    "手部"
+  ],
+  "order": 20,
+  "revision": 7,
+  "archived": false,
+  "parent_id": null,
+  "entries": [
+    {
+      "id": "extra-people",
+      "name_zh": "R18・多餘人物",
+      "description_zh": "雙人構圖中意外出現第三人時使用。",
+      "prompt": "extra people",
+      "aliases": [],
+      "keywords": [
+        "R18",
+        "人物"
+      ],
+      "order": 10,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "multiple-views",
+      "name_zh": "R18・同圖多視角",
+      "description_zh": "同一人物被重複畫成不同角度時使用。",
+      "prompt": "multiple views",
+      "aliases": [],
+      "keywords": [
+        "R18",
+        "構圖"
+      ],
+      "order": 20,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "split-screen",
+      "name_zh": "R18・分割畫面",
+      "description_zh": "需要單一連續畫面卻出現分鏡框線時使用。",
+      "prompt": "split screen",
+      "aliases": [],
+      "keywords": [
+        "R18",
+        "構圖"
+      ],
+      "order": 30,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "fused-fingers",
+      "name_zh": "R18・手指黏合",
+      "description_zh": "手指在接觸點黏成一片時使用。",
+      "prompt": "fused fingers",
+      "aliases": [],
+      "keywords": [
+        "R18",
+        "手部"
+      ],
+      "order": 40,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "floating-hands",
+      "name_zh": "R18・懸空斷手",
+      "description_zh": "用在雙人同框出現無主手掌時。第一人稱只露手時先移除。",
+      "prompt": "disembodied hands",
+      "aliases": [],
+      "keywords": [
+        "R18",
+        "手部"
+      ],
+      "order": 50,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "look-camera",
+      "name_zh": "R18・直視鏡頭",
+      "description_zh": "兩人應互看或看手，卻看向鏡頭時使用。主觀對視時先移除。",
+      "prompt": "looking at viewer",
+      "aliases": [],
+      "keywords": [
+        "R18",
+        "視線"
+      ],
+      "order": 60,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    }
+  ]
+}
