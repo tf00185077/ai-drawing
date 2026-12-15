@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { RecipeSampling } from "../../../types/api";
 import { columns, type Entry, type Label, type PreviewItem } from "./seriesApi";
 
 export const card = "min-w-0 rounded-xl border border-slate-700 bg-slate-900 p-4 sm:p-5";
@@ -14,7 +15,7 @@ export function Notice({ children }: { children: ReactNode }) {
 }
 
 export function Choices<T extends string>({ values, selected, onSelect, label }: {
-  values: Record<T, string>;
+  values: Partial<Record<T, string>>;
   selected: T;
   onSelect: (value: T) => void;
   label: string;
@@ -53,10 +54,20 @@ export function entrySource(item: Entry | PreviewItem) {
 }
 
 export function EntryTitle({ item }: { item: Entry | PreviewItem }) {
+  if (item.id === null) return <p className="font-semibold text-white">僅風格＋角色</p>;
   return (
     <div className="min-w-0 space-y-1 break-words">
       <p className="font-semibold text-white">{item.a || "動作未填"} <span className="text-slate-500">／</span> {item.c || "服裝未填"}</p>
       <p className="text-xs text-slate-400">裸露程度 {item.b || "—"} · 內衣 {item.d || "—"} · {entrySource(item)}</p>
+    </div>
+  );
+}
+
+export function SamplingDetails({ sampling }: { sampling: RecipeSampling }) {
+  return (
+    <div className="space-y-1 break-words text-xs leading-relaxed text-slate-400">
+      <p>{sampling.width} × {sampling.height}　·　{sampling.seed_policy === "fixed" ? "固定種子 " + sampling.seed : "每張隨機種子"}</p>
+      <p>{sampling.sampler_name} / {sampling.scheduler} · {sampling.steps} 步 · CFG {sampling.cfg} · 降噪 {sampling.denoise}</p>
     </div>
   );
 }
@@ -68,7 +79,7 @@ export function PromptText({ text }: { text: string }) {
 export function EntryPrompt({ item }: { item: PreviewItem }) {
   return (
     <div className="mt-3 text-xs text-slate-400">
-      <details className="mb-2"><summary className="cursor-pointer">組合原文（E）</summary><PromptText text={item.e} /></details>
+      {item.id !== null && <details className="mb-2"><summary className="cursor-pointer">組合原文（E）</summary><PromptText text={item.e} /></details>}
       最終正向提示詞
       <PromptText text={item.positive_prompt} />
     </div>

@@ -12,6 +12,7 @@ export type Entry = EntryFields & {
 };
 export interface Catalog {
   initialized: boolean;
+  supports_variants?: boolean;
   total: number;
   labels: Record<Label, string[]>;
 }
@@ -40,9 +41,16 @@ export interface Selection extends Filters {
 export interface PreviewRequest {
   recipe_id: string;
   subject: string;
-  selection: Selection;
+  selection: Selection | null;
+  images_per_group?: number;
+  overrides?: Partial<RecipeSampling>;
 }
-export type PreviewItem = Omit<Entry, "deleted"> & { positive_prompt: string };
+export type PreviewItem = EntryFields & {
+  id: number | null;
+  revision: number | null;
+  source_row: number | null;
+  positive_prompt: string;
+};
 export interface Preview extends PreviewRequest {
   revision: number;
   etag: string;
@@ -52,6 +60,7 @@ export interface Preview extends PreviewRequest {
   items: PreviewItem[];
   negative_prompt: string;
   template: string;
+  original_sampling?: RecipeSampling;
   sampling: RecipeSampling;
   resource_selection: RecipeImageInputs["resource_selection"];
 }
@@ -83,6 +92,8 @@ export interface RunItem {
   seed: string;
 }
 export interface Run extends RunSummary {
+  images_per_group?: number;
+  sampling?: RecipeSampling;
   items: RunItem[];
   negative_prompt: string;
 }

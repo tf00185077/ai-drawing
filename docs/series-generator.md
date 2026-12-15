@@ -2,23 +2,39 @@
 
 Open **Prompt Workbench → Series generation**. This runs on the local Windows Backend. The editor keeps its unsaved draft when you switch tabs. If a draft has edits, explicitly choose the saved revision in the preview to use it for this series.
 
+## Generate several images from one prompt
+
+1. Choose a saved image style and enter a subject. Choose **Style and subject only** to skip the combination list entirely. This works before the first import. To include one combination, select one entry or set the automatic group count to one.
+2. Set **Image count** to 8 in subject-only mode or **Images per group** to 8 with a combination. The preview updates automatically. If an automatic draw for eight groups finds just one, choose **Preview 8 images with this group** to keep the displayed prompt.
+3. Leave the seed on **Random** and press **Generate 8 images**. Each image gets its own seed. History shows the actual seeds and links to each finished original.
+
+Series start with random seeds even if the saved recipe has a fixed seed. Choose **Fixed** to reuse the saved seed or enter a different value. A fixed seed applies to every image, so repeated images of the same prompt can be identical. Seed, sampler, scheduler, steps, CFG, denoise, width and height changes apply only to this run. They leave the saved recipe and the editor draft untouched.
+
 ## Set up the combination list
 
 1. Export an XLSX containing the worksheet named in the [source specification](../plans/series-generator.md#what-the-source-establishes). Use the original five columns in order. Cell E1 must be `prompt`.
-2. Select the workbook and inspect the accepted count and problem rows. Cancel to discard the staged import. Confirm to initialize this Backend once. A lost activation response can be checked by reloading. Deleting all combinations does not enable a second import.
+2. Open **Combinations**, select the workbook and inspect the accepted count and problem rows. Cancel to discard the staged import. Confirm to initialize this Backend once. A lost activation response can be checked by reloading. Deleting all combinations does not enable a second import.
 3. Use **Combinations** to search prompt text, filter labels, create or edit a row, or restore it from **Deleted**. Edits check the current revision. Reload before reapplying a stale edit. Changing labels leaves the prompt untouched. A local entry has its own ID and no spreadsheet row.
 
 The Backend accepts at most 16 MiB uploaded, 96 MiB expanded, 100,000 data rows, 512 characters per label and 32,767 per prompt. It reads text and cached text results without executing formulas or following links. Unusable prompts are excluded. Duplicate prompts keep their separate rows. Incomplete labels require explicit selection.
 
 ## Preview and generate
 
-Choose an active shared or private image recipe. Enter the subject and choose 1–25 images. The default selects three distinct actions in one matching B/C/D group. Each axis can be open, fixed or varying. Both varying means distinct actions and distinct outfits in observed pairs. The two open axes sample distinct E texts. B and D can further restrict the result. Manual selection follows the order selected, or an inclusive range of original worksheet rows. Explicit filters still apply.
+Choose an active shared or private image recipe and enter the subject. The series limit is **25 images in total**. The group count determines how many prompts to select. Images per group determines how many times to run each prompt.
+
+| Groups | Images per group | Result |
+| --- | --- | --- |
+| 1 | 8 | Eight images of the same prompt |
+| 8 | 1 | Eight selected combinations, one image each |
+| 4 | 2 | Four selected combinations, two images each in order |
+
+Automatic selection defaults to three distinct actions in one matching B/C/D group. Each axis can be open, fixed or varying. Both varying means distinct actions and distinct outfits in observed pairs across groups. The two open axes sample distinct E texts. B and D can further restrict the result. Manual selection follows the order selected, or an inclusive range of original worksheet rows. Explicit filters still apply.
 
 Review the actual selected count. A short draw can be resampled or reduced. A zero match offers a new combination with selected labels prefilled. Lock rows to keep their positions during resampling. The browser remembers the style, count and axis modes. It retains an unacknowledged submission in tab session storage where available. Retry that submission with its existing key if the reply was lost.
 
-The preview shows the exact positive prompts, common negative prompt, model, LoRAs and sampling settings. No image is submitted during preview. The subject and E replace the designated character at its first occurrence, or are appended when there is no designation. The user judges content and conflicts. A saved series result tracks replaceable subject fragments by position. An ordinary swap leaves E intact. A subsequent series inserts its new E before the retained E. See [recipe editing](prompt-dashboard.md).
+The preview shows the exact positive prompts, common negative prompt, model, LoRAs and effective sampling settings. No image is submitted during preview. The subject and optional E replace the designated character at its first occurrence, or are appended when there is no designation. The user judges content and conflicts. A saved series result tracks replaceable subject fragments by position. An ordinary swap leaves E intact. A subsequent series inserts its new E before the retained E. Subject-only runs keep any E already present in the style. See [recipe editing](prompt-dashboard.md).
 
-**Generate** freezes the displayed rows in order. A changed selection or recipe requires another preview. Each random seed is assigned once. Closing the browser leaves the series on the Backend.
+**Generate** freezes the preview and expands each group into consecutive, individually tracked images. A changed selection, repeat count, override or recipe requires another preview. Random seeds are distinct within the series and assigned once. Closing the browser leaves the series on the Backend.
 
 ## Progress and recovery
 

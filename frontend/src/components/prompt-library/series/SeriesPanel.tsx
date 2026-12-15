@@ -25,7 +25,12 @@ function SeriesPanel({ active, ...styles }: StyleProps & { active: boolean }) {
     const controller = new AbortController();
     setError("");
     series.catalog(controller.signal)
-      .then(data => { if (!controller.signal.aborted) setCatalog(data); })
+      .then(data => {
+        if (controller.signal.aborted) return;
+        setCatalog(data);
+        if (!data.initialized && data.supports_variants) setKind("plain");
+        if (!data.supports_variants) setKind(current => current === "plain" ? "sample" : current);
+      })
       .catch(cause => { if (!controller.signal.aborted) setError(errorText(cause)); });
     return () => controller.abort();
   }, [revision, active]);
@@ -44,8 +49,10 @@ function SeriesPanel({ active, ...styles }: StyleProps & { active: boolean }) {
     <div className="space-y-4 text-sm text-slate-300">
       {error && <Notice>{error} <button className={link} onClick={refresh}>重新讀取</button></Notice>}
       {!catalog && !error && <p role="status">讀取本機組合清單…</p>}
-      {catalog && !catalog.initialized && <FirstImport refresh={refresh} />}
-      {catalog?.initialized && <>
+      {catalog && <>
+        {!catalog.supports_variants && <Notice>
+          目前的後端版本每組只能生成一張，種子與參數沿用配方。後端更新後請按「更新統計」。
+        </Notice>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Choices label="系列功能" values={pages} selected={page} onSelect={next => {
             if (next === "catalog" && !managerKey) openManager();
@@ -57,13 +64,19 @@ function SeriesPanel({ active, ...styles }: StyleProps & { active: boolean }) {
           </div>
         </div>
         <div hidden={page !== "builder"}>
-          <SeriesBuilder {...styles} {...{ catalog, changed, kind, setKind, chosen }} onChoose={setChosen}
-            onBrowse={openManager} onStarted={run => { setStarted(run); setPage("history"); }} />
+          {!catalog.initialized && !catalog.supports_variants ? (
+            <button className={link} onClick={() => openManager()}>匯入 Excel 建立本機組合清單</button>
+          ) : (
+            <SeriesBuilder {...styles} {...{ catalog, changed, kind, setKind, chosen }} onChoose={setChosen}
+              onBrowse={openManager} onStarted={run => { setStarted(run); setPage("history"); }} />
+          )}
         </div>
         {managerKey > 0 && <div hidden={page !== "catalog"}>
-          <CatalogManager key={managerKey} catalog={catalog} prefill={prefill} chosen={chosen} onChoose={setChosen}
-            onChange={item => { setChanged(item); refresh(); }}
-            onBuild={() => { setKind("chosen"); setPage("builder"); }} />
+          {!catalog.initialized ? <FirstImport refresh={refresh} /> : (
+            <CatalogManager key={managerKey} catalog={catalog} prefill={prefill} chosen={chosen} onChoose={setChosen}
+              onChange={item => { setChanged(item); refresh(); }}
+              onBuild={() => { setKind("chosen"); setPage("builder"); }} />
+          )}
         </div>}
         <div hidden={page !== "history"}>
           <SeriesHistory key={started?.id ?? 0} initial={started} active={active && page === "history"} onRefresh={styles.onRefresh} />

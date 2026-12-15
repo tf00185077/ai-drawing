@@ -5,7 +5,7 @@ import { series, SeriesError, type Preview, type PreviewRequest, type Run } from
 import { initialSettings, makeSelection } from "./SeriesSettings";
 
 const catalog = {
-  initialized: true, total: 30, labels: { a: ["坐", "站", "走"], b: ["全身"], c: ["白衣", "藍衣"], d: ["無"] },
+  initialized: true, supports_variants: true, total: 30, labels: { a: ["坐", "站", "走"], b: ["全身"], c: ["白衣", "藍衣"], d: ["無"] },
 };
 const entries = catalog.labels.a.map((a, i) => ({
   id: i + 10, revision: 1, a, b: "全身", c: "白衣", d: "無", e: a + ", white shirt",
@@ -13,17 +13,21 @@ const entries = catalog.labels.a.map((a, i) => ({
 }));
 const style = { schema_version: 1, kind: "image", id: "example", title: "範例", archived: false, revision: 4 } as const;
 const panelProps = {
-  active: true, resources: [], recipes: [style, { ...style, id: "shared", shared_style: true }],
+  active: true, resources: [], forms: [], recipes: [style, { ...style, id: "shared", shared_style: true }],
   dirty: false, draftVersion: 1, onRefresh: vi.fn(),
 };
 
 function preview(input: PreviewRequest): Preview {
+  const original = { width: 512, height: 768, cfg: 4, steps: 20, denoise: 1, sampler_name: "euler", scheduler: "simple", seed_policy: "fixed", seed: "9223372036854775807" } as const;
   return {
     ...input, revision: 4, etag: "v4", digest: "example", matching: 30, issues: [],
-    items: entries.map(item => ({ ...item, positive_prompt: input.subject + ", " + item.e })),
+    items: input.selection
+      ? entries.slice(0, input.selection.count).map(item => ({ ...item, positive_prompt: input.subject + ", " + item.e }))
+      : [{ id: null, revision: null, source_row: null, a: "", b: "", c: "", d: "", e: "", positive_prompt: input.subject }],
     negative_prompt: "blurry", template: "anima",
     resource_selection: { checkpoint_id: 1, loras: [], apply_trigger_words: false, apply_recommended_parameters: false },
-    sampling: { width: 512, height: 768, cfg: 4, steps: 20, denoise: 1, sampler_name: "euler", scheduler: "simple", seed_policy: "fixed", seed: "9223372036854775807" },
+    original_sampling: input.overrides ? original : undefined,
+    sampling: input.overrides ? { ...original, seed: null, ...input.overrides } : original,
   };
 }
 
@@ -48,13 +52,136 @@ it("keeps staged rows unavailable until the user confirms the import", async () 
   vi.spyOn(series, "stage").mockResolvedValue({ id: "stage", rows: 31, accepted: 30, issues: { missing_result: [12] } });
   const activate = vi.spyOn(series, "activate").mockResolvedValue({});
   render(<SeriesPanel {...panelProps} />);
+  fireEvent.click(await screen.findByRole("button", { name: "組合清單" }));
   fireEvent.change(await screen.findByLabelText("選擇 Excel 檔案"), { target: { files: [new File([], "data.xlsx")] } });
   expect(await screen.findByText("來源列 12")).toBeInTheDocument();
-  expect(screen.queryByText("建立系列")).not.toBeInTheDocument();
+  expect(screen.queryByText("自動抽選")).not.toBeInTheDocument();
   expect(activate).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("確認匯入並啟用"));
-  await screen.findByText("建立系列");
+  await screen.findByText("自動抽選");
   expect(screen.queryByLabelText("選擇 Excel 檔案")).not.toBeInTheDocument();
+});
+
+it("previews multiple random images from one subject before any catalog import", async () => {
+  const requests = prepare();
+  vi.mocked(series.catalog).mockResolvedValue({ ...catalog, initialized: false, total: 0 });
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  fireEvent.change(screen.getByLabelText("生成張數"), { target: { value: "8" } });
+  expect(await screen.findByText("生成 8 張")).toBeEnabled();
+  expect(requests.mock.calls[0][0]).toEqual({
+    recipe_id: style.id, subject: "Sam", selection: null, images_per_group: 8, overrides: { seed_policy: "random" },
+  });
+  expect(screen.queryByText("組合原文（E）")).not.toBeInTheDocument();
+  expect(screen.queryByText("鎖定")).not.toBeInTheDocument();
+});
+
+it("converts a short draw into repeats of the exact displayed group and waits for Generate", async () => {
+  const requests = prepare().mockImplementationOnce(async input => {
+    const result = preview(input);
+    return { ...result, items: [result.items[0]], matching: 1, issues: ["符合 1 組"] };
+  });
+  const start = vi.spyOn(series, "start").mockRejectedValue(new Error("lost reply"));
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  fireEvent.change(screen.getByLabelText("組合數"), { target: { value: "8" } });
+  fireEvent.click(await screen.findByText("改用這 1 組預覽 8 張"));
+  const generate = await screen.findByText("1 組 × 每組 8 張，共 8 張");
+  expect(generate).toBeVisible();
+  expect(requests.mock.calls[1][0]).toMatchObject({
+    selection: { count: 1, locked: { 0: entries[0].id } }, images_per_group: 8,
+  });
+  expect(start).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("生成 8 張"));
+  expect(start.mock.calls[0][0].preview).toMatchObject({ images_per_group: 8, items: [{ id: entries[0].id }] });
+  expect(await screen.findByText("example · 8 張 · Sam")).toBeVisible();
+});
+
+it("keeps the previewed order when changing copies or sampling without adding user locks", async () => {
+  const requests = prepare();
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  fireEvent.click((await screen.findAllByText("鎖定"))[1]);
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "2" } });
+  fireEvent.click(screen.getByText("固定 Seed"));
+  const input = screen.getByLabelText("Seed 值");
+  input.focus();
+  fireEvent.change(input, { target: { value: "" } });
+  expect(screen.getByText(/固定 Seed 必須/)).toBeVisible();
+  fireEvent.change(input, { target: { value: "9223372036854775806" } });
+  expect(await screen.findByText("生成 6 張")).toBeEnabled();
+  expect(input).toHaveFocus();
+  expect(screen.getByText(/圖片可能相同/)).toBeVisible();
+  expect(requests.mock.calls[1][0]).toMatchObject({
+    selection: { count: 3, locked: { 0: 10, 1: 11, 2: 12 } }, images_per_group: 2,
+    overrides: { seed_policy: "fixed", seed: "9223372036854775806" },
+  });
+  fireEvent.click(screen.getByText("重新抽選"));
+  await screen.findByText("生成 6 張");
+  expect(requests.mock.calls[2][0].selection.locked).toEqual({ 1: 11 });
+  fireEvent.change(screen.getByLabelText("已儲存風格"), { target: { value: "shared" } });
+  await screen.findByText("生成 6 張");
+  expect(requests.mock.calls[3][0].overrides).toEqual({ seed_policy: "random" });
+});
+
+it("limits the product of group count and copies for inclusive row ranges", async () => {
+  const requests = prepare();
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  fireEvent.click(screen.getByText("Excel 列號"));
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "9" } });
+  expect(screen.getByText(/超過上限 25 張/)).toBeVisible();
+  expect(screen.queryByText("生成 27 張")).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "8" } });
+  expect(await screen.findByText("生成 24 張")).toBeEnabled();
+  expect(requests.mock.calls[0][0]).toMatchObject({
+    selection: { count: 3, row_start: 2, row_end: 4 }, images_per_group: 8,
+  });
+});
+
+it("shows the frozen run settings in history but clears them for the next series", async () => {
+  const requests = prepare();
+  vi.spyOn(series, "runs").mockResolvedValue({ items: [] });
+  const detail = vi.spyOn(series, "run");
+  vi.spyOn(series, "start").mockImplementation(async ({ preview: view }) => {
+    const run: Run = {
+      id: 31, recipe_id: view.recipe_id, subject: view.subject, status: "completed", total: 2, completed: 2,
+      failed: 0, needs_review: 0, outstanding: 0, error: null, negative_prompt: view.negative_prompt,
+      sampling: view.sampling, images_per_group: view.images_per_group,
+      items: [0, 1].map(position => ({
+        position, entry: view.items[0], job_id: "job-" + position, seed: view.sampling.seed, error: null,
+        status: "completed", image_id: null, artifact_id: null, original_url: null,
+      })),
+    };
+    detail.mockResolvedValue(run);
+    return run;
+  });
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  fireEvent.click(screen.getByText("僅風格＋角色"));
+  fireEvent.change(screen.getByLabelText("生成張數"), { target: { value: "2" } });
+  fireEvent.click(await screen.findByText("固定 Seed"));
+  fireEvent.click(screen.getByText(/取樣與尺寸/));
+  fireEvent.change(screen.getByLabelText("步數"), { target: { value: "30" } });
+  fireEvent.click(await screen.findByText("生成 2 張"));
+  expect(await screen.findByText(/第 1 組 · 第 2 \/ 2 張 · 種子 9223372036854775807/)).toBeVisible();
+  expect(within(screen.getByText("系列 #31 · example").closest("section")).getByText(/30 步/)).toBeVisible();
+  fireEvent.click(screen.getByText("建立系列"));
+  expect(await screen.findByText("生成 1 張")).toBeEnabled();
+  expect(screen.getByLabelText("步數")).toHaveValue(20);
+  expect(requests.mock.lastCall[0].overrides).toEqual({ seed_policy: "random" });
+});
+
+it("keeps legacy generation available and states which seed will be used until the backend updates", async () => {
+  const requests = prepare();
+  vi.mocked(series.catalog).mockResolvedValue({ ...catalog, supports_variants: undefined });
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  expect(await screen.findByText("生成 3 張")).toBeEnabled();
+  expect(screen.getByText(/固定種子 9223372036854775807/)).toBeVisible();
+  expect(screen.queryByText("每張隨機 Seed")).not.toBeInTheDocument();
+  expect(requests.mock.calls[0][0]).not.toHaveProperty("overrides");
+  expect(requests.mock.calls[0][0]).not.toHaveProperty("images_per_group");
 });
 
 it("requires explicit use of the saved revision and retains the other axis when changing an action", async () => {
@@ -67,7 +194,7 @@ it("requires explicit use of the saved revision and retains the other axis when 
   expect(requests.mock.calls[0][0]).toMatchObject({
     recipe_id: "example", subject: "Sam", selection: { count: 3, action_mode: "fixed", outfit_mode: "fixed", outfits: ["白衣"] },
   });
-  expect(screen.getByText(/固定種子 9223372036854775807/)).toBeVisible();
+  expect(screen.getByText(/每張隨機種子/)).toBeVisible();
   fireEvent.click(screen.getByLabelText(/保留未儲存的草稿/));
   expect(screen.getByText("生成 3 張")).toBeEnabled();
 });
@@ -95,12 +222,12 @@ it("keeps the locked position on resample and blocks generation for a short draw
     return { ...result, items: result.items.slice(0, 2), issues: ["不足三張"] };
   });
   fireEvent.click(screen.getByText("重新抽選"));
-  await screen.findByText("已選 2 / 3 張");
+  await screen.findByText("已選 2 / 3 組");
   expect(requests.mock.calls[1][0].selection.locked).toEqual({ 1: 11 });
   expect(screen.getByText("生成 3 張")).toBeDisabled();
-  expect(screen.getByText("減為 2 張後重抽")).toBeVisible();
+  expect(screen.getByText("減為 2 組後重抽")).toBeVisible();
   fireEvent.click(screen.getByText("重新抽選"));
-  await screen.findByText("已選 3 / 3 張");
+  await screen.findByText("3 組 × 每組 1 張，共 3 張");
   expect(requests.mock.calls[2][0].selection.locked).toEqual({ 1: 11 });
 });
 

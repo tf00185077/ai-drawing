@@ -7,9 +7,10 @@ import secrets
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, ValidationError
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session, load_only
 
@@ -18,7 +19,7 @@ from app.api.prompt_recipes import RecipeRepository, RecipeRoute
 from app.db.database import get_db
 from app.db.models import GeneratedArtifact
 from app.db.series import SeriesAttempt, SeriesItem, SeriesRun
-from app.schemas.prompt_recipes import ImageRecipe, RecipeId, RecipeSampling, RecipeSelection
+from app.schemas.prompt_recipes import FixedSeed, ImageRecipe, RecipeId, RecipeSampling, RecipeSelection
 from app.services.prompt_recipes import RecipeError, render_recipe_lane
 from app.services.series_binding import prepare
 from app.services.series_prompts import compose_series_image
@@ -27,16 +28,51 @@ from app.services.series_selection import EntryId, Selection, select_entries, va
 router = APIRouter(prefix="/api/series", tags=["Series"], route_class=RecipeRoute)
 
 
+class SamplingOverrides(BaseModel):
+    """Only the sampling fields may change, and only in the frozen run."""
+    model_config = ConfigDict(extra="forbid")
+    seed_policy: Literal["random", "fixed"] = "random"
+    seed: FixedSeed | None = None
+    sampler_name: str | None = None
+    scheduler: str | None = None
+    steps: StrictInt | None = None
+    cfg: StrictFloat | None = None
+    denoise: StrictFloat | None = None
+    width: StrictInt | None = None
+    height: StrictInt | None = None
+
+    def resolve(self, original: RecipeSampling) -> RecipeSampling:
+        values = original.model_dump() | self.model_dump(exclude_none=True)
+        if self.seed_policy == "random":
+            if self.seed is not None:
+                raise RecipeError("recipe_invalid_seed")
+            values["seed"] = None
+        elif values["seed"] is None:
+            raise RecipeError("recipe_invalid_seed")
+        try:
+            return RecipeSampling.model_validate(values)
+        except ValidationError:
+            raise RecipeError("recipe_invalid", hint="請確認本次取樣設定與尺寸範圍。") from None
+
+
 class PreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     recipe_id: RecipeId
     subject: str = Field(min_length=1, max_length=32768)
-    selection: Selection
+    selection: Selection | None
+    images_per_group: StrictInt = Field(default=1, ge=1, le=25)
+    overrides: SamplingOverrides = Field(default_factory=SamplingOverrides)
+
+    def group_count(self) -> int:
+        count = self.selection.count if self.selection else 1
+        if count * self.images_per_group > 25:
+            raise _error("series_image_limit", "每個系列最多 25 張。", "請減少組合數或每組張數。", 422)
+        return count
 
 
 class SelectedEntry(BaseModel):
-    id: EntryId
-    revision: StrictInt
+    id: EntryId | None
+    revision: StrictInt | None
     a: str
     b: str
     c: str
@@ -55,6 +91,7 @@ class Preview(PreviewRequest):
     negative_prompt: str
     template: str
     sampling: RecipeSampling
+    original_sampling: RecipeSampling | None = None  # Older pending requests may still be replayed.
     resource_selection: RecipeSelection
     digest: str = ""
 
@@ -77,19 +114,27 @@ def _stale():
     return _error("series_preview_stale", "選取內容或配方已變更。", "重新預覽後再按生成。")
 
 
-def _render(body, stored, rows, matching, issues) -> Preview:
+def _render(body: PreviewRequest, stored, rows, matching, issues) -> Preview:
     recipe = stored.model
     if not isinstance(recipe, ImageRecipe) or recipe.archived:
         raise RecipeError("recipe_archived" if recipe.archived else "recipe_incomplete")
+    sampling = body.overrides.resolve(recipe.sampling)
     items = []
+    if body.selection is None:
+        image = compose_series_image(recipe, body.subject, None)
+        items.append(SelectedEntry(
+            id=None, revision=None, a="", b="", c="", d="", e="", source_row=None,
+            positive_prompt=render_recipe_lane(image.positive),
+        ))
     for row in rows:
         image = compose_series_image(recipe, body.subject, row["e"])
         items.append(SelectedEntry(**row, positive_prompt=render_recipe_lane(image.positive)))
     result = Preview(
         recipe_id=recipe.id, subject=body.subject, selection=body.selection,
+        images_per_group=body.images_per_group, overrides=body.overrides,
         revision=recipe.revision, etag=stored.etag, matching=matching, issues=issues, items=items,
         negative_prompt=render_recipe_lane(recipe.negative), template=recipe.template,
-        sampling=recipe.sampling, resource_selection=recipe.resource_selection,
+        original_sampling=recipe.sampling, sampling=sampling, resource_selection=recipe.resource_selection,
     )
     result.digest = _digest(result.model_dump(mode="json", exclude={"digest", "matching"}))
     return result
@@ -97,6 +142,9 @@ def _render(body, stored, rows, matching, issues) -> Preview:
 
 @router.post("/preview")
 def preview(body: PreviewRequest, store: RecipeRepository, db: Session = Depends(get_db)) -> Preview:
+    body.group_count()
+    if body.selection is None:
+        return _render(body, store.read(body.recipe_id), [], 0, [])
     selected = select_entries(db, body.selection)
     return _render(body, store.read(body.recipe_id), selected["items"], selected["matching"], selected["issues"])
 
@@ -109,8 +157,12 @@ def _replay(db, key, request_hash):
 
 
 def _check_rows(db, view):
-    if view.issues or len(view.items) != view.selection.count or not 1 <= len(view.items) <= 25:
-        raise _error("series_incomplete", "預覽尚未湊齊指定張數。", "請調整張數或篩選條件。")
+    if len(view.items) != view.group_count() or view.issues:
+        raise _error("series_incomplete", "預覽尚未湊齊指定組合數。", "請調整組合數或篩選條件。")
+    if view.selection is None:
+        return []
+    if any(item.id is None for item in view.items):
+        raise _stale()
     try:
         rows = validated_entries(db, view.selection, [item.id for item in view.items])
     except HTTPException:
@@ -123,10 +175,15 @@ def _check_rows(db, view):
 @router.post("/start")
 def start(body: StartRequest, store: RecipeRepository, db: Session = Depends(get_db)):
     view = body.preview
-    fingerprint = _digest(view.model_dump(mode="json"))
+    # Keep the exact fingerprint for a lost response from the previous release.
+    new_fields = {"overrides", "images_per_group", "original_sampling"}
+    legacy = not new_fields.intersection(view.model_fields_set)
+    fingerprint = _digest(view.model_dump(mode="json", exclude=new_fields if legacy else set()))
     existing = _replay(db, body.request_key, fingerprint)
     if existing:
         return _describe(db, existing)
+    if legacy:
+        raise _stale()
     try:
         stored = store.read(view.recipe_id)
     except RecipeError as exc:
@@ -139,8 +196,8 @@ def start(body: StartRequest, store: RecipeRepository, db: Session = Depends(get
     current = _render(view, stored, rows, view.matching, [])
     if current != view:
         raise _stale()
-    style = stored.model
-    first = compose_series_image(style, view.subject, rows[0]["e"])
+    style = stored.model.model_copy(update={"sampling": current.sampling})
+    first = compose_series_image(style, view.subject, rows[0]["e"] if rows else None)
     _, binding = prepare(first, db)
     db.rollback()  # End the read snapshot before taking the writer locks.
     with store.locked_read(view.recipe_id) as locked:
@@ -157,10 +214,16 @@ def start(body: StartRequest, store: RecipeRepository, db: Session = Depends(get
             )
             db.add(run)
             db.flush()
-            for pos, entry in enumerate(current.items):
+            total = len(current.items) * current.images_per_group
+            if style.sampling.seed_policy == "fixed":
+                seeds = [style.sampling.seed] * total
+            else:
+                seeds = secrets.SystemRandom().sample(range(2**63 - 1), total)
+            for pos, seed in enumerate(seeds):
+                entry = current.items[pos // current.images_per_group]
                 db.add(SeriesItem(
                     run_id=run.id, position=pos, entry=entry.model_dump(mode="json"),
-                    seed=style.sampling.seed if style.sampling.seed_policy == "fixed" else str(secrets.randbits(63)),
+                    seed=str(seed),
                 ))
         db.commit()
     return _describe(db, run)
@@ -238,7 +301,11 @@ def _describe(db, run, *, summary_rows=None):
         needs_review=counts["needs_review"], outstanding=outstanding, error=run.error,
     )
     if detail:
-        result.update(items=items, negative_prompt=render_recipe_lane(ImageRecipe.model_validate(run.recipe).negative))
+        style = ImageRecipe.model_validate(run.recipe)
+        # Each selected ID occurs in exactly one group, including the lone subject-only group.
+        copies = sum(item["entry"]["id"] == items[0]["entry"]["id"] for item in items)
+        result.update(items=items, images_per_group=copies, sampling=style.sampling,
+                      negative_prompt=render_recipe_lane(style.negative))
     return result
 
 

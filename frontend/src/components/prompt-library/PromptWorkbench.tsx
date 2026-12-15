@@ -801,7 +801,7 @@ export default function PromptWorkbench() {
         <div>
           <h1 className="text-2xl font-bold text-white">Prompt Workbench</h1>
           <p className="mt-1 text-sm text-slate-400">{mode === "series"
-            ? "選擇已儲存的風格，搭配角色與本機組合，逐張生成系列圖片。"
+            ? "選擇已儲存的風格，輸入角色提示詞，可再搭配本機組合。每個系列最多 25 張。"
             : "每個 ASCII 逗號都會建立一個 prompt；括號、引號與權重語法內的逗號也不例外。"}</p>
         </div>
         <div role="group" aria-label="工作台模式" className="flex rounded-xl border border-slate-700 bg-slate-900 p-1 text-sm">
@@ -810,7 +810,7 @@ export default function PromptWorkbench() {
         </div>
       </header>
       {mode !== "initial" && <div hidden={mode !== "series"}>
-        <SeriesPanel active={mode === "series"} recipes={recipes} resources={resources}
+        <SeriesPanel active={mode === "series"} recipes={recipes} resources={resources} forms={forms}
           dirty={dirty} draftVersion={recipeEditVersion.current} onRefresh={() => void refreshRecipeList()} />
       </div>}
       <div hidden={mode === "series"} className="space-y-6">

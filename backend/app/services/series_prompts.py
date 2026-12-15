@@ -23,14 +23,14 @@ def _literal_block(text: str) -> list[PromptFragment]:
     return [PromptFragment(kind="literal", snapshot=atom) for atom in atoms]
 
 
-def _insert_subject(image: ImageRecipe, subject: str, e: str | None) -> ImageRecipe:
+def _insert_subject(image: ImageRecipe, subject: str, e: str | None, *, require_slot: bool) -> ImageRecipe:
     ordered = sorted(image.positive, key=lambda fragment: fragment.order)
     if image.replaceable_positions is None:
         legacy = set(image.replaceable_snapshots or ())
         removed = {i for i, fragment in enumerate(ordered) if fragment.snapshot in legacy}
     else:
         removed = set(image.replaceable_positions)
-    if not removed and e is None:
+    if not removed and require_slot:
         raise RecipeError("recipe_has_no_replaceable_part")
 
     first = min(removed, default=len(ordered))
@@ -47,11 +47,11 @@ def _insert_subject(image: ImageRecipe, subject: str, e: str | None) -> ImageRec
     })
 
 
-def compose_series_image(image: ImageRecipe, subject: str, e: str) -> ImageRecipe:
-    """Insert the new entry after the subject, retaining any earlier entries."""
-    return _insert_subject(image, subject, e)
+def compose_series_image(image: ImageRecipe, subject: str, e: str | None) -> ImageRecipe:
+    """Insert the subject and optional new entry, retaining any earlier entries."""
+    return _insert_subject(image, subject, e, require_slot=False)
 
 
 def swap_series_subject(image: ImageRecipe, subject: str) -> ImageRecipe:
     """Ordinary single-image swap on a style derived from a series result."""
-    return _insert_subject(image, subject, None)
+    return _insert_subject(image, subject, None, require_slot=True)

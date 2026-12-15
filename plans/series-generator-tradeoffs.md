@@ -10,7 +10,8 @@ Companion to the [Workbench plan](series-generator.md). The first section record
 | --- | --- | --- |
 | Import an XLSX once, then maintain one local catalog in Workbench | Users can add, find, edit, delete and restore entries without reopening Excel. | Later workbook changes stay separate. Local edits depend on a recoverable database backup. |
 | Default to one outfit and different actions. Allow independent action and outfit controls. | The default favors continuity. Users can also compare outfits or select exact entries. | A filtered set may yield fewer usable rows than the estimate. The preview shows what was selected. |
-| Start with three images and allow 1–25 per series | Three actions make drift visible at low cost. The source has 25 actions. | Longer runs must be split. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
+| Set group count and images per group separately, with a 25-image total limit | A single subject or combination can produce variations. Automatic selection starts with three actions. | Longer runs must be split. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
+| Default to a distinct random seed per image and keep overrides local to the series | A saved fixed-seed style can produce variations without a recipe edit. | Choosing a fixed seed can produce identical images of a repeated prompt. |
 | Use private and shared saved styles in Workbench | A personal recipe can be used without sharing it. | Without a separate private-style preflight, a missing model may surface at submission. |
 | Leave prompt interpretation to the user | The preview shows exactly what will be sent, including repeated terms and conflicting descriptions. | The user decides whether to change the text or style. |
 | Save the subject by position when deriving a style | Later character swaps preserve the action, outfit and identical words elsewhere. | Starting another series with that style retains both the old and new E text. |
@@ -29,7 +30,7 @@ Keep the original source references and E text alongside editable revisions in S
 
 ### Select existing rows
 
-Apply B and D filters first. For each axis, **Open** leaves values unrestricted, **Fixed** keeps one value throughout, and **Vary** uses a distinct allowed value per image. When both vary, N rows require N distinct actions and N distinct outfits in existing pairs. The default also keeps B/C/D together. When both are open, sample distinct E texts. Fixed pairs can use different entries with the same A and C.
+Apply B and D filters first. For each axis, **Open** leaves values unrestricted, **Fixed** keeps one value throughout, and **Vary** uses a distinct allowed value per selected group. When both vary, N groups require N distinct actions and N distinct outfits in existing pairs. The default also keeps B/C/D together. When both are open, sample distinct E texts. Fixed pairs can use different entries with the same A and C. Each group can then produce multiple images. Subject-only mode skips selection and creates a single group.
 
 A count estimate is enough. Preview the actual choices and preserve locked rows on resampling. If the selection falls short, offer fewer images or different filters. A zero match can open the entry editor with labels filled in and E blank. Changing a label never rewrites E. There is no requirement to compute the maximum possible pairing.
 
@@ -43,7 +44,7 @@ Catalog and series history stay outside Git. An explicit recipe save follows the
 
 ### Recover without duplicate jobs or originals
 
-A [recipe batch](../docs/prompt-dashboard.md#prompt-workbench) varies seeds for one prompt. A series uses a separate single-image job for each entry. Keep unsent rows in SQLite. Serve runnable series in submission order under one global limit of one queued or running series image. Ordinary jobs keep their [existing queue](../backend/app/core/queue.py). A user pause stops further dispatch for that series and lets an admitted image finish.
+A [recipe batch](../docs/prompt-dashboard.md#prompt-workbench) varies seeds for one prompt. A series uses a separate single-image job for each image of each group. Keep unsent rows in SQLite. Serve runnable series in submission order under one global limit of one queued or running series image. Ordinary jobs keep their [existing queue](../backend/app/core/queue.py). A user pause stops further dispatch for that series and lets an admitted image finish.
 
 Persist the attempt, job ID, actual seed, workflow and dispatch intent before sending. Record the ComfyUI prompt ID as soon as it arrives. After a timeout or restart, reconcile exact IDs and existing originals. Keep unresolved attempts in **Needs review** without automatic replay. Once the earlier job can no longer occupy the slot, automatically continue definitely unsent rows of runnable series. Respect explicit pauses and include unresolved rows in the final summary.
 

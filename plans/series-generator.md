@@ -2,13 +2,13 @@
 
 **Revised after CTY review · 2026-12-15**
 
-**Confirmed product choices** — Import an XLSX on first use, then maintain combinations in Workbench. Default to three different actions with one outfit. Let the user change either choice independently and generate 1–25 images with a private or shared saved style. Users judge the prompt. All series share one outstanding image at a time.
+**Confirmed product choices** — Use a saved style and subject alone, or add combinations from the one-time XLSX import and maintain them in Workbench. Automatic selection defaults to three different actions with one outfit. Generate one or more images per group, up to 25 images in total. Start each series with random seeds. Temporary settings apply to that run only. Users judge the prompt. All series share one outstanding image at a time.
 
 See the [tradeoffs and reasons](series-generator-tradeoffs.md) for the cost of these choices. The storage, recovery and rollout mechanisms below are proposed designs to verify on Windows. This revision does not schedule implementation or deployment.
 
 ## Role
 
-Enter the subject once, pick a saved style and generate a series. Each image uses one complete catalog prompt immediately after the subject. An imported entry starts with column E. The user can maintain entries directly in Workbench and trace a Gallery result to the exact entry version used.
+Enter the subject once, pick a saved style and generate a series. A subject-only series forms one group without a catalog. Each selected combination adds one complete catalog prompt immediately after the subject. An imported entry starts with column E. The user can maintain entries directly in Workbench and trace a Gallery result to the exact entry version used.
 
 **Everyday use** — Import the workbook once. Pick a preset, action and outfit settings, and count. Workbench remembers these choices locally and shows them on return. For the next subject, type the prompt, inspect the automatically refreshed preview and press **Generate N images**. No per-image confirmation or recipe edit is needed.
 
@@ -60,7 +60,7 @@ Show **Action (A)** and **Outfit (C)** side by side. Each control can be left op
 | Fixed | Vary | Keep one action and select distinct outfits. Show any changes in B and D. |
 | Fixed | Fixed | Select distinct entries matching the exact pair. Narrow the list further with B and D if needed. |
 | Fixed | Open | Keep one action and draw distinct entries. Outfits may repeat. |
-| Vary | Vary | For N images, use N distinct actions and N distinct outfits from actual entries. Neither label may repeat. |
+| Vary | Vary | For N groups, use N distinct actions and N distinct outfits from actual entries. Neither label may repeat across groups. |
 | Vary | Open | Choose distinct actions and allow the other labels to change. |
 | Open | Fixed | Keep one outfit and draw distinct entries. Actions may repeat. |
 | Open | Vary | Choose distinct outfits. Actions may repeat. |
@@ -68,11 +68,11 @@ Show **Action (A)** and **Outfit (C)** side by side. Each control can be left op
 
 **Explicit selection** — Pick active entries in order, including local additions, or specify an inclusive range of original XLSX rows in row order. Manual selection overrides automatic defaults. Respect explicitly selected labels. Show missing, deleted or excluded rows and over-limit selections before starting. Never splice prompts from unrelated rows or fill gaps silently.
 
-**Preview** — Apply filters before sampling. Show matching rows separately from the number actually selected, for example “2 of 3 selected”. No exact maximum calculation is required. If the preview falls short, offer resampling, fewer images or different filters. Never repeat a value on a varying axis or silently reduce the requested count. With zero matches also offer **Add combination** with selected labels prefilled and E left for the user to write.
+**Preview** — Apply filters before sampling. Show matching rows separately from the number actually selected, for example “2 of 3 groups selected”. No exact maximum calculation is required. If the preview falls short, offer resampling, fewer groups or different filters. Never repeat a value on a varying axis across groups or silently reduce the requested count. With zero matches also offer **Add combination** with selected labels prefilled and E left for the user to write.
 
 Show the labels, entry IDs, source cells where available and final prompts. **Resample** preserves locked entries and their positions. **Generate** uses exactly the complete preview in the displayed order. Ignore stale preview responses.
 
-Default to **three images** and allow **1–25 per series**. Preview shows text and settings without using the GPU. Only Generate submits work, one image per selected entry.
+**Group count × images per group** — Automatic selection defaults to three groups and one image per group. Manual and spreadsheet selections supply the group count. Subject-only mode always has one group. Allow **1–25 total images per series**. Preview each prompt once, show the total, and expand groups in order only on Generate. One group of eight, eight groups of one and four groups of two each produce eight images.
 
 ### 3. Compose and bind the style
 
@@ -84,9 +84,11 @@ For a style with a designated character part, the positive prompt has this order
 kept prefix → user's subject → selected entry's current E text → kept suffix
 ```
 
-Use the saved fragment order, stable for ties. Honor the existing designation on legacy recipes. Insert at the first removed position and keep all other fragments in order. Without a designation, keep the whole saved positive prompt and append the subject and E.
+Use the saved fragment order, stable for ties. Honor the existing designation on legacy recipes. Insert at the first removed position and keep all other fragments in order. Without a designation, keep the whole saved positive prompt and append the subject and E. In subject-only mode omit the new E and retain any previous E in the style.
 
-Use one lossless Backend composition path for preview and execution. Normalize only separators between blocks. Preserve internal commas, whitespace, grouped emphasis, `BREAK`, order, repeats and kept weights. The existing [character parser](../backend/app/services/civitai_generation_data.py) distributes grouped weights and discards some terms. Use [literal fragment handling](../backend/app/core/prompt_atomic.py) for the inserted text. Preserve the negative prompt, workflow, resource IDs and hashes, ordered LoRAs and strengths, existing triggers and sampling settings. Keep fixed seeds fixed.
+Use one lossless Backend composition path for preview and execution. Normalize only separators between blocks. Preserve internal commas, whitespace, grouped emphasis, `BREAK`, order, repeats and kept weights. The existing [character parser](../backend/app/services/civitai_generation_data.py) distributes grouped weights and discards some terms. Use [literal fragment handling](../backend/app/core/prompt_atomic.py) for the inserted text. Preserve the negative prompt, workflow, resource IDs and hashes, ordered LoRAs and strengths and existing triggers.
+
+**Run settings** — Start each series with a distinct random seed per image even for saved fixed-seed styles. Allow a single explicit fixed seed across the series. Inherit sampler, scheduler, steps, CFG, denoise, width and height unless overridden. Preview and store the effective settings on the run. Leave the editor draft and saved recipe unchanged.
 
 **User review only** — Show the final text with its sources. Users judge completeness and conflicts. Add no required tags, semantic checks, conflict warnings, rewriting or deduplication. Existing input format rules still apply. Keep the original recipe unchanged.
 
@@ -156,6 +158,7 @@ On an isolated Windows candidate, rehearse the following before the exit runs.
 
 - Cancel or interrupt import, retry, race two activations and recover a lost success reply. Verify a second import stays unavailable after restart and after deleting all entries. Restore local additions, edits, deletions and original links from backup.
 - Create a local entry, change labels without changing E, then edit E, delete and restore it. Verify existing series keep their captured values. Exercise all nine modes, locks, manual order, a missing combination and a short preview. Accept 1 and 25 images and reject 26.
+- Repeat one prompt, then several prompts in order. Generate without a catalog. Verify the total limit across groups, per-image seed assignment and retry, the effective workflow settings and the original recipe bytes after a temporary override.
 - Preserve an unsaved draft. Check both insertion paths, repeated words across subject and E, grouped emphasis, a retained negative prompt, random seeds and a fixed seed above `2^53`. Save a result, reload and swap the character. Confirm the old E survives and starting another series keeps both E blocks.
 - Run two series alongside an ordinary job. Verify submission order, one outstanding series image globally, pause and automatic continuation. Interrupt before send, after acceptance without a reply, after PNG publication and after database commit. Check late results, confirmed retry, unresolved summaries and one original per successful attempt.
 - Rehearse managed drain, held startup, additive upgrade, predecessor recovery and reactivation using isolated copies. Verify both recipe formats remain readable and existing catalog changes, Gallery and publishing data survive.

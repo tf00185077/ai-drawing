@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
+from app.api import prompt_recipes
 from app.config import get_settings
 from app.core import queue
 from app.db import database
@@ -42,15 +43,10 @@ class Server(RecipeExecution):
 
 
 @pytest.fixture
-def series(client, recipe_generation, tmp_path, monkeypatch):
+def series_runtime(client, recipe_generation, tmp_path, monkeypatch):
     document, _, _ = recipe_generation
     saved = client.post("/api/recipes", json=document)
     assert saved.status_code == 201, saved.text
-    with database.SessionLocal() as db:
-        db.add(SeriesImport(id="book", sha256="a" * 64, sheet="Sheet", active=True))
-        db.add_all([SeriesEntry(import_id="book", a=action, b="b", c="c", d="d", e=action)
-                    for action in ["open", "closed", "full", "empty"]])
-        db.commit()
     monkeypatch.setattr(get_settings(), "gallery_dir", str(tmp_path / "originals"))
     monkeypatch.setattr(queue, "SessionLocal", database.SessionLocal)
     queue._reset_for_test()
@@ -60,9 +56,20 @@ def series(client, recipe_generation, tmp_path, monkeypatch):
     queue._reset_for_test()
 
 
-def _request(client, key="one", ids=(1, 2)):
+@pytest.fixture
+def series(series_runtime):
+    with database.SessionLocal() as db:
+        db.add(SeriesImport(id="book", sha256="a" * 64, sheet="Sheet", active=True))
+        db.add_all([SeriesEntry(import_id="book", a=action, b="b", c="c", d="d", e=action)
+                    for action in ["open", "closed", "full", "empty"]])
+        db.commit()
+    return series_runtime
+
+
+def _request(client, key="one", ids=(1, 2), **options):
+    selection = None if ids is None else {"count": len(ids), "entry_ids": ids}
     response = client.post("/api/series/preview", json={
-        "recipe_id": "cup", "subject": "orange", "selection": {"count": len(ids), "entry_ids": ids},
+        "recipe_id": "cup", "subject": "orange", "selection": selection, **options,
     })
     assert response.status_code == 200, response.text
     return {"request_key": key, "preview": response.json()}
@@ -85,7 +92,7 @@ def _generate(server):
 
 
 def test_admission_replays_before_live_rechecks_and_freezes_the_order(client, series):
-    body = _request(client, ids=(2, 1))
+    body = _request(client, ids=(2, 1), overrides={"seed_policy": "fixed"})
     client.delete("/api/series/catalog/entries/3?revision=1")
     result = _start(client, body)
     client.delete("/api/series/catalog/entries/2?revision=1")
@@ -111,6 +118,12 @@ def test_stale_recipe_or_modified_preview_cannot_start(client, series, tmp_path)
     request = _request(client)
     bad = deepcopy(request)
     bad["preview"]["items"][0]["positive_prompt"] = "another"
+    assert client.post("/api/series/start", json=bad).status_code == 409
+    bad = deepcopy(request)
+    bad["preview"]["images_per_group"] = 2
+    assert client.post("/api/series/start", json=bad).status_code == 409
+    bad = deepcopy(request)
+    bad["preview"]["overrides"]["steps"] = bad["preview"]["sampling"]["steps"] = 32
     assert client.post("/api/series/start", json=bad).status_code == 409
     path = tmp_path / "recipes/cup.json"
     path.write_bytes(path.read_bytes() + b" ")
@@ -280,14 +293,18 @@ def test_replaced_original_is_not_presented_as_a_valid_result(client, series):
     assert _run(client)["items"][0]["original_url"] is None
 
 
-def test_random_seeds_are_bound_once_even_on_retry(client, series, tmp_path):
-    path = tmp_path / "recipes/cup.json"
-    doc = json.loads(path.read_bytes())
-    doc["sampling"].update(seed_policy="random", seed=None)
-    path.write_text(json.dumps(doc), encoding="utf-8")
-    original = _start(client)
+def test_random_seeds_are_bound_once_per_image_even_on_retry(client, series):
+    body = _request(client, ids=(2, 1), images_per_group=2)
+    view = body["preview"]
+    assert view["original_sampling"]["seed_policy"] == "fixed"
+    assert view["sampling"]["seed_policy"] == "random" and view["sampling"]["seed"] is None
+    first, second = view["items"]
+    original = _start(client, body)
+    assert _start(client, body) == original
+    assert original["images_per_group"] == 2
+    assert [item["entry"] for item in original["items"]] == [first, first, second, second]
     seeds = [item["seed"] for item in original["items"]]
-    assert seeds[0] != seeds[1] and all(seed.isdecimal() for seed in seeds)
+    assert len(set(seeds)) == 4 and all(seed.isdecimal() for seed in seeds)
     series.error = True
     _generate(series)
     assert client.post("/api/series/runs/1/items/0/retry").status_code == 200
@@ -295,3 +312,61 @@ def test_random_seeds_are_bound_once_even_on_retry(client, series, tmp_path):
     _generate(series)
     assert _run(client)["completed"] == 1
     assert all(str(info[2]["3"]["inputs"]["seed"]) == seeds[0] for info in series.sent.values())
+
+
+def test_subject_only_repeats_without_a_catalog_or_replaceable_slot(client, series_runtime):
+    body = _request(client, ids=None, images_per_group=8)
+    entry, = body["preview"]["items"]
+    assert entry["id"] is None and entry["positive_prompt"] == "a cup,orange"
+    run = _start(client, body)
+    assert run["total"] == 8 and len({item["seed"] for item in run["items"]}) == 8
+    _generate(series_runtime)
+    assert _run(client)["completed"] == 1
+    assert series_runtime.sent["prompt-0"][2]["6"]["inputs"]["text"] == entry["positive_prompt"]
+
+
+def test_total_image_limit_counts_repeats_at_preview_and_admission(client, series):
+    excessive = {
+        "recipe_id": "cup", "subject": "orange", "selection": {"count": 2}, "images_per_group": 13,
+    }
+    assert client.post("/api/series/preview", json=excessive).status_code == 422
+    tampered = _request(client, images_per_group=12)
+    tampered["preview"]["images_per_group"] = 13
+    assert client.post("/api/series/start", json=tampered).status_code == 422
+    assert _start(client, _request(client, ids=(1,), images_per_group=25))["total"] == 25
+
+
+def test_run_overrides_reach_every_workflow_and_leave_the_saved_recipe_untouched(
+    client, series, recipe_generation, tmp_path, monkeypatch,
+):
+    _, _, ordinary = recipe_generation
+    monkeypatch.setattr(prompt_recipes, "generation_object_info", lambda: {
+        "KSampler": {"input": {"required": {
+            "sampler_name": [["dpmpp_2m", "euler"]], "scheduler": [["normal", "karras"]],
+        }}},
+    })
+    path = tmp_path / "recipes/cup.json"
+    saved = path.read_bytes()
+    original = json.loads(saved)["sampling"]
+    overrides = {
+        "seed_policy": "fixed", "seed": "9007199254740993", "width": 768, "height": 1024,
+        "sampler_name": "euler", "scheduler": "karras", "steps": 32, "cfg": 5.5, "denoise": 0.8,
+    }
+    body = _request(client, ids=(1,), images_per_group=2, overrides=overrides)
+    assert body["preview"]["original_sampling"] == original
+    run = _start(client, body)
+    assert run["sampling"] == body["preview"]["sampling"] == overrides
+    assert [item["seed"] for item in run["items"]] == [overrides["seed"]] * 2
+    _generate(series)
+    _generate(series)
+    assert _run(client)["completed"] == len(series.sent) == 2
+    for _, _, workflow, _ in series.sent.values():
+        sampler = workflow["3"]["inputs"]
+        assert sampler["seed"] == int(overrides["seed"])
+        for key in ("sampler_name", "scheduler", "steps", "cfg", "denoise"):
+            assert sampler[key] == overrides[key]
+        assert workflow["5"]["inputs"] == {"width": 768, "height": 1024, "batch_size": 1}
+    assert path.read_bytes() == saved
+    assert _request(client)["preview"]["sampling"] == {**original, "seed_policy": "random", "seed": None}
+    assert client.post("/api/recipes/generate", json={"recipe_id": "cup"}).status_code == 201
+    assert ordinary[0]["prompt_recipe_source"]["sampling"] == original

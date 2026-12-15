@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { SaveRecipeForm } from "../GenerationPanel";
 import type { RecipeSaveResult } from "../useGenerationJob";
-import { card, EntryPrompt, EntryTitle, link, Notice, primary, PromptText, secondary } from "./controls";
+import { card, EntryPrompt, EntryTitle, link, Notice, primary, PromptText, SamplingDetails, secondary } from "./controls";
 import { errorText, series, type Run, type RunItem, type RunSummary } from "./seriesApi";
 
 const labels = {
@@ -24,14 +24,15 @@ function SaveStyle({ artifactId, onRefresh }: { artifactId: number; onRefresh: (
   return (
     <details className="mt-3">
       <summary className={link + " cursor-pointer"}>另存為風格</summary>
-      <p className="mt-2 text-xs text-slate-400">日後換角色會保留本張的組合提示詞。新系列會再加入新選的組合。</p>
+      <p className="mt-2 text-xs text-slate-400">日後換角色會保留本張已有的組合提示詞。新系列可再加入其他組合。</p>
       <SaveRecipeForm result={result} onSave={save} />
     </details>
   );
 }
 
-function Result({ item, busy, onRetry, onRefresh }: {
+function Result({ item, perGroup = 1, busy, onRetry, onRefresh }: {
   item: RunItem;
+  perGroup?: number;
   busy: boolean;
   onRetry: () => void;
   onRefresh: () => void;
@@ -44,7 +45,10 @@ function Result({ item, busy, onRetry, onRefresh }: {
         <div className="min-w-0 flex-1"><EntryTitle item={item.entry} /></div>
         <span className={unresolved ? "text-amber-200" : item.status === "completed" ? "text-emerald-300" : "text-slate-300"}>{labels[item.status]}</span>
       </div>
-      <p className="mt-2 break-all text-xs text-slate-400">種子 {item.seed}{item.job_id && " · 工作 " + item.job_id}</p>
+      <p className="mt-2 break-all text-xs text-slate-400">
+        {perGroup > 1 && <>第 {Math.floor(item.position / perGroup) + 1} 組 · 第 {item.position % perGroup + 1} / {perGroup} 張 · </>}
+        種子 {item.seed}{item.job_id && " · 工作 " + item.job_id}
+      </p>
       {item.error && <p className="mt-2 break-words text-amber-200">{item.error}</p>}
       {item.status === "failed" && <button className={secondary + " mt-2"} disabled={busy} onClick={onRetry}>重試第 {item.position + 1} 張</button>}
       {item.original_url && (
@@ -175,11 +179,13 @@ export function SeriesHistory({ active, initial, onRefresh }: {
               <span role="status">{labels[run.status]}</span>
             </div>
             <p className="max-h-32 overflow-auto whitespace-pre-wrap break-words text-slate-300">{run.subject}</p>
+            {run.images_per_group > 1 && <p>{run.total / run.images_per_group} 組 × 每組 {run.images_per_group} 張</p>}
+            {run.sampling && <SamplingDetails sampling={run.sampling} />}
             <progress aria-label="系列進度" className="h-2 w-full accent-emerald-400" max={run.total} value={run.total - run.outstanding} />
             <p>完成 {run.completed} / {run.total}　剩餘 {run.outstanding}　失敗 {run.failed}　待確認 {run.needs_review}</p>
             {run.needs_review > 0 && <Notice>待確認項目不會自動重送。請核對 Gallery 與工作編號。
               <ul>{run.items.filter(item => item.status === "needs_review").map(item =>
-                <li key={item.position}>第 {item.position + 1} 張 · 組合 #{item.entry.id}{item.job_id && " · " + item.job_id}</li>
+                <li key={item.position}>第 {item.position + 1} 張 · {item.entry.id === null ? "僅風格＋角色" : "組合 #" + item.entry.id}{item.job_id && " · " + item.job_id}</li>
               )}</ul>
             </Notice>}
             {run.error && <Notice>{run.error}</Notice>}
@@ -191,7 +197,7 @@ export function SeriesHistory({ active, initial, onRefresh }: {
                 : <button className={secondary} disabled={busy} onClick={() => void change("pause")}>暫停系列</button>}
             </div>}
           </div>
-          {run.items.map(item => <Result key={run.id + "/" + item.position} item={item} busy={busy}
+          {run.items.map(item => <Result key={run.id + "/" + item.position} item={item} perGroup={run.images_per_group} busy={busy}
             onRetry={() => void change(item.position)} onRefresh={onRefresh} />)}
         </>}
       </section>

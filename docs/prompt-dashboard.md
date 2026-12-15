@@ -6,10 +6,15 @@ ID, and generate. The Workbench follows the job and links its canonical
 Gallery PNG. A compatible original can be saved as another recipe using
 the settings the Backend recorded at generation time.
 
-With a random seed, choose 1 to 8 images per run. Workbench sends the editor
+In the recipe editor, choose 1 to 8 images per run with a random seed. Workbench sends the editor
 draft with `count`, and each image gets its own seed and canonical Gallery PNG
 under one job ID. Pick any result to save it as a recipe. A fixed seed always
-generates one image; the Backend rejects `count` above 1 with `recipe_invalid`.
+generates one image in the editor. The Backend rejects `count` above 1 with `recipe_invalid` for a fixed-seed draft.
+
+[Series generation](series-generator.md) accepts up to 25 images across one or
+more prompts. It starts with random seeds even for a fixed-seed style.
+Select a saved style and enter a subject to generate without a catalog entry.
+Each series can override sampling settings and dimensions without saving the recipe.
 
 ## Prompt Library
 

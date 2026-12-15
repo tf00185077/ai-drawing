@@ -185,5 +185,5 @@ def select_entries(db: Session, selection: Selection) -> dict:
         matching = db.scalar(select(func.count()).select_from(Entry).where(*conditions))
         rows = _sample(db, selection, conditions, issues)
     if len(rows) != selection.count:
-        issues.append(f"本次選出 {len(rows)} 筆，需求 {selection.count} 張。請調整張數、篩選條件或重新抽選。")
+        issues.append(f"本次選出 {len(rows)} 組，需求 {selection.count} 組。請調整組合數、篩選條件或重新抽選。")
     return {"items": [entry_data(row) for row in rows], "matching": matching, "issues": issues}

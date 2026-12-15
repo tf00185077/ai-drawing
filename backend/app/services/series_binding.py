@@ -48,7 +48,8 @@ def prepare(image: ImageRecipe, db):
 
 def frozen_params(run, item, db):
     style = ImageRecipe.model_validate(run.recipe)
-    image = compose_series_image(style, run.subject, item.entry["e"])
+    entry = item.entry["e"] if item.entry["id"] is not None else None
+    image = compose_series_image(style, run.subject, entry)
     image = image.model_copy(update={"sampling": image.sampling.model_copy(
         update={"seed_policy": "fixed", "seed": item.seed}
     )})

@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { RecipeSummary } from "../../../types/api";
 import { card, Choices, field, LabelSelect, link, Notice, secondary } from "./controls";
 import { columns, type AxisMode, type Catalog, type Filters, type Selection } from "./seriesApi";
 
-const kinds = { sample: "自動抽選", chosen: "逐筆手選", range: "Excel 列號" };
+const catalogKinds = { sample: "自動抽選", chosen: "逐筆手選", range: "Excel 列號" };
+const kinds = { plain: "僅風格＋角色", ...catalogKinds };
 const modes = { open: "不限", fixed: "固定", vary: "變化" };
 const preferencesKey = "workbench.series.settings.v1";
 export type Kind = keyof typeof kinds;
@@ -32,7 +33,8 @@ export function initialSettings(): Settings {
   }
 }
 
-export function makeSelection(settings: Settings, kind: Kind, chosen: number[]): Selection | string {
+export function makeSelection(settings: Settings, kind: Kind, chosen: number[]): Selection | null | string {
+  if (kind === "plain") return null;
   const { count, actions, outfits, action_mode, outfit_mode, b, d } = settings;
   const filters = { actions, outfits, action_mode, outfit_mode, b: b || undefined, d: d || undefined };
   if (kind === "sample") return { ...filters, count };
@@ -88,7 +90,18 @@ function Axis({ column, mode, selected, options, onChange }: {
   );
 }
 
-export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoose, onBrowse, catalog, recipes, onRefresh }: {
+function CountSelect({ label, count, onChange }: { label: string; count: number; onChange: (count: number) => void }) {
+  return (
+    <label className="block min-w-0 font-medium text-white">{label}
+      <select className={field} value={count} onChange={event => onChange(Number(event.target.value))}>
+        {Array.from({ length: 25 }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoose, onBrowse, catalog, recipes, onRefresh,
+  groups, perGroup, onPerGroup, children }: {
   settings: Settings;
   change: (patch: Partial<Settings>) => void;
   kind: Kind;
@@ -99,6 +112,10 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
   catalog: Catalog;
   recipes: RecipeSummary[];
   onRefresh: () => void;
+  groups: number;
+  perGroup: number;
+  onPerGroup: (count: number) => void;
+  children?: ReactNode;
 }) {
   const { recipe_id, count, action_mode, outfit_mode } = settings;
   const [savedError, setSavedError] = useState(false);
@@ -135,13 +152,10 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
           value={settings.subject} onChange={event => change({ subject: event.target.value })} />
       </label>
       <div className="space-y-3 border-t border-slate-700 pt-4">
-        <Choices label="選取方式" values={kinds} selected={kind} onSelect={setKind} />
-        {kind === "sample" && (
-          <label className="flex items-center justify-between gap-3 font-medium text-white">生成張數
-            <select className={field + " max-w-24"} value={count} onChange={event => change({ count: Number(event.target.value) })}>
-              {Array.from({ length: 25 }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
-            </select>
-          </label>
+        {catalog.initialized ? (
+          <Choices label="選取方式" values={catalog.supports_variants ? kinds : catalogKinds} selected={kind} onSelect={setKind} />
+        ) : (
+          <p>目前僅使用風格與角色。需要搭配組合時，可到<button className={link} onClick={onBrowse}>組合清單匯入 Excel</button>。</p>
         )}
         {kind === "range" && <div className="grid grid-cols-2 gap-3">
           <label>起始列<input type="number" min={2} className={field} value={settings.from} onChange={event => change({ from: event.target.value })} /></label>
@@ -154,19 +168,38 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
               onClick={() => onChoose(chosen.filter(other => other !== id))}>#{id} ×</button>)}
           </div>
         </>}
+        <div className="flex flex-wrap items-end gap-3">
+          {kind === "sample" && <div className="min-w-24 flex-1">
+            <CountSelect label="組合數" count={count} onChange={count => change({ count })} />
+          </div>}
+          {catalog.supports_variants && <>
+            {kind !== "plain" && <span className="pb-2 text-slate-400">{kind !== "sample" && groups + " 組 "}×</span>}
+            <div className="min-w-24 flex-1">
+              <CountSelect label={kind === "plain" ? "生成張數" : "每組張數"} count={perGroup} onChange={onPerGroup} />
+            </div>
+          </>}
+          <strong aria-live="polite" className={"pb-2 " + (groups * perGroup > 25 ? "text-amber-200" : "text-violet-200")}>
+            共 {groups * perGroup} 張
+          </strong>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-400">
+          {kind === "plain" ? "使用同一份提示詞，不加入新組合。" : "每組使用一份提示詞。"}
+          調整後會自動預覽，按「生成」即可送出。
+        </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      {kind !== "plain" && <div className="grid gap-3 sm:grid-cols-2">
         <Axis column="a" mode={action_mode} selected={settings.actions} options={catalog.labels.a} onChange={(mode, actions) => change({ action_mode: mode, actions })} />
         <Axis column="c" mode={outfit_mode} selected={settings.outfits} options={catalog.labels.c} onChange={(mode, outfits) => change({ outfit_mode: mode, outfits })} />
         <LabelSelect column="b" options={catalog.labels.b} value={settings.b} onChange={b => change({ b })} />
         <LabelSelect column="d" options={catalog.labels.d} value={settings.d} onChange={d => change({ d })} />
-      </div>
-      <p className="text-xs leading-relaxed text-slate-400">{kind !== "sample"
+      </div>}
+      {kind !== "plain" && <p className="text-xs leading-relaxed text-slate-400">{kind !== "sample"
         ? "依指定順序取用。只套用明確選定的標籤，忽略自動抽選的固定與變化規則。"
         : action_mode === "vary" && outfit_mode === "fixed"
-          ? "每張動作不同，服裝、裸露程度與內衣保持一致。"
-          : "「變化」的項目每張都不同。只從現有組合抽選。"}
-      </p>
+          ? "每組動作不同，服裝、裸露程度與內衣保持一致。"
+          : "「變化」的項目每組都不同。只從現有組合抽選。"}
+      </p>}
+      {children}
       {savedError && <Notice>瀏覽器無法記住上次的風格與抽選設定。</Notice>}
     </section>
   );
