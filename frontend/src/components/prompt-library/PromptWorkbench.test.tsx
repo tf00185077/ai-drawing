@@ -70,6 +70,39 @@ async function loadRecipe(recipeId: string) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("labels literals by prompt polarity, falling back only to an unambiguous active entry", async () => {
+  const entry = (id: string, prompt: string, name_zh: string, archived = false) => ({ id, prompt, name_zh, archived });
+  const categories = [
+    { id: "scene", polarity: "positive", name_zh: "場景", entries: [
+      entry("trees", "trees", "樹木"), entry("old-trees", "trees", "舊樹木", true),
+      entry("rain", "rain", "雨景"), entry("rain-2", "rain", "降雨"),
+      entry("fog", "fog", "霧景"),
+    ] },
+    { id: "exclude", polarity: "negative", name_zh: "排除", entries: [
+      entry("trees", "trees", "排除樹木"), entry("rain", "rain", "排除降雨"),
+    ] },
+  ];
+  const recipe = { ...draft, negative: draft.positive };
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (url === LIST_URL) return jsonResponse({ items: [recipe] });
+    if (url === "/api/recipes/forest") return jsonResponse(recipe, '"first"');
+    if (url === "/api/prompt-library/catalog") return jsonResponse({ categories });
+    const category = categories.find((item) => url === `/api/prompt-library/categories/${item.polarity}/${item.id}`);
+    if (category) return jsonResponse({ category });
+    return standardResponse(url);
+  }));
+
+  render(<PromptWorkbench />);
+  await loadRecipe("forest");
+  const positive = await screen.findByLabelText("樹木 內容");
+  expect(screen.getByLabelText("排除樹木 內容")).toHaveValue("trees");
+  fireEvent.change(positive, { target: { value: "rain" } });
+  expect(screen.getByLabelText("自訂文字 內容")).toHaveValue("rain");
+  fireEvent.change(screen.getByLabelText("Negative Prompt 最終文字"), { target: { value: "rain, fog" } });
+  expect(screen.getByLabelText("排除降雨 內容")).toHaveValue("rain");
+  expect(screen.getByLabelText("霧景 內容")).toHaveValue(" fog");
+});
+
 it("uses the returned recipe ETag for a subsequent save without overwriting edits made during the first save", async () => {
   const firstEtag = '"' + "1".repeat(64) + '"';
   const secondEtag = '"' + "2".repeat(64) + '"';

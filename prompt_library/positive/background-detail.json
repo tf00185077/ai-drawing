@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 30,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "environment",
   "entries": [
@@ -943,6 +943,18 @@
       "aliases": [],
       "keywords": [],
       "order": 780,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "merchandise-displays",
+      "name_zh": "商品陳列",
+      "description_zh": "商品陳列",
+      "prompt": "merchandise displays",
+      "aliases": [],
+      "keywords": [],
+      "order": 790,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

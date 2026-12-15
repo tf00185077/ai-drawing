@@ -10,7 +10,7 @@
     "胸罩"
   ],
   "order": 10,
-  "revision": 22,
+  "revision": 23,
   "archived": false,
   "parent_id": "underwear",
   "entries": [
@@ -507,18 +507,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "more-than-one-bra",
-      "name_zh": "超過一件胸罩",
-      "description_zh": "超過一件胸罩",
-      "prompt": "more than one bra",
-      "aliases": [],
-      "keywords": [],
-      "order": 148,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "multicolored-bras",
       "name_zh": "多色胸罩",
       "description_zh": "多色胸罩",
@@ -634,18 +622,6 @@
       "aliases": [],
       "keywords": [],
       "order": 248,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "second-bra",
-      "name_zh": "第二件胸罩",
-      "description_zh": "第二件胸罩",
-      "prompt": "second bra",
-      "aliases": [],
-      "keywords": [],
-      "order": 258,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

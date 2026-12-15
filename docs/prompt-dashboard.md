@@ -22,6 +22,11 @@ and `GET /api/prompt-library/migration-status` retain finalized
 comma-atomic enforcement. The legacy combination JSON remains historical
 source material.
 
+The same tag can appear in both libraries. For literal text, Workbench
+uses the Chinese label from the matching prompt side. If that side has no
+match, it uses a unique match from the other side. Archived entries are
+ignored and ambiguous matches keep the custom text label.
+
 ## Recipe documents
 
 The Backend stores each recipe as UTF-8 JSON with LF endings in its Git

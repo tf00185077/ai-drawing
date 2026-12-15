@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 30,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "underwear",
   "entries": [
@@ -223,18 +223,6 @@
       "aliases": [],
       "keywords": [],
       "order": 180,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "detached-bra-straps",
-      "name_zh": "胸罩肩帶脫離",
-      "description_zh": "胸罩肩帶脫離",
-      "prompt": "detached bra straps",
-      "aliases": [],
-      "keywords": [],
-      "order": 190,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

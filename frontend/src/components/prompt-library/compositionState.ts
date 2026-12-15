@@ -369,9 +369,11 @@ export function buildLiteralLabelIndex(
 export function resolveLiteralDisplayLabel(
   snapshotRaw: string | undefined | null,
   index: LiteralLabelIndex,
+  fallback: LiteralLabelIndex,
 ): string {
   if (!(snapshotRaw ?? "").trim()) return "自訂文字";
-  const matches = index.get(normalizeDisplayMatch(snapshotRaw)) ?? [];
+  const key = normalizeDisplayMatch(snapshotRaw);
+  const matches = index.get(key) ?? fallback.get(key) ?? [];
   if (matches.length !== 1) return "自訂文字";
   return matches[0].name_zh.trim() || matches[0].prompt.trim() || "自訂文字";
 }

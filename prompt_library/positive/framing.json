@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 30,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "camera-composition",
   "entries": [
@@ -19,18 +19,6 @@
       "aliases": [],
       "keywords": [],
       "order": 10,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "arms-out-of-frame",
-      "name_zh": "雙臂出框",
-      "description_zh": "雙臂出框",
-      "prompt": "arms out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 20,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -144,18 +132,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "cropped",
-      "name_zh": "局部裁切",
-      "description_zh": "局部裁切",
-      "prompt": "cropped",
-      "aliases": [],
-      "keywords": [],
-      "order": 120,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "cropped-at-the-waist",
       "name_zh": "畫面裁切至腰部",
       "description_zh": "畫面裁切至腰部",
@@ -168,18 +144,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "cropped-chin",
-      "name_zh": "下巴出框",
-      "description_zh": "下巴出框",
-      "prompt": "cropped chin",
-      "aliases": [],
-      "keywords": [],
-      "order": 140,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "cropped-composition",
       "name_zh": "裁切構圖",
       "description_zh": "裁切構圖",
@@ -187,42 +151,6 @@
       "aliases": [],
       "keywords": [],
       "order": 150,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "cropped-forehead",
-      "name_zh": "額頭出框",
-      "description_zh": "額頭出框",
-      "prompt": "cropped forehead",
-      "aliases": [],
-      "keywords": [],
-      "order": 160,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "cropped-hand",
-      "name_zh": "手部部分出框",
-      "description_zh": "手部部分出框",
-      "prompt": "cropped hand",
-      "aliases": [],
-      "keywords": [],
-      "order": 170,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "cropped-penis",
-      "name_zh": "陰莖部分出框",
-      "description_zh": "陰莖部分出框",
-      "prompt": "cropped penis",
-      "aliases": [],
-      "keywords": [],
-      "order": 180,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -264,18 +192,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "face-out-of-frame",
-      "name_zh": "臉部出框",
-      "description_zh": "臉部出框",
-      "prompt": "face out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 220,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "face-partially-visible",
       "name_zh": "臉部部分入鏡",
       "description_zh": "臉部部分入鏡",
@@ -295,18 +211,6 @@
       "aliases": [],
       "keywords": [],
       "order": 240,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "feet-out-of-frame",
-      "name_zh": "雙腳在畫面外",
-      "description_zh": "雙腳在畫面外",
-      "prompt": "feet out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 250,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -348,18 +252,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "hand-out-of-frame",
-      "name_zh": "單手在畫面外",
-      "description_zh": "單手在畫面外",
-      "prompt": "hand out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 290,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "hand-visible",
       "name_zh": "單手入鏡",
       "description_zh": "單手入鏡",
@@ -384,18 +276,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "hands-out-of-frame",
-      "name_zh": "雙手出框",
-      "description_zh": "雙手出框",
-      "prompt": "hands out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 320,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "head-and-shoulders",
       "name_zh": "頭肩構圖",
       "description_zh": "頭肩構圖",
@@ -403,18 +283,6 @@
       "aliases": [],
       "keywords": [],
       "order": 330,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "head-out-of-frame",
-      "name_zh": "頭部在畫面外",
-      "description_zh": "頭部在畫面外",
-      "prompt": "head out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 340,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -475,18 +343,6 @@
       "aliases": [],
       "keywords": [],
       "order": 390,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "lower-body-cropped",
-      "name_zh": "下半身出框",
-      "description_zh": "下半身出框",
-      "prompt": "lower body cropped",
-      "aliases": [],
-      "keywords": [],
-      "order": 400,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -564,18 +420,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "out-of-frame",
-      "name_zh": "畫面之外",
-      "description_zh": "畫面之外",
-      "prompt": "out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 470,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "partial-body-crop",
       "name_zh": "身體局部裁切",
       "description_zh": "身體局部裁切",
@@ -619,42 +463,6 @@
       "aliases": [],
       "keywords": [],
       "order": 510,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "partially-cropped",
-      "name_zh": "局部裁切",
-      "description_zh": "局部裁切",
-      "prompt": "partially cropped",
-      "aliases": [],
-      "keywords": [],
-      "order": 520,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "partially-cropped-head",
-      "name_zh": "頭部部分出框",
-      "description_zh": "頭部部分出框",
-      "prompt": "partially cropped head",
-      "aliases": [],
-      "keywords": [],
-      "order": 530,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "partially-out-of-frame",
-      "name_zh": "局部出框",
-      "description_zh": "局部出框",
-      "prompt": "partially out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 540,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -811,18 +619,6 @@
       "aliases": [],
       "keywords": [],
       "order": 670,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "torso-out-of-frame",
-      "name_zh": "軀幹在畫面外",
-      "description_zh": "軀幹在畫面外",
-      "prompt": "torso out of frame",
-      "aliases": [],
-      "keywords": [],
-      "order": 680,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

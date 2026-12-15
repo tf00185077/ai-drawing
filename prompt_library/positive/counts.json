@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 30,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "body-appearance",
   "entries": [
@@ -463,6 +463,18 @@
       "aliases": [],
       "keywords": [],
       "order": 380,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "multiple-people",
+      "name_zh": "多人",
+      "description_zh": "指定多人同框，不限定人數與性別。",
+      "prompt": "multiple people",
+      "aliases": [],
+      "keywords": [],
+      "order": 390,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

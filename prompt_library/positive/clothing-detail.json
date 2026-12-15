@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 60,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "clothing",
   "entries": [
@@ -163,18 +163,6 @@
       "aliases": [],
       "keywords": [],
       "order": 130,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "fabric-heavily-twisted",
-      "name_zh": "嚴重扭曲的布料",
-      "description_zh": "嚴重扭曲的布料",
-      "prompt": "fabric heavily twisted",
-      "aliases": [],
-      "keywords": [],
-      "order": 140,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -463,18 +451,6 @@
       "aliases": [],
       "keywords": [],
       "order": 380,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "tangled-straps",
-      "name_zh": "糾結的肩帶",
-      "description_zh": "糾結的肩帶",
-      "prompt": "tangled straps",
-      "aliases": [],
-      "keywords": [],
-      "order": 390,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

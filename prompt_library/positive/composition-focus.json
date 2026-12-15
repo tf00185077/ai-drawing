@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 20,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "camera-composition",
   "entries": [
@@ -48,18 +48,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "blur",
-      "name_zh": "模糊",
-      "description_zh": "模糊",
-      "prompt": "blur",
-      "aliases": [],
-      "keywords": [],
-      "order": 40,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "blurred-background",
       "name_zh": "模糊背景",
       "description_zh": "模糊背景",
@@ -67,18 +55,6 @@
       "aliases": [],
       "keywords": [],
       "order": 50,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "blurred-figure",
-      "name_zh": "人物明顯失焦",
-      "description_zh": "人物明顯失焦",
-      "prompt": "blurred figure",
-      "aliases": [],
-      "keywords": [],
-      "order": 60,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -276,18 +252,6 @@
       "comma_atomic_provenance": null
     },
     {
-      "id": "out-of-focus",
-      "name_zh": "失焦",
-      "description_zh": "失焦",
-      "prompt": "out of focus",
-      "aliases": [],
-      "keywords": [],
-      "order": 230,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
       "id": "penetration-focus",
       "name_zh": "插入部位為焦點",
       "description_zh": "插入部位為焦點",
@@ -343,18 +307,6 @@
       "aliases": [],
       "keywords": [],
       "order": 280,
-      "revision": 1,
-      "archived": false,
-      "comma_atomic_provenance": null
-    },
-    {
-      "id": "slightly-out-of-focus",
-      "name_zh": "略微失焦",
-      "description_zh": "略微失焦",
-      "prompt": "slightly out of focus",
-      "aliases": [],
-      "keywords": [],
-      "order": 290,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

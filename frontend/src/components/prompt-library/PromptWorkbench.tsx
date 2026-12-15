@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenerationForm, GenerationFormsResponse, RecipeComposition, RecipeComposeInput, RecipeDocument, RecipeResource, RecipeSummary, VersionedRecipe, PromptFragment, PromptPolarity } from "../../types/api";
-import { appendFragment, appendFragmentsDeduped, appendLiteralText, blankSegmentMessage, blankSegmentPreflight, buildLiteralLabelIndex, deserializeFragments, emptyComposition, materializeRawText, moveFragment, refreshEntrySnapshot, removeFragment, resolveLiteralDisplayLabel, serializeFragments, setFragmentText, setFragmentWeight, sortFragmentsByRecommendation, type CompositionState, type LiteralLabelIndex, type WorkbenchFragment } from "./compositionState";
+import { appendFragment, appendFragmentsDeduped, appendLiteralText, blankSegmentMessage, blankSegmentPreflight, buildLiteralLabelIndex, deserializeFragments, emptyComposition, materializeRawText, moveFragment, refreshEntrySnapshot, removeFragment, resolveLiteralDisplayLabel, serializeFragments, setFragmentText, setFragmentWeight, sortFragmentsByRecommendation, type CompositionState, type WorkbenchFragment } from "./compositionState";
 import GenerationPanel from "./GenerationPanel";
 import RecipeToolbar from "./RecipeToolbar";
 import { emptyRecipeGenerationEditor, generationEditorFromRecipe, recipeInputsFromEditor } from "./recipeGenerationForm";
@@ -119,7 +119,17 @@ export default function PromptWorkbench() {
   const operationId = useRef(0);
   const sourceRequestId = useRef(0);
   const labelMap = useRef<Map<string, string>>(new Map());
-  const literalLabelIndex = useRef<LiteralLabelIndex>(new Map());
+  const [libraryComplete, setLibraryComplete] = useState(false);
+  const literalLabels = useMemo(() => {
+    const byPolarity: Record<PromptPolarity, BrowserEntry[]> = { positive: [], negative: [] };
+    if (libraryComplete) {
+      allEntries.forEach(({ category, entry }) => byPolarity[category.polarity].push(entry));
+    }
+    return {
+      positive: buildLiteralLabelIndex(byPolarity.positive),
+      negative: buildLiteralLabelIndex(byPolarity.negative),
+    };
+  }, [allEntries, libraryComplete]);
   const loadedImage = loadedRecipe?.document.kind === "image" ? loadedRecipe.document : null;
   const dirty = contentDirty || sharedStyle !== !!loadedImage?.shared_style;
 
@@ -193,11 +203,9 @@ export default function PromptWorkbench() {
           });
         });
         setAllEntries(collectedEntries);
-        if (categoryResults.every((result) => result.status === "fulfilled")) {
-          const flattenedEntries = categoryResults.flatMap((result) =>
-            result.status === "fulfilled" ? result.value.category.entries : [],
-          );
-          literalLabelIndex.current = buildLiteralLabelIndex(flattenedEntries);
+        const complete = categoryResults.every((result) => result.status === "fulfilled");
+        setLibraryComplete(complete);
+        if (complete) {
           const labels = new Map<string, string>();
           categoryResults.forEach((result) => {
             if (result.status !== "fulfilled") return;
@@ -223,8 +231,6 @@ export default function PromptWorkbench() {
             cat.entries.forEach((entry) => orders.set(`${cat.polarity}/${cat.id}/${entry.id}`, entry.order));
           });
           entryOrderByRef.current = orders;
-        } else {
-          literalLabelIndex.current = new Map();
         }
         setReadiness("ready");
       })
@@ -422,14 +428,18 @@ export default function PromptWorkbench() {
     }
   }
 
+  function literalLabelFor(polarity: PromptPolarity) {
+    const other = polarity === "positive" ? "negative" : "positive";
+    return (text: string) => resolveLiteralDisplayLabel(text, literalLabels[polarity], literalLabels[other]);
+  }
+
   function addLiteral(text: string) {
     const append = (state: CompositionState) =>
       appendLiteralText(
         state,
         text,
         () => nextId("literal"),
-        (snapshot) =>
-          resolveLiteralDisplayLabel(snapshot, literalLabelIndex.current),
+        literalLabelFor(activePolarity),
       );
     const setter = activePolarity === "positive" ? setPositive : setNegative;
     mutate(setter, (state) => {
@@ -449,7 +459,7 @@ export default function PromptWorkbench() {
         current,
         id,
         text,
-        (snapshot) => resolveLiteralDisplayLabel(snapshot, literalLabelIndex.current),
+        literalLabelFor(polarity),
         () => nextId("literal"),
       )),
     onRefreshEntry: (id: string) => void refreshRecipeFragment(polarity, id),
@@ -464,7 +474,7 @@ export default function PromptWorkbench() {
         current,
         text,
         () => nextId("literal"),
-        (snapshot) => resolveLiteralDisplayLabel(snapshot, literalLabelIndex.current),
+        literalLabelFor(polarity),
       ));
       markDirty();
     },
@@ -562,9 +572,8 @@ export default function PromptWorkbench() {
       if (operationId.current !== operation) return;
       const names = await resolveEntryNames(value.positive, value.negative, labelMap.current);
       if (operationId.current !== operation) return;
-      const literalLabel = (text: string) => resolveLiteralDisplayLabel(text, literalLabelIndex.current);
       const fromRecipe = (fragments: PromptFragment[], polarity: PromptPolarity) =>
-        deserializeWithReferenceLabels(fragments, polarity, () => nextId("recipe"), names.labels, literalLabel);
+        deserializeWithReferenceLabels(fragments, polarity, () => nextId("recipe"), names.labels, literalLabelFor(polarity));
       const nextPositive = fromRecipe(value.positive, "positive");
       const nextNegative = fromRecipe(value.negative, "negative");
       labelMap.current = names.labels;
@@ -736,7 +745,7 @@ export default function PromptWorkbench() {
     const setter = polarity === "positive" ? setPositive : setNegative;
     mutate(setter, (state) => appendLiteralText(
       state, text, () => nextId("recipe-literal"),
-      (snapshot) => resolveLiteralDisplayLabel(snapshot, literalLabelIndex.current),
+      literalLabelFor(polarity),
     ));
     setArrangement((value) => ({ ...value, [polarity]: "manual" }));
   }
