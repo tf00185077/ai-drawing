@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 20,
-  "revision": 11,
+  "revision": 12,
   "archived": false,
   "parent_id": "clothing",
   "entries": [
@@ -593,6 +593,26 @@
       "aliases": [],
       "keywords": [],
       "order": 306,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "nipples-outlined-through-bra-fabric",
+      "name_zh": "隔著胸罩可見乳頭輪廓（激凸）",
+      "description_zh": "胸罩仍完整遮住乳頭，透過布料表面的隆起看出乳頭形狀。",
+      "prompt": "nipples outlined through bra fabric",
+      "aliases": [
+        "激凸",
+        "乳頭輪廓",
+        "nipple outline"
+      ],
+      "keywords": [
+        "胸罩",
+        "布料",
+        "凸點"
+      ],
+      "order": 311,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
