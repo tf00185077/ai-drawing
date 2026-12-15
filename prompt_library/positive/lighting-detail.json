@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 20,
-  "revision": 1,
+  "revision": 5,
   "archived": false,
   "parent_id": "environment",
   "entries": [
@@ -19,6 +19,18 @@
       "aliases": [],
       "keywords": [],
       "order": 10,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "soft-bloom",
+      "name_zh": "柔和泛光",
+      "description_zh": "讓明亮區域的光線柔和地向周圍暈開。",
+      "prompt": "soft bloom",
+      "aliases": [],
+      "keywords": [],
+      "order": 15,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -120,6 +132,18 @@
       "comma_atomic_provenance": null
     },
     {
+      "id": "rosy-glow",
+      "name_zh": "玫瑰粉色光暈",
+      "description_zh": "在畫面中加入柔和的玫瑰粉色光暈。",
+      "prompt": "rosy glow",
+      "aliases": [],
+      "keywords": [],
+      "order": 95,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
       "id": "lens-flare",
       "name_zh": "鏡頭光暈",
       "description_zh": "鏡頭光暈",
@@ -180,6 +204,18 @@
       "comma_atomic_provenance": null
     },
     {
+      "id": "pink-rim-light",
+      "name_zh": "粉色輪廓光",
+      "description_zh": "沿主體邊緣勾勒粉色光線。",
+      "prompt": "pink rim light",
+      "aliases": [],
+      "keywords": [],
+      "order": 145,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
       "id": "sparkles",
       "name_zh": "閃光點",
       "description_zh": "閃光點",
@@ -235,6 +271,18 @@
       "aliases": [],
       "keywords": [],
       "order": 190,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "soft-pink-ambient-lighting",
+      "name_zh": "柔和粉色環境光",
+      "description_zh": "用柔和的粉色光線照亮整體場景。",
+      "prompt": "soft pink ambient lighting",
+      "aliases": [],
+      "keywords": [],
+      "order": 195,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 10,
-  "revision": 1,
+  "revision": 2,
   "archived": false,
   "parent_id": "art-style",
   "entries": [
@@ -127,6 +127,18 @@
       "aliases": [],
       "keywords": [],
       "order": 100,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "pastel-pink-tones",
+      "name_zh": "柔和粉嫩色調",
+      "description_zh": "整體配色偏淡雅的粉紅色。",
+      "prompt": "pastel pink tones",
+      "aliases": [],
+      "keywords": [],
+      "order": 105,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

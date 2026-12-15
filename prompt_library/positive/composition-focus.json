@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 20,
-  "revision": 2,
+  "revision": 4,
   "archived": false,
   "parent_id": "camera-composition",
   "entries": [
@@ -115,6 +115,18 @@
       "aliases": [],
       "keywords": [],
       "order": 110,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "heart-shaped-bokeh",
+      "name_zh": "愛心形散景",
+      "description_zh": "讓焦點外的光點呈現愛心形狀。",
+      "prompt": "heart-shaped bokeh",
+      "aliases": [],
+      "keywords": [],
+      "order": 115,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
@@ -307,6 +319,18 @@
       "aliases": [],
       "keywords": [],
       "order": 280,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "soft-focus",
+      "name_zh": "柔焦效果",
+      "description_zh": "柔化畫面輪廓和細節，營造朦朧感。",
+      "prompt": "soft focus",
+      "aliases": [],
+      "keywords": [],
+      "order": 295,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null

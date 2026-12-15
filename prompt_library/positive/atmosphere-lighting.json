@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 10,
-  "revision": 2,
+  "revision": 3,
   "archived": false,
   "parent_id": "environment",
   "entries": [
@@ -44,6 +44,18 @@
       ],
       "order": 20,
       "revision": 2,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "dreamy-atmosphere",
+      "name_zh": "夢幻氛圍",
+      "description_zh": "以柔和、如夢似幻的氛圍呈現場景。",
+      "prompt": "dreamy atmosphere",
+      "aliases": [],
+      "keywords": [],
+      "order": 25,
+      "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
     },
