@@ -7,7 +7,7 @@
   "aliases": [],
   "keywords": [],
   "order": 20,
-  "revision": 2,
+  "revision": 5,
   "archived": false,
   "parent_id": "underwear",
   "entries": [
@@ -367,6 +367,42 @@
       "aliases": [],
       "keywords": [],
       "order": 330,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "front-clasp-undone",
+      "name_zh": "胸罩前扣已解開",
+      "description_zh": "前扣式胸罩的中央扣環已解開。",
+      "prompt": "front clasp undone",
+      "aliases": [],
+      "keywords": [],
+      "order": 331,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "bra-cups-falling-open-to-either-side",
+      "name_zh": "罩杯自然向左右敞開",
+      "description_zh": "兩側罩杯在重力作用下自然向左右分開。",
+      "prompt": "bra cups falling open to either side",
+      "aliases": [],
+      "keywords": [],
+      "order": 332,
+      "revision": 1,
+      "archived": false,
+      "comma_atomic_provenance": null
+    },
+    {
+      "id": "loosely-hanging-bra-cups",
+      "name_zh": "罩杯鬆鬆垂落",
+      "description_zh": "罩杯鬆弛地自然垂落，沒有被手拉住。",
+      "prompt": "loosely hanging bra cups",
+      "aliases": [],
+      "keywords": [],
+      "order": 333,
       "revision": 1,
       "archived": false,
       "comma_atomic_provenance": null
