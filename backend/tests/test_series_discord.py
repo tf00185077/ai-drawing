@@ -8,6 +8,7 @@ from pydantic import SecretStr
 from app.config import get_settings
 from app.core import queue
 from app.db import database
+from app.db.series import SeriesPreset
 from app.db.series_catalog import SeriesEntry, SeriesImport
 from app.services import series_worker
 from .test_recipe_admission import recipe_generation, shared_style
@@ -142,20 +143,52 @@ def test_scope_isolates_history_repeat_delivery_and_request_keys_from_workbench(
 
 def test_preset_freezes_group_order_and_replay_precedes_live_revision_checks(client, catalog):
     fields = {**NAMED, "discord_enabled": True, "selection": {"count": 2, "entry_ids": [3, 1]},
-              "images_per_group": 50}
-    _reject(client.post(PRESETS, json={**fields, "images_per_group": 51}), "series_image_limit", 422)
+              "images_per_group": 100}
+    _reject(client.post(PRESETS, json={**fields, "images_per_group": 101}), "series_image_limit", 422)
     preset = _ok(client.post(PRESETS, json=fields))
     request = _preview(client, preset_id=preset["id"], preset_revision=preset["revision"],
                        selection=preset["selection"], images_per_group=preset["images_per_group"])
     first = _admit(client, request)
-    assert [i["entry"]["id"] for i in first["items"]] == [3] * 50 + [1] * 50
-    assert len({i["seed"] for i in first["items"]}) == 100
+    assert [i["entry"]["id"] for i in first["items"]] == [3] * 100 + [1] * 100
+    assert len({i["seed"] for i in first["items"]}) == 200
     _ok(client.put(f"{PRESETS}/{preset['id']}", json={**fields, "revision": preset["revision"], "discord_enabled": False}))
     assert _admit(client, request) == first
     changed = {**request, "input": {**request["input"], "subject": "mug"}}
     _reject(client.post(BOT + "/start", headers=AUTH, json=changed), "series_request_conflict")
     _reject(client.post(BOT + "/start", headers=AUTH, json={**request, "request_key": "two"}), "series_preset_stale")
     assert len(_pending(client)) == 1
+
+
+def test_existing_discord_preset_without_pairing_still_varies_each_axis_individually(client, catalog):
+    legacy = dict(count=3, action_mode="vary", outfit_mode="vary", actions=[], outfits=[],
+                  b=None, d=None, entry_ids=[], row_start=None, row_end=None, locked={})
+    with database.SessionLocal() as db:
+        db.add(SeriesPreset(name="Legacy", recipe_id="cup", selection=legacy, images_per_group=1,
+                            discord_enabled=True))
+        db.commit()
+    preset, = _ok(client.get(BOT + "/options", headers=AUTH))["presets"]
+    request = _preview(client, preset_id=preset["id"], preset_revision=preset["revision"],
+                       selection=preset["selection"])
+    rows = request["preview"]["items"]
+    assert len(rows) == len({r["a"] for r in rows}) == len({r["c"] for r in rows}) == 2
+    _reject(client.post(BOT + "/start", headers=AUTH, json=request), "series_incomplete")
+
+
+def test_cross_preset_keeps_the_selected_pairs_and_order_on_discord_subject_swap(client, catalog):
+    selection = dict(count=4, action_mode="vary", outfit_mode="vary", pairing="cross")
+    preset = _ok(client.post(PRESETS, json={**NAMED, "discord_enabled": True, "selection": selection}))
+    request = _preview(client, preset_id=preset["id"], preset_revision=preset["revision"],
+                       selection=preset["selection"], images_per_group=preset["images_per_group"])
+    assert request["preview"]["matching"] == 4 and not request["preview"]["issues"]
+    original = _admit(client, request)
+    ordered = [row["id"] for row in request["preview"]["items"]]
+    assert set(ordered) == {1, 2, 3, 4}
+    saved = _ok(client.get(f"{BOT}/runs/{original['id']}", headers=AUTH))["input"]
+    assert saved["selection"]["pairing"] == "cross"
+    repeat = _preview(client, "repeat", **{**saved, "subject": "vase", "reuse_run_id": original["id"]})
+    assert [row["id"] for row in repeat["preview"]["items"]] == ordered
+    repeated = _admit(client, repeat)
+    assert [item["entry"]["id"] for item in repeated["items"]] == [i for i in ordered for _ in range(2)]
 
 
 def test_cannot_forge_a_preset_or_submit_a_different_input_than_previewed(client, catalog):
@@ -197,6 +230,28 @@ def test_quick_modes_keep_the_requested_label_and_vary_the_other(client, catalog
     rows = [i["entry"] for i in run["items"]]
     assert len(rows) == 2 and {row[field] for row in rows} == {target}
     assert len({row["c" if field == "a" else "a"] for row in rows}) == 2
+
+
+def test_quick_pairing_counts_and_draws_only_authorized_combinations(client, catalog):
+    _ok(client.post("/api/series/catalog/entries", json=dict(
+        a="sketching", b="full", c="green", d="base", e="sketching, green shirt")))
+    rule = dict(count=1, action_mode="vary", outfit_mode="vary", pairing="cross",
+                actions=["seated", "reading"], outfits=["blue", "white"])
+    _reject(client.post(BOT + "/pairs", json=rule), "series_forbidden", 403)
+    assert _ok(client.post(BOT + "/pairs", headers=AUTH, json=rule)) == {"possible": 4, "available": 4}
+    unrestricted = {**rule, "actions": [], "outfits": []}
+    assert _ok(client.post(BOT + "/pairs", headers=AUTH, json=unrestricted)) == {"possible": 9, "available": 5}
+    request = _preview(client, selection={**rule, "count": 4})
+    assert {item["entry"]["id"] for item in _admit(client, request)["items"]} == {1, 2, 3, 4}
+
+    distinct = {**rule, "pairing": "distinct", "count": 2}
+    _reject(client.post(BOT + "/pairs", headers=AUTH, json=distinct), "series_pairing_invalid", 422)
+    rows = _preview(client, selection=distinct)["preview"]["items"]
+    assert len({r["a"] for r in rows}) == len({r["c"] for r in rows}) == 2
+    for override in ({"b": "full"}, {"d": "base"}, {"locked": {"0": 1}}):
+        _reject(client.post(BOT + "/pairs", headers=AUTH, json={**rule, **override}), "series_mode_invalid", 422)
+        _reject(client.post(BOT + "/preview", headers=AUTH, json={**PLAIN, "selection": {**rule, **override}}),
+                "series_mode_invalid", 422)
 
 
 def test_reuse_changes_only_subject_and_seeds_while_a_fresh_draw_uses_current_entries(client, catalog):

@@ -11,7 +11,7 @@ draft with `count`, and each image gets its own seed and canonical Gallery PNG
 under one job ID. Pick any result to save it as a recipe. A fixed seed always
 generates one image in the editor. The Backend rejects `count` above 1 with `recipe_invalid` for a fixed-seed draft.
 
-[Series generation](series-generator.md) accepts up to 100 images across one or
+[Series generation](series-generator.md) accepts up to 200 images across one or
 more prompts. It starts with random seeds even for a fixed-seed style.
 Select a saved style and enter a subject to generate without a catalog entry.
 Each series can override sampling settings and dimensions without saving the recipe.

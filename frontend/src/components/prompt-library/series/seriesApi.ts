@@ -14,6 +14,7 @@ export interface Catalog {
   initialized: boolean;
   supports_variants?: boolean;
   supports_presets?: boolean;
+  supports_cross_pairs?: boolean;
   max_series_images?: number;
   total: number;
   labels: Record<Label, string[]>;
@@ -31,6 +32,11 @@ export interface ImportSummary {
   issues: Record<string, number[]>;
 }
 export type AxisMode = "open" | "fixed" | "vary";
+export type Pairing = "cross" | "distinct";
+export interface PairStats {
+  available: number;
+  possible: number;
+}
 export interface Filters {
   action_mode: AxisMode;
   outfit_mode: AxisMode;
@@ -41,6 +47,7 @@ export interface Filters {
 }
 export interface Selection extends Filters {
   count: number;
+  pairing?: Pairing;
   entry_ids?: number[];
   row_start?: number;
   row_end?: number;
@@ -151,6 +158,7 @@ const runs = root + "/runs";
 const presets = root + "/presets";
 export const series = {
   catalog: (signal: AbortSignal) => request<Catalog>(catalog, { signal }),
+  pairs: (input: Selection, signal: AbortSignal) => write<PairStats>(catalog + "/pairs", input, "POST", signal),
   presets: (signal: AbortSignal) => request<{ items: Preset[] }>(presets, { signal }),
   savePreset: (fields: PresetInput, previous?: Preset) => previous
     ? write<Preset>(presets + "/" + previous.id, { ...fields, revision: previous.revision }, "PUT")

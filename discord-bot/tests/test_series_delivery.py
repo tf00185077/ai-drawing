@@ -76,10 +76,10 @@ async def test_series_uses_one_progress_card_and_batches_originals_across_lost_a
     DeliveryLedger.provision(path)
     channel = Channel()
     channel.private = False
-    files = [bytes([i]) for i in range(100)]
+    files = [bytes([i]) for i in range(200)]
     run = completed_run(files)
     payload = dict(zip((item["original_url"] for item in run["items"]), files, strict=True))
-    pending = dict(run, status="queued", completed=0, outstanding=100)
+    pending = dict(run, status="queued", completed=0, outstanding=len(files))
     api = SimpleNamespace(
         pending_notifications=AsyncMock(side_effect=[[pending], [pending], [run], [run]]),
         download=AsyncMock(side_effect=payload.__getitem__), ack=AsyncMock(side_effect=[OSError(), None]),
@@ -90,16 +90,16 @@ async def test_series_uses_one_progress_card_and_batches_originals_across_lost_a
         await bot.poll_once()
         await bot.poll_once()
         assert len(channel.sent) == 1 and not channel.edited
-        assert "剩餘 100" in channel.sent[0][0]
+        assert "剩餘 200" in channel.sent[0][0]
         api.ack.assert_not_called()
     with DeliveryLedger(path) as ledger:
         await runtime(channel, api, ledger).poll_once()
-        assert channel.edited[0][0] == 1 and "完成 100 / 100" in channel.edited[0][1]
-        assert [batch for _, batch in channel.sent] == [[]] + [files[i:i + 10] for i in range(0, 100, 10)]
-        assert "100 張" in channel.sent[-1][0]
+        assert channel.edited[0][0] == 1 and "完成 200 / 200" in channel.edited[0][1]
+        assert [batch for _, batch in channel.sent] == [[]] + [files[i:i + 10] for i in range(0, len(files), 10)]
+        assert "200 張" in channel.sent[-1][0]
     with DeliveryLedger(path) as ledger:
         await runtime(channel, api, ledger).poll_once()
-        assert len(channel.sent) == 11
+        assert len(channel.sent) == 21
         assert api.ack.await_count == 2
         assert api.download.await_count == len(files)
 

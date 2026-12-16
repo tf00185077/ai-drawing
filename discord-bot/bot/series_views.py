@@ -17,7 +17,8 @@ REQUEST_ERRORS = (BackendError, httpx.HTTPError, OSError)
 PRIMARY = discord.ButtonStyle.primary
 SECONDARY = discord.ButtonStyle.secondary
 CHANNEL_ERROR = "僅限本人在指定的年齡限制頻道操作。"
-MODES = {"plain": "僅角色", "random": "隨機組合", "c": "固定服裝", "a": "固定動作"}
+MODES = {"plain": "僅角色", "random": "隨機組合", "c": "固定服裝", "a": "固定動作", "pairs": "動作 × 服裝"}
+PAIRINGS = {"cross": "交叉組合", "distinct": "各自不重複"}
 STATUSES = {
     "queued": "排隊中", "running": "生成中", "paused": "已暫停",
     "completed": "已完成", "partial": "有未完成項目",
@@ -147,9 +148,14 @@ class _Input(discord.ui.Modal):
 
 
 def _amount(data):
-    groups = (data["selection"] or {}).get("count", 1)
+    spec = data["selection"] or {}
+    groups = spec.get("count", 1)
     each = data["images_per_group"]
-    return f"{groups} 組 × 每組 {each} 張，共 {groups * each} 張"
+    amount = f"{groups} 組 × 每組 {each} 張，共 {groups * each} 張"
+    if spec.get("action_mode") == spec.get("outfit_mode") == "vary" and _can_draw_again(data):
+        pairing = PAIRINGS[spec.get("pairing") or "distinct"]
+        return f"{pairing} · {amount}"
+    return amount
 
 
 @dataclass(frozen=True)
@@ -160,6 +166,13 @@ class _Choice:
     axis: str = ""
     preset: dict | None = None
     draft: str | None = None
+    pairing: str = "cross"
+    actions: tuple[str, ...] = ()
+    outfits: tuple[str, ...] = ()
+
+    def pairs(self):
+        return dict(count=self.count, action_mode="vary", outfit_mode="vary", pairing=self.pairing,
+                    actions=list(self.actions), outfits=list(self.outfits))
 
     def request(self, subject):
         data = dict(recipe_id=self.style["id"], expected_revision=self.style["revision"],
@@ -168,6 +181,8 @@ class _Choice:
             p = self.preset
             data.update(preset_id=p["id"], preset_revision=p["revision"],
                         selection=p["selection"], images_per_group=p["images_per_group"])
+        elif self.mode == "pairs":
+            data.update(selection=self.pairs(), images_per_group=1)
         elif self.mode != "plain":
             selection = dict(count=self.count, action_mode="open", outfit_mode="open")
             if self.mode == "a":
@@ -190,6 +205,13 @@ def _restore(options):
     spec = last.get("selection")
     if not spec:
         return _Choice(style, count=last.get("images_per_group", 4))
+    if spec.get("pairing"):
+        actions, outfits = tuple(spec.get("actions", [])), tuple(spec.get("outfits", []))
+        if (not options.get("supports_cross_pairs") or not set(actions).issubset(options["labels"]["a"])
+                or not set(outfits).issubset(options["labels"]["c"])):
+            return _Choice(style)
+        return _Choice(style, mode="pairs", count=spec["count"], pairing=spec["pairing"],
+                       actions=actions, outfits=outfits)
     for key, labels in (("a", "actions"), ("c", "outfits")):
         if spec.get(labels):
             if spec[labels][0] not in options["labels"][key]:
@@ -198,12 +220,37 @@ def _restore(options):
     return _Choice(style, "random", spec["count"])
 
 
-class _Builder(_View):
-    def __init__(self, runtime, options, choice, page=None):
+class _Quick(_View):
+    def __init__(self, runtime, options, choice):
         super().__init__(runtime)
         self.options, self.choice = options, choice
         # Older backends accepted only 25 and did not advertise a limit.
         self.max_images = options.get("max_series_images", 25)
+
+    def input_buttons(self):
+        self.button("自訂", lambda i: i.response.send_modal(
+            _Input(self, self.custom, max_count=self.max_images)), row=3)
+        self.subject_button()
+
+    def subject_button(self):
+        self.button("輸入角色提示詞", lambda i: i.response.send_modal(_Input(self, self.subject, default=self.choice.draft)),
+                    row=4, style=discord.ButtonStyle.success)
+
+    async def custom(self, interaction, value):
+        if not value.isdecimal() or not 1 <= int(value) <= self.max_images:
+            await _notice(interaction, f"請輸入 1 至 {self.max_images} 的整數。")
+            return
+        await self.update(interaction, count=int(value))
+
+    async def subject(self, interaction, value):
+        await interaction.response.defer()
+        preview = await self.api.preview(self.choice.request(value))
+        await self.change(interaction, _Preview(self.runtime, preview, self), deferred=True)
+
+
+class _Builder(_Quick):
+    def __init__(self, runtime, options, choice, page=None):
+        super().__init__(runtime, options, choice)
         styles, presets = options["styles"], options["presets"]
         choices = [(f"風格 · {s['title']}", s["id"]) for s in styles]
         choices.extend((f"方案 · {p['name']}", f"{_amount(p)} · {p['recipe_id']}") for p in presets)
@@ -214,19 +261,21 @@ class _Builder(_View):
         if choice.preset:
             self.content += f"方案　{_text(choice.preset['name'])} · {_amount(choice.preset)}"
             self.button("改用快速設定", lambda i: self.update(i, preset=None), row=2)
+            self.subject_button()
         else:
             axis = f" · {_text(choice.axis)}" if choice.axis else ""
+            if choice.mode == "pairs":
+                axis = f" · {PAIRINGS[choice.pairing]} · 按「動作 × 服裝」調整配對"
             self.content += f"{MODES[choice.mode]}{axis} · {choice.count} 張"
             for mode, label in MODES.items():
+                if mode == "pairs" and not options.get("supports_cross_pairs"):
+                    continue
                 self.button(label, lambda i, key=mode: self.mode(i, key), row=2,
                             style=PRIMARY if choice.mode == mode else SECONDARY)
             for n in (1, 4, 8, 12):
                 self.button(f"{n} 張", lambda i, count=n: self.update(i, count=count),
                             row=3, style=PRIMARY if choice.count == n else SECONDARY)
-            self.button("自訂", lambda i: i.response.send_modal(
-                _Input(self, self.custom, max_count=self.max_images)), row=3)
-        self.button("輸入角色提示詞", lambda i: i.response.send_modal(_Input(self, self.subject, default=choice.draft)),
-                    row=4, style=discord.ButtonStyle.success)
+            self.input_buttons()
         self.button("取消", self.cancel, row=4)
 
     async def turn(self, interaction, page):
@@ -245,6 +294,13 @@ class _Builder(_View):
             await self.update(interaction, style=style, preset=preset)
 
     async def mode(self, interaction, mode):
+        if mode == "pairs":
+            labels = self.options["labels"]
+            if not labels["a"] or not labels["c"]:
+                await _notice(interaction, "請先到工作台建立動作和服裝組合。")
+                return
+            await _Pairs.open(self, interaction, self.options, replace(self.choice, mode=mode, axis=""))
+            return
         if mode not in ("a", "c"):
             await self.update(interaction, mode=mode, axis="")
             return
@@ -264,16 +320,75 @@ class _Builder(_View):
         picker.button("返回", lambda i: picker.change(i, _Builder(self.runtime, self.options, self.choice)), row=2)
         return picker
 
-    async def custom(self, interaction, value):
-        if not value.isdecimal() or not 1 <= int(value) <= self.max_images:
-            await _notice(interaction, f"請輸入 1 至 {self.max_images} 的整數。")
-            return
-        await self.update(interaction, count=int(value))
 
-    async def subject(self, interaction, value):
+class _Pairs(_Quick):
+    """Each multi-select replaces only the visible page of its axis."""
+
+    @classmethod
+    async def open(cls, previous, interaction, options, choice, pages=(0, 0)):
         await interaction.response.defer()
-        preview = await self.api.preview(self.choice.request(value))
-        await self.change(interaction, _Preview(self.runtime, preview, self), deferred=True)
+        counts = None
+        if choice.pairing == "cross":
+            counts = await previous.api.pairs({**choice.pairs(), "count": 1})
+        view = cls(previous.runtime, options, choice, pages, counts)
+        await previous.change(interaction, view, deferred=True)
+
+    def __init__(self, runtime, options, choice, pages, counts):
+        super().__init__(runtime, options, choice)
+        self.pages = pages
+        self.content = f"**動作 × 服裝**　{_text(choice.style['title'])} · 每組 1 張\n"
+        sizes = [self.axis(0, "動作", "a", "actions"), self.axis(1, "服裝", "c", "outfits")]
+        self.content += f"動作 {sizes[0]} 種 · 服裝 {sizes[1]} 種 · 未勾選時使用全部\n"
+        for mode, label in PAIRINGS.items():
+            self.button(label, lambda i, key=mode: self.update(i, pairing=key), row=3,
+                        style=PRIMARY if choice.pairing == mode else SECONDARY)
+        if counts is not None:
+            available = counts["available"]
+            target = min(available, self.max_images)
+            self.content += f"可用配對 {available} / {counts['possible']} 組 · 同一配對只抽一次"
+            self.button("全部選取" if available <= self.max_images else f"抽選 {target} 組",
+                        lambda i: self.update(i, count=target), row=3, disabled=not target)
+        else:
+            self.content += f"動作與服裝各自不重複，最多 {min(sizes)} 組，依實際配對為準"
+        self.content += f"\n目前選擇 {choice.count} 組，共 {choice.count} 張。可按「自訂」更改。"
+        self.input_buttons()
+        self.button("清空限制", lambda i: self.update(i, actions=(), outfits=()), row=4)
+        self.button("返回", lambda i: self.change(i, _Builder(runtime, options, choice)), row=4)
+        self.button("取消", self.cancel, row=4)
+
+    def axis(self, row, title, key, field):
+        labels = self.options["labels"][key]
+        selected = set(getattr(self.choice, field))
+        page = self.pages[row]
+        pages = (len(labels) + 24) // 25
+        start = page * 25
+        visible = labels[start:start + 25]
+        menu = discord.ui.Select(
+            placeholder=f"{title}（可多選） · {page + 1}/{pages}", min_values=0, max_values=len(visible), row=row,
+            options=[discord.SelectOption(label=_label(label, 100), value=str(n), default=label in selected)
+                     for n, label in enumerate(visible, start)],
+        )
+
+        async def pick(interaction):
+            values = set(menu.values)
+            keep = selected.difference(visible)
+            keep.update(label for n, label in enumerate(visible, start) if str(n) in values)
+            if len(keep) > 512:
+                await _notice(interaction, f"每項最多勾選 512 種{title}，清空限制可使用全部。")
+                return
+            await self.update(interaction, **{field: tuple(label for label in labels if label in keep)})
+
+        self.action(menu, pick)
+        if pages > 1:
+            for delta, suffix in ((-1, "上頁"), (1, "下頁")):
+                next_pages = list(self.pages)
+                next_pages[row] += delta
+                self.button(title + suffix, lambda i, p=next_pages: self.open(self, i, self.options, self.choice, p),
+                            row=2, disabled=not 0 <= next_pages[row] < pages)
+        return len(selected) or len(labels)
+
+    async def update(self, interaction, **values):
+        await self.open(self, interaction, self.options, replace(self.choice, **values), self.pages)
 
 
 def _can_draw_again(data):
@@ -287,6 +402,8 @@ def _summary(data):
     spec = data["selection"]
     if not spec:
         return MODES["plain"]
+    if spec.get("pairing"):
+        return MODES["pairs"]
     if spec.get("actions"):
         return f"固定動作 · {_text(spec['actions'][0])}"
     if spec.get("outfits"):
@@ -313,7 +430,10 @@ class _Preview(_View):
             f"角色　{_text(data['subject'], 150)}\n"
             f"{sampling['width']} × {sampling['height']} · 每張隨機 Seed\n"
         )
-        if not ready:
+        if not ready and (data["selection"] or {}).get("pairing") == "cross":
+            hint = "請在工作台調整方案的組合數或篩選條件。" if data.get("preset_id") else "請減少組合數或放寬條件。"
+            self.content += f"可用配對 {len(preview['items'])} / {expected} 組。{hint}"
+        elif not ready:
             self.content += f"只選到 {len(preview['items'])} / {expected} 組。請重抽或調整設定。"
         elif data["selection"]:
             entries = [f"{_text(row['a'], 16)}／{_text(row['c'], 16)}" for row in preview["items"][:3]]
@@ -329,6 +449,9 @@ class _Preview(_View):
 
     async def back(self, interaction):
         choice = replace(self.builder.choice, draft=self.preview["input"]["subject"])
+        if isinstance(self.builder, _Pairs):
+            await _Pairs.open(self, interaction, self.builder.options, choice, self.builder.pages)
+            return
         await self.change(interaction, _Builder(self.runtime, self.builder.options, choice))
 
     async def redraw(self, interaction):

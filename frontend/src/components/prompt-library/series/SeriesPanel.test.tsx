@@ -7,6 +7,7 @@ import { initialSettings, makeSelection } from "./SeriesSettings";
 const catalog = {
   initialized: true, supports_variants: true, total: 30, labels: { a: ["坐", "站", "走"], b: ["全身"], c: ["白衣", "藍衣"], d: ["無"] },
 };
+const currentCatalog = { ...catalog, supports_cross_pairs: true, max_series_images: 200 };
 const entries = catalog.labels.a.map((a, i) => ({
   id: i + 10, revision: 1, a, b: "全身", c: "白衣", d: "無", e: a + ", white shirt",
   source_row: i + 2, deleted: false,
@@ -46,7 +47,7 @@ const preset: Preset = {
 
 function withPresets(items: Preset[] = []) {
   const requests = prepare();
-  vi.mocked(series.catalog).mockResolvedValue({ ...catalog, supports_presets: true, max_series_images: 100 });
+  vi.mocked(series.catalog).mockResolvedValue({ ...currentCatalog, supports_presets: true });
   vi.spyOn(series, "presets").mockResolvedValue({ items });
   render(<SeriesPanel {...panelProps} recipes={[style, { ...style, id: "shared", shared_style: true, style_readiness: { ready: true } }]} />);
   return requests;
@@ -73,13 +74,13 @@ it("can save a subject-free preset and only opts a ready shared style into Disco
   expect(screen.getByLabelText("在 Discord 使用")).not.toBeChecked();
   fireEvent.click(screen.getByLabelText("在 Discord 使用"));
   fireEvent.change(screen.getByLabelText("方案名稱"), { target: { value: "  單人風格  " } });
-  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "100" } });
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "200" } });
   expect(screen.getByText("儲存方案")).toBeDisabled();
   fireEvent.click(screen.getByText("僅風格＋角色"));
   fireEvent.click(screen.getByText("儲存方案"));
   await screen.findByText(/已儲存「單人風格」/);
   expect(save).toHaveBeenCalledWith({
-    name: "單人風格", recipe_id: "shared", selection: null, images_per_group: 100, discord_enabled: true,
+    name: "單人風格", recipe_id: "shared", selection: null, images_per_group: 200, discord_enabled: true,
   }, undefined);
   expect(previews).not.toHaveBeenCalled();
 });
@@ -161,13 +162,13 @@ it("keeps staged rows unavailable until the user confirms the import", async () 
 
 it("previews multiple random images from one subject before any catalog import", async () => {
   const requests = prepare();
-  vi.mocked(series.catalog).mockResolvedValue({ ...catalog, initialized: false, total: 0, max_series_images: 100 });
+  vi.mocked(series.catalog).mockResolvedValue({ ...currentCatalog, initialized: false, total: 0 });
   render(<SeriesPanel {...panelProps} />);
   await enterSubject();
-  fireEvent.change(screen.getByLabelText("生成張數"), { target: { value: "100" } });
-  expect(await screen.findByText("生成 100 張")).toBeEnabled();
+  fireEvent.change(screen.getByLabelText("生成張數"), { target: { value: "200" } });
+  expect(await screen.findByText("生成 200 張")).toBeEnabled();
   expect(requests.mock.calls[0][0]).toEqual({
-    recipe_id: style.id, subject: "Sam", selection: null, images_per_group: 100, overrides: { seed_policy: "random" },
+    recipe_id: style.id, subject: "Sam", selection: null, images_per_group: 200, overrides: { seed_policy: "random" },
   });
   expect(screen.queryByText("組合原文（E）")).not.toBeInTheDocument();
   expect(screen.queryByText("鎖定")).not.toBeInTheDocument();
@@ -236,20 +237,108 @@ it("respects the 25-image limit of backends that do not report their series limi
   });
 });
 
-it("allows exactly 100 images across groups and blocks an oversized preview", async () => {
+it("allows exactly 200 images across groups and blocks an oversized preview", async () => {
+  const requests = prepare();
+  vi.mocked(series.catalog).mockResolvedValue(currentCatalog);
+  render(<SeriesPanel {...panelProps} />);
+  await enterSubject();
+  fireEvent.change(screen.getByLabelText("組合數"), { target: { value: "200" } });
+  expect(screen.getByLabelText("組合數")).toHaveValue("200");
+  fireEvent.change(screen.getByLabelText("組合數"), { target: { value: "2" } });
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "101" } });
+  expect(screen.getByText(/本次共 202 張，超過上限 200 張/)).toBeVisible();
+  expect(requests).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "100" } });
+  expect(await screen.findByText("生成 200 張")).toBeEnabled();
+  expect(requests.mock.calls[0][0]).toMatchObject({ selection: { count: 2 }, images_per_group: 100 });
+});
+
+async function varyBoth() {
+  const outfits = await screen.findByRole("group", { name: "服裝（C）" });
+  fireEvent.click(within(outfits).getByText("變化"));
+}
+
+it("selects all available action and outfit pairs before a style or subject is required", async () => {
+  const requests = prepare();
+  const actions = Array.from({ length: 7 }, (_, i) => "動作" + i);
+  const outfits = Array.from({ length: 6 }, (_, i) => "衣服" + i);
+  vi.mocked(series.catalog).mockResolvedValue({ ...currentCatalog, labels: {
+    ...catalog.labels, a: [...actions, "其他動作"], c: [...outfits, "其他衣服"],
+  } });
+  const stats = vi.spyOn(series, "pairs").mockResolvedValue({ possible: 42, available: 42 });
+  render(<SeriesPanel {...panelProps} />);
+  await varyBoth();
+  expect(screen.getByText("交叉組合")).toHaveAttribute("aria-pressed", "true");
+  for (const label of [...actions, ...outfits]) fireEvent.click(screen.getByLabelText(label));
+  await screen.findByText("可用配對 42 / 42 組");
+  const filters = { action_mode: "vary", outfit_mode: "vary", pairing: "cross", actions, outfits };
+  expect(stats.mock.lastCall[0]).toMatchObject(filters);
+  fireEvent.click(screen.getByText("全部選取"));
+  expect(screen.getByLabelText("組合數")).toHaveValue("42");
+  expect(requests).not.toHaveBeenCalled();
+  await enterSubject();
+  await waitFor(() => expect(requests).toHaveBeenCalledOnce());
+  expect(requests.mock.lastCall[0].selection).toMatchObject({ ...filters, count: 42 });
+  expect(stats).toHaveBeenCalledOnce();
+});
+
+it("ignores stale pair counts, reports missing pairs and offers only groups within the image budget", async () => {
+  prepare();
+  vi.mocked(series.catalog).mockResolvedValue(currentCatalog);
+  let release: (stats: { possible: number; available: number }) => void;
+  const stats = vi.spyOn(series, "pairs")
+    .mockImplementationOnce(() => new Promise(resolve => { release = resolve; }))
+    .mockResolvedValue({ possible: 42, available: 41 });
+  render(<SeriesPanel {...panelProps} />);
+  await varyBoth();
+  await waitFor(() => expect(stats).toHaveBeenCalledOnce());
+  fireEvent.change(screen.getByLabelText("裸露程度（B）"), { target: { value: "全身" } });
+  fireEvent.change(screen.getByLabelText("內衣（D）"), { target: { value: "無" } });
+  await screen.findByText("可用配對 41 / 42 組");
+  expect(stats.mock.lastCall[0]).toMatchObject({ b: "全身", d: "無" });
+  await act(async () => release({ possible: 42, available: 42 }));
+  fireEvent.click(screen.getByText("全部選取"));
+  expect(screen.getByLabelText("組合數")).toHaveValue("41");
+  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "5" } });
+  expect(screen.queryByText("全部選取")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText("選取 40 組"));
+  expect(screen.getByLabelText("組合數")).toHaveValue("40");
+  expect(screen.getByText("共 200 張")).toBeVisible();
+});
+
+it("keeps a legacy preset distinct and saves a new pairing choice only for automatic dual variation", async () => {
+  const legacy: Preset = { ...preset, selection: {
+    action_mode: "vary", outfit_mode: "vary", actions: [], outfits: [], count: 2,
+  } };
+  const previews = withPresets([legacy]);
+  const save = vi.spyOn(series, "savePreset").mockImplementation(async fields => ({ ...fields, id: 7, revision: 3 }));
+  vi.spyOn(series, "pairs").mockResolvedValue({ possible: 6, available: 5 });
+  await screen.findByRole("option", { name: /日常/ });
+  fireEvent.change(screen.getByLabelText("生成方案"), { target: { value: "7" } });
+  expect(screen.getByText("各自不重複")).toHaveAttribute("aria-pressed", "true");
+  fireEvent.change(screen.getByLabelText("角色提示詞"), { target: { value: "Sam" } });
+  await screen.findByText("生成 4 張");
+  expect(previews.mock.lastCall[0].selection.pairing).toBe("distinct");
+  fireEvent.click(screen.getByText("交叉組合"));
+  fireEvent.click(screen.getByText("管理方案"));
+  fireEvent.click(screen.getByText("更新方案"));
+  await screen.findByText(/已儲存「日常」/);
+  expect(save.mock.lastCall[0].selection.pairing).toBe("cross");
+  fireEvent.click(screen.getByText("Excel 列號"));
+  expect(screen.queryByText("交叉組合")).not.toBeInTheDocument();
+  await screen.findByText("生成 6 張");
+  expect(previews.mock.lastCall[0].selection).not.toHaveProperty("pairing");
+});
+
+it("omits the pairing control and request field for a server with the prior 100-image limit", async () => {
   const requests = prepare();
   vi.mocked(series.catalog).mockResolvedValue({ ...catalog, max_series_images: 100 });
   render(<SeriesPanel {...panelProps} />);
+  await varyBoth();
   await enterSubject();
-  fireEvent.change(screen.getByLabelText("組合數"), { target: { value: "100" } });
-  expect(screen.getByLabelText("組合數")).toHaveValue("100");
-  fireEvent.change(screen.getByLabelText("組合數"), { target: { value: "2" } });
-  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "51" } });
-  expect(screen.getByText(/本次共 102 張，超過上限 100 張/)).toBeVisible();
-  expect(requests).not.toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText("每組張數"), { target: { value: "50" } });
-  expect(await screen.findByText("生成 100 張")).toBeEnabled();
-  expect(requests.mock.calls[0][0]).toMatchObject({ selection: { count: 2 }, images_per_group: 50 });
+  await screen.findByText("生成 3 張");
+  expect(screen.queryByText("交叉組合")).not.toBeInTheDocument();
+  expect(requests.mock.lastCall[0].selection).not.toHaveProperty("pairing");
 });
 
 it("shows the frozen run settings in history but clears them for the next series", async () => {
@@ -371,13 +460,13 @@ it("refreshes a stale preview and waits for a second Generate click", async () =
   expect(start).toHaveBeenCalledOnce();
 });
 
-it("accepts 100 ordered entries or inclusive rows and rejects a 101st", () => {
-  const settings = { ...initialSettings(100), actions: ["坐"], from: "5", to: "104" };
-  const ids = Array.from({ length: 100 }, (_, i) => 100 - i);
-  expect(makeSelection(settings, "chosen", ids, 100)).toMatchObject({ entry_ids: ids, count: 100, actions: ["坐"] });
-  expect(makeSelection(settings, "chosen", [...ids, 101], 100)).toMatch(/100/);
-  expect(makeSelection(settings, "range", [], 100)).toMatchObject({ row_start: 5, row_end: 104, count: 100 });
-  expect(makeSelection({ ...settings, to: "105" }, "range", [], 100)).toMatch(/100/);
+it("accepts 200 ordered entries or inclusive rows and rejects a 201st", () => {
+  const settings = { ...initialSettings(200), actions: ["坐"], from: "5", to: "204" };
+  const ids = Array.from({ length: 200 }, (_, i) => 200 - i);
+  expect(makeSelection(settings, "chosen", ids, 200)).toMatchObject({ entry_ids: ids, count: 200, actions: ["坐"] });
+  expect(makeSelection(settings, "chosen", [...ids, 201], 200)).toMatch(/200/);
+  expect(makeSelection(settings, "range", [], 200)).toMatchObject({ row_start: 5, row_end: 204, count: 200 });
+  expect(makeSelection({ ...settings, to: "205" }, "range", [], 200)).toMatch(/200/);
 });
 
 it("offers an empty prompt with the selected labels when no combination matches", async () => {

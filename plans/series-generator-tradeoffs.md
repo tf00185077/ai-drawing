@@ -10,7 +10,7 @@ Companion to the [Workbench plan](series-generator.md). The first section record
 | --- | --- | --- |
 | Import an XLSX once, then maintain one local catalog in Workbench | Users can add, find, edit, delete and restore entries without reopening Excel. | Later workbook changes stay separate. Local edits depend on a recoverable database backup. |
 | Default to one outfit and different actions. Allow independent action and outfit controls. | The default favors continuity. Users can also compare outfits or select exact entries. | A filtered set may yield fewer usable rows than the estimate. The preview shows what was selected. |
-| Set group count and images per group separately, with a 100-image total limit | A single subject or combination can produce variations. Automatic selection starts with three actions. | A 100-image series may need repeated prompts. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
+| Set group count and images per group separately, with a 200-image total limit | A single subject or combination can produce variations. Automatic selection starts with three actions. | A 200-image series may need repeated prompts. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
 | Default to a distinct random seed per image and keep overrides local to the series | A saved fixed-seed style can produce variations without a recipe edit. | Choosing a fixed seed can produce identical images of a repeated prompt. |
 | Use private and shared saved styles in Workbench | A personal recipe can be used without sharing it. | Without a separate private-style preflight, a missing model may surface at submission. |
 | Leave prompt interpretation to the user | The preview shows exactly what will be sent, including repeated terms and conflicting descriptions. | The user decides whether to change the text or style. |
@@ -18,7 +18,7 @@ Companion to the [Workbench plan](series-generator.md). The first section record
 | Allow one outstanding image across all series | Pausing stays predictable and ordinary jobs can still use the queue. | Later series wait behind earlier runnable series. There may be a gap between images. |
 | Automatically continue definitely unsent rows and list uncertain results for review | Losing a reply does not establish whether ComfyUI executed a request. | Some rows may need a human decision after recovery. |
 
-At an illustrative 10 seconds and 2 MB per image, 100 images take about 16 minutes 40 seconds and 200 MB before overhead. Measure actual time and disk use during the Windows First check.
+At an illustrative 10 seconds and 2 MB per image, 200 images take about 33 minutes 20 seconds and 400 MB before overhead. Measure actual time and disk use during the Windows First check.
 
 ## Implementation notes
 
@@ -30,9 +30,9 @@ Keep the original source references and E text alongside editable revisions in S
 
 ### Select existing rows
 
-Apply B and D filters first. For each axis, **Open** leaves values unrestricted, **Fixed** keeps one value throughout, and **Vary** uses a distinct allowed value per selected group. When both vary, N groups require N distinct actions and N distinct outfits in existing pairs. The default also keeps B/C/D together. When both are open, sample distinct E texts. Fixed pairs can use different entries with the same A and C. Each group can then produce multiple images. Subject-only mode skips selection and creates a single group.
+Apply B and D filters first. For each axis, **Open** leaves values unrestricted, **Fixed** keeps one value throughout, and **Vary** uses a distinct allowed value per selected group. When both vary, cross combinations use each available A/C pair at most once. Choose a random eligible row per pair before sampling pairs, so extra B/D variants do not increase a pair's chances. The individually distinct option requires N actions and N outfits for N groups. Varying only the action with a fixed outfit keeps B/C/D together. When both are open, sample distinct E texts. Fixed pairs can use different entries with the same A and C. Each group can then produce multiple images. Subject-only mode skips selection and creates a single group.
 
-A count estimate is enough. Preview the actual choices and preserve locked rows on resampling. If the selection falls short, offer fewer images or different filters. A zero match can open the entry editor with labels filled in and E blank. Changing a label never rewrites E. There is no requirement to compute the maximum possible pairing.
+Count available pairs exactly for cross combinations. The other modes can show the matching row count. Preview the actual choices and preserve locked rows on resampling. If the selection falls short, offer fewer images or different filters. A zero match can open the entry editor with labels filled in and E blank. Changing a label never rewrites E. There is no requirement to compute the maximum possible pairing.
 
 ### Preserve the subject boundary
 

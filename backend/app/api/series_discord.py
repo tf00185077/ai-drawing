@@ -16,7 +16,7 @@ from app.config import get_settings
 from app.db.database import get_db
 from app.db.series import DiscordSeries, SeriesItem, SeriesPreset, SeriesRun
 from app.services.prompt_recipes import RecipeError
-from app.services.series_selection import EntryId, validated_entries
+from app.services.series_selection import EntryId, Selection, pair_counts, validated_entries
 
 router = APIRouter(prefix="/api/series/discord", tags=["Series"], route_class=RecipeRoute)
 
@@ -54,11 +54,12 @@ class DiscordInput(series.SeriesSettings):
             return
         actions, outfits = bool(spec.actions), bool(spec.outfits)
         mode = (spec.action_mode, spec.outfit_mode, actions, outfits)
+        quick = len(spec.actions) <= 1 and len(spec.outfits) <= 1 and mode in {
+            ("open", "open", False, False), ("fixed", "vary", True, False),
+            ("vary", "fixed", False, True),
+        }
         if (spec.manual or spec.locked or spec.b or spec.d or self.images_per_group != 1
-                or len(spec.actions) > 1 or len(spec.outfits) > 1 or mode not in {
-                    ("open", "open", False, False), ("fixed", "vary", True, False),
-                    ("vary", "fixed", False, True),
-                }):
+                or not (quick or spec.pairing)):
             raise series._error("series_mode_invalid", "請選擇快速模式或已分享的方案。", "重新開啟 /series。", 422)
 
     def check(self, db, scope, recipe, view=None):
@@ -114,8 +115,16 @@ def options(scope: Scope, store: RecipeRepository, db: Session = Depends(get_db)
         "presets": [describe(p) for p in presets if p.recipe_id in allowed],
         "labels": {key: catalog_info["labels"][key] for key in ("a", "c")},
         "max_series_images": catalog_info["max_series_images"],
+        "supports_cross_pairs": catalog_info["supports_cross_pairs"],
         "last_input": last.settings if last and last.settings["recipe_id"] in allowed else None,
     }
+
+
+@router.post("/pairs")
+def pairs(body: Selection, scope: Scope, db: Session = Depends(get_db)):
+    if body.b or body.d or body.locked:
+        raise series._error("series_mode_invalid", "快速配對僅支援動作和服裝。", "其他條件請使用方案。", 422)
+    return pair_counts(db, body)
 
 
 @router.post("/preview")

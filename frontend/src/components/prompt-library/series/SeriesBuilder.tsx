@@ -88,8 +88,10 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
   const styles = recipes.filter(item => item.kind === "image" && !item.archived);
   const style = styles.find(item => item.id === settings.recipe_id);
   const manual = kind === "chosen" ? chosen : undefined;
-  const selection = useMemo(() => makeSelection(settings, kind, manual ?? [], maxImages),
-    [settings, kind, manual, maxImages, style?.revision]);
+  const pairing = catalog.supports_cross_pairs && kind === "sample"
+    && settings.action_mode === "vary" && settings.outfit_mode === "vary" ? settings.pairing : undefined;
+  const selection = useMemo(() => makeSelection(settings, kind, manual ?? [], maxImages, pairing),
+    [settings, kind, manual, maxImages, pairing, style?.revision]);
   const [locked, setLocked] = useState<{ selection: typeof selection; ids: Locks }>();
   const locks = locked?.selection === selection ? locked.ids : noLocks;
   const [draw, setDraw] = useState<{ selection?: typeof selection; repeat?: Settings; ids: Locks }>();
@@ -226,7 +228,7 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
       <fieldset className="min-w-0 space-y-3" disabled={busy}>
         {catalog.supports_presets && <SeriesPresets style={style} selection={selection}
           perGroup={perGroup} issue={selectionIssue} onApply={applyPreset} />}
-        <SeriesSettings {...{ settings, change, kind, setKind, chosen, onChoose, catalog, onRefresh, groups, perGroup }}
+        <SeriesSettings {...{ settings, change, kind, setKind, chosen, onChoose, catalog, onRefresh, groups, perGroup, pairing }}
           recipes={styles} onBrowse={() => onBrowse()} onPerGroup={setImagesPerGroup}>
           {lastStyle?.original_sampling && <RunOptions key={lastStyle.recipe_id} value={overrides}
             onChange={setOverrides} defaults={lastStyle.original_sampling} forms={forms} template={lastStyle.template} />}
@@ -252,7 +254,7 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
           {error && <Notice>{error} <button className={link} onClick={() => resample()}>重試預覽</button></Notice>}
           {view && <>
             <div aria-live="polite" className="flex flex-wrap items-center justify-between gap-2">
-              {view.selection ? <span>符合 {view.matching.toLocaleString()} 筆</span> : <span>不加入新組合</span>}
+              {view.selection ? <span>符合 {view.matching.toLocaleString()} {pairing === "cross" ? "組配對" : "筆"}</span> : <span>不加入新組合</span>}
               <strong className={complete ? "text-emerald-300" : "text-amber-200"}>
                 {complete ? groups + " 組 × 每組 " + perGroup + " 張，共 " + total + " 張" : "已選 " + view.items.length + " / " + groups + " 組"}
               </strong>

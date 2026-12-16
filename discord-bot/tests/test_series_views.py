@@ -33,7 +33,7 @@ def preview(data):
 @pytest.fixture
 def runtime():
     options = {
-        "max_series_images": 100,
+        "max_series_images": 200,
         "styles": [{"id": "ink", "title": "Ink", "revision": 2}],
         "presets": [], "last_input": None,
         "labels": {"a": ["wave"], "c": [f"coat {i}" for i in range(26)]},
@@ -79,23 +79,24 @@ async def input_value(view, label, value):
     return i
 
 
-async def pick(view, n):
+async def pick(view, n, *others, row=0):
     i = interaction()
-    select = next(c for c in view.children if isinstance(c, discord.ui.Select))
-    select._refresh_state(i, {"values": [select.options[n].value]})
+    select = next(c for c in view.children if isinstance(c, discord.ui.Select) and c.row == row)
+    select._refresh_state(i, {"values": [select.options[index].value for index in (n, *others)]})
     await select.callback(i)
     return view_of(i)
 
 
 async def test_subject_only_starts_exactly_the_confirmed_preview_once(runtime):
     screen = await builder(runtime)
-    invalid = await input_value(screen, "自訂", "101")
+    invalid = await input_value(screen, "自訂", "201")
     invalid.response.send_message.assert_awaited_once()
-    screen = view_of(await input_value(screen, "自訂", "100"))
+    assert "200" in invalid.response.send_message.await_args.args[0]
+    screen = view_of(await input_value(screen, "自訂", "200"))
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "blue vase"))
     data = runtime.api.preview.await_args.args[0]
     assert data == dict(recipe_id="ink", expected_revision=2, subject="blue vase",
-                        selection=None, images_per_group=100)
+                        selection=None, images_per_group=200)
     runtime.api.start.assert_not_called()
     await click(confirm, "開始生成")
     await click(confirm, "開始生成")
@@ -106,6 +107,7 @@ async def test_subject_only_starts_exactly_the_confirmed_preview_once(runtime):
 async def test_older_backend_does_not_offer_larger_series(runtime):
     del runtime.api.options.return_value["max_series_images"]
     screen = await builder(runtime)
+    assert all(getattr(item, "label", None) != "動作 × 服裝" for item in screen.children)
     invalid = await input_value(screen, "自訂", "26")
     invalid.response.send_message.assert_awaited_once()
     assert "25" in invalid.response.send_message.await_args.args[0]
@@ -122,14 +124,88 @@ async def test_quick_mode_selects_existing_labels_and_one_image_per_group(runtim
         screen = view_of(await click(screen, "下一頁"))
     if label != "隨機組合":
         screen = await pick(screen, 0)
-    screen = view_of(await input_value(screen, "自訂", "100"))
+    screen = view_of(await input_value(screen, "自訂", "200"))
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
     data = runtime.api.preview.await_args.args[0]
-    assert data["selection"] == dict(selection, count=100)
+    assert data["selection"] == dict(selection, count=200)
     assert data["images_per_group"] == 1
     await click(confirm, "重新抽選")
     assert runtime.api.preview.await_args.args[0] == data
     runtime.api.start.assert_not_called()
+
+
+@pytest.fixture
+def pairs(runtime):
+    options = runtime.api.options.return_value
+    options["supports_cross_pairs"] = True
+    options["labels"]["a"] = [f"pose {i}" for i in range(26)]
+
+    def available(selection):
+        actions = selection["actions"] or options["labels"]["a"]
+        outfits = selection["outfits"] or options["labels"]["c"]
+        count = len(actions) * len(outfits)
+        return dict(available=count, possible=count)
+
+    runtime.api.pairs = AsyncMock(side_effect=available)
+    return runtime
+
+
+async def test_cross_picker_keeps_both_pages_and_all_42_pairs_through_redraw_and_reopen(pairs):
+    screen = view_of(await click(await builder(pairs), "動作 × 服裝"))
+    screen = await pick(screen, *range(6))
+    screen = view_of(await click(screen, "動作下頁"))
+    screen = await pick(screen, 0)
+    screen = await pick(screen, *range(5), row=1)
+    screen = view_of(await click(screen, "服裝下頁"))
+    screen = await pick(screen, 0, row=1)
+    screen = view_of(await click(screen, "服裝上頁"))
+    assert "可用配對 42 / 42 組" in screen.content
+    screen = view_of(await click(screen, "全部選取"))
+    confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
+    request = pairs.api.preview.await_args.args[0]
+    assert request["images_per_group"] == 1
+    spec = request["selection"]
+    assert spec["action_mode"] == spec["outfit_mode"] == "vary"
+    assert spec["pairing"] == "cross" and spec["count"] == 42
+    assert set(spec["actions"]) == {f"pose {i}" for i in [0, 1, 2, 3, 4, 5, 25]}
+    assert set(spec["outfits"]) == {f"coat {i}" for i in [0, 1, 2, 3, 4, 25]}
+    redraw = view_of(await click(confirm, "重新抽選"))
+    assert pairs.api.preview.await_args.args[0] == request
+    back = view_of(await click(redraw, "調整設定"))
+    await input_value(back, "輸入角色提示詞", "Chris")
+    assert pairs.api.preview.await_args.args[0] == {**request, "subject": "Chris"}
+    pairs.api.options.return_value["last_input"] = request
+    restored = view_of(await click(await builder(pairs), "動作 × 服裝"))
+    await input_value(restored, "輸入角色提示詞", "Lee")
+    assert pairs.api.preview.await_args.args[0] == {**request, "subject": "Lee"}
+    pairs.api.start.assert_not_called()
+
+
+@pytest.mark.parametrize(("available", "possible", "label", "count"), [
+    (40, 42, "全部選取", 40),
+    (676, 676, "抽選 200 組", 200),
+])
+async def test_cross_picker_limits_selection_to_available_pairs_and_series_cap(pairs, available, possible, label, count):
+    pairs.api.pairs = AsyncMock(return_value=dict(available=available, possible=possible))
+    screen = view_of(await click(await builder(pairs), "動作 × 服裝"))
+    assert f"可用配對 {available} / {possible} 組" in screen.content
+    screen = view_of(await click(screen, label))
+    await input_value(screen, "輸入角色提示詞", "Sam")
+    assert pairs.api.preview.await_args.args[0]["selection"]["count"] == count
+
+
+async def test_individually_distinct_picker_keeps_selected_axes_and_custom_count(pairs):
+    screen = view_of(await click(await builder(pairs), "動作 × 服裝"))
+    screen = await pick(screen, *range(7))
+    screen = await pick(screen, *range(6), row=1)
+    screen = view_of(await click(screen, "各自不重複"))
+    screen = view_of(await input_value(screen, "自訂", "6"))
+    confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
+    assert "各自不重複" in confirm.content
+    await click(confirm, "開始生成")
+    spec = pairs.api.start.await_args.args[1]["input"]["selection"]
+    assert spec["pairing"] == "distinct" and spec["count"] == 6
+    assert len(spec["actions"]) == 7 and len(spec["outfits"]) == 6
 
 
 async def test_remembered_preset_uses_current_revisions_order_and_fresh_subject(runtime):
@@ -145,6 +221,26 @@ async def test_remembered_preset_uses_current_revisions_order_and_fresh_subject(
         preset_id=17, preset_revision=3, recipe_id="ink", expected_revision=2,
         selection=preset["selection"], images_per_group=4, subject="red vase",
     )
+
+
+@pytest.mark.parametrize(("pairing", "label"), [
+    ("cross", "交叉組合"), ("distinct", "各自不重複"), (None, "各自不重複"),
+])
+async def test_preset_keeps_pairing_mode_through_preview_redraw_and_start(runtime, pairing, label):
+    spec = dict(action_mode="vary", outfit_mode="vary", count=42 if pairing == "cross" else 6,
+                actions=[f"pose {i}" for i in range(7)], outfits=[f"coat {i}" for i in range(6)])
+    if pairing:
+        spec["pairing"] = pairing
+    preset = dict(id=8, revision=1, name="Studio", recipe_id="ink", selection=deepcopy(spec), images_per_group=1)
+    runtime.api.options.return_value["presets"] = [preset]
+    screen = await pick(await builder(runtime), 1)
+    assert label in screen.content
+    confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
+    assert label in confirm.content
+    redraw = view_of(await click(confirm, "重新抽選"))
+    assert label in redraw.content
+    await click(redraw, "開始生成")
+    assert runtime.api.start.await_args.args[1]["input"]["selection"] == spec
 
 
 async def test_short_draw_cannot_start(runtime):

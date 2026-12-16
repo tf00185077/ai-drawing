@@ -20,16 +20,22 @@ The Backend accepts at most 16 MiB uploaded, 96 MiB expanded, 100,000 data rows,
 
 ## Preview and generate
 
-Choose an active shared or private image recipe and enter the subject. The series limit is **100 images in total**. The group count determines how many prompts to select. Images per group determines how many times to run each prompt.
+Choose an active shared or private image recipe and enter the subject. The series limit is **200 images in total**. The group count determines how many prompts to select. Images per group determines how many times to run each prompt.
 
 | Groups | Images per group | Result |
 | --- | --- | --- |
 | 1 | 8 | Eight images of the same prompt |
 | 8 | 1 | Eight selected combinations, one image each |
 | 4 | 2 | Four selected combinations, two images each in order |
-| 20 | 5 | Five images per combination, 100 images in total |
+| 7 × 6 pairs | 1 | 42 groups if every action and outfit pair has an eligible entry |
+| 20 | 10 | Ten images per combination, 200 images in total |
 
-Automatic selection defaults to three distinct actions in one matching B/C/D group. Each axis can be open, fixed or varying. Both varying means distinct actions and distinct outfits in observed pairs across groups. The two open axes sample distinct E texts. B and D can further restrict the result. Manual selection follows the order selected, or an inclusive range of original worksheet rows. Explicit filters still apply.
+Automatic selection defaults to three distinct actions in one matching B/C/D group. Each axis can be open, fixed or varying. The two open axes sample distinct E texts. B and D can further restrict the result. Manual selection follows the order selected, or an inclusive range of original worksheet rows. Explicit filters still apply.
+
+When both axes vary, choose a pairing rule.
+
+- **Cross combinations** is the default for a new selection. Each pair of action and outfit labels can occur once. The eligible count is shown against the product of the selected label counts. For seven actions and six outfits, **Select all** sets the group count to 42 when all pairs exist, or to 40 if two are missing. Requesting 20 groups draws a random subset. The Backend chooses one eligible catalog row for each pair, including its B, D and original E. It never constructs missing pairs. With repeated images the button shows the largest group count that fits within 200 images.
+- **Individually distinct** uses each action and each outfit at most once. Seven actions with six outfits can produce at most six groups. Saved presets created before the pairing option retain this rule.
 
 Review the actual selected count. A short draw can be resampled or reduced. A zero match offers a new combination with selected labels prefilled. Lock rows to keep their positions during resampling. The browser remembers the style, count and axis modes. It retains an unacknowledged submission in tab session storage where available. Retry that submission with its existing key if the reply was lost.
 
@@ -47,7 +53,7 @@ Presets are local by default. With a ready shared image style, check **Use in Di
 
 ## Generate from Discord
 
-After [Discord series setup](../discord-bot/README.md#discord-series), the configured owner can open `/series` in the designated age-restricted text channel. The channel can be shared. Anyone who can view it sees progress and automatic original uploads, which may include prompt metadata. Select a shared style or preset, enter a subject, review the preview and press **Start generation**. Only the final confirmation submits work. The four quick modes use the following rules.
+After [Discord series setup](../discord-bot/README.md#discord-series), the configured owner can open `/series` in the designated age-restricted text channel. The channel can be shared. Anyone who can view it sees progress and automatic original uploads, which may include prompt metadata. Select a shared style or preset, enter a subject, review the preview and press **Start generation**. Only the final confirmation submits work. The five quick modes use the following rules.
 
 | Mode | Selection | Images |
 | --- | --- | --- |
@@ -55,8 +61,9 @@ After [Discord series setup](../discord-bot/README.md#discord-series), the confi
 | Random combinations | Open action and outfit | One image per distinct E text |
 | Fixed outfit | Select one outfit and vary actions | One per distinct action in the same B/C/D group |
 | Fixed action | Select one action and vary outfits | One per distinct outfit |
+| Action × outfit | Pick multiple actions and outfits across pages | One per pair by default, or use individually distinct labels |
 
-Choose 1, 4, 8 or 12 images, or enter a custom count from 1 through 100. To use one prompt for all 100 images, choose **Subject only** and enter **100**. Modes that vary a label still need a distinct value for each group. Presets use their saved counts and filters. For example, a preset with two manual entries and four images per group produces eight images in order. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
+Choose 1, 4, 8 or 12 images, or enter a custom count from 1 through 200. To use one prompt for all 200 images, choose **Subject only** and enter **200**. In **Action × outfit**, an empty selection includes every label on that axis. Choose **Select all** for the available pairs, or enter a smaller count. If there are more than 200 pairs the button offers a sample of 200. For B and D filters or multiple images per pair, use a shared Workbench preset. Presets use their saved counts and filters. For example, a preset with two manual entries and four images per group produces eight images in order. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
 
 Discord and Workbench share the queue and Gallery. The bot sends the originals in groups of up to ten files, using smaller groups when needed to stay within the upload limit. The bot remembers the last accepted style and mode for this user in this channel. The next subject starts empty. Use `/series_history` to reopen the channel's series after a restart or an expired button. The progress card lets you retrieve finished images during a run. After completion, repeat with new seeds, change just the subject, or redraw an automatic selection. All three reopen a preview. Changed or deleted source entries require a fresh selection. Pause, resume and confirmed-failure retries remain in Workbench.
 

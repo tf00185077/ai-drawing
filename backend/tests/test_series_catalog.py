@@ -110,13 +110,62 @@ def test_modes_sample_existing_rows_and_preserve_locked_positions(catalog, a, c)
         assert all(row["b"] == "B" for row in rows)
 
 
-def test_short_preview_never_repeats_a_varying_label_or_substitutes_filtered_rows(catalog):
-    spec = Selection(action_mode="vary", outfit_mode="vary", outfits=["x", "z"])
+@pytest.mark.parametrize("options", [{}, {"pairing": "distinct"}])
+def test_short_preview_never_repeats_a_varying_label_or_substitutes_filtered_rows(catalog, options):
+    spec = Selection(action_mode="vary", outfit_mode="vary", outfits=["x", "z"], **options)
     result = select_entries(catalog, spec)
     assert result["matching"] == 6 and len(result["items"]) == 2 and result["issues"]
     assert select_entries(catalog, Selection(b="unavailable"))["matching"] == 0
     with pytest.raises(HTTPException):
         validated_entries(catalog, spec, [1, 4, 9])
+
+
+def test_cross_draw_covers_seven_by_six_pairs_or_a_requested_subset(client, catalog):
+    actions = [f"pose {n}" for n in range(7)]
+    outfits = [f"coat {n}" for n in range(6)]
+    catalog.add_all(
+        SeriesEntry(import_id="book", a=a, b=b, c=c, d="layer", e=f"{a}, {b}, {c}")
+        for a, b, c in product(actions, ["red", "blue"], outfits)
+    )
+    catalog.commit()
+    filters = dict(action_mode="vary", outfit_mode="vary", pairing="cross", actions=actions, outfits=outfits)
+    assert client.post(BASE + "/pairs", json=filters).json() == {"possible": 42, "available": 42}
+    full = select_entries(catalog, Selection(count=42, **filters))
+    rows = full["items"]
+    assert not full["issues"] and full["matching"] == len(rows) == 42
+    assert {(r["a"], r["c"]) for r in rows} == set(product(actions, outfits))
+    assert all(r["e"] == f"{r['a']}, {r['b']}, {r['c']}" for r in rows)
+
+    subset = Selection(count=20, locked={12: rows[0]["id"]}, **filters)
+    preview = select_entries(catalog, subset)
+    chosen = preview["items"]
+    assert not preview["issues"] and preview["matching"] == 42
+    assert chosen[12] == rows[0] and len({(r["a"], r["c"]) for r in chosen}) == 20
+    assert validated_entries(catalog, subset, [r["id"] for r in chosen]) == chosen
+
+
+def test_cross_availability_excludes_missing_deleted_and_filtered_pairs(client, catalog):
+    catalog.get(SeriesEntry, 1).deleted = True
+    catalog.get(SeriesEntry, 2).b = "other"
+    catalog.get(SeriesEntry, 4).d = "other"
+    catalog.commit()
+    filters = dict(count=4, action_mode="vary", outfit_mode="vary", pairing="cross",
+                   actions=["a", "b"], outfits=["x", "y"], b="B", d="D")
+    assert client.post(BASE + "/pairs", json=filters).json() == {"possible": 4, "available": 1}
+    result = select_entries(catalog, Selection(**filters))
+    assert result["matching"] == 1 and result["issues"]
+    assert [row["e"] for row in result["items"]] == ["by"]
+
+
+def test_cross_locks_and_admission_reject_two_different_entries_for_the_same_pair(catalog):
+    alternate = SeriesEntry(import_id="book", a="a", b="other", c="x", d="D", e="second ax")
+    catalog.add(alternate)
+    catalog.commit()
+    filters = dict(count=2, action_mode="vary", outfit_mode="vary", pairing="cross")
+    locked = Selection(locked={0: 1, 1: alternate.id}, **filters)
+    assert select_entries(catalog, locked)["issues"]
+    with pytest.raises(HTTPException):
+        validated_entries(catalog, Selection(**filters), [1, alternate.id])
 
 
 def test_open_draw_counts_rows_but_uses_each_literal_prompt_only_once(catalog):

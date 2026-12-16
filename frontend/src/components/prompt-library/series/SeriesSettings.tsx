@@ -1,16 +1,21 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RecipeSummary } from "../../../types/api";
 import { card, Choices, field, LabelSelect, link, Notice, secondary } from "./controls";
-import { columns, seriesImageLimit, type AxisMode, type Catalog, type Filters, type Preset, type Selection } from "./seriesApi";
+import {
+  columns, errorText, series, seriesImageLimit, type AxisMode, type Catalog, type Filters,
+  type Pairing, type PairStats, type Preset, type Selection,
+} from "./seriesApi";
 
 const catalogKinds = { sample: "自動抽選", chosen: "逐筆手選", range: "Excel 列號" };
 const kinds = { plain: "僅風格＋角色", ...catalogKinds };
 const modes = { open: "不限", fixed: "固定", vary: "變化" };
+const pairings = { cross: "交叉組合", distinct: "各自不重複" };
 const preferencesKey = "workbench.series.settings.v1";
 export type Kind = keyof typeof kinds;
 
 export interface Settings extends Filters {
   recipe_id: string;
+  pairing: Pairing;
   count: number;
   subject: string;
   from: string;
@@ -19,7 +24,7 @@ export interface Settings extends Filters {
 
 export function initialSettings(maxImages: number): Settings {
   const defaults: Settings = {
-    recipe_id: "", count: 3, action_mode: "vary", outfit_mode: "fixed",
+    recipe_id: "", count: 3, action_mode: "vary", outfit_mode: "fixed", pairing: "cross",
     actions: [], outfits: [], subject: "", from: "2", to: "4",
   };
   try {
@@ -27,17 +32,18 @@ export function initialSettings(maxImages: number): Settings {
     if (!saved || typeof saved.recipe_id !== "string" || !Number.isInteger(saved.count)
       || saved.count < 1 || saved.count > maxImages || !Object.keys(modes).includes(saved.action_mode)
       || !Object.keys(modes).includes(saved.outfit_mode)) return defaults;
-    return { ...defaults, recipe_id: saved.recipe_id, count: saved.count, action_mode: saved.action_mode, outfit_mode: saved.outfit_mode };
+    return { ...defaults, recipe_id: saved.recipe_id, count: saved.count, action_mode: saved.action_mode,
+      outfit_mode: saved.outfit_mode, pairing: saved.pairing === "distinct" ? "distinct" : "cross" };
   } catch {
     return defaults;
   }
 }
 
-export function makeSelection(settings: Settings, kind: Kind, chosen: number[], maxImages: number): Selection | null | string {
+export function makeSelection(settings: Settings, kind: Kind, chosen: number[], maxImages: number, pairing?: Pairing): Selection | null | string {
   if (kind === "plain") return null;
   const { count, actions, outfits, action_mode, outfit_mode, b, d } = settings;
   const filters = { actions, outfits, action_mode, outfit_mode, b: b || undefined, d: d || undefined };
-  if (kind === "sample") return { ...filters, count };
+  if (kind === "sample") return { ...filters, count, ...(pairing && { pairing }) };
   if (kind === "chosen") {
     if (!chosen.length) return "請從組合清單手選至少一筆。";
     if (chosen.length > maxImages) return `每個系列最多可選 ${maxImages} 筆。`;
@@ -57,6 +63,9 @@ export function presetSettings({ recipe_id, selection }: Preset, subject: string
   const settings: Settings = {
     recipe_id, subject, count: selection?.count ?? 1,
     action_mode: selection?.action_mode ?? "vary", outfit_mode: selection?.outfit_mode ?? "fixed",
+    // Existing dual-variation presets made every action and every outfit unique.
+    pairing: kind === "sample" && selection.action_mode === "vary" && selection.outfit_mode === "vary"
+      ? selection.pairing ?? "distinct" : "cross",
     actions: selection?.actions ?? [], outfits: selection?.outfits ?? [],
     b: selection?.b ?? undefined, d: selection?.d ?? undefined,
     from: String(selection?.row_start ?? 2), to: String(selection?.row_end ?? 4),
@@ -89,10 +98,12 @@ function Axis({ column, mode, selected, options, onChange }: {
       {mode === "vary" && <details className="rounded-lg bg-slate-800 p-2">
         <summary className="cursor-pointer">{selected.length ? "已選 " + selected.length + " 種" : "全部可選"}</summary>
         <button className={link + " py-1"} disabled={!selected.length} onClick={() => onChange(mode, [])}>清空限制</button>
+        {selected.length >= 512 && <p className="text-sm text-amber-300">最多勾選 512 種，清空限制可使用全部。</p>}
         <div className="max-h-44 space-y-1 overflow-y-auto">
           {[...new Set([...options, ...selected])].map(value => (
             <label key={value} className="flex gap-2 break-all rounded p-1 hover:bg-slate-700">
               <input className="accent-violet-500" type="checkbox" checked={selected.includes(value)}
+                disabled={selected.length >= 512 && !selected.includes(value)}
                 onChange={event => onChange(mode, event.target.checked ? [...selected, value] : selected.filter(item => item !== value))} />
               {value}
             </label>
@@ -115,8 +126,53 @@ function CountSelect({ label, count, max, onChange }: {
   );
 }
 
+function CrossPairs({ settings, catalog, perGroup, onCount }: {
+  settings: Settings;
+  catalog: Catalog;
+  perGroup: number;
+  onCount: (count: number) => void;
+}) {
+  const { actions, outfits, b, d } = settings;
+  const [retry, setRetry] = useState(0);
+  // Availability depends on the catalog and filters, not the prompt, locks, or requested count.
+  const query = useMemo<Selection>(() => ({
+    count: 1, action_mode: "vary", outfit_mode: "vary", pairing: "cross", actions, outfits, b: b || undefined, d: d || undefined,
+  }), [catalog, actions, outfits, b, d, retry]);
+  const [result, setResult] = useState<{ query: Selection; stats?: PairStats; error?: string }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const stats = await series.pairs(query, controller.signal);
+        if (!controller.signal.aborted) setResult({ query, stats });
+      } catch (cause) {
+        if (!controller.signal.aborted) setResult({ query, error: errorText(cause) });
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query]);
+
+  if (result?.query !== query) return <p role="status" className="text-slate-400">正在計算可用配對…</p>;
+  if (result.error) return <Notice>{result.error} <button className={link} onClick={() => setRetry(n => n + 1)}>重新計算</button></Notice>;
+  const { available, possible } = result.stats;
+  const capacity = Math.floor(seriesImageLimit(catalog) / perGroup);
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong aria-live="polite" className="text-violet-200">可用配對 {available.toLocaleString()} / {possible.toLocaleString()} 組</strong>
+        <button className={secondary} disabled={!available} onClick={() => onCount(Math.min(available, capacity))}>
+          {available > capacity ? `選取 ${capacity} 組` : "全部選取"}
+        </button>
+      </div>
+      {available < possible && <p className="text-xs text-amber-200">有 {(possible - available).toLocaleString()} 組配對沒有符合條件的資料。</p>}
+      {available > capacity && <p className="text-xs text-amber-200">每組 {perGroup} 張，本次最多可選 {capacity} 組。</p>}
+      <p className="text-xs leading-relaxed text-slate-400">同一動作可配不同服裝。每種配對只選一次，從符合條件的組合中隨機抽一筆。</p>
+    </div>
+  );
+}
+
 export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoose, onBrowse, catalog, recipes, onRefresh,
-  groups, perGroup, onPerGroup, children }: {
+  groups, perGroup, pairing, onPerGroup, children }: {
   settings: Settings;
   change: (patch: Partial<Settings>) => void;
   kind: Kind;
@@ -129,6 +185,7 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
   onRefresh: () => void;
   groups: number;
   perGroup: number;
+  pairing?: Pairing;
   onPerGroup: (count: number) => void;
   children?: ReactNode;
 }) {
@@ -137,11 +194,11 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
   const [savedError, setSavedError] = useState(false);
   useEffect(() => {
     try {
-      localStorage.setItem(preferencesKey, JSON.stringify({ recipe_id, count, action_mode, outfit_mode }));
+      localStorage.setItem(preferencesKey, JSON.stringify({ recipe_id, count, action_mode, outfit_mode, pairing: settings.pairing }));
     } catch {
       setSavedError(true);
     }
-  }, [recipe_id, count, action_mode, outfit_mode]);
+  }, [recipe_id, count, action_mode, outfit_mode, settings.pairing]);
 
   return (
     <section className={card + " space-y-5"}>
@@ -209,7 +266,13 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
         <LabelSelect column="b" options={catalog.labels.b} value={settings.b} onChange={b => change({ b })} />
         <LabelSelect column="d" options={catalog.labels.d} value={settings.d} onChange={d => change({ d })} />
       </div>}
-      {kind !== "plain" && <p className="text-xs leading-relaxed text-slate-400">{kind !== "sample"
+      {pairing ? <div className="space-y-2">
+        <h4 className="font-medium text-white">組合方式</h4>
+        <Choices label="組合方式" values={pairings} selected={pairing} onSelect={next => change({ pairing: next })} />
+        {pairing === "cross"
+          ? <CrossPairs settings={settings} catalog={catalog} perGroup={perGroup} onCount={count => change({ count })} />
+          : <p className="text-xs leading-relaxed text-slate-400">每種動作和每種服裝都只能使用一次。</p>}
+      </div> : kind !== "plain" && <p className="text-xs leading-relaxed text-slate-400">{kind !== "sample"
         ? "依指定順序取用。只套用明確選定的標籤，忽略自動抽選的固定與變化規則。"
         : action_mode === "vary" && outfit_mode === "fixed"
           ? "每組動作不同，服裝、裸露程度與內衣保持一致。"

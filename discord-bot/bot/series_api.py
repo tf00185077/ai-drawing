@@ -35,6 +35,9 @@ class SeriesApi:
     async def options(self):
         return await self._request("options")
 
+    async def pairs(self, selection):
+        return await self._request("pairs", body=selection)
+
     async def preview(self, data):
         return await self._request("preview", body=data)
 
