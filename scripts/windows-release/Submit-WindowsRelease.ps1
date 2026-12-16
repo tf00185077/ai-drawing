@@ -27,7 +27,7 @@ param(
     [string]$ExportId,
 
     [Parameter(ParameterSetName = 'Release')]
-    [ValidateSet('phase10-publishing-v1', 'series-generator-v1', 'discord-series-v1', IgnoreCase = $false)]
+    [ValidatePattern('\A(?=.{1,64}\z)[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[1-9][0-9]*\z', Options = 'None')]
     [string]$MigrationId,
 
     [Parameter(Mandatory, ParameterSetName = 'Bootstrap')]
@@ -153,6 +153,13 @@ if ($ExportRecipes) {
         throw 'The commit tree differs from the approved tree. Nothing was published.'
     }
 
+    if ($PSBoundParameters.ContainsKey('MigrationId')) {
+        $path = "scripts/windows-release/migrations/$MigrationId.json"
+        $entry = & $git @gitOptions ls-tree $actualTree -- $path
+        if ($LASTEXITCODE -ne 0 -or !$entry -or $entry -cnotmatch '\A100644 blob [0-9a-f]{40}\t') {
+            throw 'This Git tree has no regular migration definition for the requested ID.'
+        }
+    }
     & $git @gitOptions push --no-verify --quiet -- $bareGit "${Commit}:refs/releases/$Commit"
     if ($LASTEXITCODE -ne 0) {
         throw 'Git could not publish the exact commit to the installed release source.'

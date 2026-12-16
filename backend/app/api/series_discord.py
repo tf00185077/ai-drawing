@@ -1,11 +1,12 @@
 """Authenticated bridge for the owner-only Discord series controls."""
 import re
 import secrets
+from collections import Counter
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Path, Query
 from pydantic import Field, StrictInt
-from sqlalchemy import select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.api import series
@@ -157,10 +158,46 @@ def start(body: DiscordStart, scope: Scope, store: RecipeRepository, db: Session
     return _detail(db, _owned(db, scope, run.id))
 
 
+def visible_runs(scope, *, include_workbench=True):
+    # A Workbench run has no Discord owner. Visibility grants private review only.
+    access = DiscordSeries.scope == scope
+    if include_workbench:
+        access = or_(access, DiscordSeries.run_id.is_(None))
+    return select(
+        SeriesRun.id, SeriesRun.subject, SeriesRun.recipe_id, SeriesRun.paused, SeriesRun.error,
+        DiscordSeries.run_id.label("discord_id"),
+    ).outerjoin(DiscordSeries).where(access)
+
+
+def _progress(db, query):
+    # This path never opens originals, even to calculate status or verify digests.
+    runs = db.execute(query).all()
+    counts = {r.id: Counter() for r in runs}
+    for run_id, status, count in db.execute(
+        select(SeriesItem.run_id, SeriesItem.status, func.count()).where(SeriesItem.run_id.in_(list(counts)))
+        .group_by(SeriesItem.run_id, SeriesItem.status)
+    ):
+        counts[run_id][status] = count
+    return [dict(series.progress(r, counts[r.id]), origin="discord" if r.discord_id else "workbench")
+            for r in runs]
+
+
 @router.get("/runs")
-def history(scope: Scope, offset: int = Query(0, ge=0, lt=2**63), db: Session = Depends(get_db)):
-    query = select(SeriesRun).join(DiscordSeries).where(DiscordSeries.scope == scope)
-    return {"items": series.summaries(db, query, offset, 10)}
+def history(scope: Scope, offset: int = Query(0, ge=0, lt=2**63), include_workbench: bool = False,
+            db: Session = Depends(get_db)):
+    query = visible_runs(scope, include_workbench=include_workbench)
+    return {"items": _progress(db, query.order_by(SeriesRun.id.desc()).offset(offset).limit(10))}
+
+
+@router.get("/runs/{run_id}/summary")
+def summary(run_id: RunId, scope: Scope, db: Session = Depends(get_db)):
+    rows = _progress(db, visible_runs(scope).where(SeriesRun.id == run_id))
+    if not rows:
+        raise series._error("series_not_found", "找不到此系列。", "請從本頻道的系列紀錄選擇。", 404)
+    result = rows[0]
+    if result["origin"] == "discord":
+        result["input"] = {**_owned(db, scope, run_id).settings, "subject": result["subject"]}
+    return result
 
 
 @router.get("/runs/{run_id}")

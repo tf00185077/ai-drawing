@@ -134,7 +134,8 @@ def test_public_sharing_violation_does_not_strand_terminal_result(release_root, 
     assert public_result(release_root, request_id)["code"] == "git_fetch_failed"
 
 
-def test_stage_refuses_correct_commit_with_a_different_tree(release_root):
+@pytest.fixture
+def candidate(release_root):
     git = shutil.which("git")
     if git is None:
         pytest.skip("Git is required to exercise local object verification")
@@ -150,12 +151,19 @@ def test_stage_refuses_correct_commit_with_a_different_tree(release_root):
     run(release_root, "init", "--bare", "source.git")
     run(author, "init")
     (author / "backend.py").write_text("pass\n", encoding="utf-8")
-    run(author, "add", "backend.py")
+    definitions = author / "scripts" / "windows-release" / "migrations"
+    definitions.mkdir(parents=True)
+    (definitions / "feature-v2.json").write_bytes(b"approved")
+    run(author, "add", "backend.py", "scripts")
     run(author, "commit", "-m", "Candidate")
     commit = run(author, "rev-parse", "HEAD")
     run(author, "push", str(release_root / "source.git"), f"HEAD:refs/releases/{commit}")
+    return ReleaseStore(release_root, Path(git)), commit, run(author, "rev-parse", "HEAD^{tree}")
+
+
+def test_stage_refuses_correct_commit_with_a_different_tree(release_root, candidate):
+    store, commit, _ = candidate
     request_id = submit(release_root, commit=commit)
-    store = ReleaseStore(release_root, Path(git))
     request = store.claim_next(INCUMBENT)
 
     with pytest.raises(ReleaseError) as caught:
@@ -163,3 +171,12 @@ def test_stage_refuses_correct_commit_with_a_different_tree(release_root):
 
     assert caught.value.code == "tree_mismatch"
     assert not (release_root / "releases" / request_id / "backend.py").exists()
+
+
+def test_release_definition_comes_from_the_claimed_tree_even_if_a_local_copy_changes(release_root, candidate):
+    store, commit, tree = candidate
+    submit(release_root, commit=commit, tree=tree, migration_id="feature-v2")
+    request = store.claim_next(INCUMBENT)
+    checkout = store.stage(request)
+    (checkout / "scripts/windows-release/migrations/feature-v2.json").write_bytes(b"changed")
+    assert store.migration_blob(checkout, request) == b"approved"

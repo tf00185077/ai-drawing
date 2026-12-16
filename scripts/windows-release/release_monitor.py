@@ -18,7 +18,8 @@ from release_handoff import carry_forward, export_recipes
 from release_journal import Binding, ReleaseJournal
 from release_store import ReleaseError, ReleaseRequest, ReleaseStore, atomic_json
 from release_trial import (
-    apply_approved_migration, binding_config, database_path, snapshot_database, verify_database_compatibility,
+    Migration, apply_approved_migration, binding_config, database_path, parse_migration, snapshot_database,
+    verify_database_compatibility,
 )
 
 
@@ -253,7 +254,7 @@ class ReleaseMonitor:
         else:
             self._activate(request, active)
 
-    def _trial(self, binding: Binding, request: ReleaseRequest) -> Path:
+    def _trial(self, binding: Binding, request: ReleaseRequest, migration: Migration | None) -> Path:
         directory = self.store.private / ("trial-" + request.request_id)
         directory.mkdir()
         before = directory / "before.db"
@@ -261,10 +262,10 @@ class ReleaseMonitor:
         snapshot_database(self._persisted_idle(), before)
         snapshot_database(before, trial)
         expected = before
-        if request.migration_id:
+        if migration:
             expected = directory / "expected.db"
             snapshot_database(before, expected)
-            apply_approved_migration(before, expected, request.migration_id)
+            apply_approved_migration(before, expected, migration)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as address:
             address.bind(("127.0.0.1", 0))
             port = address.getsockname()[1]
@@ -276,6 +277,10 @@ class ReleaseMonitor:
 
     def _activate(self, request: ReleaseRequest, predecessor: Binding) -> None:
         checkout = self.store.stage(request)
+        # Bind one immutable plan to both databases before closing admission.
+        migration = None
+        if request.migration_id:
+            migration = parse_migration(request.migration_id, self.store.migration_blob(checkout, request))
         for directory in ("prompt_library/recipes", "backend/workflows"):
             (checkout / directory).mkdir(parents=True, exist_ok=True)
         candidate = Binding(request.commit, request.tree, checkout, True)
@@ -293,14 +298,14 @@ class ReleaseMonitor:
                     raise ReleaseError("backend_port_busy")
 
             carry_forward(self.store, request.export_id, predecessor.checkout, predecessor.commit, checkout)
-            before = self._trial(candidate, request)
+            before = self._trial(candidate, request, migration)
             if predecessor.managed:
                 self._comfy_idle()
                 self.journal.begin(candidate, request.request_id)
                 self._stop_child()
             live_database = self._persisted_idle()
-            if request.migration_id:
-                apply_approved_migration(before, live_database, request.migration_id)
+            if migration:
+                apply_approved_migration(before, live_database, migration)
             self.child = self._start(candidate, held=True)
             self.journal.confirm(request.request_id)
             self._report_active(admission_open=False)

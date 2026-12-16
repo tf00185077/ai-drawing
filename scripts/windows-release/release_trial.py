@@ -1,7 +1,9 @@
 """Trusted Backend bindings and a conservative SQLite activation gate."""
 
 import contextlib
+from dataclasses import dataclass
 import itertools
+import json
 import os
 from pathlib import Path
 import re
@@ -9,7 +11,7 @@ import sqlite3
 import tempfile
 import time
 
-from release_store import DISCORD_SERIES_MIGRATION, PUBLISHING_MIGRATION, SERIES_MIGRATION, ReleaseError
+from release_store import MAX_MIGRATION_BYTES, ReleaseError
 
 
 _COMMIT = re.compile(r"[0-9a-f]{40}\Z")
@@ -298,140 +300,158 @@ def verify_database_compatibility(before: Path, after: Path) -> None:
         raise ReleaseError("release_database_check_failed") from None
 
 
-# These definitions belong to the installed launcher. SQLite preserves DDL text,
-# including SQLAlchemy's column separators, in sqlite_schema.
-_PUBLISHING_TABLES = {
-    "publish_approvals": (
-        "image_id INTEGER NOT NULL", "approved_at DATETIME NOT NULL",
-        "approved_via VARCHAR(32) NOT NULL", "PRIMARY KEY (image_id)",
-        "FOREIGN KEY(image_id) REFERENCES generated_images (id)",
-    ),
-    "publish_batches": (
-        "id INTEGER NOT NULL", "name VARCHAR(256)", "status VARCHAR(16) NOT NULL",
-        "queue_position INTEGER", "tier_override VARCHAR(128)", "post_url VARCHAR(512)",
-        "published_at DATETIME", "last_error_code VARCHAR(64)", "created_at DATETIME NOT NULL",
-        "updated_at DATETIME NOT NULL", "PRIMARY KEY (id)",
-    ),
-    "publish_batch_members": (
-        "image_id INTEGER NOT NULL", "batch_id INTEGER NOT NULL", "position INTEGER NOT NULL",
-        "PRIMARY KEY (image_id)", "FOREIGN KEY(image_id) REFERENCES generated_images (id)",
-        "FOREIGN KEY(batch_id) REFERENCES publish_batches (id)",
-    ),
-    "publish_settings": (
-        "id INTEGER NOT NULL", "publish_time VARCHAR(5) NOT NULL", "default_tier VARCHAR(128)",
-        "min_images INTEGER NOT NULL", "max_images INTEGER NOT NULL", "paused BOOLEAN NOT NULL",
-        "active_attempt_id INTEGER", "PRIMARY KEY (id)",
-    ),
-    "publish_attempts": (
-        "id INTEGER NOT NULL", "batch_id INTEGER", "started_at DATETIME NOT NULL",
-        "finished_at DATETIME", "outcome VARCHAR(32)", "error_code VARCHAR(64)",
-        "post_url VARCHAR(512)", "draft_url VARCHAR(512)", "notified_at DATETIME",
-        "claimed_tier VARCHAR(128)", "published_at DATETIME", "resolved_published BOOLEAN",
-        "PRIMARY KEY (id)", "FOREIGN KEY(batch_id) REFERENCES publish_batches (id)",
-    ),
-}
-_PUBLISHING_INDEXES = {
-    f"ix_{table}_{column}": f"{table} ({column})"
-    for table, column in (
-        ("publish_batches", "id"), ("publish_batches", "status"),
-        ("publish_batch_members", "batch_id"), ("publish_attempts", "id"),
-        ("publish_attempts", "batch_id"),
-    )
-}
-_SERIES_TABLES = {
-    "series_imports": (
-        "id VARCHAR(32) NOT NULL", "sha256 VARCHAR(64) NOT NULL", "sheet VARCHAR(128) NOT NULL",
-        "created_at DATETIME NOT NULL", "active BOOLEAN", "accepted INTEGER",
-        "PRIMARY KEY (id)", "UNIQUE (active)",
-    ),
-    "series_entries": (
-        "id INTEGER NOT NULL", "import_id VARCHAR(32) NOT NULL", "source_row INTEGER",
-        "original_e TEXT", "a TEXT NOT NULL", "b TEXT NOT NULL", "c TEXT NOT NULL",
-        "d TEXT NOT NULL", "e TEXT NOT NULL", "revision INTEGER NOT NULL",
-        "deleted BOOLEAN NOT NULL", "PRIMARY KEY (id)", "UNIQUE (import_id, source_row)",
-        "FOREIGN KEY(import_id) REFERENCES series_imports (id)",
-    ),
-    "series_entry_revisions": (
-        "entry_id INTEGER NOT NULL", "revision INTEGER NOT NULL", "snapshot TEXT NOT NULL",
-        "PRIMARY KEY (entry_id, revision)", "FOREIGN KEY(entry_id) REFERENCES series_entries (id)",
-    ),
-    "series_runs": (
-        "id INTEGER NOT NULL", "request_key VARCHAR(128) NOT NULL", "request_hash VARCHAR(64) NOT NULL",
-        "subject TEXT NOT NULL", "recipe_id TEXT NOT NULL", "recipe JSON NOT NULL",
-        "binding JSON NOT NULL", "paused BOOLEAN NOT NULL", "error TEXT",
-        "PRIMARY KEY (id)", "UNIQUE (request_key)",
-    ),
-    "series_items": (
-        "id INTEGER NOT NULL", "run_id INTEGER NOT NULL", "position INTEGER NOT NULL",
-        "entry JSON NOT NULL", "seed VARCHAR(20) NOT NULL", "status VARCHAR(24) NOT NULL",
-        "job_id VARCHAR(36)", "error TEXT", "PRIMARY KEY (id)", "UNIQUE (run_id, position)",
-        "FOREIGN KEY(run_id) REFERENCES series_runs (id)", "UNIQUE (job_id)",
-    ),
-    "series_attempts": (
-        "job_id VARCHAR(36) NOT NULL", "item_id INTEGER NOT NULL", "slot INTEGER",
-        "state VARCHAR(24) NOT NULL", "prompt_id TEXT", "workflow JSON", "source JSON",
-        "image_id INTEGER", "artifact_id INTEGER", "png_sha256 VARCHAR(64)", "source_node TEXT",
-        "error TEXT", "PRIMARY KEY (job_id)", "FOREIGN KEY(item_id) REFERENCES series_items (id)",
-        "UNIQUE (slot)", "UNIQUE (prompt_id)", "UNIQUE (image_id)",
-        "FOREIGN KEY(image_id) REFERENCES generated_images (id)", "UNIQUE (artifact_id)",
-        "FOREIGN KEY(artifact_id) REFERENCES generated_artifacts (id)",
-    ),
-}
-_SERIES_INDEXES = {
-    "ix_series_groups": "series_entries (import_id, deleted, b, c, d, a)",
-    "ix_series_pairs": "series_entries (import_id, deleted, a, c)",
-    "ix_series_items_status": "series_items (status)",
-    "ix_series_attempts_item_id": "series_attempts (item_id)",
-}
+# The selected Git blob is data. Only this installed code can construct SQL.
+_NAME = re.compile(r"[a-z][a-z0-9_]{0,63}")
+_TYPE = re.compile(r"INTEGER|BOOLEAN|DATETIME|TEXT|JSON|FLOAT|REAL|BLOB|VARCHAR\([1-9][0-9]{0,4}\)")
 
 
-_DISCORD_SERIES_TABLES = {
-    "series_presets": (
-        "id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT", "name VARCHAR(60) NOT NULL",
-        "revision INTEGER NOT NULL", "recipe_id TEXT NOT NULL", "selection JSON",
-        "images_per_group INTEGER NOT NULL", "discord_enabled BOOLEAN NOT NULL", "UNIQUE (name)",
-    ),
-    "discord_series": (
-        "run_id INTEGER NOT NULL", "scope VARCHAR(64) NOT NULL", "settings JSON NOT NULL",
-        "notified BOOLEAN NOT NULL", "notification_revision INTEGER NOT NULL", "PRIMARY KEY (run_id)",
-        "FOREIGN KEY(run_id) REFERENCES series_runs (id)",
-    ),
-}
-_DISCORD_SERIES_INDEXES = {"ix_discord_series_scope": "discord_series (scope)"}
+@dataclass(frozen=True)
+class Migration:
+    tables: tuple[tuple[str, str], ...]
+    columns: tuple[tuple[str, str, str], ...]
+    indexes: tuple[tuple[str, str, tuple[str, ...]], ...]
 
 
-def _apply_ddl(db: sqlite3.Connection, tables: dict, indexes: dict) -> None:
-    statements = {}
-    for name, columns in tables.items():
-        body = ", \n\t".join(columns)
-        statements[name] = f"CREATE TABLE {name} (\n\t{body}\n)"
-    for name, definition in indexes.items():
-        statements[name] = f"CREATE INDEX {name} ON {definition}"
+def _require(condition):
+    if not condition:
+        raise ReleaseError("release_migration_invalid")
 
-    # SQLite creates indexes with NULL SQL for constraints already verified in
-    # the table DDL. All explicit objects on these tables must match exactly.
-    existing = [
-        (name, sql) for name, owner, sql in db.execute("SELECT name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL")
-        if name.lower() in statements or owner.lower() in tables
-    ]
-    if existing:
-        if sorted(existing) != sorted(statements.items()):
+
+def _unique_object(pairs):
+    obj = dict(pairs)
+    _require(len(obj) == len(pairs))
+    return obj
+
+
+def _name(name):
+    _require(isinstance(name, str) and _NAME.fullmatch(name) and
+             not name.startswith(("sqlite_", "pragma_")) and name not in ("rowid", "oid"))
+    return name
+
+
+def _columns(columns):
+    _require(isinstance(columns, dict) and 1 <= len(columns) <= 128)
+    for name, kind in columns.items():
+        _name(name)
+        _require(isinstance(kind, str) and _TYPE.fullmatch(kind))
+    return columns
+
+
+def _names(names):
+    _require(isinstance(names, list) and names)
+    result = tuple(_name(n) for n in names)
+    _require(len(result) == len(set(result)))
+    return result
+
+
+def _table(name, spec):
+    _require(isinstance(spec, dict) and spec.keys() <= {"columns", "required", "autoincrement", "constraints"})
+    columns = _columns(spec.get("columns"))
+    required = set(_names(spec["required"])) if "required" in spec else set()
+    _require(required <= columns.keys())
+    auto = _name(spec["autoincrement"]) if "autoincrement" in spec else None
+    if auto:
+        _require(auto in required and columns[auto] == "INTEGER")
+    parts = []
+    for field, kind in columns.items():
+        suffix = " NOT NULL" if field in required else ""
+        if field == auto:
+            suffix += " PRIMARY KEY AUTOINCREMENT"
+        parts.append(f"{field} {kind}{suffix}")
+    constraints = spec.get("constraints", [])
+    _require(isinstance(constraints, list) and len(constraints) <= 128)
+    primary = bool(auto)
+    for entry in constraints:
+        _require(isinstance(entry, dict) and len(entry) == 1)
+        kind, values = next(iter(entry.items()))
+        if kind == "references":
+            _require(isinstance(values, list) and len(values) == 3)
+            local, parent, target = map(_name, values)
+            _require(local in columns)
+            parts.append(f"FOREIGN KEY({local}) REFERENCES {parent} ({target})")
+        else:
+            keys = _names(values)
+            _require(set(keys) <= columns.keys() and kind in ("primary_key", "unique"))
+            if kind == "primary_key":
+                _require(not primary and set(keys) <= required)
+                primary = True
+            keyword = "PRIMARY KEY" if kind == "primary_key" else "UNIQUE"
+            parts.append(f"{keyword} ({', '.join(keys)})")
+    # Match the SQLite DDL emitted by SQLAlchemy, including column separators.
+    body = ", \n\t".join(parts)
+    return f"CREATE TABLE {name} (\n\t{body}\n)"
+
+
+def parse_migration(migration_id: str, blob: bytes) -> Migration:
+    _require(0 < len(blob) <= MAX_MIGRATION_BYTES)
+    try:
+        plan = json.loads(blob.decode("utf-8"), object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError):
+        raise ReleaseError("release_migration_invalid") from None
+    _require(isinstance(plan, dict) and plan.keys() <= {"format", "id", "tables", "add_columns", "indexes"})
+    _require(type(plan.get("format")) is int and plan["format"] == 1 and plan.get("id") == migration_id)
+    tables, additions, indexes = (plan.get(key, {}) for key in ("tables", "add_columns", "indexes"))
+    _require(all(isinstance(section, dict) for section in (tables, additions, indexes)))
+    _require(not (tables.keys() & (indexes.keys() | additions.keys())))
+    definitions = tuple((_name(name), _table(name, spec)) for name, spec in tables.items())
+    columns = tuple((_name(owner), field, kind) for owner, fields in additions.items()
+                    for field, kind in _columns(fields).items())
+    keys = []
+    for name, index in indexes.items():
+        _require(isinstance(index, dict) and index.keys() == {"table", "columns"})
+        keys.append((_name(name), _name(index["table"]), _names(index["columns"])))
+    _require(0 < len(definitions) + len(columns) + len(keys) <= 128)
+    return Migration(definitions, columns, tuple(keys))
+
+
+def _apply_ddl(db: sqlite3.Connection, plan: Migration) -> None:
+    tables = dict(plan.tables)
+    indexes = {name: f"CREATE INDEX {name} ON {table} ({', '.join(keys)})"
+               for name, table, keys in plan.indexes}
+    expected = tables | indexes
+    existing = [(name, sql) for name, owner, sql in db.execute(
+        "SELECT name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL"
+    ) if name.lower() in expected or owner.lower() in tables]
+    # Existing tables may receive only nullable columns and ordinary indexes.
+    owners = {t for t, _, _ in plan.columns} | {t for _, t, _ in plan.indexes}
+    fields = {}
+    for table in owners - tables.keys():
+        if not db.execute("SELECT 1 FROM pragma_table_list WHERE schema='main' AND type='table' AND name=?",
+                          (table,)).fetchone():
             raise ReleaseError("release_migration_schema_conflict")
-        return
-    for statement in statements.values():
-        db.execute(statement)
-
-
-def apply_approved_migration(before: Path, target: Path, migration_id: str) -> None:
-    """Check the snapshot and add the approved objects under one SQLite write lock."""
-    if migration_id == PUBLISHING_MIGRATION:
-        tables, indexes = _PUBLISHING_TABLES, _PUBLISHING_INDEXES
-    elif migration_id == SERIES_MIGRATION:
-        tables, indexes = _SERIES_TABLES, _SERIES_INDEXES
-    elif migration_id == DISCORD_SERIES_MIGRATION:
-        tables, indexes = _DISCORD_SERIES_TABLES, _DISCORD_SERIES_INDEXES
+        fields[table] = {row[1]: row[2:] for row in db.execute("SELECT * FROM pragma_table_xinfo(?)", (table,))}
+    present = 0
+    for table, field, kind in plan.columns:
+        if field in fields[table]:
+            if fields[table][field] != (kind, 0, None, 0, 0):
+                raise ReleaseError("release_migration_schema_conflict")
+            present += 1
+    # A retry may see the entire change, never a partial installation.
+    if present or existing:
+        if present != len(plan.columns) or sorted(existing) != sorted(expected.items()):
+            raise ReleaseError("release_migration_schema_conflict")
     else:
-        raise ReleaseError("release_migration_unknown")
+        for statement in tables.values():
+            db.execute(statement)
+        for table, field, kind in plan.columns:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {field} {kind}")
+    # SQLite accepts missing foreign targets and can interpret an unknown index
+    # key as a literal. Check real columns inside the same rollback boundary.
+    for table in tables:
+        for parent, target in db.execute('SELECT "table", "to" FROM pragma_foreign_key_list(?)', (table,)):
+            keys = db.execute("SELECT name FROM pragma_table_xinfo(?) WHERE pk>0", (parent,)).fetchall()
+            if keys != [(target,)]:
+                raise ReleaseError("release_migration_schema_conflict")
+    for name, table, keys in plan.indexes:
+        real = {r[0] for r in db.execute("SELECT name FROM pragma_table_xinfo(?) WHERE hidden=0", (table,))}
+        if not set(keys) <= real:
+            raise ReleaseError("release_migration_schema_conflict")
+        if not existing:
+            db.execute(indexes[name])
+
+
+def apply_approved_migration(before: Path, target: Path, plan: Migration) -> None:
+    """Check the snapshot and add the approved objects under one SQLite write lock."""
     before = _absolute(before, "invalid_release_database_path")
     target = _absolute(target, "invalid_release_database_path")
     deadline = time.monotonic() + _DATABASE_TIMEOUT
@@ -447,6 +467,6 @@ def apply_approved_migration(before: Path, target: Path, migration_id: str) -> N
             if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                 raise ReleaseError("release_database_invalid")
             _compare_databases(baseline, db)
-            _apply_ddl(db, tables, indexes)
+            _apply_ddl(db, plan)
     except (OSError, sqlite3.Error):
         raise ReleaseError("release_migration_failed") from None

@@ -215,7 +215,7 @@ def _finish(db: Session, batch: PublishBatch, others: list[PublishBatch]) -> Pub
     return batch
 
 
-def _approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
+def approve_pool_in_transaction(db: Session, image_ids: list[int], via: str) -> list[int]:
     ids = _unique(image_ids)
     for image_id in ids:
         if db.get(GeneratedImage, image_id) is None:
@@ -229,12 +229,18 @@ def _approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
 
 @_mutation
 def approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
-    return _approve_images(db, image_ids, via)
+    return approve_pool_in_transaction(db, image_ids, via)
 
 
 @_mutation
 def approve_into_draft(db: Session, image_ids: list[int], via: str, *,
                        batch_id: int | None, new_batch_name: str | None):
+    return approve_in_transaction(db, image_ids, via, batch_id=batch_id, new_batch_name=new_batch_name)
+
+
+def approve_in_transaction(db: Session, image_ids: list[int], via: str, *,
+                           batch_id: int | None, new_batch_name: str | None):
+    """Append without moving any image from a different batch. The caller owns the transaction."""
     if (batch_id is None) == (new_batch_name is None):
         raise PublishingError("invalid_destination", "Choose either an existing draft or one new draft.")
     if batch_id is not None:
@@ -245,7 +251,7 @@ def approve_into_draft(db: Session, image_ids: list[int], via: str, *,
         batch = PublishBatch(name=new_batch_name, status=DRAFT)
         db.add(batch)
         db.flush()
-    ids = _approve_images(db, image_ids, via)
+    ids = approve_pool_in_transaction(db, image_ids, via)
     for image_id in ids:
         member = db.get(PublishBatchMember, image_id)
         if member is not None and member.batch_id != batch.id:
@@ -363,6 +369,11 @@ def _check_ready(batch: PublishBatch, settings: PublishSettings) -> None:
 
 @_mutation
 def mark_ready(db: Session, batch_id: int) -> PublishBatch:
+    return ready_in_transaction(db, batch_id)
+
+
+def ready_in_transaction(db: Session, batch_id: int) -> PublishBatch:
+    """Validate and enqueue under the writer lock held by the caller."""
     batch = _editable_batch(db, batch_id)
     settings = get_settings(db)
     _check_ready(batch, settings)
@@ -500,7 +511,7 @@ def _record_skip(
         )
 
 
-def _resolve_files(db: Session, batch: PublishBatch) -> list[str]:
+def resolve_files(db: Session, batch: PublishBatch) -> list[str]:
     root = Path(get_app_settings().gallery_dir).resolve()
     files: list[str] = []
     for member in batch.members:
@@ -539,7 +550,7 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
         raise PublishingError("nothing_ready", "Mark a batch ready to queue it for publishing.")
     try:
         _check_ready(batch, settings)
-        files = _resolve_files(db, batch)
+        files = resolve_files(db, batch)
     except PublishingError as exc:
         _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, exc.code)
         raise

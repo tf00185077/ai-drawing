@@ -18,13 +18,17 @@ class SeriesApi:
     async def close(self):
         await self._client.aclose()
 
-    async def _request(self, path, *, body=None, **params):
+    async def _request(self, path, *, body=None, media_type=None, **params):
         response = await self._client.request(
             "GET" if body is None else "POST", "/api/series/discord/" + path,
             headers=self._headers, params=params, json=body, follow_redirects=False,
         )
         if not response.is_success:
             raise _backend_error(response)
+        if media_type:
+            if response.headers.get("content-type") != media_type or not response.content:
+                raise BackendError("Invalid series media")
+            return response.content
         if response.status_code == 204:
             return None
         try:
@@ -48,7 +52,32 @@ class SeriesApi:
         return await self._request("start", body={"request_key": request_key, "input": source, "preview": body})
 
     async def history(self, offset=0):
-        return (await self._request("runs", offset=offset))["items"]
+        return (await self._request("runs", offset=offset, include_workbench=True))["items"]
+
+    async def summary(self, run_id):
+        return await self._request(f"runs/{run_id}/summary")
+
+    async def picker(self, run_id):
+        return await self._request(f"runs/{run_id}/picker")
+
+    async def picker_sheet(self, run_id, numbers):
+        return await self._request(f"runs/{run_id}/picker/sheet", body={"numbers": numbers},
+                                   media_type="image/jpeg")
+
+    async def picker_original(self, run_id, number):
+        return await self._request(f"runs/{run_id}/picker/original", body={"numbers": [number]},
+                                   media_type="image/png")
+
+    async def set_picks(self, run_id, revision, numbers):
+        return await self._request(f"runs/{run_id}/picker", body=dict(revision=revision, numbers=numbers))
+
+    async def save_picks(self, run_id, revision, *, batch_id=None, batch_version=None, new_batch_name=None):
+        return await self._request(f"runs/{run_id}/picker/save", body=dict(
+            revision=revision, batch_id=batch_id, batch_version=batch_version, new_batch_name=new_batch_name,
+        ))
+
+    async def queue_picks(self, run_id, revision, batch_id):
+        return await self._request(f"runs/{run_id}/picker/queue", body=dict(revision=revision, batch_id=batch_id))
 
     async def run(self, run_id):
         return await self._request(f"runs/{run_id}")

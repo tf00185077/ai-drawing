@@ -320,18 +320,7 @@ def _describe(db, run, *, summary_rows=None, include_checksums=False):
             ))
             if include_checksums:
                 items[-1]["png_sha256"] = record.png_sha256 if url else None
-    outstanding = counts["pending"] + counts["queued"] + counts["running"]
-    if not outstanding:
-        state = "partial" if counts["failed"] + counts["needs_review"] else "completed"
-    elif run.paused:
-        state = "paused"
-    else:
-        state = "running" if counts["running"] or counts["completed"] else "queued"
-    result = dict(
-        id=run.id, subject=run.subject, recipe_id=run.recipe_id, status=state,
-        total=sum(counts.values()), completed=counts["completed"], failed=counts["failed"],
-        needs_review=counts["needs_review"], outstanding=outstanding, error=run.error,
-    )
+    result = progress(run, counts)
     if detail:
         style = ImageRecipe.model_validate(run.recipe)
         # Each selected ID occurs in exactly one group, including the lone subject-only group.
@@ -339,6 +328,21 @@ def _describe(db, run, *, summary_rows=None, include_checksums=False):
         result.update(items=items, images_per_group=copies, sampling=style.sampling,
                       negative_prompt=render_recipe_lane(style.negative))
     return result
+
+
+def progress(run, counts):
+    outstanding = counts["pending"] + counts["queued"] + counts["running"]
+    if not outstanding:
+        state = "partial" if counts["failed"] + counts["needs_review"] else "completed"
+    elif run.paused:
+        state = "paused"
+    else:
+        state = "running" if counts["running"] or counts["completed"] else "queued"
+    return dict(
+        id=run.id, subject=run.subject, recipe_id=run.recipe_id, status=state,
+        total=sum(counts.values()), completed=counts["completed"], failed=counts["failed"],
+        needs_review=counts["needs_review"], outstanding=outstanding, error=run.error,
+    )
 
 
 @router.get("/runs")

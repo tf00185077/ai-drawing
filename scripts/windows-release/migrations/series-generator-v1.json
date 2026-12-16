@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "id": "series-generator-v1",
+  "tables": {
+    "series_imports": {
+      "columns": {
+        "id": "VARCHAR(32)",
+        "sha256": "VARCHAR(64)",
+        "sheet": "VARCHAR(128)",
+        "created_at": "DATETIME",
+        "active": "BOOLEAN",
+        "accepted": "INTEGER"
+      },
+      "required": ["id", "sha256", "sheet", "created_at"],
+      "constraints": [
+        {"primary_key": ["id"]},
+        {"unique": ["active"]}
+      ]
+    },
+    "series_entries": {
+      "columns": {
+        "id": "INTEGER",
+        "import_id": "VARCHAR(32)",
+        "source_row": "INTEGER",
+        "original_e": "TEXT",
+        "a": "TEXT",
+        "b": "TEXT",
+        "c": "TEXT",
+        "d": "TEXT",
+        "e": "TEXT",
+        "revision": "INTEGER",
+        "deleted": "BOOLEAN"
+      },
+      "required": ["id", "import_id", "a", "b", "c", "d", "e", "revision", "deleted"],
+      "constraints": [
+        {"primary_key": ["id"]},
+        {"unique": ["import_id", "source_row"]},
+        {"references": ["import_id", "series_imports", "id"]}
+      ]
+    },
+    "series_entry_revisions": {
+      "columns": {
+        "entry_id": "INTEGER",
+        "revision": "INTEGER",
+        "snapshot": "TEXT"
+      },
+      "required": ["entry_id", "revision", "snapshot"],
+      "constraints": [
+        {"primary_key": ["entry_id", "revision"]},
+        {"references": ["entry_id", "series_entries", "id"]}
+      ]
+    },
+    "series_runs": {
+      "columns": {
+        "id": "INTEGER",
+        "request_key": "VARCHAR(128)",
+        "request_hash": "VARCHAR(64)",
+        "subject": "TEXT",
+        "recipe_id": "TEXT",
+        "recipe": "JSON",
+        "binding": "JSON",
+        "paused": "BOOLEAN",
+        "error": "TEXT"
+      },
+      "required": ["id", "request_key", "request_hash", "subject", "recipe_id", "recipe", "binding", "paused"],
+      "constraints": [
+        {"primary_key": ["id"]},
+        {"unique": ["request_key"]}
+      ]
+    },
+    "series_items": {
+      "columns": {
+        "id": "INTEGER",
+        "run_id": "INTEGER",
+        "position": "INTEGER",
+        "entry": "JSON",
+        "seed": "VARCHAR(20)",
+        "status": "VARCHAR(24)",
+        "job_id": "VARCHAR(36)",
+        "error": "TEXT"
+      },
+      "required": ["id", "run_id", "position", "entry", "seed", "status"],
+      "constraints": [
+        {"primary_key": ["id"]},
+        {"unique": ["run_id", "position"]},
+        {"references": ["run_id", "series_runs", "id"]},
+        {"unique": ["job_id"]}
+      ]
+    },
+    "series_attempts": {
+      "columns": {
+        "job_id": "VARCHAR(36)",
+        "item_id": "INTEGER",
+        "slot": "INTEGER",
+        "state": "VARCHAR(24)",
+        "prompt_id": "TEXT",
+        "workflow": "JSON",
+        "source": "JSON",
+        "image_id": "INTEGER",
+        "artifact_id": "INTEGER",
+        "png_sha256": "VARCHAR(64)",
+        "source_node": "TEXT",
+        "error": "TEXT"
+      },
+      "required": ["job_id", "item_id", "state"],
+      "constraints": [
+        {"primary_key": ["job_id"]},
+        {"references": ["item_id", "series_items", "id"]},
+        {"unique": ["slot"]},
+        {"unique": ["prompt_id"]},
+        {"unique": ["image_id"]},
+        {"references": ["image_id", "generated_images", "id"]},
+        {"unique": ["artifact_id"]},
+        {"references": ["artifact_id", "generated_artifacts", "id"]}
+      ]
+    }
+  },
+  "indexes": {
+    "ix_series_groups": {
+      "table": "series_entries",
+      "columns": ["import_id", "deleted", "b", "c", "d", "a"]
+    },
+    "ix_series_pairs": {
+      "table": "series_entries",
+      "columns": ["import_id", "deleted", "a", "c"]
+    },
+    "ix_series_items_status": {
+      "table": "series_items",
+      "columns": ["status"]
+    },
+    "ix_series_attempts_item_id": {
+      "table": "series_attempts",
+      "columns": ["item_id"]
+    }
+  }
+}

@@ -54,13 +54,13 @@ If initial command synchronization or operator listener startup fails, the bot d
 
 - `/draw` — pick a ready shared image recipe saved through MCP or Prompt Workbench. The picker reads the Backend each time it opens. Edit the recipe's prompts and dimensions, choose 1–8 images (default 4), and submit for a job ID. The edits apply to that Windows-local draw. Reopen the picker if the recipe changes before submission.
 - `/series` — preview and start a series of up to 200 images with a shared style or an enabled Workbench preset.
-- `/series_history` — review this owner's series in the configured channel, fetch originals or create a fresh preview from a previous series.
+- `/series_history` — privately browse Workbench and Discord series, select finished pictures for publishing, or reopen a Discord delivery.
 - `/result id:<job_id>` — posts the persisted results of an image or video job.
 - `/animegen_i2v`, `/wan22_animate`, `/minimax_h3_i2v` — fixed video commands. **Frozen**: kept working, not developed further; the Phase 4 image-to-video tool replaces them. Frame rules: [video frames and FILM](../docs/memory/video-frame-and-film-rules.md).
 
 ## Discord series
 
-1. Deploy the [series preset and delivery tables](../docs/setup.md#discord-series-release). Keep the Backend on loopback. Generate a dedicated random token locally and set the same `DISCORD_SERIES_TOKEN` in the private Backend and Bot environments. Keep it separate from the Discord login and operator tokens. Never include it in commands, logs or Git.
+1. Deploy the [series preset and delivery tables](../docs/setup.md#discord-series-release) and [selection storage](../docs/setup.md#discord-series-image-selection-release). Keep the Backend on loopback. Generate a dedicated random token locally and set the same `DISCORD_SERIES_TOKEN` in the private Backend and Bot environments. Keep it separate from the Discord login and operator tokens. Never include it in commands, logs or Git.
 2. Set the bot's `DISCORD_OWNER_USER_ID` and `DISCORD_SERIES_CHANNEL_ID`. Only the configured owner can operate series in the designated age-restricted text channel. The channel may be visible to other server members. Give the bot View Channel, Send Messages, Read Message History and Attach Files. **Everyone with access to this channel can see the progress card and automatic PNG uploads.** Original files may include prompts and other generation metadata. The picker, prompts and manual retrieval use private interaction replies.
 3. Validate the ledger binding with the new source, owner and destination as described in [Setup](#setup). Keep both series-specific settings absent to leave the commands disabled. Restart the bot and verify the guild sync and one private preview. A missing or mismatched Backend token denies series access.
 4. Use the [Workbench guide](../docs/series-generator.md#generate-from-discord) for quick modes and presets. A request that loses its response has a same-key retry. Check history first. A new confirmation can produce a separate series.
@@ -68,6 +68,12 @@ If initial command synchronization or operator listener startup fails, the bot d
 In **Action × outfit**, select any number of labels across pages. With seven actions and six outfits, **Cross combinations** can select up to 42 real pairs. Use **Select all** or choose a smaller count. **Individually distinct** can use each label once. Workbench presets retain their pairing rule, optional B/D filters and repeat counts.
 
 The bot checks pending deliveries every eight seconds. Each series has one progress message. The bot verifies original paths, job IDs and PNG digests, then sends finished originals in batches within upload limits. Large or unverifiable files require Workbench review. Late confirmed images can produce another notification. Existing receipts prevent automatic redelivery of already sent jobs. An uncertain external send leaves the ledger on hold. Reconcile it before retrying. Series originals are excluded from ordinary `/result` and operator delivery by job ID. Local Workbench history includes both origins.
+
+### Select series pictures for publishing
+
+Open `/series_history` in the configured channel, choose a series and select **Pick for publishing**. The private picker includes all local Workbench series, including runs made with private recipes. Only Discord runs belonging to this owner, guild and channel can appear alongside them. Automatic channel uploads and Discord regeneration stay limited to those Discord runs. Workbench recipes remain subject to the usual sharing controls.
+
+The [picker guide](../docs/series-generator.md#pick-series-images-in-discord) covers paging, selection recovery and approval. Saving a draft and confirming its queue position are separate actions. Use `/publish` to check the queue.
 
 ## Patreon publishing (optional)
 

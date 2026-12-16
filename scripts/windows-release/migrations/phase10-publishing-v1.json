@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "id": "phase10-publishing-v1",
+  "tables": {
+    "publish_approvals": {
+      "columns": {
+        "image_id": "INTEGER",
+        "approved_at": "DATETIME",
+        "approved_via": "VARCHAR(32)"
+      },
+      "required": ["image_id", "approved_at", "approved_via"],
+      "constraints": [
+        {"primary_key": ["image_id"]},
+        {"references": ["image_id", "generated_images", "id"]}
+      ]
+    },
+    "publish_batches": {
+      "columns": {
+        "id": "INTEGER",
+        "name": "VARCHAR(256)",
+        "status": "VARCHAR(16)",
+        "queue_position": "INTEGER",
+        "tier_override": "VARCHAR(128)",
+        "post_url": "VARCHAR(512)",
+        "published_at": "DATETIME",
+        "last_error_code": "VARCHAR(64)",
+        "created_at": "DATETIME",
+        "updated_at": "DATETIME"
+      },
+      "required": ["id", "status", "created_at", "updated_at"],
+      "constraints": [
+        {"primary_key": ["id"]}
+      ]
+    },
+    "publish_batch_members": {
+      "columns": {
+        "image_id": "INTEGER",
+        "batch_id": "INTEGER",
+        "position": "INTEGER"
+      },
+      "required": ["image_id", "batch_id", "position"],
+      "constraints": [
+        {"primary_key": ["image_id"]},
+        {"references": ["image_id", "generated_images", "id"]},
+        {"references": ["batch_id", "publish_batches", "id"]}
+      ]
+    },
+    "publish_settings": {
+      "columns": {
+        "id": "INTEGER",
+        "publish_time": "VARCHAR(5)",
+        "default_tier": "VARCHAR(128)",
+        "min_images": "INTEGER",
+        "max_images": "INTEGER",
+        "paused": "BOOLEAN",
+        "active_attempt_id": "INTEGER"
+      },
+      "required": ["id", "publish_time", "min_images", "max_images", "paused"],
+      "constraints": [
+        {"primary_key": ["id"]}
+      ]
+    },
+    "publish_attempts": {
+      "columns": {
+        "id": "INTEGER",
+        "batch_id": "INTEGER",
+        "started_at": "DATETIME",
+        "finished_at": "DATETIME",
+        "outcome": "VARCHAR(32)",
+        "error_code": "VARCHAR(64)",
+        "post_url": "VARCHAR(512)",
+        "draft_url": "VARCHAR(512)",
+        "notified_at": "DATETIME",
+        "claimed_tier": "VARCHAR(128)",
+        "published_at": "DATETIME",
+        "resolved_published": "BOOLEAN"
+      },
+      "required": ["id", "started_at"],
+      "constraints": [
+        {"primary_key": ["id"]},
+        {"references": ["batch_id", "publish_batches", "id"]}
+      ]
+    }
+  },
+  "indexes": {
+    "ix_publish_batches_id": {
+      "table": "publish_batches",
+      "columns": ["id"]
+    },
+    "ix_publish_batches_status": {
+      "table": "publish_batches",
+      "columns": ["status"]
+    },
+    "ix_publish_batch_members_batch_id": {
+      "table": "publish_batch_members",
+      "columns": ["batch_id"]
+    },
+    "ix_publish_attempts_id": {
+      "table": "publish_attempts",
+      "columns": ["id"]
+    },
+    "ix_publish_attempts_batch_id": {
+      "table": "publish_attempts",
+      "columns": ["batch_id"]
+    }
+  }
+}

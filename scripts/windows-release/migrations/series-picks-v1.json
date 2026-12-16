@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "series-picks-v1",
+  "tables": {
+    "series_picks": {
+      "columns": {
+        "scope": "VARCHAR(64)",
+        "run_id": "INTEGER",
+        "revision": "INTEGER",
+        "picks": "JSON",
+        "receipt": "JSON"
+      },
+      "required": ["scope", "run_id", "revision", "picks"],
+      "constraints": [
+        {"primary_key": ["scope", "run_id"]},
+        {"references": ["run_id", "series_runs", "id"]}
+      ]
+    }
+  }
+}

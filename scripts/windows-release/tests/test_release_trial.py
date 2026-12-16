@@ -12,10 +12,17 @@ def trial(monkeypatch):
     return importlib.import_module("release_trial")
 
 
+@pytest.fixture
+def publishing(trial):
+    definition = Path(__file__).resolve().parents[1] / "migrations" / "phase10-publishing-v1.json"
+    return trial.parse_migration(definition.stem, definition.read_bytes())
+
+
 def database(path):
     with contextlib.closing(sqlite3.connect(path)) as db:
         db.executescript("""
             CREATE TABLE gallery (id INTEGER PRIMARY KEY, caption);
+            CREATE TABLE generated_images (id INTEGER PRIMARY KEY);
             INSERT INTO gallery VALUES (1, 'preserved');
             CREATE TABLE assets (name TEXT PRIMARY KEY, digest) WITHOUT ROWID;
             INSERT INTO assets VALUES ('example', x'C101');
@@ -125,7 +132,7 @@ def test_trial_refuses_unapproved_startup_changes(trial, tmp_path, change, code)
     ("phase10-publishing-v1", True, "release_database_rows_changed"),
 ])
 def test_held_publishing_trial_requires_exact_approval_and_preserves_rows(
-    trial, tmp_path, approval, rewrite, error
+    trial, publishing, tmp_path, approval, rewrite, error
 ):
     from types import SimpleNamespace
     from release_monitor import ReleaseMonitor
@@ -134,7 +141,7 @@ def test_held_publishing_trial_requires_exact_approval_and_preserves_rows(
 
     def start_candidate(binding, *, held, port, database):
         assert held and database != live
-        trial.apply_approved_migration(live, database, "phase10-publishing-v1")
+        trial.apply_approved_migration(live, database, publishing)
         if rewrite:
             with contextlib.closing(sqlite3.connect(database)) as db:
                 db.execute("UPDATE gallery SET caption='unexpected'")
@@ -147,29 +154,29 @@ def test_held_publishing_trial_requires_exact_approval_and_preserves_rows(
         _persisted_idle=lambda: live, _start=start_candidate,
     )
     request = SimpleNamespace(request_id="example", migration_id=approval)
+    plan = publishing if approval else None
     if error:
         with pytest.raises(trial.ReleaseError, match=error):
-            ReleaseMonitor._trial(monitor, object(), request)
+            ReleaseMonitor._trial(monitor, object(), request, plan)
     else:
-        before = ReleaseMonitor._trial(monitor, object(), request)
+        before = ReleaseMonitor._trial(monitor, object(), request, plan)
         trial.verify_database_compatibility(before, live)
 
 
-def test_migration_refuses_drift_after_the_trial_and_partial_additions(trial, tmp_path):
+def test_migration_refuses_drift_after_the_trial_and_partial_additions(trial, publishing, tmp_path):
     live = database(tmp_path / "live.db")
     before = tmp_path / "before.db"
     trial.snapshot_database(live, before)
     with contextlib.closing(sqlite3.connect(live)) as db:
         db.execute("UPDATE gallery SET caption='later'")
         db.commit()
-    migration = "phase10-publishing-v1"
     with pytest.raises(trial.ReleaseError, match="release_database_rows_changed"):
-        trial.apply_approved_migration(before, live, migration)
+        trial.apply_approved_migration(before, live, publishing)
     with contextlib.closing(sqlite3.connect(live)) as db:
         assert not db.execute("SELECT name FROM sqlite_schema WHERE name LIKE 'publish_%'").fetchall()
         db.execute("CREATE TABLE publish_batches (wrong TEXT)")
     partial = tmp_path / "partial.db"
     trial.snapshot_database(live, partial)
     with pytest.raises(trial.ReleaseError, match="release_migration_schema_conflict"):
-        trial.apply_approved_migration(partial, live, migration)
+        trial.apply_approved_migration(partial, live, publishing)
     trial.verify_database_compatibility(partial, live)

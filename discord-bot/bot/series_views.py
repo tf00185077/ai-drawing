@@ -35,8 +35,15 @@ ERRORS = {
     "series_request_conflict": "這次送出的識別碼已使用，請先查 /series_history。",
     "series_incomplete": "符合條件的組合不足，請重新抽選或減少張數。",
     "series_preset_stale": "方案已變更，請重新開啟 /series。",
-    "series_selection_changed": "指定的組合有變更，請重新選擇。",
-    "series_forbidden": "無法驗證系列設定，請在電腦上確認服務設定。",
+    "series_picker_changed": "選圖進度已變更，請從 /series_history 重新開啟。若已確認存入，請查 /publish。",
+    "series_picker_unavailable": "部分圖片已分批或無法使用。請更新選圖並移除這些圖片。",
+    "series_picker_limit": "超過批次上限，請減少張數或改用新草稿。",
+    "series_picker_draft_changed": "草稿或發布設定已變更，請用 /publish 核對後重新操作。",
+    "series_original_unavailable": "原圖尚未完成或無法核對，請更新或到工作台檢查。",
+    "image_file_missing": "草稿內的原圖遺失，請先在工作台核對。",
+    "tier_not_set": "請先在工作台設定發布會員等級。",
+    "batch_too_small": "張數不足，請先加入更多圖片。",
+    "batch_too_large": "已超過目前的批次張數上限。",
 }
 
 
@@ -539,8 +546,11 @@ class _History(_View):
         super().__init__(runtime)
         self.content = f"**我的系列紀錄**　第 {offset // 10 + 1} 頁"
         if runs:
-            self.picker("查看系列", [(_progress(run), run["recipe_id"]) for run in runs],
-                        None, lambda i, n: self.detail(i, runs[n]["id"]), 0, None)
+            choices = []
+            for run in runs:
+                source = "網頁" if run.get("origin") == "workbench" else "Discord"
+                choices.append((_progress(run), f"{source} · {_label(run['recipe_id'], 28)} · {run['subject']}"))
+            self.picker("查看系列", choices, None, lambda i, n: self.detail(i, runs[n]), 0, None)
         else:
             self.content += "\n沒有更早的系列。" if offset else "\n目前沒有紀錄，請使用 /series 建立系列。"
         if offset:
@@ -553,18 +563,36 @@ class _History(_View):
         await interaction.response.defer()
         await self.change(interaction, _History(self.runtime, await self.api.history(offset), offset), deferred=True)
 
-    async def detail(self, interaction, run_id):
+    async def detail(self, interaction, record):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        run = await self.api.run(run_id)
+        run_id = record["id"]
+        # Before private picking was supported, history contained only Discord deliveries.
+        run = await (self.api.summary(run_id) if "origin" in record else self.api.run(run_id))
         if not self.runtime.allowed(interaction):
             return
+        if run.get("origin") == "workbench":
+            view = _View(self.runtime)
+            description = "網頁系列"
+        else:
+            view = result_view(self.runtime, run)
+            description = f"{_summary(run['input'])} · {_amount(run['input'])}"
+        if "origin" in run:
+            # Only this private history response can become a picker, never an automatic channel post.
+            async def pick_images(i):
+                from .series_picker import open_picker
+
+                await i.response.defer()
+                await open_picker(view, i, run_id)
+
+            view.button("選圖發布", pick_images, row=1, style=discord.ButtonStyle.success,
+                        disabled=not run["completed"])
         content = (
-            f"**{_progress(run)}**\n{_text(run['recipe_id'])} · {_summary(run['input'])} · {_amount(run['input'])}\n"
+            f"**{_progress(run)}**\n{_text(run['recipe_id'])} · {description}\n"
             f"角色　{_text(run['subject'], 150)}\n"
             f"剩餘 {run['outstanding']} 張 · 失敗 {run['failed']} 張 · 待確認 {run['needs_review']} 張"
         )
         await interaction.edit_original_response(
-            content=content, view=result_view(self.runtime, run), allowed_mentions=NO_MENTIONS,
+            content=content, view=view, allowed_mentions=NO_MENTIONS,
         )
 
 

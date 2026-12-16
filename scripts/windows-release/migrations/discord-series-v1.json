@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "discord-series-v1",
+  "tables": {
+    "series_presets": {
+      "columns": {
+        "id": "INTEGER",
+        "name": "VARCHAR(60)",
+        "revision": "INTEGER",
+        "recipe_id": "TEXT",
+        "selection": "JSON",
+        "images_per_group": "INTEGER",
+        "discord_enabled": "BOOLEAN"
+      },
+      "required": ["id", "name", "revision", "recipe_id", "images_per_group", "discord_enabled"],
+      "constraints": [
+        {"unique": ["name"]}
+      ],
+      "autoincrement": "id"
+    },
+    "discord_series": {
+      "columns": {
+        "run_id": "INTEGER",
+        "scope": "VARCHAR(64)",
+        "settings": "JSON",
+        "notified": "BOOLEAN",
+        "notification_revision": "INTEGER"
+      },
+      "required": ["run_id", "scope", "settings", "notified", "notification_revision"],
+      "constraints": [
+        {"primary_key": ["run_id"]},
+        {"references": ["run_id", "series_runs", "id"]}
+      ]
+    }
+  },
+  "indexes": {
+    "ix_discord_series_scope": {
+      "table": "discord_series",
+      "columns": ["scope"]
+    }
+  }
+}

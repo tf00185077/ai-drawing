@@ -19,9 +19,8 @@ _TOKEN = re.compile(r"[a-z][a-z0-9_-]{0,63}\Z")
 _RESERVED = re.compile(r"(?:con|prn|aux|nul|(?:com|lpt)[1-9¹²³])\Z")
 _FIELDS = frozenset({"schema_version", "request_id", "action", "expected", "commit", "tree",
                      "approval_ref", "export_id", "migration_id"})
-PUBLISHING_MIGRATION = "phase10-publishing-v1"
-SERIES_MIGRATION = "series-generator-v1"
-DISCORD_SERIES_MIGRATION = "discord-series-v1"
+_MIGRATION = re.compile(r"(?=.{1,64}\Z)[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[1-9][0-9]*\Z")
+MAX_MIGRATION_BYTES = 64 * 1024
 _ACTIONS = frozenset({"probe", "release", "bootstrap", "export-recipes"})
 _IN_PROGRESS = frozenset({"claimed", "staging", "staged", "running", "draining", "validating", "pending"})
 
@@ -64,9 +63,7 @@ class ReleaseRequest:
         approval = data.get("approval_ref")
         export_id = data.get("export_id")
         migration = data.get("migration_id")
-        if "migration_id" in data and (action != "release" or migration not in (
-            PUBLISHING_MIGRATION, SERIES_MIGRATION, DISCORD_SERIES_MIGRATION,
-        )):
+        if "migration_id" in data and (action != "release" or not _matches(_MIGRATION, migration)):
             raise ReleaseError("invalid_request")
         if not isinstance(action, str) or action not in _ACTIONS or not _matches(_OBJECT, expected):
             raise ReleaseError("invalid_request")
@@ -381,6 +378,21 @@ class ReleaseStore:
                 raise ReleaseError("git_object_missing")
             raise ReleaseError(failure)
         return stdout
+
+    def migration_blob(self, checkout: Path, request: ReleaseRequest) -> bytes:
+        """Read a bounded regular file directly from the tree verified by stage(), never a working copy."""
+        if request.action != "release" or not _matches(_MIGRATION, request.migration_id):
+            raise ReleaseError("invalid_request")
+        path = f"scripts/windows-release/migrations/{request.migration_id}.json"
+        entry = self._git(checkout, "ls-tree", "-z", request.tree, "--", path)
+        match = re.fullmatch(rb"100644 blob ([a-f0-9]{40})\t" + re.escape(path.encode("ascii")) + rb"\0", entry)
+        if not match:
+            raise ReleaseError("release_migration_unknown")
+        oid = match[1].decode("ascii")
+        size = self._git(checkout, "cat-file", "-s", oid).strip()
+        if not size.isdigit() or not 0 < int(size) <= MAX_MIGRATION_BYTES:
+            raise ReleaseError("release_migration_invalid")
+        return self._git(checkout, "cat-file", "blob", oid)
 
     def verify_checkout(self, checkout: Path, commit: str, tree: str) -> None:
         _require_directory(checkout / ".git")

@@ -126,39 +126,43 @@ with `-Status -RequestId <id>`. The launcher keeps the verified SQLite snapshot
 and restores the previous binding on a failed trial. See the
 [Phase 6.5 plan](roadmap/PHASE-6.5.md) for the Windows verification sequence.
 
-For the first release that needs the Phase 10 publishing tables, record the
-owner's approval of `phase10-publishing-v1` with the expected active commit,
-candidate commit, tree and recipe export ID. Before submission, confirm that the standard `-Current` query identifies the
-managed predecessor. Where it returns `not_found`, complete the supervised
-one-time installation and verified binding described above. On an already
-managed host, an administrator must update the installed, protected launcher
-modules from the reviewed source
-and restart the existing service in an authorized maintenance window. Verify
-the confirmed predecessor is serving again. The one-time bootstrap installer
-refuses an existing installation. Staging a Backend checkout alone does not
-update the launcher.
+### Approved database additions
 
-Submit the approved tuple with the ordinary release command and add
-`-MigrationId phase10-publishing-v1`. Confirm that the resulting receipt names
-that migration ID. The launcher retains `private/trial-<request-id>/before.db`
-and compares the candidate's held database startup with a copy prepared using
-its installed definitions for the five publishing tables and their indexes.
-After draining and stopping the predecessor, it takes a SQLite write lock,
-compares the live schema and rows to the original snapshot, and applies the
-same additions in that transaction. A changed row or an incomplete set of
-publishing objects blocks activation.
+An administrator installs the generic release launcher once. For an already
+managed installation, refresh its protected modules from reviewed sources,
+back up the current launcher and restart the existing service. Verify the
+confirmed predecessor is healthy again. The bootstrap installer refuses to
+overwrite an existing installation. Staging a Backend checkout alone leaves
+the launcher unchanged.
 
-If activation fails after the transaction commits, recovery restores the
-previous Backend binding. The publishing tables and any subsequent rows stay
-in the database. An exact retry takes a fresh backup and accepts the complete
-matching schema. Keep the protected original backup for recovery evidence.
+Once the launcher supports Git definitions, use the ordinary release command
+for new supported database changes. Include the named definition in the
+approved Git tree and add `-MigrationId <id>` to the request. Omit this option
+when the schema stays unchanged. See the
+[definition format](../scripts/windows-release/migrations/README.md). The
+operator can submit an approved revision and cannot replace launcher files.
+Changing that program, the supported operation set or protected service
+configuration still requires administrator maintenance.
+
+The launcher reads the selected blob from the exact staged Git tree and
+validates it before closing admission. It retains a SQLite snapshot in
+`private/trial-<request-id>/before.db`. The held candidate's startup on a copy
+must produce the exact schema and rows of a separate copy prepared by the
+launcher. After draining the predecessor, the launcher reserves the SQLite
+writer, checks the live database against the original snapshot and applies
+the same validated plan. A mismatch blocks activation. A failure after commit
+restores the previous Backend binding and preserves compatible additions and
+new rows. An exact retry accepts a fully applied definition.
+
+For the first publishing upgrade use `-MigrationId phase10-publishing-v1`.
+The receipt must name the requested definition. Each release must contain
+the startup code for its approved transition.
 
 ### Series Generator release
 
 Use the same managed handoff and approval process as above. Confirm the
-publishing schema is already installed. Refresh the protected launcher from
-reviewed source in an authorized maintenance window and retain the existing
-service. Include the approved `-MigrationId series-generator-v1` with the
+publishing schema is already installed. Include the approved
+`-MigrationId series-generator-v1` with the
 exact release tuple for the first series upgrade. Verify the receipt.
 The launcher adds six tables and four explicit indexes. Partial or conflicting
 objects, changed snapshot rows and an occupied series slot prevent a switch.
@@ -178,9 +182,19 @@ before switching. A rollback preserves new database rows and originals.
 
 ### Discord series release
 
-Use the managed handoff above on a host that already has the Series Generator tables. The first release of presets and Discord series needs an administrator to refresh the protected launcher from the reviewed release sources, including `release_store.py` and `release_trial.py`. Keep the existing service registration. Submit the approved release with `-MigrationId discord-series-v1`. Verify the receipt, commit and tree. The migration adds `series_presets`, `discord_series` and the scope index. The original catalog, run data and recipe files remain in place.
+Use the managed handoff above on a host that already has the Series Generator tables. Submit the approved release with `-MigrationId discord-series-v1`. Verify the receipt, commit and tree. The migration adds `series_presets`, `discord_series` and the scope index. The original catalog, run data and recipe files remain in place.
 
 Set a dedicated `DISCORD_SERIES_TOKEN` through the private Backend service environment and configure the [Bot's matching token, owner and destination](../discord-bot/README.md#discord-series). Presets in Workbench work even when Discord is disabled. The new bot source requires a verified ledger handoff. Leave pending series and notification records intact across recovery. A previous Backend cannot process the new notification queue. Keep the matching bot stopped during rollback.
+
+### Discord series image selection release
+
+On a host with the publishing and Discord series tables, first verify the
+launcher supports Git definitions. For the first release with image selection, submit the
+managed handoff with `-MigrationId series-picks-v1` and verify the receipt,
+commit and tree. This adds only `series_picks`, keyed by Discord scope and
+series ID. It preserves selections and the last receipt across Bot restarts.
+Use the matching Bot after verifying the Backend. A rollback leaves the table
+and saved selections intact.
 
 ### Native Discord bot
 

@@ -51,6 +51,18 @@ class SeriesRun(Base):
     error = Column(Text)
 
 
+class SeriesPicks(Base):
+    """One Discord owner's publishing selection, independent of the run's origin."""
+    __tablename__ = "series_picks"
+
+    scope = Column(String(64), primary_key=True)
+    run_id = Column(Integer, ForeignKey("series_runs.id"), primary_key=True)
+    revision = Column(Integer, nullable=False, default=1)
+    # Preserve the exact Gallery image seen at each selected series position.
+    picks = Column(JSON, nullable=False, default=dict)
+    receipt = Column(JSON(none_as_null=True))
+
+
 class SeriesItem(Base):
     __tablename__ = "series_items"
     __table_args__ = (UniqueConstraint("run_id", "position"),)

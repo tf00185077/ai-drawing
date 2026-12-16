@@ -85,7 +85,7 @@ def build_bot(config: Config, *, on_startup_failure: Callable[[Exception], None]
         async def series(interaction: discord.Interaction):
             await open_if_allowed(interaction, open_series)
 
-        @tree.command(name="series_history", description="查看我的系列進度、結果或再生成", guild=guild)
+        @tree.command(name="series_history", description="查看網頁與 Discord 系列進度、選圖發布或再生成", guild=guild)
         @guarded("callback", resolve=lambda *a, **k: admission)
         async def series_history(interaction: discord.Interaction):
             await open_if_allowed(interaction, open_history)

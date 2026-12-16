@@ -221,6 +221,7 @@ else:
         series,
         series_catalog,
         series_discord,
+        series_picker,
         series_presets,
         system,
         workflow_catalog,
@@ -241,6 +242,7 @@ else:
     app.include_router(series.router)
     app.include_router(series_presets.router)
     app.include_router(series_discord.router)
+    app.include_router(series_picker.router)
     app.include_router(publishing.router)
     app.include_router(analytics.router)
     app.include_router(comfyui.router)
