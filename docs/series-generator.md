@@ -20,13 +20,14 @@ The Backend accepts at most 16 MiB uploaded, 96 MiB expanded, 100,000 data rows,
 
 ## Preview and generate
 
-Choose an active shared or private image recipe and enter the subject. The series limit is **25 images in total**. The group count determines how many prompts to select. Images per group determines how many times to run each prompt.
+Choose an active shared or private image recipe and enter the subject. The series limit is **100 images in total**. The group count determines how many prompts to select. Images per group determines how many times to run each prompt.
 
 | Groups | Images per group | Result |
 | --- | --- | --- |
 | 1 | 8 | Eight images of the same prompt |
 | 8 | 1 | Eight selected combinations, one image each |
 | 4 | 2 | Four selected combinations, two images each in order |
+| 20 | 5 | Five images per combination, 100 images in total |
 
 Automatic selection defaults to three distinct actions in one matching B/C/D group. Each axis can be open, fixed or varying. Both varying means distinct actions and distinct outfits in observed pairs across groups. The two open axes sample distinct E texts. B and D can further restrict the result. Manual selection follows the order selected, or an inclusive range of original worksheet rows. Explicit filters still apply.
 
@@ -55,9 +56,9 @@ After [Discord series setup](../discord-bot/README.md#discord-series), the confi
 | Fixed outfit | Select one outfit and vary actions | One per distinct action in the same B/C/D group |
 | Fixed action | Select one action and vary outfits | One per distinct outfit |
 
-Choose 1, 4, 8 or 12 images, or enter a custom count from 1 through 25. Presets use their saved counts and filters. For example, a preset with two manual entries and four images per group produces eight images in order. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
+Choose 1, 4, 8 or 12 images, or enter a custom count from 1 through 100. To use one prompt for all 100 images, choose **Subject only** and enter **100**. Modes that vary a label still need a distinct value for each group. Presets use their saved counts and filters. For example, a preset with two manual entries and four images per group produces eight images in order. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
 
-Discord and Workbench share the queue and Gallery. The bot remembers the last accepted style and mode for this user in this channel. The next subject starts empty. Use `/series_history` to reopen the channel's series after a restart or an expired button. The progress card lets you retrieve finished images during a run. After completion, repeat with new seeds, change just the subject, or redraw an automatic selection. All three reopen a preview. Changed or deleted source entries require a fresh selection. Pause, resume and confirmed-failure retries remain in Workbench.
+Discord and Workbench share the queue and Gallery. The bot sends the originals in groups of up to ten files, using smaller groups when needed to stay within the upload limit. The bot remembers the last accepted style and mode for this user in this channel. The next subject starts empty. Use `/series_history` to reopen the channel's series after a restart or an expired button. The progress card lets you retrieve finished images during a run. After completion, repeat with new seeds, change just the subject, or redraw an automatic selection. All three reopen a preview. Changed or deleted source entries require a fresh selection. Pause, resume and confirmed-failure retries remain in Workbench.
 
 ## Progress and recovery
 

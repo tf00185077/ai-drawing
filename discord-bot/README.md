@@ -53,7 +53,7 @@ If initial command synchronization or operator listener startup fails, the bot d
 ## Commands
 
 - `/draw` — pick a ready shared image recipe saved through MCP or Prompt Workbench. The picker reads the Backend each time it opens. Edit the recipe's prompts and dimensions, choose 1–8 images (default 4), and submit for a job ID. The edits apply to that Windows-local draw. Reopen the picker if the recipe changes before submission.
-- `/series` — preview and start a series with a shared style or an enabled Workbench preset.
+- `/series` — preview and start a series of up to 100 images with a shared style or an enabled Workbench preset.
 - `/series_history` — review this owner's series in the configured channel, fetch originals or create a fresh preview from a previous series.
 - `/result id:<job_id>` — posts the persisted results of an image or video job.
 - `/animegen_i2v`, `/wan22_animate`, `/minimax_h3_i2v` — fixed video commands. **Frozen**: kept working, not developed further; the Phase 4 image-to-video tool replaces them. Frame rules: [video frames and FILM](../docs/memory/video-frame-and-film-rules.md).

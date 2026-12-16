@@ -315,11 +315,11 @@ def test_random_seeds_are_bound_once_per_image_even_on_retry(client, series):
 
 
 def test_subject_only_repeats_without_a_catalog_or_replaceable_slot(client, series_runtime):
-    body = _request(client, ids=None, images_per_group=8)
+    body = _request(client, ids=None, images_per_group=100)
     entry, = body["preview"]["items"]
     assert entry["id"] is None and entry["positive_prompt"] == "a cup,orange"
     run = _start(client, body)
-    assert run["total"] == 8 and len({item["seed"] for item in run["items"]}) == 8
+    assert run["total"] == 100 and len({item["seed"] for item in run["items"]}) == 100
     _generate(series_runtime)
     assert _run(client)["completed"] == 1
     assert series_runtime.sent["prompt-0"][2]["6"]["inputs"]["text"] == entry["positive_prompt"]
@@ -327,13 +327,38 @@ def test_subject_only_repeats_without_a_catalog_or_replaceable_slot(client, seri
 
 def test_total_image_limit_counts_repeats_at_preview_and_admission(client, series):
     excessive = {
-        "recipe_id": "cup", "subject": "orange", "selection": {"count": 2}, "images_per_group": 13,
+        "recipe_id": "cup", "subject": "orange", "selection": {"count": 2}, "images_per_group": 51,
     }
     assert client.post("/api/series/preview", json=excessive).status_code == 422
-    tampered = _request(client, images_per_group=12)
-    tampered["preview"]["images_per_group"] = 13
+    assert client.post("/api/series/preview", json={
+        **excessive, "selection": None, "images_per_group": 101,
+    }).status_code == 422
+    body = _request(client, images_per_group=50)
+    tampered = deepcopy(body)
+    tampered["preview"]["images_per_group"] = 51
     assert client.post("/api/series/start", json=tampered).status_code == 422
-    assert _start(client, _request(client, ids=(1,), images_per_group=25))["total"] == 25
+    assert _start(client, body)["total"] == 100
+
+
+def test_full_series_preserves_100_positions_for_sheet_rows_manual_order_and_locks(client, series_runtime):
+    with database.SessionLocal() as db:
+        db.add(SeriesImport(id="book", sha256="a" * 64, sheet="Sheet", active=True))
+        db.flush()
+        db.add_all(SeriesEntry(import_id="book", source_row=n, a=f"pose {n}", b="b", c="c", d="d",
+                               e=f"cup {n}") for n in range(2, 103))
+        db.commit()
+    rows = {"count": 100, "row_start": 2, "row_end": 101}
+    preview = _request(client, selection=rows)["preview"]
+    assert [item["source_row"] for item in preview["items"]] == list(range(2, 102))
+    excessive = client.post("/api/series/preview", json={
+        "recipe_id": "cup", "subject": "orange", "selection": {**rows, "row_end": 102},
+    })
+    assert excessive.status_code == 422 and excessive.json()["detail"]["code"] == "series_range_invalid"
+    ids = [item["id"] for item in reversed(preview["items"])]
+    manual = _request(client, ids=ids)["preview"]
+    locked = _request(client, selection={"count": 100, "locked": dict(enumerate(ids))})
+    assert [item["id"] for item in manual["items"]] == ids
+    assert [item["entry"] for item in _start(client, locked)["items"]] == manual["items"]
 
 
 def test_run_overrides_reach_every_workflow_and_leave_the_saved_recipe_untouched(

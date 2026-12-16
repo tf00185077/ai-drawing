@@ -124,14 +124,14 @@ class _View(discord.ui.View):
 
 
 class _Input(discord.ui.Modal):
-    def __init__(self, parent, submit, *, count=False, default=None):
-        label = "自訂張數（1–25）" if count else "角色提示詞"
+    def __init__(self, parent, submit, *, max_count=None, default=None):
+        label = f"自訂張數（1–{max_count}）" if max_count else "角色提示詞"
         super().__init__(title=label, timeout=300)
         self.parent = parent
         self.submit = submit
         self.value = discord.ui.TextInput(
-            label=label, max_length=2 if count else 4000, default=default,
-            style=discord.TextStyle.short if count else discord.TextStyle.paragraph,
+            label=label, max_length=len(str(max_count)) if max_count else 4000, default=default,
+            style=discord.TextStyle.short if max_count else discord.TextStyle.paragraph,
         )
         self.add_item(self.value)
 
@@ -202,6 +202,8 @@ class _Builder(_View):
     def __init__(self, runtime, options, choice, page=None):
         super().__init__(runtime)
         self.options, self.choice = options, choice
+        # Older backends accepted only 25 and did not advertise a limit.
+        self.max_images = options.get("max_series_images", 25)
         styles, presets = options["styles"], options["presets"]
         choices = [(f"風格 · {s['title']}", s["id"]) for s in styles]
         choices.extend((f"方案 · {p['name']}", f"{_amount(p)} · {p['recipe_id']}") for p in presets)
@@ -221,7 +223,8 @@ class _Builder(_View):
             for n in (1, 4, 8, 12):
                 self.button(f"{n} 張", lambda i, count=n: self.update(i, count=count),
                             row=3, style=PRIMARY if choice.count == n else SECONDARY)
-            self.button("自訂", lambda i: i.response.send_modal(_Input(self, self.custom, count=True)), row=3)
+            self.button("自訂", lambda i: i.response.send_modal(
+                _Input(self, self.custom, max_count=self.max_images)), row=3)
         self.button("輸入角色提示詞", lambda i: i.response.send_modal(_Input(self, self.subject, default=choice.draft)),
                     row=4, style=discord.ButtonStyle.success)
         self.button("取消", self.cancel, row=4)
@@ -262,8 +265,8 @@ class _Builder(_View):
         return picker
 
     async def custom(self, interaction, value):
-        if not value.isdecimal() or not 1 <= int(value) <= 25:
-            await _notice(interaction, "請輸入 1 至 25 的整數。")
+        if not value.isdecimal() or not 1 <= int(value) <= self.max_images:
+            await _notice(interaction, f"請輸入 1 至 {self.max_images} 的整數。")
             return
         await self.update(interaction, count=int(value))
 

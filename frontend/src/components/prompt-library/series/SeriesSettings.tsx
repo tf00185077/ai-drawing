@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { RecipeSummary } from "../../../types/api";
 import { card, Choices, field, LabelSelect, link, Notice, secondary } from "./controls";
-import { columns, type AxisMode, type Catalog, type Filters, type Preset, type Selection } from "./seriesApi";
+import { columns, seriesImageLimit, type AxisMode, type Catalog, type Filters, type Preset, type Selection } from "./seriesApi";
 
 const catalogKinds = { sample: "自動抽選", chosen: "逐筆手選", range: "Excel 列號" };
 const kinds = { plain: "僅風格＋角色", ...catalogKinds };
@@ -17,7 +17,7 @@ export interface Settings extends Filters {
   to: string;
 }
 
-export function initialSettings(): Settings {
+export function initialSettings(maxImages: number): Settings {
   const defaults: Settings = {
     recipe_id: "", count: 3, action_mode: "vary", outfit_mode: "fixed",
     actions: [], outfits: [], subject: "", from: "2", to: "4",
@@ -25,7 +25,7 @@ export function initialSettings(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem(preferencesKey) || "null");
     if (!saved || typeof saved.recipe_id !== "string" || !Number.isInteger(saved.count)
-      || saved.count < 1 || saved.count > 25 || !Object.keys(modes).includes(saved.action_mode)
+      || saved.count < 1 || saved.count > maxImages || !Object.keys(modes).includes(saved.action_mode)
       || !Object.keys(modes).includes(saved.outfit_mode)) return defaults;
     return { ...defaults, recipe_id: saved.recipe_id, count: saved.count, action_mode: saved.action_mode, outfit_mode: saved.outfit_mode };
   } catch {
@@ -33,21 +33,21 @@ export function initialSettings(): Settings {
   }
 }
 
-export function makeSelection(settings: Settings, kind: Kind, chosen: number[]): Selection | null | string {
+export function makeSelection(settings: Settings, kind: Kind, chosen: number[], maxImages: number): Selection | null | string {
   if (kind === "plain") return null;
   const { count, actions, outfits, action_mode, outfit_mode, b, d } = settings;
   const filters = { actions, outfits, action_mode, outfit_mode, b: b || undefined, d: d || undefined };
   if (kind === "sample") return { ...filters, count };
   if (kind === "chosen") {
     if (!chosen.length) return "請從組合清單手選至少一筆。";
-    if (chosen.length > 25) return "每個系列最多可選 25 筆。";
+    if (chosen.length > maxImages) return `每個系列最多可選 ${maxImages} 筆。`;
     return { ...filters, entry_ids: chosen, count: chosen.length };
   }
   const start = Number(settings.from);
   const end = Number(settings.to);
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 2 || end < start) return "請從第 2 列起指定連續列，結束列不可小於起始列。";
   if (end > 100001) return "列號超出匯入範圍，最大列號為 100001。";
-  if (end - start >= 25) return "每個系列最多可選 25 列，請縮短範圍。";
+  if (end - start >= maxImages) return `每個系列最多可選 ${maxImages} 列，請縮短範圍。`;
   return { ...filters, row_start: start, row_end: end, count: end - start + 1 };
 }
 
@@ -103,11 +103,13 @@ function Axis({ column, mode, selected, options, onChange }: {
   );
 }
 
-function CountSelect({ label, count, onChange }: { label: string; count: number; onChange: (count: number) => void }) {
+function CountSelect({ label, count, max, onChange }: {
+  label: string; count: number; max: number; onChange: (count: number) => void;
+}) {
   return (
     <label className="block min-w-0 font-medium text-white">{label}
       <select className={field} value={count} onChange={event => onChange(Number(event.target.value))}>
-        {Array.from({ length: 25 }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
+        {Array.from({ length: max }, (_, index) => <option key={index} value={index + 1}>{index + 1}</option>)}
       </select>
     </label>
   );
@@ -131,6 +133,7 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
   children?: ReactNode;
 }) {
   const { recipe_id, count, action_mode, outfit_mode } = settings;
+  const maxImages = seriesImageLimit(catalog);
   const [savedError, setSavedError] = useState(false);
   useEffect(() => {
     try {
@@ -175,7 +178,7 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
           <label>結束列（含）<input type="number" min={2} className={field} value={settings.to} onChange={event => change({ to: event.target.value })} /></label>
         </div>}
         {kind === "chosen" && <>
-          <button className={secondary + " w-full"} onClick={onBrowse}>到組合清單手選 · {chosen.length} / 25</button>
+          <button className={secondary + " w-full"} onClick={onBrowse}>到組合清單手選 · {chosen.length} / {maxImages}</button>
           <div className="flex flex-wrap gap-1">
             {chosen.map(id => <button key={id} aria-label={"移除 #" + id} className={secondary}
               onClick={() => onChoose(chosen.filter(other => other !== id))}>#{id} ×</button>)}
@@ -183,21 +186,21 @@ export function SeriesSettings({ settings, change, kind, setKind, chosen, onChoo
         </>}
         <div className="flex flex-wrap items-end gap-3">
           {kind === "sample" && <div className="min-w-24 flex-1">
-            <CountSelect label="組合數" count={count} onChange={count => change({ count })} />
+            <CountSelect label="組合數" count={count} max={maxImages} onChange={count => change({ count })} />
           </div>}
           {catalog.supports_variants && <>
             {kind !== "plain" && <span className="pb-2 text-slate-400">{kind !== "sample" && groups + " 組 "}×</span>}
             <div className="min-w-24 flex-1">
-              <CountSelect label={kind === "plain" ? "生成張數" : "每組張數"} count={perGroup} onChange={onPerGroup} />
+              <CountSelect label={kind === "plain" ? "生成張數" : "每組張數"} count={perGroup} max={maxImages} onChange={onPerGroup} />
             </div>
           </>}
-          <strong aria-live="polite" className={"pb-2 " + (groups * perGroup > 25 ? "text-amber-200" : "text-violet-200")}>
+          <strong aria-live="polite" className={"pb-2 " + (groups * perGroup > maxImages ? "text-amber-200" : "text-violet-200")}>
             共 {groups * perGroup} 張
           </strong>
         </div>
         <p className="text-xs leading-relaxed text-slate-400">
           {kind === "plain" ? "使用同一份提示詞，不加入新組合。" : "每組使用一份提示詞。"}
-          調整後會自動預覽，按「生成」即可送出。
+          每個系列最多 {maxImages} 張。調整後會自動預覽，按「生成」即可送出。
         </p>
       </div>
       {kind !== "plain" && <div className="grid gap-3 sm:grid-cols-2">

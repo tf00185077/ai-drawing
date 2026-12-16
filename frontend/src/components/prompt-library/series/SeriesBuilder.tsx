@@ -5,7 +5,7 @@ import { RunOptions, runOptionError } from "./RunOptions";
 import { SeriesPresets } from "./SeriesPresets";
 import { initialSettings, makeSelection, presetSettings, SeriesSettings, type Kind, type Settings } from "./SeriesSettings";
 import {
-  errorText, series, SeriesError, type Catalog, type Entry, type EntryFields, type Preset, type Preview, type Run, type StartRequest,
+  errorText, series, SeriesError, seriesImageLimit, type Catalog, type Entry, type EntryFields, type Preset, type Preview, type Run, type StartRequest,
 } from "./seriesApi";
 
 export interface StyleProps {
@@ -74,7 +74,8 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
   onBrowse: (initial?: EntryFields) => void;
   onStarted: (run: Run) => void;
 }) {
-  const [settings, setSettings] = useState(initialSettings);
+  const maxImages = seriesImageLimit(catalog);
+  const [settings, setSettings] = useState(() => initialSettings(maxImages));
   const [overrides, setOverrides] = useState<Partial<RecipeSampling>>(randomSeed);
   const [imagesPerGroup, setImagesPerGroup] = useState(1);
   const variants = catalog.supports_variants;
@@ -87,7 +88,8 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
   const styles = recipes.filter(item => item.kind === "image" && !item.archived);
   const style = styles.find(item => item.id === settings.recipe_id);
   const manual = kind === "chosen" ? chosen : undefined;
-  const selection = useMemo(() => makeSelection(settings, kind, manual ?? []), [settings, kind, manual, style?.revision]);
+  const selection = useMemo(() => makeSelection(settings, kind, manual ?? [], maxImages),
+    [settings, kind, manual, maxImages, style?.revision]);
   const [locked, setLocked] = useState<{ selection: typeof selection; ids: Locks }>();
   const locks = locked?.selection === selection ? locked.ids : noLocks;
   const [draw, setDraw] = useState<{ selection?: typeof selection; repeat?: Settings; ids: Locks }>();
@@ -100,7 +102,7 @@ export function SeriesBuilder({ catalog, changed, recipes, resources, forms, dir
   const lastStyle = variants && preview?.view.recipe_id === settings.recipe_id ? preview.view : undefined;
   const selectionIssue = !style ? "請選擇已儲存的圖片配方。"
     : typeof selection === "string" ? selection
-    : total > 25 ? "本次共 " + total + " 張，超過上限 25 張。請減少組合數或每組張數。"
+    : total > maxImages ? `本次共 ${total} 張，超過上限 ${maxImages} 張。請減少組合數或每組張數。`
     : "";
   const blocked = selectionIssue || (!settings.subject.trim() ? "請輸入這一系列的角色提示詞。"
     : variants ? runOptionError(overrides, forms, lastStyle?.template) : "");

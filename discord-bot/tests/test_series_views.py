@@ -33,6 +33,7 @@ def preview(data):
 @pytest.fixture
 def runtime():
     options = {
+        "max_series_images": 100,
         "styles": [{"id": "ink", "title": "Ink", "revision": 2}],
         "presets": [], "last_input": None,
         "labels": {"a": ["wave"], "c": [f"coat {i}" for i in range(26)]},
@@ -71,6 +72,7 @@ async def click(view, label):
 
 async def input_value(view, label, value):
     modal = (await click(view, label)).response.send_modal.await_args.args[0]
+    assert len(value) <= modal.value.max_length
     modal.value._value = value
     i = interaction()
     await modal.on_submit(i)
@@ -87,18 +89,26 @@ async def pick(view, n):
 
 async def test_subject_only_starts_exactly_the_confirmed_preview_once(runtime):
     screen = await builder(runtime)
-    invalid = await input_value(screen, "自訂", "26")
+    invalid = await input_value(screen, "自訂", "101")
     invalid.response.send_message.assert_awaited_once()
-    screen = view_of(await input_value(screen, "自訂", "25"))
+    screen = view_of(await input_value(screen, "自訂", "100"))
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "blue vase"))
     data = runtime.api.preview.await_args.args[0]
     assert data == dict(recipe_id="ink", expected_revision=2, subject="blue vase",
-                        selection=None, images_per_group=25)
+                        selection=None, images_per_group=100)
     runtime.api.start.assert_not_called()
     await click(confirm, "開始生成")
     await click(confirm, "開始生成")
     runtime.api.start.assert_awaited_once()
     assert runtime.api.start.await_args.args[1] == preview(data)
+
+
+async def test_older_backend_does_not_offer_larger_series(runtime):
+    del runtime.api.options.return_value["max_series_images"]
+    screen = await builder(runtime)
+    invalid = await input_value(screen, "自訂", "26")
+    invalid.response.send_message.assert_awaited_once()
+    assert "25" in invalid.response.send_message.await_args.args[0]
 
 
 @pytest.mark.parametrize(("label", "selection"), [
@@ -112,10 +122,10 @@ async def test_quick_mode_selects_existing_labels_and_one_image_per_group(runtim
         screen = view_of(await click(screen, "下一頁"))
     if label != "隨機組合":
         screen = await pick(screen, 0)
-    screen = view_of(await click(screen, "8 張"))
+    screen = view_of(await input_value(screen, "自訂", "100"))
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
     data = runtime.api.preview.await_args.args[0]
-    assert data["selection"] == dict(selection, count=8)
+    assert data["selection"] == dict(selection, count=100)
     assert data["images_per_group"] == 1
     await click(confirm, "重新抽選")
     assert runtime.api.preview.await_args.args[0] == data

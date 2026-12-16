@@ -24,12 +24,13 @@ from app.schemas.prompt_recipes import FixedSeed, ImageRecipe, RecipeId, RecipeS
 from app.services.prompt_recipes import RecipeError, render_recipe_lane
 from app.services.series_binding import prepare
 from app.services.series_prompts import compose_series_image
-from app.services.series_selection import EntryId, Selection, select_entries, validated_entries
+from app.services.series_selection import MAX_SERIES_IMAGES, EntryId, Selection, select_entries, validated_entries
 
 if TYPE_CHECKING:
     from app.api.series_discord import DiscordInput
 
 router = APIRouter(prefix="/api/series", tags=["Series"], route_class=RecipeRoute)
+RUN_HISTORY_PAGE_SIZE = 50
 
 
 class SamplingOverrides(BaseModel):
@@ -63,12 +64,12 @@ class SeriesSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
     recipe_id: RecipeId
     selection: Selection | None
-    images_per_group: StrictInt = Field(default=1, ge=1, le=25)
+    images_per_group: StrictInt = Field(default=1, ge=1, le=MAX_SERIES_IMAGES)
 
     def group_count(self) -> int:
         count = self.selection.count if self.selection else 1
-        if count * self.images_per_group > 25:
-            raise _error("series_image_limit", "每個系列最多 25 張。", "請減少組合數或每組張數。", 422)
+        if count * self.images_per_group > MAX_SERIES_IMAGES:
+            raise _error("series_image_limit", f"每個系列最多 {MAX_SERIES_IMAGES} 張。", "請減少組合數或每組張數。", 422)
         return count
 
 
@@ -94,7 +95,7 @@ class Preview(PreviewRequest):
     etag: str
     matching: int
     issues: list[str]
-    items: list[SelectedEntry] = Field(max_length=25)
+    items: list[SelectedEntry] = Field(max_length=MAX_SERIES_IMAGES)
     negative_prompt: str
     template: str
     sampling: RecipeSampling
@@ -264,7 +265,8 @@ def _find(db, run_id):
     return run
 
 
-@lru_cache(maxsize=2048)
+# Keep a full history page hot even when Discord polls another page concurrently.
+@lru_cache(maxsize=2 * RUN_HISTORY_PAGE_SIZE * MAX_SERIES_IMAGES)
 def _original_digest(path, identity):
     # Polling shouldn't reread each PNG when its file identity hasn't changed.
     with path.open("rb") as stream:
@@ -341,7 +343,7 @@ def _describe(db, run, *, summary_rows=None, include_checksums=False):
 
 @router.get("/runs")
 def runs(offset: int = 0, db: Session = Depends(get_db)):
-    return {"items": summaries(db, select(SeriesRun), max(offset, 0), 50)}
+    return {"items": summaries(db, select(SeriesRun), max(offset, 0), RUN_HISTORY_PAGE_SIZE)}
 
 
 def summaries(db, query, offset: int, limit: int):

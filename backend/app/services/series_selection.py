@@ -11,6 +11,7 @@ from app.db.series_catalog import SeriesEntry as Entry, SeriesImport
 from app.services.series_workbook import MAX_LABEL, MAX_ROWS
 
 
+MAX_SERIES_IMAGES = 100
 Mode = Literal["open", "fixed", "vary"]
 Label = Annotated[StrictStr, Field(max_length=MAX_LABEL)]
 EntryId = Annotated[StrictInt, Field(ge=1, lt=2**63)]
@@ -20,17 +21,17 @@ SourceRow = Annotated[StrictInt, Field(ge=2, le=MAX_ROWS + 1)]
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    count: StrictInt = Field(default=3, ge=1, le=25)
+    count: StrictInt = Field(default=3, ge=1, le=MAX_SERIES_IMAGES)
     action_mode: Mode = "vary"
     outfit_mode: Mode = "fixed"
     actions: list[Label] = Field(default_factory=list, max_length=512)
     outfits: list[Label] = Field(default_factory=list, max_length=512)
     b: Label | None = None
     d: Label | None = None
-    entry_ids: list[EntryId] = Field(default_factory=list, max_length=25)
+    entry_ids: list[EntryId] = Field(default_factory=list, max_length=MAX_SERIES_IMAGES)
     row_start: SourceRow | None = None
     row_end: SourceRow | None = None
-    locked: dict[int, EntryId] = Field(default_factory=dict, max_length=25)
+    locked: dict[int, EntryId] = Field(default_factory=dict, max_length=MAX_SERIES_IMAGES)
 
     @property
     def manual(self):
@@ -72,8 +73,8 @@ def _manual_rows(spec: Selection) -> list[int]:
         if spec.row_start is not None or spec.row_end is not None:
             raise catalog_error("series_selection_invalid", "手選和列號不能同時使用。", "請選擇一種指定方式。", 422)
         return spec.entry_ids
-    if spec.row_start is None or spec.row_end is None or not 0 <= spec.row_end - spec.row_start < 25:
-        raise catalog_error("series_range_invalid", "列號範圍無效。", "請按順序選取 1 至 25 列。", 422)
+    if spec.row_start is None or spec.row_end is None or not 0 <= spec.row_end - spec.row_start < MAX_SERIES_IMAGES:
+        raise catalog_error("series_range_invalid", "列號範圍無效。", f"請按順序選取 1 至 {MAX_SERIES_IMAGES} 列。", 422)
     return list(range(spec.row_start, spec.row_end + 1))
 
 

@@ -108,11 +108,12 @@ def options(scope: Scope, store: RecipeRepository, db: Session = Depends(get_db)
     presets = db.scalars(select(SeriesPreset).where(SeriesPreset.discord_enabled.is_(True)).order_by(SeriesPreset.id))
     last = db.scalar(select(DiscordSeries).where(DiscordSeries.scope == scope)
                      .order_by(DiscordSeries.run_id.desc()).limit(1))
-    labels = catalog(db)["labels"]
+    catalog_info = catalog(db)
     return {
         "styles": [dict(id=s.id, title=s.title, revision=s.revision) for s in styles],
         "presets": [describe(p) for p in presets if p.recipe_id in allowed],
-        "labels": {key: labels[key] for key in ("a", "c")},
+        "labels": {key: catalog_info["labels"][key] for key in ("a", "c")},
+        "max_series_images": catalog_info["max_series_images"],
         "last_input": last.settings if last and last.settings["recipe_id"] in allowed else None,
     }
 

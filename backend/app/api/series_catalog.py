@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from app.db.database import get_db
 from app.db.series_catalog import SeriesEntry as Entry, SeriesEntryRevision, SeriesImport
 from app.services.series_selection import (
-    Selection, active_import, catalog_error, entry_data, select_entries, validated_entries,
+    MAX_SERIES_IMAGES, Selection, active_import, catalog_error, entry_data, select_entries, validated_entries,
 )
 from app.services.series_workbook import (
     MAX_LABEL, MAX_TEXT, MAX_UPLOAD, SHEET, WorkbookError, literal_prompt, read_catalog,
@@ -42,7 +42,7 @@ def catalog(db: Session = Depends(get_db)):
             col = getattr(Entry, key)
             labels[key] = list(db.scalars(select(col).distinct().where(*filters, col != "").order_by(col)))
     return {"initialized": bool(import_id), "total": total, "labels": labels,
-            "supports_variants": True, "supports_presets": True}
+            "supports_variants": True, "supports_presets": True, "max_series_images": MAX_SERIES_IMAGES}
 
 
 def _already_initialized():

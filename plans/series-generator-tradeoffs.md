@@ -10,7 +10,7 @@ Companion to the [Workbench plan](series-generator.md). The first section record
 | --- | --- | --- |
 | Import an XLSX once, then maintain one local catalog in Workbench | Users can add, find, edit, delete and restore entries without reopening Excel. | Later workbook changes stay separate. Local edits depend on a recoverable database backup. |
 | Default to one outfit and different actions. Allow independent action and outfit controls. | The default favors continuity. Users can also compare outfits or select exact entries. | A filtered set may yield fewer usable rows than the estimate. The preview shows what was selected. |
-| Set group count and images per group separately, with a 25-image total limit | A single subject or combination can produce variations. Automatic selection starts with three actions. | Longer runs must be split. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
+| Set group count and images per group separately, with a 100-image total limit | A single subject or combination can produce variations. Automatic selection starts with three actions. | A 100-image series may need repeated prompts. Only 857 of the 4,590 observed B/C/D groups covered all 25 actions. |
 | Default to a distinct random seed per image and keep overrides local to the series | A saved fixed-seed style can produce variations without a recipe edit. | Choosing a fixed seed can produce identical images of a repeated prompt. |
 | Use private and shared saved styles in Workbench | A personal recipe can be used without sharing it. | Without a separate private-style preflight, a missing model may surface at submission. |
 | Leave prompt interpretation to the user | The preview shows exactly what will be sent, including repeated terms and conflicting descriptions. | The user decides whether to change the text or style. |
@@ -18,7 +18,7 @@ Companion to the [Workbench plan](series-generator.md). The first section record
 | Allow one outstanding image across all series | Pausing stays predictable and ordinary jobs can still use the queue. | Later series wait behind earlier runnable series. There may be a gap between images. |
 | Automatically continue definitely unsent rows and list uncertain results for review | Losing a reply does not establish whether ComfyUI executed a request. | Some rows may need a human decision after recovery. |
 
-At an illustrative 10 seconds and 2 MB per image, 25 images take about 4 minutes 10 seconds and 50 MB before overhead. Measure actual time and disk use during the Windows First check.
+At an illustrative 10 seconds and 2 MB per image, 100 images take about 16 minutes 40 seconds and 200 MB before overhead. Measure actual time and disk use during the Windows First check.
 
 ## Implementation notes
 

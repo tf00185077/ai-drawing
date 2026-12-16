@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { columns, errorText, series, type Catalog, type Entry, type EntryFields, type ImportSummary } from "./seriesApi";
+import { columns, errorText, series, seriesImageLimit, type Catalog, type Entry, type EntryFields, type ImportSummary } from "./seriesApi";
 import { card, Choices, entrySource, field, labelKeys, link, Notice, primary, PromptText, secondary } from "./controls";
 
 const issueTitles: Record<string, string> = {
@@ -155,6 +155,7 @@ export function CatalogManager({ catalog, prefill, chosen, onChoose, onChange, o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Entry>();
+  const maxImages = seriesImageLimit(catalog);
 
   useEffect(() => {
     setPage(undefined);
@@ -238,11 +239,11 @@ export function CatalogManager({ catalog, prefill, chosen, onChoose, onChange, o
       {error && <Notice>{error}</Notice>}
       {saved && !editing && <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-emerald-500/10 p-3 text-emerald-200">
         {saved.deleted ? "已刪除 " : "已儲存 "}{entrySource(saved)}
-        {!saved.deleted && <button className={link} disabled={chosen.length >= 25 && !chosen.includes(saved.id)} onClick={() => pick(saved.id)}>{chosen.includes(saved.id) ? "移出手選" : "加入手選"}</button>}
+        {!saved.deleted && <button className={link} disabled={chosen.length >= maxImages && !chosen.includes(saved.id)} onClick={() => pick(saved.id)}>{chosen.includes(saved.id) ? "移出手選" : "加入手選"}</button>}
       </div>}
       {!editing && <>
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2">
-          <p className="min-w-0 flex-1 break-words">手選 {chosen.length} / 25　<span className="text-xs text-slate-400">{chosen.map(id => "#" + id).join(" → ")}</span></p>
+          <p className="min-w-0 flex-1 break-words">手選 {chosen.length} / {maxImages}　<span className="block max-h-16 overflow-y-auto text-xs text-slate-400">{chosen.map(id => "#" + id).join(" → ")}</span></p>
           {chosen.length > 0 && <button className={link} onClick={() => onChoose([])}>清空</button>}
           <button disabled={!chosen.length} className={secondary} onClick={onBuild}>使用手選順序</button>
         </div>
@@ -262,7 +263,7 @@ export function CatalogManager({ catalog, prefill, chosen, onChoose, onChange, o
                   <td className="p-3">
                     <div className="flex items-center justify-end gap-3">
                       {!item.deleted && <>
-                        <button className={secondary} disabled={!chosen.includes(item.id) && chosen.length >= 25}
+                        <button className={secondary} disabled={!chosen.includes(item.id) && chosen.length >= maxImages}
                           aria-pressed={chosen.includes(item.id)} onClick={() => pick(item.id)}>
                           {chosen.includes(item.id) ? "已選 " + (chosen.indexOf(item.id) + 1) : "手選"}
                         </button>

@@ -141,13 +141,15 @@ def test_scope_isolates_history_repeat_delivery_and_request_keys_from_workbench(
 
 
 def test_preset_freezes_group_order_and_replay_precedes_live_revision_checks(client, catalog):
-    fields = {**NAMED, "discord_enabled": True, "selection": {"count": 2, "entry_ids": [3, 1]}}
+    fields = {**NAMED, "discord_enabled": True, "selection": {"count": 2, "entry_ids": [3, 1]},
+              "images_per_group": 50}
+    _reject(client.post(PRESETS, json={**fields, "images_per_group": 51}), "series_image_limit", 422)
     preset = _ok(client.post(PRESETS, json=fields))
     request = _preview(client, preset_id=preset["id"], preset_revision=preset["revision"],
-                       selection=preset["selection"], images_per_group=2)
+                       selection=preset["selection"], images_per_group=preset["images_per_group"])
     first = _admit(client, request)
-    assert [i["entry"]["id"] for i in first["items"]] == [3, 3, 1, 1]
-    assert len({i["seed"] for i in first["items"]}) == 4
+    assert [i["entry"]["id"] for i in first["items"]] == [3] * 50 + [1] * 50
+    assert len({i["seed"] for i in first["items"]}) == 100
     _ok(client.put(f"{PRESETS}/{preset['id']}", json={**fields, "revision": preset["revision"], "discord_enabled": False}))
     assert _admit(client, request) == first
     changed = {**request, "input": {**request["input"], "subject": "mug"}}

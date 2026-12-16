@@ -14,9 +14,16 @@ export interface Catalog {
   initialized: boolean;
   supports_variants?: boolean;
   supports_presets?: boolean;
+  max_series_images?: number;
   total: number;
   labels: Record<Label, string[]>;
 }
+
+export function seriesImageLimit(catalog: Catalog) {
+  // The Workbench can be updated before the running Backend.
+  return catalog.max_series_images ?? 25;
+}
+
 export interface ImportSummary {
   id: string;
   rows: number;
