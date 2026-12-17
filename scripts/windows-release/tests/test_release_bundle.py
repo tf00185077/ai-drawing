@@ -1,5 +1,6 @@
 import contextlib
 import importlib
+import hashlib
 import hmac
 import json
 import io
@@ -96,7 +97,7 @@ def test_repeated_probes_cannot_renew_old_observations(bundle, monkeypatch):
     mod, store, binding, state = bundle
     monkeypatch.setattr(mod, "get_json", lambda *args: {})
     stamp = time.time() - 280
-    proof = store.root / "observations/mcp.json"
+    proof = store.root / "observations" / ("mcp-" + hashlib.sha256(b"registered").hexdigest() + ".json")
     proof.write_text(json.dumps(dict(state, client="registered", verified=True, checked_at=stamp)))
     row = next(row for row in mod.probe(store, binding, {"mcp_client": "registered"}, state) if row["id"] == "mcp")
     assert row["status"] == "passed"
@@ -153,7 +154,6 @@ def test_operator_probe_rejects_replayed_readiness_without_disclosing_token(bund
         nonce = headers["X-AI-Drawing-Probe"].encode()
         assert headers["X-AI-Drawing-Proof"] == hmac.new(b"private", b"probe:" + nonce, "sha256").hexdigest()
         if not replay:
-            import hashlib
             report = dict(commit=binding.commit, epoch=state["epoch"], version=hashlib.sha256().hexdigest(),
                           local_closed=False, ledger=True, uncertain={}, ready=True, commands=True)
             data = json.dumps(report, sort_keys=True, separators=(",", ":")).encode()

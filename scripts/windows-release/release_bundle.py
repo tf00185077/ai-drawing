@@ -276,7 +276,10 @@ def probe(store, binding, settings, state):
         try:
             if key in {"patreon", "civitai"}:
                 _skill(store, key, state)
-            evidence = _observed(store, key, state)
+            name = key
+            if key == "mcp":
+                name = "mcp-" + hashlib.sha256(settings["mcp_client"].encode()).hexdigest()
+            evidence = _observed(store, name, state)
             if key == "mcp" and (not settings.get("mcp_client")
                                  or evidence.get("client") != settings["mcp_client"]):
                 raise ValueError("registered_transport_unverified")

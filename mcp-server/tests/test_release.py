@@ -1,4 +1,5 @@
 """Managed entry points exercise real HTTP adapters against offline transports."""
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -113,7 +114,7 @@ async def test_held_health_proves_only_matching_activation_without_retagging(man
     transport = httpx.MockTransport(respond)
     monkeypatch.setattr(httpx, "Client", lambda **kw: sync(transport=transport, **kw))
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: aio(transport=transport, **kw))
-    proof = managed.parent / "mcp.json"
+    proof = managed.parent / ("mcp-" + hashlib.sha256(b"offline-stdio").hexdigest() + ".json")
     _, unknown = await mcp.call_tool("health", {})
     assert not unknown["data"]["release"]["verified"] and not proof.exists()
     context = Mock()
@@ -131,6 +132,9 @@ async def test_held_health_proves_only_matching_activation_without_retagging(man
     assert observed == dict(PIN, verified=True, client="offline-stdio")
     release._start_heartbeat.assert_called_once()
     assert release._start_heartbeat.call_args.args[-1] == "offline-stdio"
+    context.session.client_params.clientInfo.name = "cli"
+    await mcp.call_tool("health", {})
+    assert json.loads(proof.read_bytes())["client"] == "offline-stdio"
     state["epoch"] = "activation2"
     managed.write_text(json.dumps(state))
     monkeypatch.setenv("AI_DRAWING_RELEASE_EPOCH", "activation2")

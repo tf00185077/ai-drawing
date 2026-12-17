@@ -3,6 +3,7 @@
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -183,7 +184,9 @@ def observe(client, name):
         try:
             with temporary.open("x", encoding="utf-8") as stream:
                 json.dump(proof, stream)
-            temporary.replace(session.observations / "mcp.json")
+            # Independent stdio clients must not race the registered host's heartbeat.
+            client_id = hashlib.sha256(name.encode()).hexdigest()
+            temporary.replace(session.observations / f"mcp-{client_id}.json")
         finally:
             temporary.unlink(missing_ok=True)
         result.update(verified=True, stage=state["stage"])
