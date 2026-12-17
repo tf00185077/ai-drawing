@@ -264,12 +264,12 @@ def test_capture_only_uses_current_stable_top_level_images_in_natural_order(work
     assert "001_1.png" in " ".join(capture["excluded"])
     assert not (folder / "001_1.png").exists()
     _image(folder / "002_2.png", "green")
-    assert folders.captured_path(9, capture, 0).read_bytes() == edited
+    assert folders.captured_path(db, 9, capture, 0).read_bytes() == edited
     assert folders.preview_path(db, batch, 0).read_bytes() != edited
-    folders.verify_capture(9, capture)
+    folders.verify_capture(db, 9, capture)
     Path(capture["files"][0]).write_bytes(b"changed")
     with pytest.raises(folders.FolderError, match="capture_mismatch"):
-        folders.verify_capture(9, capture)
+        folders.verify_capture(db, 9, capture)
 
 
 def test_archive_replay_keeps_later_retouch_and_original_attempt(workspace):
@@ -313,6 +313,28 @@ def test_first_edit_after_archive_forks_new_working_copy(workspace):
     assert new.parent.name == "Evening [001]" and new.read_bytes() == edit
     _image(new, "green")
     assert (archive / new.name).read_bytes() == edit
+
+
+def test_explicit_volume_binding_survives_a_new_service_session_without_env(workspace, monkeypatch):
+    from app.services import publishing as pub
+    db, root, gallery = workspace
+    batch = _batch(db, "Bound")
+    _approve(db, gallery, 1, batch)
+    batch_id = batch.id
+    monkeypatch.setattr(type(get_settings()), "volume_publishing_root", lambda self: root)
+    assert not backfill(db, bind_volume=True)["activated"]
+    assert backfill(db, activate=True, bind_volume=True)["activated"]
+    edit = _image(_working(db, batch) / "001_1.png", "red")
+    db.close()
+    monkeypatch.setattr(get_settings(), "publishing_dir", "")
+    with database.SessionLocal() as service:
+        assert pub.folders_enabled(service)
+        batch = service.get(PublishBatch, batch_id)
+        assert folders.preview_path(service, batch, 0).read_bytes() == edit
+        assert backfill(service, activate=True, bind_volume=True)["copied"] == 0
+        monkeypatch.setattr(get_settings(), "publishing_dir", str(root.parent / "other"))
+        with pytest.raises(folders.FolderError, match="folder_conflict"):
+            folders.inspect_folder(service, batch)
 
 
 def test_staged_backfill_replays_and_labels_reconstructed_publications(workspace):
@@ -462,7 +484,7 @@ def test_large_retouch_is_sent_byte_for_byte_and_decoder_errors_stop_capture(wor
     working = _working(db, batch) / "001_1.png"
     Image.new("1", (4001, 4001)).save(working)
     saved = folders.capture(db, batch, 1)
-    assert folders.captured_path(1, saved, 0).read_bytes() == working.read_bytes()
+    assert folders.captured_path(db, 1, saved, 0).read_bytes() == working.read_bytes()
     # A complete image with a failed CRC must never be treated as an omission.
     corrupt = bytearray(working.read_bytes())
     corrupt[corrupt.index(b"IDAT") + 4] ^= 1

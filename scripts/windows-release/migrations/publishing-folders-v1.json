@@ -41,7 +41,7 @@
     "publish_approvals": {"revision": "VARCHAR(32)"},
     "publish_batches": {"working_revision": "INTEGER", "history_saved": "BOOLEAN", "membership_pending": "BOOLEAN"},
     "publish_batch_members": {"revision": "VARCHAR(32)"},
-    "publish_settings": {"folder_error": "VARCHAR(64)", "folders_activated": "BOOLEAN"},
+    "publish_settings": {"folder_error": "VARCHAR(64)", "folders_activated": "BOOLEAN", "folders_on_gallery_volume": "BOOLEAN"},
     "publish_attempts": {"folder_mode": "BOOLEAN", "claimed_title": "VARCHAR(256)"}
   },
   "indexes": {

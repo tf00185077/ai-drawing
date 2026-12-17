@@ -1,7 +1,7 @@
 # Daily Patreon publishing
 
-The Backend owns publishing state. The computer UI, Discord bot, MCP and the daily Codex
-job use the HTTP API under `/api/publishing`. Domain rules live in
+The Backend owns publishing state. The computer UI, Discord bot, MCP and publishing
+clients use the HTTP API under `/api/publishing`. Domain rules live in
 `backend/app/services/publishing.py`. See the [original design](superpowers/specs/2026-12-10-daily-patreon-publishing-design.md)
 for the Backend design and [current setup and recovery](../publisher/README.md) for operation.
 See [publishing folders](publishing-folders.md) for the activation procedure,
@@ -9,28 +9,34 @@ Gallery filters, versioned upload contract and recovery.
 
 ## Daily Gallery run on Windows
 
-The per-invocation behavior below describes the offline candidate. It requires
-the matching Backend, skill and automation prompt. The installed job and service
-retain their original daily rules until those components are updated together.
+The [daily folder prompt](../publisher/codex/daily-folder-prompt.txt) and
+[Gallery instructions](../publisher/gallery-folders.md) go together. The daily
+job uses the installed `patreon-publish` and `ego-browser` skills. Keep the
+automation paused until the Backend and the local instructions agree on folder
+mode. Never switch to Gallery originals if folder capture is unavailable.
 
 1. Review the title, cover, order and paid tier in Gallery. **標為就緒** authorizes a batch
    for a future daily run. This action only queues the batch. No Patreon draft or upload
    is made in advance. **重試** returns a failed batch to `ready`.
-2. Codex controls the schedule, currently 09:00 Asia/Taipei. Each invocation starts a
-   separate job in the `ai-drawing` project. Read the installed `patreon-publish` and
-   `ego-browser` skills. Observe the first ready batch in `next_run.batch_id` and use
-   that ID for a single `POST /claims?codex_head=<id>`. Stop on pause, an empty queue,
-   an unresolved check, an open claim or a changed head. The job has no second clock
-   window. A previous success, failure or skip on the same date does not block it.
-3. Codex checks for a duplicate on Patreon and performs all work in this run in Ego Lite.
-   Use the claim's title (the Taipei date for an unnamed batch), exact paid tier and
-   ordered files. For a folder claim with `capture_required`, use the saved upload
-   returned by `POST /attempts/{id}/capture` after checking for duplicates. Bind the
-   editor via `POST /attempts/{id}/draft` and recheck `GET /attempts/{id}/capture`
-   before publication. Disable individual sales, notifications and Patreon scheduling.
-   Upload only the first image above the title. Insert each remaining image in the body
-   in order, one inline block per image, with no prose or attachments.
-4. Reopen the saved editor by ID. Verify one cover and the remaining images in order
+2. Codex starts the job at 09:00 Asia/Taipei. A delayed start is allowed through
+   09:04. Check `GET /state` and `GET /attempts?limit=100`. Require folder mode,
+   `settings.publish_time` of `09:00` and `next_run.time` of 09:00 today. Stop on a
+   pause, an open attempt, an unresolved check, a real attempt started today
+   (including failure) or a `skipped_blocked` record today.
+3. Select only the first ready batch in `next_run.batch_id`. After the eligibility
+   and safety checks, send **one** `POST /claims` without parameters. Require the
+   observed batch, `capture_required=true` and an empty initial file list. If the
+   claim is lost or differs from the observed batch, inspect the existing attempt.
+   Never claim again or move on to a second batch.
+4. Verify the creator and check for duplicates in Ego Lite. Confirm the current
+   working title (Taipei claim date if unnamed) and `working_tier`. Save the
+   upload with `POST /attempts/{id}/capture`. Use only its ordered files, title and
+   paid tier. Check the captured media and bind the verified editor ID via
+   `POST /attempts/{id}/draft`. Recheck `GET /attempts/{id}/capture` before sending
+   files and immediately before publication. Disable individual sales, notifications
+   and Patreon scheduling. Use file 1 above the title and insert the rest in the
+   paid body in order, one inline block per image, with no prose or attachments.
+5. Reopen the saved editor by ID. Verify one cover and the remaining images in order
    against the actual upload list in both the editor and unlocked preview. A different
    image count in the working Gallery batch does not invalidate that list.
    Check the locked preview for exposed paid content.
@@ -47,13 +53,32 @@ Select images in the desired order and open the bulk approval dialog. Choose one
 - **Approve images only** (default) keeps existing batch assignments. Newly approved
   images appear in the unbatched pool.
 - **Create a new batch** requires a name. Use the intended Patreon draft title.
-  The first image selected becomes the cover.
+  The first selected image starts at the front of the working folder. The first
+  usable file at capture becomes the cover.
 - **Add to an existing draft** lists editable drafts only. New images are appended
   in selection order without duplicating existing members.
 
 Confirmation saves approval and any batch assignment in one request. A conflict leaves
 the selection intact. Cancel closes the dialog without saving. Creating a Gallery batch
 leaves it in `draft` and does not create a post on Patreon.
+
+## Local Codex schedule
+
+The optional [per-invocation templates](../publisher/README.md#offline-codex-templates)
+use a separate scheduling policy. Only use them on a deployment explicitly
+configured for that policy. Keep them separate from the daily folder job above.
+
+Read `next_run.batch_id` from the state and request `POST /claims?codex_head=<id>`
+once. This local request requires the same first ready batch under the database lock.
+A changed head, a paused queue, another open claim or a pending owner check stops
+the run. A previous success, failure or skip on the same date does not block it.
+Do not retry a lost claim or move to a second batch in the same job.
+
+Both modes retain batch eligibility, the exclusive claim, expiry and reporting.
+The optional templates verify the reopened editor, paid tier and live claim.
+They omit the daily job's duplicate and preview checks. For either mode, use the
+capture response when `capture_required=true`. The working Gallery count may
+differ from the number of captured files.
 
 ## Concepts
 
@@ -73,10 +98,10 @@ Scheduling and daily accounting use Asia/Taipei. The Backend reads its clock aft
 SQLite writer for a claim. `publish_before` is an exclusive offset-aware timestamp at the earlier
 of Taipei midnight or the end of the 30-minute lease. The publisher must check it immediately
 before clicking. The full lease remains available to report a click made before the deadline.
-Attempt history timestamps include the Taipei offset. `next_run.time` and daily slot accounting
-describe the original polling client. For Codex, the first ready ID is a precondition on the queue
-head. A stale request cannot take the following batch. Older servers may ignore extra query
-parameters and retain daily limits until the updated Backend is deployed.
+Attempt history timestamps include the Taipei offset. `next_run.time` and daily slot
+accounting apply to parameterless claims. Only the optional `codex_head` request
+pins the first ready ID under the database lock. Older servers may ignore extra
+query parameters. Verify support in the live API schema before using this mode.
 
 ## Batch statuses
 
@@ -103,6 +128,8 @@ changes affect the working selection alone. A published batch cannot be requeued
 - An expired lease becomes `needs_check`, even when a late success report is the first request
   after expiry. The owner must check the post and resolve that attempt. A recorded draft and a
   confirmed post must share the same post ID and, when both links name a creator, the same creator.
+- In folder mode a failed run also consumes that day's daily slot. An unresolved
+  `needs_check` blocks both modes until the owner reconciles the attempt.
 - A success report or owner confirmation may include a `published_at` timestamp with an explicit
   offset taken from the verified Patreon post. Its Taipei date consumes the daily slot. Without a
   verified timestamp, the Backend retains the URL and leaves `published_at` empty. `finished_at`
@@ -112,9 +139,10 @@ changes affect the working selection alone. A published batch cannot be requeued
 - An ambiguous click whose lease reaches midnight blocks future claims until the owner checks
   Patreon. Resolving with `published=false` returns a folder attempt to draft for explicit
   authorization. Legacy attempts return to the queue front.
-- Batch reads expose the raw `tier_override`, the effective `tier` and any `last_error_hint`.
-  For an in-progress or completed attempt, including failures awaiting retry, `tier` is the tier
-  captured when claimed. Failed and uncertain batches carry `recovery_attempt_id`. Supply that positive integer as the required
+- Batch reads expose the raw `tier_override`, the current `working_tier` and any
+  `last_error_hint`. For an in-progress or completed attempt, `tier` reflects the
+  claim until capture fixes the verified upload tier. Failed and uncertain batches
+  carry `recovery_attempt_id`. Supply that positive integer as the required
   `expected_attempt_id` when retrying or resolving from a notification or an earlier state read.
 - Editing, claiming, reporting and recovery reserve the SQLite writer before inspecting eligibility.
   A failed edit or multi-image approval rolls back the entire request.
@@ -135,8 +163,8 @@ Every business-rule failure returns `{"error": {"code", "message", "hint"}}`. Th
 | `batch_too_large` | Remove images until the batch has at most `max_images`. |
 | `tier_not_set` | Set a default tier in publishing settings or a tier override on the batch. |
 | `image_file_missing` | An image has no file inside the Gallery folder; restore it or remove the image from the batch. |
-| `not_due` | Another claim is open or a check is unresolved. Polling clients also wait for the configured time and day. |
-| `queue_changed` | The first ready batch changed since the Codex job read the queue. End this run. |
+| `not_due` | An open claim or unresolved check blocks publishing. Daily claims also check the start time and daily slot. |
+| `queue_changed` | The observed first ready batch changed. Stop the current run. |
 | `paused` | Publishing is paused; resume it in publishing settings. The publisher exits quietly. |
 | `nothing_ready` | Mark a batch ready to queue it. The publisher exits quietly. |
 | `attempt_not_open` | Refresh the batch and review the existing attempt. Expired claims require an owner check on Patreon. |
@@ -174,7 +202,8 @@ All routes are under `/api/publishing` and use JSON.
 | `POST /batches/{id}/resolve` `{published, post_url?, published_at?, expected_attempt_id}` | settle a `needs_check` batch |
 | `PUT /queue` `{batch_ids}` | move the listed queued batches to the front, in order |
 | `PATCH /settings` | change any of the settings |
-| `POST /claims?codex_head=<id>` | Claim the observed first ready batch for one Codex invocation. Omit the parameter for the original daily polling contract. |
+| `POST /claims` | Daily claim. Returns `attempt_id`, `batch_id`, `title`, `tier`, `files`, `capture_required`, `draft_url` and `publish_before`. Folder claims require a separate [capture](publishing-folders.md#http-additions). |
+| `POST /claims?codex_head=<id>` | Optional per-invocation claim for the observed first ready batch. Uses the same response format. |
 | `POST /attempts/{id}/report` `{outcome, post_url?, published_at?, error_code?, draft_url?}` | finish a claim |
 | `GET /job-images/{job_id}` | Gallery image ids, paths and publish state of one job |
 | `GET /attempts?limit=50` | Read 1 through 100 recent attempts, newest first, including acknowledged or open attempts. |

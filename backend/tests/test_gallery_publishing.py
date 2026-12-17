@@ -3,6 +3,7 @@ from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 
+from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.config import get_settings
@@ -73,6 +74,7 @@ def test_actions_cannot_withdraw_or_approve_a_stale_filtered_selection(client):
 
 
 def test_local_previews_and_gallery_distinguish_working_copy_from_uploaded_post(client, tmp_path, monkeypatch):
+    client = TestClient(client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
     config = get_settings()
     gallery = tmp_path / "gallery"
     gallery.mkdir()

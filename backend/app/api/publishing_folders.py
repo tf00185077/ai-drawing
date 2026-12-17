@@ -50,7 +50,7 @@ def _snapshot(batch: PublishBatch, upload: PublishUpload) -> dict:
 
 
 def _folder(db: Session, batch: PublishBatch) -> dict:
-    result = dict(enabled=pub.folders_enabled(), path=None, files=[], pending=[], captured=None,
+    result = dict(enabled=pub.folders_enabled(db), path=None, files=[], pending=[], captured=None,
                   history=[], reconstructed=False, archived=False)
     if not result["enabled"]:
         return result
@@ -111,13 +111,13 @@ def _preview_source(db: Session, batch: PublishBatch, variant: str, index: int) 
     if variant.isdecimal() and len(variant) <= 18:
         upload = db.get(PublishUpload, int(variant))
         if upload and upload.batch_id == batch.id:
-            return files.captured_path(upload.attempt_id, upload.manifest, index)
+            return files.captured_path(db, upload.attempt_id, upload.manifest, index)
     raise HTTPException(404)
 
 
 @router.get("/batches/{batch_id}/folder/preview/{variant}/{index}")
 def preview(batch_id: int, variant: str, index: int, v: str, db: Session = Depends(tx_db)):
-    if not pub.folders_enabled() or index < 0:
+    if not pub.folders_enabled(db) or index < 0:
         raise HTTPException(404)
     batch = pub._get_batch(db, batch_id)
     try:

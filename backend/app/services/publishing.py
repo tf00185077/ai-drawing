@@ -71,8 +71,11 @@ def _wall(value: datetime) -> datetime:
     return value.astimezone(TAIPEI).replace(tzinfo=None) if value.tzinfo else value
 
 
-def folders_enabled() -> bool:
-    return bool(get_app_settings().publishing_dir)
+def folders_enabled(db: Session) -> bool:
+    if get_app_settings().publishing_dir:
+        return True
+    settings = db.get(PublishSettings, 1)
+    return bool(settings and settings.folders_activated and settings.folders_on_gallery_volume)
 
 
 def _reserve(db: Session) -> None:
@@ -98,7 +101,7 @@ def _mutation(operation):
 
 def initialize_folders(db: Session) -> None:
     """Initialize only an empty inventory. Existing selections need verified backfill."""
-    if folders_enabled() and not get_settings(db).folders_activated:
+    if folders_enabled(db) and not get_settings(db).folders_activated:
         from app.services import publishing_files as files
         try:
             if not files.initialize(db):
@@ -141,7 +144,7 @@ def _sync_inventory(db: Session) -> str | None:
 
 def sync_folders(db: Session) -> None:
     """Apply committed inventory only. A failed copy leaves a durable, retryable warning."""
-    if folders_enabled():
+    if folders_enabled(db):
         _sync_inventory(db)
 
 
@@ -149,7 +152,7 @@ def sync_folders(db: Session) -> None:
 def retry_archive(db: Session, attempt_id: int) -> PublishBatch:
     from app.services import publishing_files as files
     upload = db.get(PublishUpload, attempt_id)
-    if not folders_enabled() or not get_settings(db).folders_activated or not upload or not upload.confirmed:
+    if not folders_enabled(db) or not get_settings(db).folders_activated or not upload or not upload.confirmed:
         raise PublishingError("archive_unavailable", "Check the confirmed post and its saved upload first.")
     batch = _get_batch(db, upload.batch_id)
     if not upload.archived:
@@ -166,7 +169,7 @@ def retry_archive(db: Session, attempt_id: int) -> PublishBatch:
 
 def retry_folders(db: Session, batch_id: int | None = None) -> None:
     """Local retry only, never claims or submits a post."""
-    if not folders_enabled():
+    if not folders_enabled(db):
         return
     sync_folders(db)
     pending = db.query(PublishUpload.attempt_id).filter_by(confirmed=True, archived=False)
@@ -182,7 +185,7 @@ def _settlement(operation):
     @wraps(operation)
     def run(db, *args, **kwargs):
         batch = settle(db, *args, **kwargs)
-        if folders_enabled() and batch.status == PUBLISHED and get_settings(db).folders_activated:
+        if folders_enabled(db) and batch.status == PUBLISHED and get_settings(db).folders_activated:
             retry_folders(db, batch.id)
         return batch
     return run
@@ -230,7 +233,7 @@ def _get_batch(db: Session, batch_id: int) -> PublishBatch:
 
 def _editable_batch(db: Session, batch_id: int) -> PublishBatch:
     batch = _get_batch(db, batch_id)
-    if batch.status not in EDITABLE and not folders_enabled():
+    if batch.status not in EDITABLE and not folders_enabled(db):
         raise PublishingError(
             "batch_locked",
             f"Batch {batch.id} is {batch.status} and can no longer be edited.",
@@ -302,9 +305,9 @@ def _release(db: Session, image_ids: list[int], keep_batch_id: int | None) -> li
         if member is None or member.batch_id == keep_batch_id:
             continue
         other = db.get(PublishBatch, member.batch_id)
-        if not folders_enabled() and other.status == PUBLISHED:
+        if not folders_enabled(db) and other.status == PUBLISHED:
             raise PublishingError("image_already_published", f"Image {image_id} is already published.")
-        if not folders_enabled() and other.status not in EDITABLE:
+        if not folders_enabled(db) and other.status not in EDITABLE:
             raise PublishingError(
                 "batch_locked", f"Image {image_id} is in batch {other.id}, which is {other.status}."
             )
@@ -407,11 +410,11 @@ def _withdraw_one(db: Session, image_id: int) -> None:
     member = db.get(PublishBatchMember, image_id)
     batch = db.get(PublishBatch, member.batch_id) if member else None
     if batch is not None:
-        if not folders_enabled() and batch.status == PUBLISHED:
+        if not folders_enabled(db) and batch.status == PUBLISHED:
             raise PublishingError(
                 "image_already_published", f"Image {image_id} is already published and stays approved."
             )
-        if not folders_enabled() and batch.status not in EDITABLE:
+        if not folders_enabled(db) and batch.status not in EDITABLE:
             raise PublishingError(
                 "batch_locked", f"Image {image_id} is in batch {batch.id}, which is {batch.status}."
             )
@@ -659,7 +662,7 @@ def _attempts_today(db: Session, now: datetime, *outcomes: str):
 
 def day_blocked(db: Session, now: datetime) -> bool:
     today, tomorrow = _day_bounds(now)
-    if folders_enabled():
+    if folders_enabled(db):
         # A failed upload still used today's single run. Unknown attempts block all
         # subsequent dates until explicitly reconciled against the same post.
         if _attempts_today(db, now, OUTCOME_FAILED, OUTCOME_UNKNOWN, OUTCOME_PUBLISHED).first():
@@ -722,7 +725,7 @@ def resolve_files(db: Session, batch: PublishBatch) -> list[str]:
 
 
 def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, codex_head: int | None):
-    if bool(settings.folders_activated) != folders_enabled():
+    if bool(settings.folders_activated) != folders_enabled(db):
         raise PublishingError("folder_unavailable", "Restore or activate the verified publishing root before claiming.")
     if settings.active_attempt_id is not None:
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
@@ -755,7 +758,7 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, code
         raise PublishingError("batch_locked", "Check the already recorded post before claiming.")
     try:
         _check_ready(batch, settings)
-        files = [] if folders_enabled() else resolve_files(db, batch)
+        files = [] if folders_enabled(db) else resolve_files(db, batch)
     except PublishingError as exc:
         _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, exc.code)
         raise
@@ -778,7 +781,7 @@ def claim_next(db: Session, now: datetime | None = None, *, codex_head: int | No
 
     draft_url = _check_remote_identity(db, batch_id)
     attempt = PublishAttempt(batch_id=batch_id, started_at=now, claimed_tier=tier, claimed_title=title,
-                             folder_mode=folders_enabled(), draft_url=draft_url)
+                             folder_mode=folders_enabled(db), draft_url=draft_url)
     db.add(attempt)
     db.flush()
     locked = db.execute(
@@ -808,7 +811,7 @@ def _release_lock(db: Session, attempt_id: int) -> None:
 def _live_attempt(db: Session, attempt_id: int) -> tuple[PublishAttempt, PublishBatch, datetime]:
     attempt = db.get(PublishAttempt, attempt_id)
     settings = db.get(PublishSettings, 1)
-    if (not folders_enabled() or not attempt or not attempt.folder_mode or attempt.finished_at
+    if (not folders_enabled(db) or not attempt or not attempt.folder_mode or attempt.finished_at
             or not settings or not settings.folders_activated or settings.active_attempt_id != attempt_id):
         raise PublishingError("attempt_not_open", "Review the active publishing attempt.")
     deadline = min(attempt.started_at + LEASE, _day_bounds(attempt.started_at)[1])
@@ -846,7 +849,7 @@ def active_capture(db: Session, attempt_id: int) -> Claim:
     if not upload:
         raise PublishingError("capture_required", "Save the upload before continuing.")
     try:
-        files.verify_capture(attempt_id, upload.manifest)
+        files.verify_capture(db, attempt_id, upload.manifest)
     except files.FolderError as exc:
         raise PublishingError(exc.code, exc.hint) from exc
     # Verification of many large files may span a pause, report or lease deadline.

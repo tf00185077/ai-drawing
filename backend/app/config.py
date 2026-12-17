@@ -291,21 +291,30 @@ class Settings(BaseSettings):
             self.lora_anima_t5_tokenizer_path = _resolve_project_path(self.lora_anima_t5_tokenizer_path)
         self.watch_dirs = _resolve_path_list(self.watch_dirs)
         if self.publishing_dir:
-            root = Path(self.publishing_dir)
-            if not root.is_absolute() or ".." in root.parts or not root.name:
-                raise ValueError("PUBLISHING_DIR must be a dedicated absolute directory")
-            resolved = root.resolve()
-            if resolved != root:
-                raise ValueError("PUBLISHING_DIR must not traverse a link")
-            private_from = [_PROJECT_ROOT, self.gallery_dir, self.comfyui_output_dir,
-                            *self.watch_dirs.split(",")]
-            for other in private_from:
-                if other:
-                    path = Path(other).resolve()
-                    if path.is_relative_to(resolved) or resolved.is_relative_to(path):
-                        raise ValueError("PUBLISHING_DIR overlaps the project, Gallery or watched media")
-            self.publishing_dir = str(root)
+            self.publishing_dir = str(self.validate_publishing_root(Path(self.publishing_dir)))
         return self
+
+    def volume_publishing_root(self) -> Path:
+        """Fixed Windows location for an explicitly adopted Gallery volume."""
+        drive = Path(self.gallery_dir).drive
+        if os.name != "nt" or not drive.endswith(":"):
+            raise ValueError("A local Windows Gallery volume is required")
+        return self.validate_publishing_root(Path(self.gallery_dir).parents[-1] / "AI-Drawing-Publishing")
+
+    def validate_publishing_root(self, root: Path) -> Path:
+        if not root.is_absolute() or ".." in root.parts or not root.name:
+            raise ValueError("PUBLISHING_DIR must be a dedicated absolute directory")
+        resolved = root.resolve()
+        if resolved != root:
+            raise ValueError("PUBLISHING_DIR must not traverse a link")
+        private_from = [_PROJECT_ROOT, self.gallery_dir, self.comfyui_output_dir,
+                        *self.watch_dirs.split(",")]
+        for other in private_from:
+            if other:
+                path = Path(other).resolve()
+                if path.is_relative_to(resolved) or resolved.is_relative_to(path):
+                    raise ValueError("PUBLISHING_DIR overlaps the project, Gallery or watched media")
+        return root
 
     class Config:
         env_file = str(_ENV_PATH) if _load_project_env else None

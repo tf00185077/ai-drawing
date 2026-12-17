@@ -71,17 +71,18 @@ def _local(host: str | None) -> bool:
 
 
 def require_local_publisher(request: Request) -> None:
-    """The owner UI and daily publisher may access local media from this host only."""
+    """Keep owner media, upload and report operations on the publishing host."""
     origin = request.headers.get("origin")
     try:
-        allowed = (request.client and (
-                       (_local(request.client.host) and _local(request.url.hostname))
-                       or (request.client.host == "testclient" and request.url.hostname == "testserver")
-                   )
-                   and request.headers.get("sec-fetch-site") != "cross-site"
-                   and (not origin or _local(urlsplit(origin).hostname))
-                   and all(_local(ip.strip()) for header in request.headers.getlist("x-forwarded-for")
-                           for ip in header.split(",")))
+        allowed = (
+            request.client is not None
+            and _local(request.client.host)
+            and _local(request.url.hostname)
+            and request.headers.get("sec-fetch-site") != "cross-site"
+            and (origin is None or _local(urlsplit(origin).hostname))
+            and all(_local(ip.strip()) for header in request.headers.getlist("x-forwarded-for")
+                    for ip in header.split(","))
+        )
     except ValueError:
         allowed = False
     if not allowed:
@@ -121,7 +122,7 @@ def _batch_out(
         tier=tier,
         working_tier=batch.tier_override or settings.default_tier,
         captured_batches=captured or None,
-        folder_error=settings.folder_error if pub.folders_enabled() else None,
+        folder_error=settings.folder_error if pub.folders_enabled(db) else None,
         membership_pending=bool(batch.membership_pending),
         active_attempt_id=attempt.id if attempt and batch.status == pub.PUBLISHING else None,
         upload=UploadOut(
@@ -172,7 +173,7 @@ def get_state(db: Session = Depends(tx_db)):
     posted_today = pub.day_blocked(db, now)
     run_day = now.date() + timedelta(days=1) if posted_today else now.date()
     return StateOut(
-        folders_enabled=pub.folders_enabled(),
+        folders_enabled=pub.folders_enabled(db),
         folder_error=settings.folder_error,
         settings=_settings_out(settings),
         pool=pool,
@@ -183,7 +184,7 @@ def get_state(db: Session = Depends(tx_db)):
 
 def _selection(db: Session, image_ids: list[int], scope: SelectionScope | None = None) -> dict[int, str]:
     """Check the selected originals under the same SQLite writer as the ensuing change."""
-    if not image_ids or (not scope and not pub.folders_enabled()):
+    if not image_ids or (not scope and not pub.folders_enabled(db)):
         return {}
     pub._reserve(db)
     captured = {}
@@ -209,7 +210,7 @@ def _approval_result(db: Session, ids: list[int], captured: dict[int, str], batc
         output.batch = _batch_out(db, batch)
     if captured:
         output.captured_batches = captured
-    if pub.folders_enabled() and (error := pub.get_settings(db).folder_error):
+    if pub.folders_enabled(db) and (error := pub.get_settings(db).folder_error):
         output.folder_error = error
     return output
 

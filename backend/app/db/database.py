@@ -22,6 +22,7 @@ _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
         "active_attempt_id": "INTEGER",
         "folder_error": "VARCHAR(64)",
         "folders_activated": "BOOLEAN",
+        "folders_on_gallery_volume": "BOOLEAN",
     },
     "publish_approvals": {"revision": "VARCHAR(32)"},
     "publish_batch_members": {"revision": "VARCHAR(32)"},

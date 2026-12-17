@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.config import get_settings
@@ -384,6 +385,7 @@ def test_codex_uses_captured_files_even_when_the_gallery_count_differs(selection
 
 
 def test_local_publisher_checks_saved_editor_identity_and_hides_media_from_cross_site_requests(client, selection):
+    client = TestClient(client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
     db, batch, _ = selection
     prefix = "/api/publishing"
     claim = client.post(f"{prefix}/claims").json()

@@ -1,31 +1,33 @@
 # Patreon publisher
 
-## Current workflow
+## Daily folder workflow
 
 The Windows owner runs **Patreon 每日發文** as a local Codex automation for the
 `ai-drawing` project every day at 09:00 Asia/Taipei. Keep the computer awake, the
 owner signed in, Codex running and authenticated, the Backend available at
-`http://127.0.0.1:8001` and the Hergent creator session usable in Ego Lite.
+`http://127.0.0.1:8001` and the authorized creator session usable in Ego Lite.
 Keep account details and credentials out of the project.
 
-Codex reads the installed `patreon-publish` skill, its `references/gallery.md` and
-`ego-browser`. The skills cover Gallery claims and reports, UI actions, verification
-and recovery. The daily job needs no publisher installation, private MCP server,
-custom launcher or background draft preparation. Keep both Windows tasks
-`ai-drawing-patreon-codex` and `ai-drawing-patreon-publisher` disabled.
-The files and Python requirements in this folder belong to the retired Chrome flow.
+Follow [Windows adoption](../docs/publishing-folders.md#windows-adoption) before
+enabling this workflow. Pair the [daily folder prompt](codex/daily-folder-prompt.txt)
+with the [folder instructions](gallery-folders.md) in the installed
+`patreon-publish` skill's `references/gallery.md`. The main skill and
+`ego-browser` cover account access, editor actions, verification and recovery.
+Keep both Windows tasks `ai-drawing-patreon-codex` and
+`ai-drawing-patreon-publisher` disabled.
 
-See [daily publishing](../docs/publishing.md) for the queue and HTTP contract.
-Marking a batch ready only places it in the queue. Each job handles at most one
-ready batch from claim through publication in the same session. The installed
-daily job still checks the Gallery schedule. The offline per-invocation candidate
-uses the Codex trigger alone and permits another run on the same date.
-Pause the queue in Gallery or pause
-the automation in Codex to stop future publishing.
+The [daily job](../docs/publishing.md#daily-gallery-run-on-windows) checks the
+09:00–09:04 Taipei start window, Gallery schedule and attempt history. A failed
+attempt also consumes the daily slot. Marking a batch ready only queues it.
+After the checks pass, the job calls `POST /claims` once without parameters.
+It expects an empty initial file list and `capture_required=true`. Only the
+ordered files saved by `POST /attempts/{id}/capture` may be uploaded. Never
+fill gaps from Gallery or prepare a second batch. Pause the Gallery queue or
+the Codex automation to stop future publishing.
 
 ## Verification and recovery
 
-- Require an exact match between the first source and the single image above the
+- Require an exact match between the first captured file and the single image above the
   title. Every following file must appear once, in order, in the paid body. Check
   the saved editor and unlocked preview. Reject a gallery of all the files above
   the title, a repeated cover, missing or reordered images, or exposed paid content.
@@ -37,10 +39,24 @@ the automation in Codex to stop future publishing.
   Never click a second time. Verify the Backend attempt after a lost report.
 - Never use a live run to test configuration. A normal run can publish to members.
 
-The remaining sections document the legacy implementation for reference only.
-Its media checks are incompatible with the current layout. Leave it disabled.
+## Offline Codex templates
+
+The [prompt](codex/automation-prompt.txt), [Patreon skill](codex/patreon-publish/SKILL.md)
+and [Gallery instructions](codex/patreon-publish/references/gallery.md) are templates.
+Committing these files does not install a skill, update an automation, publish a post
+or deploy the Backend. The creator placeholder belongs in the operator's local copy.
+Keep credentials, private sign-in integrations and session data out of Git.
+
+These templates use the optional [per-invocation claim](../docs/publishing.md#local-codex-schedule)
+with `codex_head`. Each invocation can claim one ready batch even after an earlier
+attempt on the same day. This mode also omits the daily job's duplicate and
+preview checks. Keep the daily folder prompt and instructions together when
+updating that job. Never run both policies against the same queue.
 
 ## Legacy Chrome publisher
+
+The remaining sections describe the retired implementation for reference only.
+Its media checks are incompatible with the current layout. Leave it disabled.
 
 The original Windows-local publisher asks the Backend for one claim and opens installed
 Google Chrome only for a valid, unexpired claim. The Backend owns the publish

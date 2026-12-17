@@ -527,6 +527,7 @@ class PublishSettings(Base):
     active_attempt_id = Column(Integer, nullable=True)  # claim lock: set while a publish run is open
     folder_error = Column(String(64))
     folders_activated = Column(Boolean)
+    folders_on_gallery_volume = Column(Boolean)
 
 
 class PublishAttempt(Base):

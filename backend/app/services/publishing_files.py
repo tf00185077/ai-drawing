@@ -24,7 +24,7 @@ from app.services.publishing_inventory import (
 def initialize(db: Session) -> bool:
     """Only a previously empty installation can start without an explicit backfill."""
     reserve(db)
-    root = publishing_root()
+    root = publishing_root(db)
     if db.query(PublishBatch.id).first() or db.query(PublishApproval.image_id).first():
         return False
     if not root.exists() or not any(root.iterdir()):
@@ -46,7 +46,7 @@ def initialize(db: Session) -> bool:
 def sync(db: Session) -> None:
     """Apply accepted changes. The caller commits or rolls back its SQLite reservation."""
     reserve(db)
-    Inventory(publishing_root()).reconcile(db)
+    Inventory(publishing_root(db)).reconcile(db)
 
 
 def _order(path: Path):
@@ -126,7 +126,7 @@ def _inspect(path: Path, version: tuple) -> str | None:
 
 @safe_errors
 def inspect_folder(db: Session, batch: PublishBatch) -> dict:
-    inventory = Inventory(publishing_root())
+    inventory = Inventory(publishing_root(db))
     key = str(batch.id)
     pending = []
     if inventory.data["pending"]:
@@ -155,7 +155,7 @@ def inspect_folder(db: Session, batch: PublishBatch) -> dict:
 @safe_errors
 def inspect_archive(db: Session, batch: PublishBatch) -> dict:
     """Only known, hash-verified historical files belong to a reconstructed archive."""
-    inventory = Inventory(publishing_root())
+    inventory = Inventory(publishing_root(db))
     archive = inventory.data["historical"][str(batch.id)]
     folder = inventory.path(POSTED, archive["name"])
     files, pending = [], []
@@ -253,7 +253,7 @@ def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, max
 @safe_errors
 def capture(db: Session, batch: PublishBatch, attempt_id: int) -> dict:
     """The caller syncs first, then rechecks the working revision before accepting."""
-    inventory = Inventory(publishing_root())
+    inventory = Inventory(publishing_root(db))
     if inventory.data["pending"] or inventory.batches[str(batch.id)]["archived"]:
         raise conflict()
     settings = db.get(PublishSettings, 1)
@@ -276,10 +276,10 @@ def _mismatch() -> FolderError:
     return FolderError("capture_mismatch", "Verify the saved upload files and their hashes before continuing.")
 
 
-def captured_path(attempt_id: int, manifest: dict, index: int) -> Path:
+def captured_path(db: Session, attempt_id: int, manifest: dict, index: int) -> Path:
     """Only the single recorded file under this attempt's private version can be read."""
     try:
-        root = publishing_root()
+        root = publishing_root(db)
         parent = root / PRIVATE / "uploads" / str(attempt_id)
         path = Path(manifest["files"][index])
         if (type(attempt_id) is not int or attempt_id <= 0
@@ -292,13 +292,13 @@ def captured_path(attempt_id: int, manifest: dict, index: int) -> Path:
         raise _mismatch() from exc
 
 
-def verify_capture(attempt_id: int, manifest: dict) -> None:
+def verify_capture(db: Session, attempt_id: int, manifest: dict) -> None:
     try:
         count = len(manifest["files"])
         if not count or any(len(manifest[k]) != count for k in ("names", "hashes", "image_ids")):
             raise _mismatch()
         for index in range(count):
-            captured_path(attempt_id, manifest, index)
+            captured_path(db, attempt_id, manifest, index)
     except (KeyError, TypeError) as exc:
         raise _mismatch() from exc
 
@@ -321,7 +321,7 @@ def _matches(directory: Path, manifest: dict) -> bool:
 def archive(db: Session, batch: PublishBatch, attempt_id: int, manifest: dict) -> None:
     """Archive only confirmed bytes. Retries cannot replace later work."""
     reserve(db)
-    inventory = Inventory(publishing_root())
+    inventory = Inventory(publishing_root(db))
     inventory.reconcile(db)
     key = str(attempt_id)
     batch_key = str(batch.id)
@@ -331,7 +331,7 @@ def archive(db: Session, batch: PublishBatch, attempt_id: int, manifest: dict) -
     name = batch_name(batch.id, manifest["batch_name"], batch.published_at)
     destination = inventory.path(POSTED, name)
     if key not in archives:
-        verify_capture(attempt_id, manifest)
+        verify_capture(db, attempt_id, manifest)
         prepared = inventory.temporary()
         prepared.mkdir()
         for path, filename, sha in zip(manifest["files"], manifest["names"], manifest["hashes"], strict=True):

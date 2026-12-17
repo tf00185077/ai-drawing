@@ -225,7 +225,7 @@ async def list_images(
     for item in items:
         item.publish_state = states.get(item.id)
     return GalleryListResponse(items=items, total=total, status_counts=counts, batches=choices,
-                               folders_enabled=publishing.folders_enabled(), matching_ids=matches)
+                               folders_enabled=publishing.folders_enabled(db), matching_ids=matches)
 
 
 @router.get("/artifacts/{artifact_id}", response_model=ArtifactDetail, response_model_exclude_unset=True)

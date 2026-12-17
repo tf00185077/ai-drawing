@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.core.gallery_paths import portable_gallery_relative_path
-from app.db.models import GeneratedImage, PublishApproval, PublishBatch, PublishBatchMember
+from app.db.models import GeneratedImage, PublishApproval, PublishBatch, PublishBatchMember, PublishSettings
 
 
 WORK = "發布批次"
@@ -79,9 +79,19 @@ def checked(root: Path, path: Path) -> Path:
     return path
 
 
-def publishing_root() -> Path:
+def publishing_root(db: Session) -> Path:
     settings = get_settings()
     root = Path(settings.publishing_dir)
+    binding = db.get(PublishSettings, 1)
+    if binding and binding.folders_activated and binding.folders_on_gallery_volume:
+        # Only an explicit CLI activation can bind a volume. Never accept a path from SQLite.
+        try:
+            expected = settings.volume_publishing_root()
+        except (ValueError, OSError) as exc:
+            raise FolderError("folder_unavailable", "Restore the approved Gallery volume.") from exc
+        if settings.publishing_dir and root != expected:
+            raise conflict()
+        root = expected
     if not root.is_absolute() or not root.name or ".." in root.parts:
         raise FolderError("folder_unavailable", "Configure a private publishing directory.")
     return checked(root, root)

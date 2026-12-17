@@ -79,7 +79,10 @@ explicit retry action.
    to the owner and service identities. Allow space for working, upload,
    recovery and archive copies. Keep the entire root, including `.private`,
    together in backups. Do not configure any part of it as a ComfyUI watched
-   directory. There is no automatic media purge.
+   directory. There is no automatic media purge. An existing verified
+   historical tree with its original private inventory can be adopted in
+   place. The CLI rechecks the full inventory and original hashes and
+   refuses conflicts without overwriting edits.
 3. From the released `backend` directory, use the same Python 3.11 environment,
    absolute SQLite database and Gallery paths as the service. Initially set
    the private directory only in this maintenance shell.
@@ -102,15 +105,23 @@ explicit retry action.
    marker. An interrupted activation can be reverified by running the same
    command. A completed activation is idempotent. Backfill neither queues
    nor withdraws items. Existing Patreon IDs remain in the database.
-5. Configure that same `PUBLISHING_DIR` in the managed service environment.
+5. For the fixed `AI-Drawing-Publishing` directory at the root of the
+   local Windows Gallery drive, pass `--bind-volume` on both checks and
+   on `--activate` in steps 3–4. This lets the service read an explicit
+   activation flag on its next request without changing service settings.
+   Only this location is supported by the flag. No arbitrary path is read
+   from the database. A conflicting environment path stops folder access.
+   For any other location use the normal commands without this flag and
+   configure the same `PUBLISHING_DIR` in the managed service environment.
    Install the [folder claim instructions](../publisher/gallery-folders.md)
-   alongside the matching local Patreon skill and align the automation
-   prompt before resuming. Preserve existing content checks, creator,
+   as the local Patreon skill's `references/gallery.md`. Pair it with the
+   [daily folder prompt](../publisher/codex/daily-folder-prompt.txt) and
+   set the creator locally. Preserve existing content checks, creator,
    audience, browser and recovery rules. Verify settings, folder previews,
    counts, history and pending operations locally. No claim or real post
    is needed to check deployment. Resume only after agreement.
 6. With the setting blank before adoption, legacy Gallery delivery is
-   available. After activation a missing setting must block a claim. Restore
+   available. After activation with no volume binding a missing setting blocks a claim. Restore
    the private root and configuration together if either is lost. Keep
    automation paused during recovery. Reverting only the executable can
    bypass this check on an older release.

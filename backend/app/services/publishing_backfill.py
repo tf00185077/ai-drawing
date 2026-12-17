@@ -10,6 +10,7 @@ import shutil
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.config import get_settings as get_app_settings
 from app.db import database
 from app.db.models import (
     GeneratedImage, PublishApproval, PublishAttempt, PublishBatch, PublishBatchMember, PublishSettings,
@@ -92,13 +93,17 @@ def _verify(inventory, directories, sources):
 
 
 @safe_errors
-def backfill(db: Session, *, activate: bool = False) -> dict:
+def backfill(db: Session, *, activate: bool = False, bind_volume: bool = False) -> dict:
     """Stage, replay and verify, then optionally adopt by a same-volume rename."""
     reserve(db)
     db.expire_all()
     # Fail before constructing a tree if the managed release has not applied its migration.
     activated = db.query(PublishSettings.folders_activated).filter_by(id=1).scalar()
-    root = publishing_root()
+    root = publishing_root(db)
+    if bind_volume and root != get_app_settings().volume_publishing_root():
+        raise conflict()
+    if activated and bind_volume and not get_settings(db).folders_on_gallery_volume:
+        raise conflict()
     if activated:
         if not checked(root, root / PRIVATE / "inventory.json").is_file():
             raise conflict()
@@ -128,6 +133,7 @@ def backfill(db: Session, *, activate: bool = False) -> dict:
             # still untrusted and must pass verification without any repairs.
             _verify(inventory, directories, sources)
             if activate:
+                get_settings(db).folders_on_gallery_volume = bind_volume
                 get_settings(db).folders_activated = True
                 db.commit()
             return dict(report, activated=activate, stage=None if activate else str(stage), copied=0)
@@ -157,6 +163,7 @@ def backfill(db: Session, *, activate: bool = False) -> dict:
     if activate:
         if root.exists():
             raise conflict()
+        get_settings(db).folders_on_gallery_volume = bind_volume
         get_settings(db).folders_activated = True
         db.flush()
         stage.rename(root)
@@ -168,6 +175,8 @@ def backfill(db: Session, *, activate: bool = False) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--activate", action="store_true", help="Adopt the verified tree at PUBLISHING_DIR.")
+    parser.add_argument("--bind-volume", action="store_true",
+                        help="Bind the verified AI-Drawing-Publishing directory on the Windows Gallery volume.")
     options = parser.parse_args()
     unavailable = {"error": "database_unavailable",
                    "hint": "Check the existing Backend database and apply the publishing release migration first."}
@@ -176,7 +185,7 @@ def main() -> int:
         return 1
     with database.SessionLocal() as db:
         try:
-            result = backfill(db, activate=options.activate)
+            result = backfill(db, activate=options.activate, bind_volume=options.bind_volume)
         except FolderError as exc:
             print(json.dumps({"error": exc.code, "hint": exc.hint}))
             return 1
