@@ -22,6 +22,13 @@ gate with three consecutive production runs and zero manual fixes. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
 
+## Phase 6.6 parallel implementation
+
+CTY authorized [unified Windows deployment](roadmap/PHASE-6.6.md) and review
+on 2026-12-17. The [first check](tasks/p66-00-first-check/evidence.md) records
+the baseline. [Attended adoption](unified-releases.md), external registration
+and production acceptance remain pending. Keep the automation paused.
+
 ## Phase 6.5 accepted by CTY
 
 After [independent review of the original Phase 6.5 plan](roadmap/reviews/PHASE-6.5.r3.md),

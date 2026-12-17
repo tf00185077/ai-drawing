@@ -1,8 +1,10 @@
 # Phase 6.6 — Unified Windows deployment and version management
 
-**Design draft · 2026-12-17.** [Full design and owner decisions](../superpowers/specs/2026-12-17-unified-windows-release-design.md).
-This proposal leaves [CURRENT](../CURRENT.md) and the order of delivery unchanged.
-Implementation, privileged installation and production activation each remain future work.
+**Implementation authorized · 2026-12-17.** [Design and decisions](../superpowers/specs/2026-12-17-unified-windows-release-design.md)
+· [Plan](../superpowers/plans/2026-12-17-unified-windows-releases.md)
+· [Operator procedure](../unified-releases.md).
+The owner approved implementation and review in parallel with [CURRENT](../CURRENT.md).
+Privileged installation, production activation and exit verification remain pending.
 
 ## Role
 
@@ -56,7 +58,8 @@ Retain development tools, user-managed Skills, recovery bundles and all data.
 Before writing task specs, hand-run the [Windows rehearsal](../superpowers/specs/2026-12-17-unified-windows-release-design.md#first-check).
 Start from read-only inventory, then use an isolated copy for the riskiest
 switch and recovery. Record manual fixes, elapsed time, missing evidence and
-hard limits. Keep the live schedule paused. This check is pending.
+hard limits. Keep the live schedule paused. The [rehearsal record](../tasks/p66-00-first-check/evidence.md)
+documents the first check and the live observations still needed during adoption.
 
 ## Verification and exit
 

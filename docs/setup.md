@@ -85,6 +85,10 @@ the verification sequence.
 
 ### Windows service release setup
 
+For an existing managed installation, see [Phase 6.6 adoption and release
+decisions](unified-releases.md) before enabling the unified coordinator.
+The Phase 6.5 procedure below applies before that upgrade.
+
 Phase 6.5 keeps the existing `AIDrawingBackend` registration and Windows
 service identity. Its [release foundation](tasks/p65-01-release-foundation/task.md)
 adds a one-time installer and a local approval inbox. The service retains

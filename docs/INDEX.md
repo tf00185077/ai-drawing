@@ -28,7 +28,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Operating policy | [OPERATING-POLICY.md](OPERATING-POLICY.md) |
 | Setup and launcher | [setup.md](setup.md) |
-| Unified Windows releases and version checks (proposed) | [Phase 6.6](roadmap/PHASE-6.6.md) and [design](superpowers/specs/2026-12-17-unified-windows-release-design.md) |
+| Unified Windows releases and version checks | [Operator procedure](unified-releases.md), [Phase 6.6](roadmap/PHASE-6.6.md) and [design](superpowers/specs/2026-12-17-unified-windows-release-design.md) |
 | Windows-local ComfyUI migration | [windows-local-migration.md](windows-local-migration.md) |
 | MCP tools and agent rules | [mcp.md](mcp.md) |
 | MCP coverage and Windows compatibility | [mcp-windows-audit.md](mcp-windows-audit.md) |
