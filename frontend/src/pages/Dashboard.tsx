@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import ReleasePanel from "../components/ReleasePanel";
 import SystemStatusCard, { type ComfyUIStatus, type ComfyUIState } from "../components/SystemStatusCard";
 
 type SystemStatusResponse = {
@@ -71,6 +72,7 @@ export default function Dashboard() {
       {isLoading && <p aria-live="polite" className="mt-6 text-sm text-slate-400">正在讀取 ComfyUI 狀態…</p>}
       {statusError && <p role="alert" className="mt-6 text-sm text-rose-300">無法讀取 ComfyUI 狀態。</p>}
       {status && <SystemStatusCard status={status} />}
+      <ReleasePanel />
       <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
         <ModuleCard title="生圖" desc="ComfyUI 參數面板、批次排程" to="/generate" />
         <ModuleCard title="圖庫" desc="瀏覽、篩選、一鍵重現" to="/gallery" />
