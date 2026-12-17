@@ -11,7 +11,7 @@ describe("production Workbench", () => {
       const send = vi.fn().mockResolvedValueOnce(status("first")).mockResolvedValueOnce(status("first"));
       await releaseFetch(build, send, vi.fn(), prove)("/api/system/release");
     }
-    expect(prove).toHaveBeenCalledOnce();
+    expect(prove).toHaveBeenCalledTimes(2);
     expect(prove).toHaveBeenCalledWith(id, "first");
   });
 

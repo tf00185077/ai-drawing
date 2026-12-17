@@ -16,6 +16,10 @@ const stages: Record<string, string> = {
 const findings: Record<string, string> = {
   passed: "通過", failed: "失敗", unverified: "未驗證", paused: "暫停", disabled: "停用",
 };
+const actions: Record<string, string> = {
+  drain: "停止接單", load: "切換", check: "檢查", select: "選擇功能", recheck: "重驗",
+  open: "開放", ack: "簽收結果", repair: "修復本版", rollback: "回退", cancel: "取消切換",
+};
 const short = (value?: string | null) => value?.slice(0, 8) || "—";
 
 export function StaleNotice() {
@@ -71,12 +75,16 @@ export default function ReleasePanel() {
     {error && <p role="alert" className="mt-2 text-sm text-amber-300">未取得最新結果。請在 Windows 查詢部署狀態。</p>}
     {visible && <>
       <p className="my-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-300">
-        <span title={visible.commit}>目標　{short(visible.commit)}</span>
+        <span title={visible.target ?? visible.commit}>目標　{short(visible.target ?? visible.commit)}</span>
         <span title={visible.loaded_commit}>Backend　{short(visible.loaded_commit)}</span>
         <span title={releaseId}>此分頁　{short(releaseId)}</span>
         <span title={visible.previous}>前一版　{short(visible.previous)}</span>
         <span>開放　{admitted.length} / {visible.enabled.length}</span>
       </p>
+      {visible.target && visible.target !== visible.commit &&
+        <p className="mb-3 text-sm text-amber-200">候選版本{stages[visible.decision_stage ?? ""]}。下方顯示目前服務的檢查結果。</p>}
+      {!!visible.choices?.length && <p className="mb-3 text-sm text-slate-300">
+        下一步可在 Codex 選擇　{visible.choices.map(key => actions[key] ?? key).join("、")}</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-slate-400"><tr>
@@ -91,7 +99,8 @@ export default function ReleasePanel() {
               <td className={status === "passed" ? "text-emerald-300" : status === "failed" ? "text-rose-300" : "text-amber-200"}>
                 <span className="whitespace-nowrap pr-4">{findings[status] ?? status}</span>
               </td>
-              <td className="whitespace-nowrap pr-4">{admitted.includes(key) ? "已開放" : "未開放"}</td>
+              <td className="whitespace-nowrap pr-4">{admitted.includes(key) ? "已開放" :
+                visible.authorized?.includes(key) ? "已核可，暫停中" : "未開放"}</td>
               <td className="pr-4 font-mono" title={check?.observed ?? ""}>{short(check?.observed)}</td>
               <td className="pr-4 text-xs text-slate-400">{check?.source} {check?.checked_at
                 ? new Date(check.checked_at * 1000).toLocaleString("zh-TW") : "—"}</td>

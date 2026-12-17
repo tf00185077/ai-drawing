@@ -8,6 +8,7 @@ export type Check = {
 };
 export type Snapshot = {
   commit: string; epoch: string; previous?: string; stage: string;
+  target?: string; decision_stage?: string; choices?: string[]; authorized?: string[];
   loaded_commit: string; loaded_epoch: string;
   opened: string[]; admitted?: string[]; enabled: string[]; selected: string[]; checks: Check[];
 };
@@ -42,7 +43,10 @@ export function releaseFetch(build: string, send: typeof fetch, onStale: () => v
     if (!epoch) stop();
     if (url.pathname === releasePath && method === "GET") {
       const response = await send(input, { ...init, cache: "no-store" });
-      if (response.ok && (await identity(response.clone(), build)) !== epoch) stop();
+      if (response.ok) {
+        if ((await identity(response.clone(), build)) !== epoch) stop();
+        else if (!stale && epoch) reportBuild?.(build, epoch);
+      }
       return response;
     }
     if (stale || !epoch) {
