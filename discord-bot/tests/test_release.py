@@ -1,4 +1,5 @@
 """Offline managed Discord ownership, verification and admission."""
+from dataclasses import replace
 import hashlib
 import json
 import time
@@ -29,6 +30,7 @@ def managed(tmp_path):
         "DISCORD_TOKEN": "offline", "GUILD_ID": "1",
         "DISCORD_OPERATOR_TOKEN": "fixture", "DISCORD_DESTINATION_ALIASES": '{"room":7}',
         "DISCORD_DELIVERY_LEDGER_PATH": str(tmp_path / "ledger.json"),
+        "DISCORD_PUBLISHING_CHANNEL_ID": "7",
         "DISCORD_OWNER_USER_ID": "2", "DISCORD_SERIES_CHANNEL_ID": "7", "DISCORD_SERIES_TOKEN": "mock",
         "BACKEND_BASE_URL": "http://127.0.0.1:8001",
         "AI_DRAWING_RELEASE_STATE": str(state), "AI_DRAWING_RELEASE_EPOCH": "one",
@@ -38,7 +40,7 @@ def managed(tmp_path):
 
     def publish(*opened, epoch="one", stage="partial", expired=""):
         caps = ["backend", "data", "comfy", *opened]
-        checks = [dict(id=key, status="passed", checked_at=time.time() - (301 if key == expired else 0))
+        checks = [dict(id=key, status="passed", observed=COMMIT, checked_at=time.time() - (301 if key == expired else 0))
                   for key in caps]
         state.write_text(json.dumps(dict(commit=COMMIT, epoch=epoch, stage=stage, opened=caps,
                                          enabled=caps, selected=caps, checks=checks)))
@@ -230,8 +232,9 @@ def test_rebind_is_locked_digest_bound_and_recovers_without_replaying_or_erasing
     assert json.loads(path.read_bytes()) == original
 
 
-@pytest.mark.parametrize("lost", ["send", "ack"])
-async def test_lost_notification_response_cannot_replay_after_restart(managed, gateway, lost):
+@pytest.mark.parametrize(("lost", "move"), [("send", False), ("ack", False), ("ack", True)])
+async def test_lost_notification_response_cannot_replay_after_restart(managed, gateway, lost, move):
+    from bot.rebind import inspect_pair, rebind
     from bot.publishing import NotificationPoller
 
     client, tree, api = gateway
@@ -257,7 +260,14 @@ async def test_lost_notification_response_cannot_replay_after_restart(managed, g
     client.ws = None
     await client.shutdown()
     assert json.loads(managed.receipt.read_text())["drained"] is (lost == "ack")
-    restarted, new_tree, _ = main.build_bot(managed.config)
+    config = managed.config
+    if move:
+        destination.id = 8
+        config = replace(config, publishing_channel_id=8)
+        target = ledger_binding(config)
+        plan = inspect_pair(config.delivery_ledger_path, target)
+        rebind(config.delivery_ledger_path, target, plan)
+    restarted, new_tree, _ = main.build_bot(config)
     try:
         restarted.is_ready = lambda: True
         restarted.ws = SimpleNamespace(open=True)
@@ -266,6 +276,9 @@ async def test_lost_notification_response_cannot_replay_after_restart(managed, g
         again = await poll(restarted)
         assert again.await_count == (0 if lost == "send" else 1)
         destination.send.assert_awaited_once()
+        if move:
+            assert plan["changed"] == ["config"]
+            again.assert_awaited_once_with(77)
         assert restarted.ledger.uncertain_count == (1 if lost == "send" else 0)
     finally:
         restarted.ws = None
@@ -336,3 +349,37 @@ async def test_changed_authorization_after_intent_leaves_hold_without_sending(ma
     assert client.ledger.uncertain_count == 1
     managed.publish("discord", "delivery")
     assert client.admission.status()["state"] == "uncertain_closed"
+
+
+@pytest.mark.parametrize("observed", [None, "b" * 40])
+async def test_unproven_commit_blocks_direct_discord_effect(managed, gateway, observed):
+    from bot.delivery import DeliveryError
+
+    client, _, _ = gateway
+    managed.publish("discord", "delivery")
+    state = json.loads(managed.state.read_text())
+    proof = next(row for row in state["checks"] if row["id"] == "discord")
+    if observed is None:
+        proof.pop("observed")
+    else:
+        proof["observed"] = observed
+    managed.state.write_text(json.dumps(state))
+    send = AsyncMock(return_value=SimpleNamespace(id=1))
+    with pytest.raises(DeliveryError):
+        await client.delivery.series_message("1:progress", "channel:1:7", send, permitted=lambda: True, artifact_count=0)
+    send.assert_not_called()
+    assert not client.ledger.uncertain_count
+
+
+async def test_rebound_notifications_honor_older_destination_specific_receipts(managed, gateway):
+    client, _, _ = gateway
+    managed.publish("discord", "delivery")
+    prior = client.ledger.begin("channel:1:8:publishing:77", job_id="77",
+                                destination="channel:1:8", epoch="before")
+    client.ledger.receipt(prior, "123")
+    client.ledger.complete(prior, 0)
+    send = AsyncMock(return_value=SimpleNamespace(id=1))
+    receipt = await client.delivery.notification("publishing", "77", "channel:1:7", send,
+                                                 permitted=lambda: True, artifact_count=0)
+    send.assert_not_called()
+    assert receipt.deduplicated and receipt.message_ids == ("123",)

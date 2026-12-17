@@ -72,7 +72,7 @@ privately and obtain separate approval for any registration change.
 A competing owner cannot log in or certify a drain.
 
 Callbacks, notification polling, acknowledgments and replies require fresh
-passed checks and an explicitly opened Discord entry and delivery operation.
+passed checks for the pinned commit and an explicitly opened Discord entry and delivery operation.
 Generation, series and publishing actions additionally need the corresponding
 operation. Operator delivery requires MCP admission and its matching startup
 headers as well as bearer authentication. Missing state, a changed epoch,
@@ -137,7 +137,9 @@ sending media. Set `DISCORD_PUBLISHING_CHANNEL_ID` to receive status and recover
 messages in an age-restricted channel in that guild. The bot acknowledges an
 attempt only after Discord accepts the notification. In unmanaged mode a restart between
 send and acknowledgment can repeat the notification. Managed releases use
-the ledger to retry only the acknowledgment after a recorded send. A lost
+the publishing attempt ID to retry only the acknowledgment after a recorded
+send, even if the destination has changed. Changing the managed publishing
+channel or owner requires an approved ledger rebind. A lost
 Discord receipt holds delivery for owner review.
 
 Recovery controls address the attempt shown in the notification. After a bot

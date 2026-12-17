@@ -60,7 +60,7 @@ class Release:
                 required.add("comfy")
             now = time.time()
             return (len(checks) == len(data["checks"]) and required.issubset(data["opened"])
-                    and all(checks[key]["status"] == "passed"
+                    and all(checks[key]["status"] == "passed" and checks[key]["observed"] == self.commit
                             and 0 <= now - checks[key]["checked_at"] <= 300 for key in required))
         except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
             return False

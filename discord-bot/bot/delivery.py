@@ -91,6 +91,19 @@ class DeliveryLedger(AttemptStore):
     def provision(cls, path, *, binding=None):
         return super().provision(path, binding=binding or ledger_binding(path=path))
 
+    def publishing_receipt(self, operation: str) -> DeliveryReceipt | None:
+        """An attempt already delivered to another channel needs only an ack."""
+        self._check()
+        key = f"publishing:{operation}"
+        for attempt in self._data["attempts"].values():
+            destination = attempt["destination"]
+            # Older managed histories included the destination in the key.
+            if attempt["key"] in (key, f"{destination}:{key}"):
+                prior = self.get(attempt["key"])
+                if prior is not None:
+                    return DeliveryReceipt(operation, destination, prior[0], prior[1], True)
+        return None
+
     def delivered_series_jobs(self, destination: str, run_id: int) -> set[str]:
         """A late image can change the chunk boundaries. Match exact job IDs."""
         self._check()
@@ -239,10 +252,16 @@ class ResultDeliveryService:
                 raise StoreError("ledger unavailable")
             if not permitted():
                 raise DeliveryError("series_channel", "系列頻道已變更，請檢查權限。", status_code=403)
-            key = f"{destination}:{kind}:{operation}"
-            prior = self._ledger.get(key)
-            if prior is not None:
-                return DeliveryReceipt(operation, destination, prior[0], prior[1], True)
+            if kind == "publishing":
+                key = f"publishing:{operation}"
+                receipt = self._ledger.publishing_receipt(operation)
+                if receipt is not None:
+                    return receipt
+            else:
+                key = f"{destination}:{kind}:{operation}"
+                prior = self._ledger.get(key)
+                if prior is not None:
+                    return DeliveryReceipt(operation, destination, prior[0], prior[1], True)
             self.admission.require("delivery")
             attempt = self._ledger.begin(
                 key, job_id=operation, destination=destination, epoch=self.admission.epoch,

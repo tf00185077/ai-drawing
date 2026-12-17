@@ -61,6 +61,8 @@ def ledger_binding(config: Config | None = None, path: Path | None = None) -> di
         try:versions[name]=version(name)
         except PackageNotFoundError:versions[name]='unavailable'
     public['runtime']={'python':sys.version,'dependencies':versions}
+    if config and config.release:
+        public["publishing"] = (config.owner_user_id, config.publishing_channel_id)
     if config and config.series_channel_id:
         public['series'] = (config.owner_user_id, config.series_channel_id)
     return {'cwd':path_key(Path.cwd().resolve()),'root':path_key(path.parent.resolve()),
