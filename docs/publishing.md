@@ -19,8 +19,8 @@ Do not retry a lost claim or move to a second batch in the same job.
 
 Create at most one draft. Use the first file above the title and insert the rest in
 order as individual images in the paid body. Verify the reopened editor, exact paid
-tier, locked and unlocked previews and live claim. Compare the layout and media order
-with the actual upload list. Do not use the working Gallery count as a second check.
+tier and live claim. The skill does not inspect what the images show. Do not use the
+working Gallery count as a second check.
 
 The polling client still uses `POST /claims` without parameters. Its start time,
 daily slot and `next_run.time` rules below apply to that client. Both modes retain
