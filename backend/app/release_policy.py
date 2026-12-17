@@ -52,7 +52,7 @@ def _snapshot(path: Path) -> dict:
         if not isinstance(keys, list) or not all(_TOKEN.fullmatch(k) for k in keys):
             raise ValueError
         result[key] = keys
-    if not set(raw["opened"] + raw["selected"]) <= set(raw["enabled"]):
+    if not set(raw["opened"]) <= set(raw["selected"]) <= set(raw["enabled"]):
         raise ValueError
     result["checks"] = []
     seen = set()
@@ -89,7 +89,7 @@ def _operation(method: str, path: str, client: str) -> str | None:
         return "series"
     if method in {"GET", "HEAD"}:
         return None
-    if path.startswith("/api/generate/") or path == "/api/recipes/generate" or (
+    if path in {"/api/generate", "/api/recipes/generate"} or path.startswith("/api/generate/") or (
         path.startswith("/api/gallery/") and path.endswith("/rerun")
     ):
         return "generation"
@@ -142,8 +142,15 @@ class ReleasePolicy:
     def matches(self, state: dict) -> bool:
         return state.get("commit") == self.commit and state.get("epoch") == self.epoch
 
-    def permits(self, state: dict) -> frozenset[str]:
-        if not self.matches(state) or state["stage"] not in {"open", "partial"}:
+    @staticmethod
+    def supported(allowed: frozenset[str]) -> frozenset[str]:
+        if not COMMON <= allowed:
+            return frozenset()
+        return frozenset(k for k in allowed if DEPENDENCIES.get(k, set()) <= allowed)
+
+    def prepared(self, state: dict) -> frozenset[str]:
+        """Evaluate an intended subset for the launcher's read-only preflight."""
+        if not self.matches(state) or state["stage"] not in {"opening", "open", "partial"}:
             return frozenset()
         now = time.time()
         fresh = {
@@ -151,10 +158,39 @@ class ReleasePolicy:
             if row["status"] == "passed" and row["observed"] == self.commit and row["checked_at"] is not None
             and 0 <= now - row["checked_at"] <= 300
         }
-        allowed = fresh.intersection(state["opened"])
-        if not COMMON <= allowed:
+        return self.supported(frozenset(state["selected"]).intersection(fresh))
+
+    def permits(self, state: dict) -> frozenset[str]:
+        if state["stage"] not in {"open", "partial"}:
             return frozenset()
-        return frozenset(k for k in allowed if DEPENDENCIES.get(k, set()) <= allowed)
+        return self.supported(self.prepared(state).intersection(state["opened"]))
+
+    def _continuation(self, state: dict, allowed: frozenset[str]) -> bool:
+        if state["stage"] == "draining":
+            return True
+        # A proof lasts five minutes. Its expiry must not shorten a claim's
+        # original lease. Explicit withdrawal, a mismatched build or loss of
+        # shared admission still fences the publisher.
+        if not COMMON <= allowed or not {"patreon", "automation"} <= set(state["selected"]):
+            return False
+        rows = {row["id"]: row for row in state["checks"]}
+        expired = False
+        for key in ("patreon", "automation"):
+            if key in allowed:
+                continue
+            row = rows.get(key)
+            if not row:
+                return False
+            if row["status"] == "unverified" and row["reason"] in {
+                "missing_or_expired_evidence", "proof_missing_or_stale",
+            }:
+                expired = True
+                continue
+            if (row["status"] != "passed" or row["observed"] != self.commit
+                    or row["checked_at"] is None or row["checked_at"] > time.time()):
+                return False
+            expired |= time.time() - row["checked_at"] > 300
+        return expired
 
     def authorize(self, request: Request, ready: frozenset[str]) -> bool:
         """Return true only for the narrow existing-attempt settlement exception."""
@@ -181,7 +217,7 @@ class ReleasePolicy:
             # The underlying local publisher route verifies the exact durable
             # active ID, permissions, deadline and capture. No archive, retry,
             # state read, or new claim can use this exception.
-            if state["stage"] == "draining" and _ATTEMPT.fullmatch(path) and (
+            if _ATTEMPT.fullmatch(path) and self._continuation(state, allowed) and (
                 method == "POST" or (method == "GET" and path.endswith("/capture"))
             ):
                 return True

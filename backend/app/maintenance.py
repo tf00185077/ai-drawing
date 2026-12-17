@@ -69,6 +69,13 @@ class ReleaseAdmission:
         self.settling = False
         self.policy = policy
         self.ready: frozenset[str] = frozenset()
+        self.selection: WorkerSelection | None = None
+        self.trial_compatible = False
+
+    def live(self) -> frozenset[str]:
+        if self.selection is None:
+            return self.ready
+        return self.policy.supported(self.ready - self.selection.unavailable(self.ready, self.ready))
 
     def probe(self, scope) -> bool:
         if scope["method"] != "GET":
@@ -86,7 +93,7 @@ class ReleaseAdmission:
     async def recheck(self, request: Request) -> None:
         """FastAPI resolves this after parsing the body and before the endpoint."""
         if self.policy and not self.probe(request.scope):
-            settlement = self.policy.authorize(request, self.ready)
+            settlement = self.policy.authorize(request, self.live())
             if self.closed and not (settlement and self.settling):
                 raise denied()
 
@@ -104,10 +111,18 @@ class ReleaseAdmission:
             available.update({"data", *OPERATIONS})
         except Exception:
             pass
-        admitted = self.policy.permits(state) & self.ready if not self.closed and "data" in available else ()
+        failures = self.selection.unavailable(state["enabled"], self.ready) if self.selection else frozenset()
+        available.difference_update(failures)
+        if "generation" not in available:
+            available.discard("series")
+        prepared = admitted = frozenset()
+        if not self.closed and "data" in available:
+            prepared = self.policy.supported(self.policy.prepared(state) - failures)
+            admitted = self.policy.supported(self.policy.permits(state) & (self.ready - failures))
         return JSONResponse({
             **state, "loaded_commit": self.policy.commit, "loaded_epoch": self.policy.epoch,
-            "available": sorted(available), "admitted": sorted(admitted),
+            "available": sorted(available), "prepared": sorted(prepared), "admitted": sorted(admitted),
+            "worker_failures": sorted(failures), "trial_compatible": self.trial_compatible,
         }, headers={"Cache-Control": "no-store"})
 
     def settle_expired(self):
@@ -158,7 +173,7 @@ class ReleaseAdmissionMiddleware:
             return
         if self.gate.policy:
             try:
-                report = self.gate.policy.authorize(Request(scope), self.gate.ready)
+                report = self.gate.policy.authorize(Request(scope), self.gate.live())
             except HTTPException as exc:
                 await JSONResponse({"detail": exc.detail}, status_code=exc.status_code)(scope, receive, send)
                 return
@@ -186,6 +201,14 @@ class Worker:
     start: Callable[[], None]
     stop: Callable[[], bool]
     consumer: bool = False
+    configured: Callable[[], bool] = lambda: True
+    alive: Callable[[], bool] = lambda: True
+
+    def usable(self, *, running: bool) -> bool:
+        try:
+            return self.configured() and (not running or self.alive())
+        except Exception:
+            return False
 
 
 class WorkerSelection:
@@ -197,18 +220,31 @@ class WorkerSelection:
         self.running: set[str] = set()
         self.stopping: set[str] = set()
 
+    def unavailable(self, keys, live: frozenset[str]) -> frozenset[str]:
+        return frozenset(
+            key for key, worker in self.workers.items() if key in keys
+            and (key in self.stopping or not worker.usable(running=key in live))
+        )
+
     def __call__(self, allowed: frozenset[str], active: bool) -> frozenset[str]:
+        allowed = self.policy.supported(allowed - {
+            key for key, worker in self.workers.items()
+            if key in allowed and not worker.usable(running=False)
+        })
         for key in tuple(self.running):
-            if key in allowed and key not in self.stopping:
-                continue
             worker = self.workers[key]
+            if key in allowed and key not in self.stopping and worker.usable(running=True):
+                continue
             # A consumer must survive a request that can still enqueue work.
             if active and worker.consumer:
                 continue
             self.stopping.add(key)
-            if worker.stop():
-                self.running.remove(key)
-                self.stopping.remove(key)
+            try:
+                if worker.stop():
+                    self.running.remove(key)
+                    self.stopping.remove(key)
+            except Exception:
+                _logger.exception("Could not stop managed worker %s", key)
         for key, worker in self.workers.items():
             if key not in allowed or key in self.running:
                 continue
@@ -219,13 +255,16 @@ class WorkerSelection:
             self.running.add(key)
             try:
                 worker.start()
+                if not worker.usable(running=True):
+                    self.stopping.add(key)
             except Exception:
                 self.stopping.add(key)
                 _logger.exception("Could not start managed worker %s", key)
         # Stopping workers still prevent the drain from completing.
         if not allowed:
             return frozenset(self.running)
-        return allowed.difference(self.workers) | (self.running - self.stopping)
+        live = (allowed & self.running) - self.stopping
+        return self.policy.supported(allowed.difference(self.workers) | live)
 
 
 @dataclass(frozen=True)
@@ -264,6 +303,7 @@ class ReleaseControl:
         self.configuration = configuration
         self.workers = workers
         self.gate = ReleaseAdmission(configuration.start_held, policy=configuration.policy)
+        self.gate.selection = workers.select
         self.command: tuple[str, str] | None = None
         self._consumers_started = False
         self._autonomous_started = False
@@ -275,7 +315,16 @@ class ReleaseControl:
     async def start(self) -> asyncio.Task:
         if not self.configuration.start_held:
             await self._open()
-        elif self.gate.policy and not self.configuration.trial_database:
+        elif self.gate.policy and self.configuration.trial_database:
+            from app.release_trial import readable
+
+            try:
+                self.gate.trial_compatible = await asyncio.to_thread(lambda: self.workers.idle() and readable())
+            except Exception:
+                # The trial still answers health. Never log private queue or
+                # recipe payloads from model-validation failures.
+                _logger.warning("Copied release data could not be read by the trial Backend")
+        elif self.gate.policy:
             # Resume only a drain of this exact activation. The candidate
             # stays held and cannot accept the predecessor's settlement.
             state = self.gate.policy.snapshot()
@@ -319,6 +368,9 @@ class ReleaseControl:
 
     async def _open(self) -> None:
         if self.gate.policy:
+            if self.configuration.trial_database:
+                self.gate.close()
+                return
             policy = self.gate.policy
             state = policy.snapshot()
             allowed = policy.permits(state)

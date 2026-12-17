@@ -131,8 +131,13 @@ else:
         def permit(operation):
             return operation in policy.permits(policy.snapshot())
 
+        callback_attached = False
+
         def start_training():
-            lora_trainer.register_on_complete(_on_lora_complete)
+            nonlocal callback_attached
+            if not callback_attached:
+                lora_trainer.register_on_complete(_on_lora_complete)
+                callback_attached = True
             lora_trainer.ensure_worker(permit=lambda: permit("training"))
 
         def stop_training():
@@ -155,15 +160,28 @@ else:
         def start_captions():
             _caption.resume_watching(permit=lambda: permit("caption"))
 
+        def watchable():
+            dirs = [Path(p.strip()) for p in get_settings().watch_dirs.split(",") if p.strip()]
+            return bool(dirs) and all(path.is_dir() for path in dirs)
+
+        def alive(thread):
+            return thread is not None and thread.is_alive()
+
         selection = None
         if policy:
             selection = WorkerSelection(policy, {
                 "resources": Worker(lambda: owner_for(database.engine), lambda: True),
-                "generation": Worker(start_queue_worker, stop_generation, consumer=True),
-                "training": Worker(start_training, stop_training, consumer=True),
-                "series": Worker(lambda: series_worker.enable(permit=lambda: permit("series")), stop_series),
-                "caption": Worker(start_captions, _caption.pause_watching),
-                "history": Worker(start_history, lambda: stop_comfyui_watcher(timeout=0)),
+                "generation": Worker(start_queue_worker, stop_generation, consumer=True,
+                                     alive=lambda: alive(_queue._worker_thread)),
+                "training": Worker(start_training, stop_training, consumer=True,
+                                   alive=lambda: alive(lora_trainer._worker_thread)),
+                "series": Worker(lambda: series_worker.enable(permit=lambda: permit("series")), stop_series,
+                                 alive=series_worker.can_dispatch),
+                "caption": Worker(start_captions, _caption.pause_watching, configured=watchable,
+                                  alive=lambda: alive(_caption._observer)),
+                "history": Worker(start_history, lambda: stop_comfyui_watcher(timeout=0),
+                                  configured=lambda: get_settings().comfyui_record_external,
+                                  alive=lambda: alive(_history._worker_thread)),
             })
         return ReleaseWorkers(
             start_consumers=_start_managed_consumers,

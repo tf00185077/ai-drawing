@@ -3,6 +3,7 @@ import json
 import threading
 import time
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -60,6 +61,7 @@ def test_selected_generation_ignores_bot_failure_but_needs_matching_tags_and_fre
     admitted = []
 
     @app.post("/api/recipes/generate")
+    @app.post("/api/generate/")
     def generate():
         admitted.append("queued")
         return {}
@@ -72,6 +74,7 @@ def test_selected_generation_ignores_bot_failure_but_needs_matching_tags_and_fre
         assert client.post(path, headers=tags).json()["detail"]["code"] == "release_stale"
     assert client.post(path, headers=headers("discord")).status_code == 503
     assert client.post(path, headers=headers()).is_success
+    assert client.post("/api/generate/", headers=headers()).is_success
     assert client.post("/api/recipes", headers=headers()).status_code == 503
     state["checks"][0]["checked_at"] -= 301
     policy.path.write_text(json.dumps(state))
@@ -80,7 +83,39 @@ def test_selected_generation_ignores_bot_failure_but_needs_matching_tags_and_fre
     assert client.post(path, headers=headers()).status_code == 503
     policy.path.write_text("{")
     assert client.post(path, headers=headers()).status_code == 503
-    assert admitted == ["queued"]
+    assert admitted == ["queued", "queued"]
+
+
+def test_opening_prepares_selected_workers_without_starting_them_or_admitting_any_writes(policy, monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "start_queue_worker", lambda: pytest.fail("started before opening"))
+    monkeypatch.setattr(main, "get_settings", lambda: SimpleNamespace(watch_dirs="", comfyui_record_external=False))
+    control = maintenance.ReleaseControl(
+        maintenance.ReleaseConfiguration(policy.path.parent, COMMIT, True, policy=policy),
+        main._release_workers(policy),
+    )
+    client = TestClient(web(control.gate))
+    state = publish(policy, "mcp", "comfy", "generation", "series", "caption", "history")
+    state.update(stage="opening", opened=[])
+    policy.path.write_text(json.dumps(state))
+    asyncio.run(control._open())
+    result = client.get("/api/system/release").json()
+    assert set(result["prepared"]) == {"backend", "data", "mcp", "comfy", "generation", "series"}
+    assert set(result["worker_failures"]) == {"history", "caption"}
+    assert not result["admitted"]
+    assert client.post("/api/generate/", headers=headers()).status_code == 503
+
+
+def test_inconsistent_or_misattributed_authorization_never_enables_an_operation(policy):
+    state = publish(policy, "mcp", "library")
+    state["selected"] = COMMON + ["mcp"]
+    policy.path.write_text(json.dumps(state))
+    assert not policy.permits(policy.snapshot())
+    state = publish(policy, "mcp", "library")
+    state["checks"][-2]["observed"] = "c" * 40
+    policy.path.write_text(json.dumps(state))
+    assert "library" not in policy.permits(policy.snapshot())
 
 
 def test_permission_is_rechecked_after_receiving_a_slow_upload(policy):
@@ -181,10 +216,37 @@ def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_
         assert db.query(PublishBatch).one().status == pub.NEEDS_CHECK
 
 
+def test_existing_attempt_can_report_after_automation_proof_expiry_but_no_new_claim(policy, monkeypatch):
+    started = datetime(2026, 12, 17, 9)
+    monkeypatch.setattr(pub, "_clock", lambda: started + timedelta(minutes=12))
+    _attempt(started)
+    gate = maintenance.ReleaseAdmission(policy=policy)
+    client = TestClient(web(gate), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+    state = publish(policy, "patreon", "automation")
+    state["opened"] = COMMON
+    for row in state["checks"]:
+        if row["id"] in {"patreon", "automation"}:
+            row.update(status="unverified", observed=None, reason="proof_missing_or_stale")
+    policy.path.write_text(json.dumps(state))
+    gate.ready = frozenset(COMMON)
+    tags = headers("patreon")
+    assert client.post("/api/publishing/claims?codex_head=1", headers=tags).status_code == 503
+    path = "/api/publishing/attempts/42/report"
+    assert client.post(path, headers=headers("patreon", epoch="new")).status_code == 409
+    assert client.post(path, headers=tags, json={"outcome": pub.OUTCOME_FAILED}).status_code == 200
+    assert client.post(path, headers=tags, json={"outcome": pub.OUTCOME_FAILED}).status_code == 409
+
+
 def test_live_selection_isolates_producers_and_rechecks_before_the_next_series_admission(policy, monkeypatch):
     from app import main
 
     events = []
+    live = SimpleNamespace(is_alive=lambda: True)
+    monkeypatch.setattr(main, "get_settings", lambda: SimpleNamespace(
+        watch_dirs=str(policy.path.parent), comfyui_record_external=False,
+    ))
+    monkeypatch.setattr(main._queue, "_worker_thread", live)
+    monkeypatch.setattr(main._caption, "_observer", live)
     monkeypatch.setattr(main, "start_queue_worker", lambda: events.append("queue"))
     monkeypatch.setattr(main, "stop_queue_worker", lambda **kw: events.append("stop queue") or True)
     monkeypatch.setattr(main._caption, "resume_watching", lambda **kw: events.append("caption"))
@@ -213,6 +275,33 @@ def test_live_selection_isolates_producers_and_rechecks_before_the_next_series_a
         assert sorted(events[2:]) == ["stop caption", "stop queue"]
 
     asyncio.run(exercise())
+
+
+def test_lost_queue_worker_suspends_series_without_disabling_edits_and_can_recover(policy, monkeypatch):
+    from app import main
+
+    live = threading.Event()
+    monkeypatch.setattr(main._queue, "_worker_thread", SimpleNamespace(is_alive=live.is_set))
+    monkeypatch.setattr(main, "start_queue_worker", live.set)
+    monkeypatch.setattr(main, "stop_queue_worker", lambda **kw: True)
+    monkeypatch.setattr(main.series_worker, "_permit", None)
+    monkeypatch.setattr(main.series_worker, "_enabled", threading.Event())
+    control = maintenance.ReleaseControl(
+        maintenance.ReleaseConfiguration(policy.path.parent, COMMIT, True, policy=policy),
+        main._release_workers(policy),
+    )
+    client = TestClient(web(control.gate))
+    publish(policy, "generation", "comfy", "series", "mcp", "library")
+    asyncio.run(control._open())
+    assert "series" in client.get("/api/system/release").json()["admitted"]
+    live.clear()
+    status = client.get("/api/system/release").json()
+    assert "generation" in status["worker_failures"]
+    assert not {"generation", "series"}.intersection(status["admitted"])
+    assert "library" in status["admitted"]
+    assert client.post("/api/generate/", headers=headers()).status_code == 503
+    asyncio.run(control._open())
+    assert "series" in client.get("/api/system/release").json()["admitted"]
 
 
 def test_restarted_draining_incumbent_can_finish_its_existing_report_without_opening(policy, monkeypatch):
@@ -246,3 +335,34 @@ def test_restarted_draining_incumbent_can_finish_its_existing_report_without_ope
             await task
 
     asyncio.run(exercise())
+
+
+def test_trial_blocks_incompatible_workflow_or_unsettled_queue_without_repairing_them(policy, monkeypatch, tmp_path):
+    from app import main
+    from app.core import workflow
+
+    monkeypatch.setattr(workflow, "WORKFLOWS_DIR", tmp_path)
+    graph = tmp_path / "example.json"
+    graph.write_text(json.dumps({"1": {"class_type": "SaveImage", "inputs": {}}}))
+
+    async def trial():
+        control = maintenance.ReleaseControl(
+            maintenance.ReleaseConfiguration(tmp_path, COMMIT, True, trial_database=True, policy=policy),
+            main._release_workers(policy),
+        )
+        task = await control.start()
+        try:
+            return json.loads(control.gate.status().body)["trial_compatible"]
+        finally:
+            control.stop()
+            await task
+
+    assert asyncio.run(trial()) is True
+    original = graph.read_bytes()
+    graph.write_text('{"unexpected":{}}')
+    assert asyncio.run(trial()) is False
+    graph.write_bytes(original)
+    _attempt(datetime(2026, 12, 17))
+    assert asyncio.run(trial()) is False
+    with database.SessionLocal() as db:
+        assert db.get(PublishSettings, 1).active_attempt_id == 42
