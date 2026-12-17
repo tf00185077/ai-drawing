@@ -1,6 +1,8 @@
 # Daily Patreon publishing: design
 
-Status: draft for owner approval, 2026-12-10.
+Original design dated 2026-12-10. See the [owner request](../../requests/2026-12-10-phase-10-patreon-publishing.md)
+for the original scope and [editable folders](2026-12-17-patreon-publishing-folders-design.md)
+for changes to the direct Gallery flow.
 
 ## Intent
 
@@ -13,13 +15,11 @@ Two facts shape the design:
 
 - Patreon has no public API for creating posts. The v2 API reads campaigns,
   members, tiers and posts only. Publishing must drive the Patreon web page.
-- LLM agents refuse to look at explicit images. No step of this flow may need an
-  agent to see an image. Agents work with Gallery IDs, prompts and text only.
+- Agents work with Gallery IDs, prompts and other metadata only.
 
 ## Goals
 
-- One Patreon post per day, published by a script on the Windows host, with no
-  manual step on a normal day.
+- One Patreon post per eligible Codex run on the Windows host.
 - Every post contains only images (no body text), at least 10 of them, in the
   order the owner chose, and is visible only to a paid tier.
 - The owner approves images one by one and decides which images form each post.
@@ -33,9 +33,8 @@ Two facts shape the design:
 
 - No body text, captions or AI-written descriptions.
 - No other platforms in this phase (X, Bluesky, Fanbox, Pixiv).
-- No cloud storage or sync. The script runs on the machine that owns the Gallery.
-- No automatic image content classifier in this phase. Owner approval is the gate.
-  A local tagger can be added later as a second check.
+- No cloud storage or sync. Codex runs on the machine that owns the Gallery.
+- No automatic image content classifier. The owner curates the batch.
 - No use of Patreon's private web API by direct HTTP calls.
 
 ## Anti-goals (failure even if it works)
@@ -55,7 +54,7 @@ Two facts shape the design:
 - Backend changes reach the running service through approved Windows releases
   (Phase 6.5).
 - Patreon's 18+ flag is a creator-page setting. The owner sets it once by hand.
-  The script does not change account or page settings.
+  The publishing workflow leaves account and page settings unchanged.
 - The Discord bot is outside the current active scope. This phase brings the
   approval and queue commands into scope.
 
@@ -63,8 +62,8 @@ Two facts shape the design:
 
 1. **Read the Gallery directly; approve from every interface (chosen).** The
    queue is Backend state over existing Gallery records. Discord gets approve
-   buttons, the computer gets a full editing page, MCP gets ID-based tools. A
-   scheduled Playwright script on the same host publishes. Keeps provenance, adds
+   buttons, the computer gets a full editing page, MCP gets ID-based tools.
+   Publishing runs on the same host. This keeps provenance, adds
    no account that could be closed for adult content, and works away from home
    because generation and publishing both run at home.
 2. **Cloud sync folder (rejected).** Approved images synced to e.g. Google Drive;
@@ -115,11 +114,9 @@ The owner chose approach 1, with individual approval and owner-controlled batche
   `needs_check`. It is never retried automatically. The owner checks Patreon and
   marks it `published` (with URL) or returns it to the queue. This follows the
   project rule of checking a job before resubmitting after a timeout.
-- Login expiry, 2FA, CAPTCHA or an unknown page layout stop the run with a
-  distinct error code. The script never tries to solve them.
-- If no batch is `ready`, the day is skipped and the owner is told.
-- Settings: daily publish time, default tier, minimum images, paused flag.
-  Pausing stops future runs; it does not interrupt a run in progress.
+- A skip ends only that run. Earlier same-day results do not block the
+  next eligible batch. An open claim or unresolved outcome still blocks it.
+- Backend settings include the default tier, image bounds and pause state.
 
 ### Interfaces
 
@@ -165,7 +162,7 @@ job 3f2a…  ·  Gallery #3964–#3967
 **2. `/publish` status.** Text only; images are never re-posted.
 
 ```
-📅 下一篇：明天 20:00「Hana 泳裝」12 張 → Tier: Gold
+📅 下一篇：「Hana 泳裝」12 張 → Tier: Gold
 佇列（可發布）  1. Hana 泳裝 12 張 Gold   2. Miko 浴衣 10 張 Gold
 草稿            · Rin 夜景 6/10
 未分批已核准：4 張
@@ -182,7 +179,7 @@ job 3f2a…  ·  Gallery #3964–#3967
   position; buttons `🔁 重試` and `⏸ 暫停發文`.
 - `needs_check`: explains the result is unknown and will not be retried; buttons
   `已發出（貼網址）` (modal for the URL) and `沒發出，退回佇列`.
-- No ready batch: a note that today is skipped.
+- A skipped attempt identifies the reason for that run.
 
 **Preconditions.**
 
@@ -194,18 +191,9 @@ job 3f2a…  ·  Gallery #3964–#3967
 
 ### Publisher
 
-- A script on the Windows host started by Windows Task Scheduler every 15
-  minutes, with "run as soon as possible after a missed start". The Backend
-  decides whether a run is due (after today's publish time, nothing published
-  today), so a changed publish time needs no re-registration and a sleeping PC
-  publishes on wake. A missed day is not made up by posting twice.
-- Uses Playwright with a dedicated, persistent browser profile in which the owner
-  logged in to Patreon by hand. No password is stored or typed by the script.
-- Flow: claim batch → read the original files from the Gallery by path → open the
-  new-post page → choose image post → upload images in order → set title → set
-  access to the tier → publish → read back the post URL → report to the Backend.
-- Fully scripted. No LLM, no screenshots sent anywhere. Failure screenshots, if
-  kept, stay in a local folder outside the Gallery.
+Codex owns the schedule. The [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md)
+and [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md)
+define the publishing and recovery procedures.
 
 ### Data (indicative; the builder decides exact shape)
 
@@ -214,31 +202,26 @@ job 3f2a…  ·  Gallery #3964–#3967
   published at, last error code, timestamps.
 - `publish_batch_members`: batch id, image id (unique), position.
 - `publish_attempts`: batch id, started, finished, outcome, error code.
-- `publish_settings`: single row with time, default tier, minimum, paused.
+- `publish_settings`: single row with default tier, size limits, pause state
+  and a legacy time field retained for compatibility.
 
 ## Unknowns, riskiest first
 
-1. Whether a Playwright run with a saved profile can publish an image post with
-   10+ images and tier access reliably, and how long the Patreon login stays
-   valid without manual login.
+1. How long the Patreon login stays valid without manual login.
 2. Patreon's per-post image limit and file size limit; whether originals must be
    converted (e.g. PNG to JPEG).
-3. What a locked post shows to non-patrons (title only, blurred preview?), so no
-   explicit content is public.
-4. Patreon's current rules on AI-generated adult content and on automated posting.
+3. Patreon's current rules on AI-generated adult content and on automated posting.
    The owner confirms these before the phase starts.
 
 ## Proposed phase fields
 
 - **Role.** Publishing. **Depends on.** Phase 7 Windows-local stack.
-- **First check.** By hand on the Windows host: a throwaway Playwright script
-  publishes one 10-image, tier-locked post from Gallery files with the saved
-  profile; record the limits from Unknowns 1–3 and every manual step.
+- **First check.** The [Windows trial](../../tasks/p10-00-first-check/evidence.md)
+  recorded a tier-locked post, tested limits and manual steps.
 - **Exit.** 3 consecutive real daily posts, each from a batch approved and
   arranged through the interfaces, with zero manual fixes.
 - **Demo.** The owner approves images from Discord on the phone, arranges the
-  batch on the computer, and the next day's post appears on Patreon with the
-  right images, order and tier; its URL shows in the queue page and Discord.
+  batch on the computer and sees the post link on the queue page and Discord.
 - **Remove.** To be decided with the owner when the phase is planned.
 
 ## Calls made in writing (owner may override)
@@ -247,11 +230,10 @@ job 3f2a…  ·  Gallery #3964–#3967
   members allowed to use `/draw` see no publishing controls.
 - A batch becomes `ready` only when the owner marks it, not automatically on
   reaching 10 images, so a half-arranged batch is never published.
-- Publish time uses the host's local time zone (Asia/Taipei).
+- The fallback title uses the Taipei claim date.
 - An image in a published batch cannot be published again.
 
 ## Left to the builder
 
-Exact tables and API routes, the MCP tool split, the
-publisher's location in the repo, retry of transient upload errors before the
-publish click, and the notification path from Backend or publisher to Discord.
+Exact tables and API routes, the MCP tool split and the notification path
+from the Backend to Discord.

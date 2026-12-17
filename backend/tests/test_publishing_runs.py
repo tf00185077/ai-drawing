@@ -80,20 +80,6 @@ def test_claim_is_exclusive(db):
     assert pub.claim_next(db, DAY + timedelta(hours=1)).batch_id == second.id
 
 
-def test_claim_waits_for_publish_time(db):
-    _ready(db)
-    assert _claim_code(db, DAY - timedelta(minutes=1)) == "not_due"
-    claim = pub.claim_next(db, DAY)
-    pub.report_attempt(db, claim.attempt_id, "failed_before_publish", error_code="x")
-    pub.retry_batch(db, claim.batch_id, claim.attempt_id)
-    assert pub.claim_next(db, DAY.replace(hour=23)).batch_id == claim.batch_id
-
-
-def test_claim_after_sleep_past_publish_time(db):
-    _ready(db)
-    assert pub.claim_next(db, DAY.replace(hour=23)).attempt_id
-
-
 def test_codex_claim_is_per_invocation_and_pinned_to_the_ready_head(db, client, monkeypatch):
     first = _ready(db, name="First").id
     second = _ready(db, name="Second").id
@@ -280,35 +266,32 @@ def test_resolve_needs_check_rejects_other_states(db):
     assert _code(exc) == "batch_not_needs_check"
 
 
-def test_paused_and_empty_days_are_skipped_and_notified(db):
+def test_paused_and_empty_runs_record_each_skip_without_blocking_later_claims(db):
     pub.update_settings(db, paused=True)
+    assert _claim_code(db, DAY - timedelta(hours=1)) == "paused"
     assert _claim_code(db, DAY) == "paused"
-    assert _claim_code(db, DAY + timedelta(hours=1)) == "paused"
-    pending = pub.pending_notifications(db)
-    assert [a.outcome for a in pending] == ["skipped_paused"]
-
     pub.update_settings(db, paused=False)
-    assert _claim_code(db, DAY + timedelta(hours=2)) == "nothing_ready"
-    assert _claim_code(db, DAY + timedelta(hours=3)) == "nothing_ready"
-    assert [a.outcome for a in pub.pending_notifications(db)] == ["skipped_paused", "skipped_nothing_ready"]
+    assert _claim_code(db, DAY) == "nothing_ready"
+    assert _claim_code(db, DAY) == "nothing_ready"
 
-    assert _claim_code(db, DAY + timedelta(days=1)) == "nothing_ready"
-    assert len(pub.pending_notifications(db)) == 3
+    batch = _ready(db)
+    assert pub.claim_next(db, DAY).batch_id == batch.id
+    assert [a.outcome for a in pub.pending_notifications(db)] == [
+        "skipped_paused", "skipped_paused", "skipped_nothing_ready", "skipped_nothing_ready",
+    ]
 
 
-def test_blocked_head_batch_is_recorded_once_per_day_and_notified(db):
-    _ready(db, write_files=False)
+def test_blocked_head_reports_each_attempt_independently(db):
+    batch = _ready(db, write_files=False)
     assert _claim_code(db, DAY) == "image_file_missing"
     assert _claim_code(db, DAY + timedelta(hours=1)) == "image_file_missing"
-    [attempt] = pub.pending_notifications(db)
-    assert (attempt.outcome, attempt.error_code) == ("skipped_blocked", "image_file_missing")
-    assert attempt.batch_id is not None
-
-
-def test_before_publish_time_records_nothing(db):
-    pub.update_settings(db, paused=True)
-    assert _claim_code(db, DAY - timedelta(hours=1)) == "not_due"
-    assert pub.pending_notifications(db) == []
+    first, second = pub.pending_notifications(db)
+    for attempt in (first, second):
+        assert (attempt.batch_id, attempt.outcome, attempt.error_code) == (
+            batch.id, "skipped_blocked", "image_file_missing",
+        )
+    pub.ack_notification(db, first.id)
+    assert [a.id for a in pub.pending_notifications(db)] == [second.id]
 
 
 def test_notification_ack_is_once(db):
@@ -345,16 +328,6 @@ def test_claim_rechecks_effective_image_bounds(db):
     assert _claim_code(db, DAY) == "batch_too_small"
     [attempt] = pub.pending_notifications(db)
     assert (attempt.outcome, attempt.error_code) == ("skipped_blocked", "batch_too_small")
-
-
-@pytest.mark.parametrize(("start", "deadline"), [
-    (DAY, DAY + timedelta(minutes=30)),
-    (DAY.replace(hour=23, minute=55), DAY.replace(hour=0) + timedelta(days=1)),
-])
-def test_click_deadline_ends_at_lease_or_taipei_midnight(db, start, deadline):
-    _ready(db)
-    claim = pub.claim_next(db, start)
-    assert claim.publish_before == deadline.replace(tzinfo=timezone(timedelta(hours=8)))
 
 
 def test_unresolved_cross_day_expiry_blocks_until_owner_confirms_no_post(db):

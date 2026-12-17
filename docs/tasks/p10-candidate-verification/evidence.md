@@ -2,6 +2,10 @@
 
 Verified on 2026-12-10, Windows with Python 3.11.7 and SQLite 3.43.1.
 
+> This record covers the former scripted publisher. The [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md)
+> and [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md)
+> supersede its scheduling and media checks.
+
 ## Offline comparisons
 
 | Check | Integrated candidate result |

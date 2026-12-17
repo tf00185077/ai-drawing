@@ -1,5 +1,9 @@
 # Phase 10 handoff: daily Patreon publishing
 
+> Historical handoff. The publisher setup and claim rules below have been
+> superseded by the [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md)
+> and [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md).
+
 Status on 2026-12-10, branch `phase-10-patreon-publishing`. The branch is pushed and not merged into `main`.
 
 - **Spec:** [design](../../superpowers/specs/2026-12-10-daily-patreon-publishing-design.md)

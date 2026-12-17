@@ -83,10 +83,10 @@ Slash commands that call the Backend directly, plus an operator HTTP endpoint (`
 
 ### Patreon publisher — `publisher/`
 
-Windows Task Scheduler starts a local Playwright process. The Backend owns
-daily admission, the selected Gallery images and the recorded outcome.
-Workbench, Discord and MCP share the same publishing state.
-[Publishing operations](publishing.md)
+Codex schedules publication and uses the [Patreon skill](../publisher/codex/patreon-publish/SKILL.md)
+in Ego Lite. Workbench, Discord and MCP share the Backend's approvals, queue,
+exclusive claims and outcomes. See [Gallery claims and results](../publisher/codex/patreon-publish/references/gallery.md)
+and the [publishing API](publishing.md).
 
 ## Known limitations (to optimize)
 

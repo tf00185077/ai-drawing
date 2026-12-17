@@ -1,5 +1,5 @@
 /**
- * Phase 10: daily Patreon publishing control page.
+ * Phase 10: Patreon publishing control page.
  * Sections: unbatched pool, batches by status, queue, settings, attempts/errors.
  * Reordering uses native HTML5 drag-and-drop plus up/down buttons.
  */
@@ -154,8 +154,8 @@ export default function Publishing() {
           <a className="text-sm text-emerald-400 hover:underline" href="/gallery">返回圖庫</a>
         </div>
         <p className="text-slate-400 mt-1">
-          今日開放領取時間 {state.next_run.time.replace("T", " ")}
-          {state.next_run.batch_id != null && `（批次 #${state.next_run.batch_id}）`}
+          發佈時間由 Codex 排程決定，每次最多發佈一個就緒批次。
+          {state.next_run.batch_id != null && `下一個就緒批次 #${state.next_run.batch_id}`}
           {state.settings.paused && <span className="ml-2 text-amber-500">已暫停</span>}
         </p>
       </div>
@@ -547,7 +547,6 @@ function SettingsForm({
   run: (fn: () => Promise<unknown>) => Promise<void>;
 }) {
   const [form, setForm] = useState({
-    publish_time: settings.publish_time,
     default_tier: settings.default_tier ?? "",
     min_images: String(settings.min_images),
     max_images: String(settings.max_images),
@@ -555,7 +554,6 @@ function SettingsForm({
   });
   const save = () => {
     const patch: Partial<PublishSettings> = {};
-    if (form.publish_time !== settings.publish_time) patch.publish_time = form.publish_time;
     if (form.paused !== settings.paused) patch.paused = form.paused;
     if (Number(form.min_images) !== settings.min_images) patch.min_images = Number(form.min_images);
     if (Number(form.max_images) !== settings.max_images) patch.max_images = Number(form.max_images);
@@ -568,14 +566,6 @@ function SettingsForm({
     <section>
       <h2 className="text-lg font-semibold text-white">設定</h2>
       <div className="mt-2 flex flex-wrap items-end gap-3 text-sm">
-        <label className="flex flex-col gap-1 text-slate-300">
-          發佈時間（HH:MM）
-          <input
-            className={`${input} w-28`}
-            value={form.publish_time}
-            onChange={(e) => setForm({ ...form, publish_time: e.target.value })}
-          />
-        </label>
         <label className="flex flex-col gap-1 text-slate-300">
           預設方案
           <input

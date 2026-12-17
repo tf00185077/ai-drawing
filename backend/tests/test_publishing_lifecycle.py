@@ -367,13 +367,14 @@ def test_failed_upload_keeps_approvals_and_allows_explicit_same_day_retry(select
     assert pub.claim_next(db).batch_id == batch
 
 
-def test_daily_claim_can_advance_after_a_verified_folder_post_today(client, selection):
+def test_claims_advance_after_a_verified_folder_post_before_legacy_publish_time(client, selection):
     db, batch, _ = selection
+    pub.update_settings(db, publish_time="23:59")
     local = TestClient(client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
     prefix = "/api/publishing"
     before = local.get(prefix + "/state").json()["next_run"]
-    assert before == {"time": NOW.isoformat(timespec="minutes"), "batch_id": batch}
-    attempt = pub.claim_next(db).attempt_id
+    assert before == {"time": "2026-12-17T23:59", "batch_id": batch}
+    attempt = pub.claim_next(db, codex_head=before["batch_id"]).attempt_id
     pub.capture_attempt(db, attempt, title="Original", tier="paid")
     pub.bind_draft(db, attempt, DRAFT)
     pub.report_attempt(db, attempt, "published", post_url=POST, published_at=NOW.replace(tzinfo=pub.TAIPEI))
@@ -385,6 +386,19 @@ def test_daily_claim_can_advance_after_a_verified_folder_post_today(client, sele
     assert result.is_success, result.text
     assert result.json()["batch_id"] == second and result.json()["capture_required"]
     assert db.get(pub.PublishBatch, batch).status == pub.PUBLISHED
+
+
+def test_folder_claim_keeps_its_full_lease_across_taipei_midnight(selection, monkeypatch):
+    db, batch, _ = selection
+    start = NOW.replace(hour=23, minute=59)
+    claim = pub.claim_next(db, start, codex_head=batch)
+    monkeypatch.setattr(pub, "_clock", lambda: start + timedelta(minutes=29))
+    saved = pub.capture_attempt(db, claim.attempt_id, title=claim.title, tier=claim.tier)
+    assert saved.publish_before == claim.publish_before == datetime(2026, 12, 18, 0, 29, tzinfo=pub.TAIPEI)
+    assert pub.active_capture(db, claim.attempt_id) == saved
+    monkeypatch.setattr(pub, "_clock", lambda: start + timedelta(minutes=30))
+    with pytest.raises(pub.PublishingError, match="attempt_not_open"):
+        pub.active_capture(db, claim.attempt_id)
 
 
 def test_codex_can_claim_a_requeued_batch_after_a_failed_folder_run(selection):

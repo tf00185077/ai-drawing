@@ -244,7 +244,22 @@ it("moves a cross-batch drop in one destination update", async () => {
     .toEqual(["/api/publishing/batches/8/images"]);
 });
 
-it("changing the scheduled time preserves a concurrent pause and tier update", async () => {
+it("shows the next ready batch without displaying or editing the legacy schedule", async () => {
+  const ready = { ...state.batches[0], status: "ready", queue_position: 1, recovery_attempt_id: null };
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (url === "/api/publishing/state") {
+      return response({ ...state, batches: [ready], next_run: { ...state.next_run, batch_id: 7 } });
+    }
+    if (url === "/api/publishing/attempts") return response([]);
+    return response({}, 404);
+  }));
+  render(<Publishing />);
+  expect(await screen.findByText(/批次 #7/)).toBeInTheDocument();
+  expect(screen.queryByText(/20:00/)).not.toBeInTheDocument();
+  expect(screen.queryByDisplayValue("20:00")).not.toBeInTheDocument();
+});
+
+it("changing the image limit preserves a concurrent pause and tier update", async () => {
   const server = { ...state.settings };
   const patches: unknown[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
@@ -259,11 +274,11 @@ it("changing the scheduled time preserves a concurrent pause and tier update", a
     return response({}, 404);
   }));
   render(<Publishing />);
-  const time = await screen.findByDisplayValue("20:00");
+  const limit = await screen.findByRole("spinbutton", { name: "最多張數" });
   server.paused = true;
   server.default_tier = "New tier";
-  fireEvent.change(time, { target: { value: "21:30" } });
+  fireEvent.change(limit, { target: { value: "11" } });
   fireEvent.click(screen.getByRole("button", { name: "儲存設定" }));
-  await waitFor(() => expect(patches).toEqual([{ publish_time: "21:30" }]));
+  await waitFor(() => expect(patches).toEqual([{ max_images: 11 }]));
   expect(server).toMatchObject({ paused: true, default_tier: "New tier" });
 });

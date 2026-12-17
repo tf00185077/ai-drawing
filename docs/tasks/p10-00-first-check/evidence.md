@@ -2,6 +2,10 @@
 
 curated_on: 2026-12-10
 
+> Historical trial. The [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md)
+> and [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md)
+> supersede the browser and editor steps recorded here.
+
 Hand run of the riskiest part of [Phase 10](../../roadmap/PHASE-10.md) before task
 specs: can a scripted browser on the Windows host publish a 10-image, tier-locked
 image post with a saved login? Throwaway probe scripts ran from the session

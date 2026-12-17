@@ -1,3 +1,4 @@
+# Retired Windows scheduler. Use the project Skill and Codex task in publisher/README.md.
 [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Password')]
 param(
     [Parameter(Mandatory)] [string] $SourceRoot,

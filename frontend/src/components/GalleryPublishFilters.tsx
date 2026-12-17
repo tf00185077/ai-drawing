@@ -58,7 +58,7 @@ export function ImageHistory({ state }: { state?: PublishState | null }) {
   const historyId = state.previous_batch_id ?? (state.published ? state.batch_id : null);
   return (
     <div className="text-xs">
-      {state.verification_pending && <p className="mt-1 text-amber-300">已發布，圖片待核對</p>}
+      {state.verification_pending && <p className="mt-1 text-amber-300">已發布，上傳清單待核對</p>}
       {state.captured_at && (
         <p className="mt-1 text-slate-400">
           {state.captured_at.slice(0, 19).replace("T", " ")} 已擷取，變更只影響工作版本。

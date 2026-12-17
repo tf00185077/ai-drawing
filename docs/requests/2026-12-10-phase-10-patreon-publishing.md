@@ -2,6 +2,10 @@
 
 curated_on: 2026-12-10
 
+> Historical request. The [Patreon skill](../../publisher/codex/patreon-publish/SKILL.md)
+> and [Gallery reference](../../publisher/codex/patreon-publish/references/gallery.md)
+> supersede the original script and daily limit for current runs.
+
 CTY's direction, 2026-12-10 (translated from Traditional Chinese):
 
 - Publish to Patreon by script, every day: one post per day, at least 10 images per

@@ -144,11 +144,11 @@ class NotificationPoller:
                 "請前往 Patreon 核對是否已發出。這篇不會自動重試。"
             )
         elif outcome == "skipped_nothing_ready":
-            text = "⏭️ 今天沒有可發布的批次，已略過。"
+            text = "⏭️ 目前沒有可發布的批次，本次已略過。"
         elif outcome == "skipped_paused":
-            text = "⏭️ 發文已暫停，今天已略過。"
+            text = "⏭️ 發文已暫停，本次已略過。"
         elif outcome == "skipped_blocked":
-            text = f"⏭️ 今天已略過：{description}{error_text}\n{hint}"
+            text = f"⏭️ 本次已略過：{description}{error_text}\n{hint}"
         else:
             logger.warning("Unknown notification outcome for publishing attempt %s", attempt_id)
             return False

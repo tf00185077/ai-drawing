@@ -45,6 +45,17 @@ def test_publishing_tools_never_return_image_locations():
     assert set(out["data"]["images"]) == {"5", "6", "7"}
 
 
+def test_queue_and_pause_show_codex_ownership_instead_of_legacy_times():
+    backend = FakeBackend()
+    backend.patch = Mock(return_value={"paused": True, "publish_time": "20:00"})
+    with patch("mcp_server.tools.publishing._get_client", return_value=backend):
+        status = json.loads(publishing_status())["data"]
+        paused = json.loads(publishing_manage("pause"))["data"]
+    assert status["next_run"] == {"batch_id": 1, "scheduler": "codex"}
+    assert "publish_time" not in status["settings"]
+    assert paused == {"paused": True}
+
+
 def test_post_capture_edit_returns_saved_order_without_filenames():
     backend = Mock()
     backend.patch.return_value = {

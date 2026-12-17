@@ -39,7 +39,8 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | LoRA training | [lora-training.md](lora-training.md) |
 | Prompt Workbench, templates, shared image styles | [prompt-dashboard.md](prompt-dashboard.md) |
 | Series Generator, one-time XLSX import, results and backup | [series-generator.md](series-generator.md) |
-| Daily Patreon publishing: approvals, batches, queue, claims, error codes | [publishing.md](publishing.md) |
+| Patreon publishing in Codex | [Patreon skill](../publisher/codex/patreon-publish/SKILL.md) and [Gallery claims and results](../publisher/codex/patreon-publish/references/gallery.md) |
+| Publishing API, approvals, batches, queue, claims and error codes | [publishing.md](publishing.md) |
 | Editable publishing folders, Gallery status filters, backfill and archive recovery | [publishing-folders.md](publishing-folders.md) |
 
 ## Team

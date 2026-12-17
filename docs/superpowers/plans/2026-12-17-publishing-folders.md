@@ -10,9 +10,13 @@
 
 **Spec:** [Approved design](../specs/2026-12-17-patreon-publishing-folders-design.md)
 
+The [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md) and
+[Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md)
+define the Codex workflow. Preview features in this plan belong to the owner's UI.
+
 ## Global Constraints
 
-Preserve Gallery originals, current user edits, unrelated frontend work, legacy operation without configuration and existing daily safety checks. No live writes or test posts. Use isolated Windows scratch. Use the Phase 10 business test scope.
+Preserve Gallery originals, current user edits, unrelated frontend work, legacy operation without configuration and exclusive claims. No live writes or test posts. Use isolated Windows scratch. Use the Phase 10 business test scope.
 
 ## Review Focus
 
@@ -28,7 +32,7 @@ Recover interrupted renames, exclude links and partial files, protect late appro
 ## Task 2 — Publication lifecycle and independent history
 
 - [x] Add focused tests for editing during/after publish, successful or uncertain settlement, later approvals and immutable history. Run failing cases first.
-- [x] Own backend/app/services/publishing.py, db/models.py, db/database.py as needed, api/publishing.py, schemas/publishing.py, services/series_picks.py and corresponding business tests. Coordinate Task 1 calls. Enable new folder flow when publishing_dir configured. After all committed approvals, moves, withdrawals (including series), drive sync(db), with durable errors surfaced and recoverable. Avoid race on writer lock. Keep default legacy behavior without configuration. Add models via existing additive DB pattern. Keep one daily claim and prevent requeue of published work. Working edits must succeed at all stages. Retain old attempts and preserve newer work.
+- [x] Own backend/app/services/publishing.py, db/models.py, db/database.py as needed, api/publishing.py, schemas/publishing.py, services/series_picks.py and corresponding business tests. Coordinate Task 1 calls. Enable new folder flow when publishing_dir configured. After all committed approvals, moves, withdrawals (including series), drive sync(db), with durable errors surfaced and recoverable. Avoid race on writer lock. Keep default legacy behavior without configuration. Add models via existing additive DB pattern. Keep one open claim at a time and prevent requeue of published work. Working edits must succeed at all stages. Retain old attempts and preserve newer work.
 - [x] In folder mode POST /claims reserves the task. POST /attempts/{id}/capture saves the immutable version just before upload. Provide read-only active verification GET /attempts/{id}/capture. Update daily contract with root agent. Compare only saved revisions for auto-withdraw. Handle archive on both success paths, retry separately. Expose publishing.published_members(db) as SQLAlchemy selectable with columns image_id, batch_id for CURRENT confirmed published badges including pre-cutover. publishing.publish_state_for includes previous_batch_id (optional prior published ID when changed). Keep state IDs, counts, warnings and history available to the owner. Share storage definitions with root.
 - [x] Run focused backend business suites. Report the exact API and additive tables, changes to existing flows and test results.
 

@@ -1,4 +1,4 @@
-"""Approvals, batches, the publish queue and publish runs for daily Patreon publishing."""
+"""Approvals, batches, the publish queue and publish runs for Patreon."""
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from functools import wraps
@@ -646,26 +646,12 @@ class Claim:
     excluded: list[str] = field(default_factory=list)
 
 
-def _day_bounds(now: datetime) -> tuple[datetime, datetime]:
-    start = datetime(now.year, now.month, now.day)
-    return start, start + timedelta(days=1)
-
-
 def _record_skip(
     db: Session, now: datetime, outcome: str, batch_id: int | None = None, error_code: str | None = None
 ) -> None:
-    # Limit repeated skip notifications, independently of claim eligibility.
-    start, end = _day_bounds(now)
-    if db.query(PublishAttempt.id).filter(
-        PublishAttempt.started_at >= start,
-        PublishAttempt.started_at < end,
-        PublishAttempt.outcome == outcome,
-    ).first() is None:
-        db.add(
-            PublishAttempt(
-                batch_id=batch_id, started_at=now, finished_at=now, outcome=outcome, error_code=error_code
-            )
-        )
+    db.add(PublishAttempt(
+        batch_id=batch_id, started_at=now, finished_at=now, outcome=outcome, error_code=error_code
+    ))
 
 
 def resolve_files(db: Session, batch: PublishBatch) -> list[str]:
@@ -689,8 +675,6 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, code
         raise PublishingError("folder_unavailable", "Restore or activate the verified publishing root before claiming.")
     if settings.active_attempt_id is not None:
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
-    if codex_head is None and now.strftime("%H:%M") < settings.publish_time:
-        raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
     if db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
         raise PublishingError("not_due", "Resolve the uncertain post before starting another run.")
     if settings.paused:
@@ -749,7 +733,7 @@ def claim_next(db: Session, now: datetime | None = None, *, codex_head: int | No
     batch.status = PUBLISHING
     batch.queue_position = None
     _renumber_queue(db)
-    deadline = min(now + LEASE, _day_bounds(now)[1]).replace(tzinfo=TAIPEI)
+    deadline = (now + LEASE).replace(tzinfo=TAIPEI)
     return Claim(attempt_id=attempt.id, batch_id=batch_id, title=title, tier=tier, files=files,
                  publish_before=deadline, capture_required=bool(attempt.folder_mode), draft_url=draft_url)
 
@@ -768,7 +752,7 @@ def _live_attempt(db: Session, attempt_id: int) -> tuple[PublishAttempt, Publish
     if (not folders_enabled(db) or not attempt or not attempt.folder_mode or attempt.finished_at
             or not settings or not settings.folders_activated or settings.active_attempt_id != attempt_id):
         raise PublishingError("attempt_not_open", "Review the active publishing attempt.")
-    deadline = min(attempt.started_at + LEASE, _day_bounds(attempt.started_at)[1])
+    deadline = attempt.started_at + LEASE
     batch = _get_batch(db, attempt.batch_id)
     if batch.status != PUBLISHING or _wall(_clock()) >= deadline:
         raise PublishingError("attempt_not_open", "Do not publish after the claim deadline.")
@@ -783,7 +767,7 @@ def _authorization(db: Session, attempt: PublishAttempt, batch: PublishBatch, ti
     if not tier or not tier.strip() or (batch.tier_override or settings.default_tier) != tier:
         raise PublishingError("authorization_changed", "Verify the current paid tier before capture.")
     if (batch.name or attempt.started_at.date().isoformat()) != title:
-        raise PublishingError("authorization_changed", "Repeat the duplicate check with the current title.")
+        raise PublishingError("authorization_changed", "Verify the current title before capture.")
 
 
 def _captured_claim(attempt: PublishAttempt, upload: PublishUpload, deadline: datetime) -> Claim:
@@ -822,7 +806,7 @@ def capture_attempt(db: Session, attempt_id: int, *, title: str, tier: str, draf
             db.commit()
             return active_capture(db, attempt_id)
         if bool(attempt.draft_url) != bool(draft_url):
-            raise PublishingError("draft_check_required", "Verify the existing Patreon draft and its media before recovery.")
+            raise PublishingError("draft_check_required", "Confirm recovery is authorized and verify the saved Patreon editor ID.")
         if draft_url:
             _match_post_to_draft(_patreon_url(draft_url, draft=True), _patreon_url(attempt.draft_url, draft=True))
         _authorization(db, attempt, batch, title, tier)
@@ -1154,7 +1138,7 @@ def error_hint(code: str | None) -> str | None:
         "image_file_missing": "Restore the missing Gallery file or remove its image from the batch.",
         "tier_not_set": "Choose a paid tier for this batch or set a default tier.",
         "claim_lost": "Check Patreon for this post before resolving the attempt.",
-        "login_required": "Sign in to the publisher Chrome profile, then retry.",
+        "login_required": "Sign in to Patreon in Ego Lite before retrying.",
         "layout_changed": "Review the Patreon editor controls before retrying.",
     }
     return hints.get(code, "Check the attempt and its Patreon draft or post before retrying.")

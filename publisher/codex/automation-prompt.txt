@@ -1,3 +1,1 @@
-在這台 Windows 主機上直接使用 $patreon-publish 和 $ego-browser，先讀取兩份 SKILL.md、patreon-publish 的 references/gallery.md 並執行 ego-browser skill。排程時間以 Codex 設定為準。每次啟動只處理一個已就緒的 Gallery 批次，在指定的 Patreon 創作者帳號 {{creator}} 發佈一篇。帳號未填妥或不符時請停止。只用既有本機 Gallery API 和 Ego Lite，不要啟動舊發文程式或 Windows 排程。
-依照 Gallery 指引檢查暫停、進行中和待確認項目。同日先前的成功、失敗或略過都不影響本次工作。符合條件才領取一次隊列中第一個 ready 批次。沒有符合條件的批次就停止。不用查重複貼文，本次最多建立一份草稿。設定指定的付費會員等級，關閉單篇銷售、通知和 Patreon 定時發佈。以本次實際上傳清單為準，不比對 Gallery 批次張數。按檔案順序，只將第一張放在標題上方做封面，其餘逐張插入內文。儲存並重開同一份草稿，核對標題、會員權限和各項開關，不用檢查預覽或圖片畫面內容。
-發佈前再確認本次領取仍有效且未逾時，全部通過才按一次發佈。依照實際結果向 Gallery 回報。若發佈狀態不明，保留現場待人工確認，絕不重按。不要預建下一篇、處理其他批次或自行補發。以繁體中文回報結果、張數、權限及已核實的連結或停止原因。
+在這台 Windows 主機使用 $patreon-publish 和 $ego-browser，為 Patreon 創作者「{{creator}}」執行本次 Gallery 排程發文。每次先讀取此專案的 `publisher/codex/patreon-publish/SKILL.md` 與 `publisher/codex/patreon-publish/references/gallery.md`，只依這套 Skill 的 Gallery 流程執行。以繁體中文回報結果、張數、會員等級及已核實的連結或停止原因。

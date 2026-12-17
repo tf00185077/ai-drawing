@@ -1,4 +1,4 @@
-"""Daily Patreon publishing API: approvals, batches, queue, claims and notifications."""
+"""Patreon publishing API: approvals, batches, queue, claims and notifications."""
 from ipaddress import ip_address
 from typing import Callable
 from urllib.parse import urlsplit
@@ -175,6 +175,7 @@ def get_state(db: Session = Depends(tx_db)):
         settings=_settings_out(settings),
         pool=pool,
         batches=[_batch_out(db, b, settings, attempts) for b in batches],
+        # Retain the legacy time string for older clients. Codex schedules each run.
         next_run=NextRun(time=f"{today.isoformat()}T{settings.publish_time}", batch_id=head.id if head else None),
     )
 
@@ -304,6 +305,7 @@ def patch_settings(body: SettingsPatch, db: Session = Depends(tx_db)):
 
 @router.post("/claims", response_model=ClaimOut, dependencies=_LOCAL)
 def claim(db: Session = Depends(tx_db), codex_head: int | None = Query(None, gt=0)):
+    """Claim one ready batch at any time. Supply codex_head to pin the observed queue head."""
     return pub.claim_next(db, codex_head=codex_head)
 
 

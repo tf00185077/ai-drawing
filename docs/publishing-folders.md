@@ -1,6 +1,6 @@
 # Publishing from editable Windows folders
 
-This is the folder-mode companion to [daily publishing](publishing.md). The
+This is the folder-mode companion to [Patreon publishing](publishing.md). The
 [approved design](superpowers/specs/2026-12-17-patreon-publishing-folders-design.md)
 covers the owner decisions. A checkout alone does not change the running service.
 
@@ -113,11 +113,8 @@ explicit retry action.
    from the database. A conflicting environment path stops folder access.
    For any other location use the normal commands without this flag and
    configure the same `PUBLISHING_DIR` in the managed service environment.
-   Install the [folder claim instructions](../publisher/gallery-folders.md)
-   as the local Patreon skill's `references/gallery.md`. Pair it with the
-   [daily folder prompt](../publisher/codex/daily-folder-prompt.txt) and
-   set the creator locally. Preserve existing content checks, creator,
-   audience, browser and recovery rules. Verify settings, folder previews,
+   Follow the [project Skill setup](../publisher/README.md#production-gallery-workflow).
+   Keep the creator mapping private. Verify settings, folder paths,
    counts, history and pending operations locally. No claim or real post
    is needed to check deployment. Resume only after agreement.
 6. With the setting blank before adoption, legacy Gallery delivery is

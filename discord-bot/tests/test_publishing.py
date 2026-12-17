@@ -227,9 +227,11 @@ async def test_publish_status_lists_eligible_drafts_only_and_refreshes_after_mar
     updated = state(ready, small, batch(3, "Rin", "ready", [13, 14], 2))
     api = SimpleNamespace(mark_ready=AsyncMock(), state=AsyncMock(return_value=updated))
     view = PublishStatusView(current, OWNER, api=api, guild_id=GUILD)
-    assert "佇列（可發布）  1. Hana 2 張 Gold" in render_status(current)
-    assert "草稿            · Miko 1/2" in render_status(current)
-    assert "未分批已核准：1 張" in render_status(current)
+    status = render_status(current)
+    assert "Hana" in status.splitlines()[0] and "20:00" not in status
+    assert "佇列（可發布）  1. Hana 2 張 Gold" in status
+    assert "草稿            · Miko 1/2" in status
+    assert "未分批已核准：1 張" in status
     select = view.children[0]
     assert [option.value for option in select.options] == ["3"]
     select._values = ["3"]

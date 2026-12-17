@@ -20,7 +20,7 @@ _BATCH_KEYS = (
     "post_url", "last_error_code", "last_error_hint", "recovery_attempt_id",
     "active_attempt_id", "membership_pending", "working_tier", "folder_error", "captured_batches",
 )
-_SETTINGS_KEYS = ("publish_time", "default_tier", "min_images", "max_images", "paused")
+_SETTINGS_KEYS = ("default_tier", "min_images", "max_images", "paused")
 
 
 def _ok(tool: str, data: Any) -> str:
@@ -65,7 +65,7 @@ def _failure(tool: str, exc: Exception) -> str:
 
 
 def publishing_status() -> str:
-    """Show the Patreon publishing queue: settings, approved pool, batches, next run, and each image's prompt and created_at. Returns IDs and text only, never image locations."""
+    """Show the Patreon publishing queue: settings, approved pool, batches, next ready batch for Codex, and each image's prompt and created_at. Returns IDs and text only, never image locations."""
     try:
         client = _get_client()
         state = client.get("publishing/state")
@@ -90,7 +90,7 @@ def publishing_status() -> str:
             "settings": {k: settings.get(k) for k in _SETTINGS_KEYS},
             "pool": pool,
             "batches": batches,
-            "next_run": {"time": next_run.get("time"), "batch_id": next_run.get("batch_id")},
+            "next_run": {"scheduler": "codex", "batch_id": next_run.get("batch_id")},
             "images": images,
         })
     except Exception as e:
@@ -166,7 +166,8 @@ def publishing_manage(
         elif action == "reorder_queue":
             resp = c.put("publishing/queue", json={"batch_ids": batch_ids})
         elif action in {"pause", "resume"}:
-            resp = c.patch("publishing/settings", json={"paused": action == "pause"})
+            settings = c.patch("publishing/settings", json={"paused": action == "pause"})
+            resp = {key: settings[key] for key in _SETTINGS_KEYS if key in settings}
         else:  # resolve
             body = {"published": published, "expected_attempt_id": expected_attempt_id}
             if post_url is not None:

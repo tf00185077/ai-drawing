@@ -1,8 +1,10 @@
 # Patreon publishing from editable batch folders
 
 Draft for owner review, 2026-12-17. This describes proposed changes to
-[Phase 10](../../roadmap/PHASE-10.md). The [current publishing guide](../../publishing.md)
-describes the existing workflow.
+[Phase 10](../../roadmap/PHASE-10.md). See the [publishing API](../../publishing.md).
+The [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md) and
+[Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md)
+define the Codex workflow.
 
 ## Owner decisions
 
@@ -46,8 +48,7 @@ results. Neither enters the approved pool.
 The current Backend permits edits to draft, ready and failed batches and
 blocks them during publishing, pending confirmation and after publication.
 The proposal removes these status restrictions for working copies across all
-clients. Windows files stay editable. The daily job queues work without
-preparing future drafts, so there is no advance upload lock.
+clients. Windows files stay editable. A queued batch has no advance upload lock.
 
 | When | What the owner can change | Effect on publication |
 | --- | --- | --- |
@@ -61,14 +62,14 @@ copy while image 7 still goes live in this post. Each editing interface
 must show when capture occurred and whether the change affects this post.
 Show the working list and the submitted list separately. Editing grants
 no permission to republish, change the remote post or rewrite its archive.
-Explicit pause, daily limits, duplicate checks and the exclusive claim
-continue to govern publication.
+New claims wait while publishing is paused, a claim is open or an
+outcome remains unresolved.
 
 ## Proposed folder behavior
 
 Configure one private Windows root outside Gallery, the checkout, service
 release trees and watched generation directories. The Backend service and
-scheduled publisher need access. Example paths use the literal folder names
+local Codex job need access. Example paths use the literal folder names
 shown to the owner.
 
 ```text
@@ -177,11 +178,9 @@ Never silently widen a selected batch to all batches.
 
 ## Upload and publication
 
-1. **Queue.** Marking ready places a batch in the queue. The daily Codex
-   job starts at 09:00 Taipei time. It takes one exclusive claim and checks
-   for an existing post. No advance draft is created. Before capture,
-   recheck eligibility and any changed title or tier against authorization.
-   Repeat the duplicate check if the title changed.
+1. **Queue.** Marking ready places a batch in the queue. The Backend
+   reserves the first eligible batch for the current Codex run and
+   rechecks the authorized title and tier at capture.
 2. **Select.** At the start of upload, read the batch folder in natural
    filename order. Use regular top-level still PNG, JPEG and WebP files.
    Exclude links, hidden files, subdirectories and non-images. Extra valid
@@ -193,13 +192,10 @@ Never silently widen a selected batch to all batches.
    Save independent, durable copies of the exact files to send. Skip and
    report unfinished or changing files individually without waiting for
    ComfyUI. Do not require a match with Gallery count, paths or hashes.
-4. **Upload and verify.** Use the first included image as the cover and
-   the rest in order as inline images in the paid body. Bind the upload
-   record to the Patreon post ID. Verify the saved layout, order, access
-   and locked preview against this attempt's version. Immediately before
-   clicking, recheck the live claim, deadline, pause state, creator and
-   exact paid tier. Changes to the working copy alone cannot invalidate
-   the saved version. Any mismatch with Patreon requires reconciliation.
+4. **Upload.** Bind the captured version to the Patreon editor ID for
+   this attempt. Changes to the working copy alone cannot invalidate it.
+   Use the [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md)
+   for the claim checks and result.
 5. **Settle once.** For automatic success or confirmed manual resolution,
    record the post and the actual sent list in one Backend transaction
    keyed by attempt and upload version. Count files without Gallery IDs.
@@ -227,9 +223,8 @@ rename or reorder alone does not count as a new approval or assignment.
 Later edits stay unqueued. No completion or retry can overwrite a newer
 working title, tier, order or approval. A possible publish click or a
 30-minute claim expiry with no result requires checking the same post.
-Reconcile the exact attempted version before a retry. Bind retries to the
-same remote draft when one exists. Never treat the latest folder contents
-as proof of an earlier send.
+Reconcile the attempt and its recorded post ID before any authorized retry.
+Never treat the latest folder contents as proof of an earlier send.
 
 ### Failure handling and proposed limits
 
@@ -242,10 +237,9 @@ as proof of an earlier send.
   and flag excess images without truncating or splitting. The [60-image
   trial](../../tasks/p10-00-first-check/evidence.md) succeeded. The platform
   limit remains unknown.
-- Verify large ComfyUI edits with memory-bounded previews. Test above
-  the former publisher's 16-million-pixel threshold. Do not discard,
-  downsize for delivery or withdraw a complete edit solely for exceeding
-  that threshold. Report a format, decoder or platform rejection for
+- Test file handling above the former publisher's 16-million-pixel
+  threshold. Do not discard, downsize for delivery or withdraw a complete
+  edit solely for exceeding that threshold. Report a format, decoder or platform rejection for
   correction and retain approvals. Distinguish this from an unfinished file.
 - Failure, expiry, uncertainty or confirmed non-publication causes no
   automatic withdrawal or archival. Preserve working edits. Returning to
@@ -256,9 +250,8 @@ as proof of an earlier send.
 
 ## Backfill and first verification
 
-Coordinate the Backend change with the daily Codex automation and its
-Gallery instructions. Update claim and final checks together to use the
-saved upload version. Suspend automated uploads for the cutover and
+Coordinate the Backend change with the Codex automation and its
+Gallery reference. Suspend automated uploads for the cutover and
 reconcile open attempts. Inventory approvals, batches, remote draft IDs,
 available upload evidence and free space. Keep earlier records intact.
 
@@ -269,17 +262,16 @@ without guessing paths. Label historical copies reconstructed from Gallery
 when the original upload cannot be proven. Backfill alone must never queue,
 post, withdraw, or change a batch status.
 
-Compare folder membership, ordered filenames and copied bytes with the
-inventory. Run the copy again and verify zero duplicate files and no overwritten
-edits. Recheck for changes made during the copy. Activate only a verified
+Verify folder membership, ordered filenames and copy integrity against the
+inventory. Repeat the copy to confirm that it preserves edits and adds no
+duplicate files. Check for changes made during the copy. Activate only a verified
 tree. If a copy failed or a destination conflicts, leave the prior workflow
 intact and report the discrepancy. A partial migration must never trigger
 automatic withdrawals. Once activated, only the live folder decides inclusion.
 
-For an earlier draft, retain the original Patreon ID and evidence. Before
-resuming, require explicit recovery authorization and verify creator, batch,
-title, tier, order and media against that draft. Mark reconstructed archives
-as such. Never create a replacement post based on backfill alone.
+For an earlier draft, retain the original Patreon ID and evidence. Follow
+the Gallery reference for authorized recovery. Mark reconstructed archives
+as such. Backfill alone never authorizes a replacement post.
 
 Follow [Phase 10 verification](../../roadmap/PHASE-10.md#verification).
 Exercise a retouch, a move, an omission below the selection minimum, a late

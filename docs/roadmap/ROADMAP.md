@@ -328,8 +328,8 @@ scope and coordinated release requirements.
 ### Phase 10 — Daily Patreon publishing
 
 - **Role.** Publish one curated, tier-locked image post per eligible run
-  from the Windows host. The [Phase 6.6 scheduling decision](../superpowers/specs/2026-12-17-unified-windows-release-design.md#patreon-scheduling-and-outcomes)
-  puts the daily default in Codex and allows additional same-day runs.
+  from the Windows host. Codex schedules the [Patreon skill](../../publisher/codex/patreon-publish/SKILL.md)
+  with its [Gallery reference](../../publisher/codex/patreon-publish/references/gallery.md).
 - **Depends on.** The Windows-local stack and Backend Gallery. Implementation
   can overlap Phase 9 acceptance. Coordinate the Windows release sequence.
 - **Scope.** Owner-approved Gallery images, ordered batches, Workbench, Discord,
@@ -337,12 +337,12 @@ scope and coordinated release requirements.
 - **Remove.** Pending the owner's decision at phase close.
 - **Unknowns.** Unattended profile longevity, Patreon editor drift and the hard
   image limit beyond the verified 60-image draft.
-- **First check.** Hand-run a tier-locked image post through the dedicated
-  Windows Chrome profile and confirm the locked view.
+- **First check.** The [original Windows trial](../tasks/p10-00-first-check/evidence.md)
+  recorded the owner's confirmation of tier access.
 - **Exit.** Three consecutive daily posts with zero manual fixes.
-- **Demo.** Approve images from Discord, arrange them on the computer, and see
-  the next scheduled post's right order and tier on Patreon and its link in
-  Workbench and Discord.
+- **Demo.** Approve images from Discord, arrange them on the computer,
+  show the recorded order and tier in Workbench and follow the post link
+  from Workbench and Discord.
 
 See the [Phase 10 plan](PHASE-10.md) for evidence and verification scope.
 

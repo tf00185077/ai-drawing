@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Publish one owner-approved, owner-arranged, tier-locked image-only Patreon post per day from the Windows host, controlled from the computer, Discord and MCP.
+**Goal.** Publish one owner-approved, owner-arranged, tier-locked image-only Patreon post per eligible run from the Windows host.
 
-**Architecture:** The Backend owns approvals, batches, the queue, publish attempts and notifications (new `publishing` service + `/api/publishing` router over existing `GeneratedImage` rows). Frontend, Discord bot and MCP are thin clients of that API. A scripted Playwright publisher on the same host, started daily by Windows Task Scheduler, claims a batch, drives the Patreon web page and reports back. No LLM sees images.
+**Architecture.** The Backend owns approvals, batches, the queue, publish attempts and notifications. Workbench, Discord and MCP share that state. Codex schedules publication and runs the [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md) with its [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md). These supersede the original scripted publisher.
 
-**Tech Stack:** Python 3.11, FastAPI, SQLAlchemy (SQLite, `create_all`), FastMCP, React + Vite + Tailwind + vitest, discord.py, Playwright for Python.
+**Tech Stack.** Python 3.11, FastAPI, SQLAlchemy (SQLite, `create_all`), FastMCP, React + Vite + Tailwind + vitest, discord.py, Ego Lite.
 
 **Spec:** [docs/superpowers/specs/2026-12-10-daily-patreon-publishing-design.md](../specs/2026-12-10-daily-patreon-publishing-design.md)
 
@@ -35,15 +35,15 @@ The exact production release and external acceptance remain Task 8 work.
 
 ## Global Constraints
 
-- The owner requires at least 10 images. Use `10 <= min_images <= max_images <= 60`
+- For the owner's ready selection, use `10 <= min_images <= max_images <= 60`
   until a higher cap is established and adopted. Task 0 verified that 60 images
   can upload to a draft. Patreon's hard limit remains unknown.
-- One post per day; a missed day is never made up by posting twice.
-- Title: batch name, else publish date `YYYY-MM-DD` in host local time (Asia/Taipei).
-- Tier: batch `tier_override`, else `default_tier` in settings.
-- No body text. No LLM in the publisher. No publishing tool or MCP result contains image bytes, thumbnails, image URLs or local paths.
-- No Patreon password stored or typed by code; the publisher uses a dedicated persistent browser profile the owner logged into by hand. Profile path and config live outside the repo.
-- The script never touches Patreon account/page settings (18+ is set by hand).
+- The Backend admits one open claim at a time. Earlier completed runs on the
+  same date impose no quota on the next ready batch. The `publish_time`
+  and `next_run.time` fields remain for compatibility.
+- An unnamed batch takes the Taipei claim date as its title. The batch tier
+  overrides the default tier.
+- MCP publishing results exclude image bytes, thumbnails, image URLs and local paths.
 - Publishing controls in Discord: owner account only; approval components and publishing messages only in age-restricted (NSFW) channels.
 - Error codes are stable strings with a recovery hint (project convention).
 - Tests: one per business rule (AGENTS.md "What tests to keep"); no tests for schemas, docs, migrations or harnesses.
@@ -52,7 +52,7 @@ The exact production release and external acceptance remain Task 8 work.
 
 ## Review Focus
 
-1. Publisher crashes or times out after the publish click → batch must end `needs_check`, never re-claimed. Pinned by `test_lost_claim_becomes_needs_check` (Task 2) and `test_failure_after_click_reports_unknown` (Task 7).
+1. A lost claim or ambiguous click leaves the batch in `needs_check` until owner resolution. See Task 2.
 2. Two publisher runs at once (manual run + scheduled run) → only one claims. Pinned by `test_claim_is_exclusive` (Task 2).
 3. Owner withdraws approval of an image that sits in a `ready` batch → image leaves the batch and the batch drops to `draft` if below minimum. Pinned by `test_withdraw_removes_from_batch_and_demotes` (Task 1).
 4. A non-owner presses an approval button in Discord → rejected, nothing changes. Pinned by `test_non_owner_interaction_rejected` (Task 6).
@@ -62,7 +62,7 @@ The exact production release and external acceptance remain Task 8 work.
    Discord accepted the send. This affects notifications only.
 6. A ready batch falls outside the new size limits, or a claim goes stale before
    the click → no upload for the invalid batch and no click on the stale claim.
-   Cover both business rules in Tasks 7 and 9.
+   Cover both business rules in Tasks 2 and 9.
 
 ## Parallel work: shared-image-styles
 
@@ -88,11 +88,11 @@ Phase rules require a hand run of the riskiest part before task specs. Tasks 1�
 - Create: `docs/requests/2026-12-10-phase-10-patreon-publishing.md` (the owner's direction in the owner's words: daily image-only tier-locked post, individual approval, owner-arranged batches of at least 10, computer + Discord + MCP control, start while Phase 9 acceptance is pending)
 - ROADMAP and CURRENT entries wait for Task 9.
 
-- [ ] **Step 1:** Owner confirms Patreon's current rules on AI-generated adult content and automated posting; record the outcome (not the rules text) in evidence.
-- [ ] **Step 2:** Create a dedicated Chromium profile directory outside the repo and outside `%APPDATA%`/`%LOCALAPPDATA%` (e.g. `C:\ai-drawing-publisher\profile`); owner logs in to Patreon in it by hand.
-- [ ] **Step 3:** In the session scratchpad, write a throwaway Playwright script that opens the new-post page with that profile, uploads 10 Gallery originals, sets a title and paid-tier access, and stops before publish; then run once more and publish to a test tier.
-- [ ] **Step 4:** Record in evidence: max images per post, file size/format limits (does PNG upload work), the selectors/flow used, what a non-patron sees on the locked post, how login expiry and challenges appear, and every manual step. Set `max_images` for Task 1 from it.
-- [x] **Step 5:** Commit the First check, phase outline and owner direction.
+The [First check evidence](../../tasks/p10-00-first-check/evidence.md) records the
+original trial, owner confirmations and 60-image draft. Its browser procedure
+has been retired.
+
+- [x] Commit the First check, phase outline and owner direction.
   The Remove field remains open for the owner at phase close.
 
 ```bash
@@ -162,9 +162,11 @@ def test_locked_and_published_are_immutable(): ...
 **Interfaces:**
 - Consumes: Task 1 models and functions.
 - Produces:
-  - `PublishAttempt(id, batch_id: int|None, started_at, finished_at, outcome: str|None, error_code: str|None, post_url: str|None, draft_url: str|None, notified_at)` — `draft_url` is the Patreon draft left behind by a failure before publish — outcomes `published`, `failed_before_publish`, `unknown_after_publish`, `skipped_nothing_ready`, `skipped_paused`
+  - `PublishAttempt(id, batch_id: int|None, started_at, finished_at, outcome: str|None, error_code: str|None, post_url: str|None, draft_url: str|None, notified_at)` — `draft_url` is the Patreon draft left behind by a failure before publish — outcomes `published`, `failed_before_publish`, `unknown_after_publish`, `skipped_nothing_ready`, `skipped_paused`, `skipped_blocked`
   - `@dataclass Claim(attempt_id: int, batch_id: int, title: str, tier: str, files: list[str])` — `files` are absolute paths resolved inside `gallery_dir`, in batch order
-  - `claim_next(db, now: datetime) -> Claim` — raises `PublishingError` `not_due` (before today's `publish_time`, or today already published / claim open / unknown; records nothing), `paused` / `nothing_ready` (records a skipped attempt at most once per local date)
+  - `claim_next(db, now, *, codex_head)` checks the observed ready batch and
+    reserves it exclusively. `not_due` means there is an active attempt or
+    unresolved outcome. A paused, empty or blocked submission records a skip.
   - `PublishSettings` gains `active_attempt_id: int|None` (claim lock)
   - `report_attempt(db, attempt_id: int, outcome: str, *, post_url: str | None = None, error_code: str | None = None, draft_url: str | None = None) -> PublishBatch`
   - `expire_stale_claims(db, now: datetime, lease: timedelta = timedelta(minutes=30)) -> list[int]`
@@ -177,12 +179,11 @@ def test_locked_and_published_are_immutable(): ...
 
 ```python
 def test_claim_is_exclusive(): ...
-    # two READY batches; two sessions claim at the same moment -> exactly one Claim, the other "not_due";
-    # after report "published", a later claim the same day -> "not_due"; next day -> second batch
-def test_claim_waits_for_publish_time(): ...
-    # publish_time "20:00"; claim at 19:59 -> "not_due"; at 20:00 -> Claim; at 23:00 on a day the PC slept -> Claim
-def test_failed_today_can_publish_after_retry(): ...
-    # failed_before_publish at 20:00; retry_batch; claim at 20:15 same day -> Claim
+    # Concurrent claims grant one attempt. After success the next run can claim the next ready batch.
+def test_codex_claim_is_per_invocation_and_pinned_to_the_ready_head(): ...
+    # Reject a changed ready head. Admit the observed head independently of the legacy time setting.
+def test_codex_claim_can_advance_after_a_failed_attempt(): ...
+    # The failed batch needs owner action. The next eligible batch remains available.
 def test_claim_uses_title_and_tier_fallbacks(): ...
     # unnamed batch, no override -> title == now.strftime("%Y-%m-%d"), tier == settings.default_tier
 def test_failure_before_publish_returns_to_front(): ...
@@ -192,14 +193,17 @@ def test_lost_claim_becomes_needs_check(): ...
     # claim_next next day never returns it
 def test_resolve_needs_check(): ...
     # published=True without url -> "post_url_required"; with url -> PUBLISHED; published=False -> READY at front
-def test_paused_and_empty_days_are_skipped_and_notified(): ...
-    # paused -> "paused"; no READY -> "nothing_ready"; repeated claims the same day leave exactly one pending notification
+def test_paused_and_empty_runs_record_each_skip_without_blocking_later_claims(): ...
+    # Each skipped submission keeps its own attempt ID. A later ready claim can still proceed.
 def test_notification_ack_is_once(): ...
     # pending_notifications lists attempt until ack_notification; then empty
 ```
 
 - [ ] **Step 2:** Run `python -m pytest -c pytest.ini backend/tests/test_publishing_runs.py -q --timeout=60` → FAIL.
-- [ ] **Step 3:** Implement. Serialize claims with a conditional `UPDATE publish_settings SET active_attempt_id=:new WHERE id=1 AND active_attempt_id IS NULL` and require `rowcount == 1`; `report_attempt` and `expire_stale_claims` clear it. A batch-level conditional update alone is not enough: two runs could claim two different batches. "One post per day" (local date): `not_due` when today has a `published` or `unknown_after_publish` attempt or a `NEEDS_CHECK` batch from today. A `failed_before_publish` today does not block a later claim. `expire_stale_claims` runs at the start of `claim_next` and when state is read.
+- [ ] **Step 3:** Serialize claims with a conditional update to `active_attempt_id`
+  and require one changed row. Expire stale claims when claiming and reading
+  state. Reporting or expiry clears the active claim. Unresolved outcomes
+  still block new claims. Keep skip records and acknowledgments per attempt.
 - [ ] **Step 4:** Run → PASS.
 - [ ] **Step 5:** Commit `git commit -m "Add publish claims, reports and notifications"`.
 
@@ -222,7 +226,7 @@ def test_notification_ack_is_once(): ...
   - `POST /batches` `{name?, image_ids?}`; `PATCH /batches/{id}` `{name?, tier_override?}`; `POST /batches/{id}/images` `{image_ids}` (append); `PUT /batches/{id}/images` `{image_ids}` (full order)
   - `POST /batches/{id}/ready`, `/draft`, `/retry`, `/resolve` `{published, post_url?}`
   - `PUT /queue` `{batch_ids}`; `PATCH /settings`
-  - `POST /claims` → `Claim`; `POST /attempts/{id}/report` `{outcome, post_url?, error_code?, draft_url?}`
+  - `POST /claims?codex_head=<id>` → `Claim`. The API also accepts `POST /claims` for compatibility. See [claim and report routes](../../publishing.md#routes).
   - `GET /job-images/{job_id}` → `[{image_id, gallery_path, publish_state}]` (the `GeneratedImage` rows of one job, by `gallery_path`), so Discord can map delivered attachments to Gallery image IDs
   - `GET /notifications`; `POST /notifications/{attempt_id}/ack`
 
@@ -355,52 +359,10 @@ def test_notification_acked_only_after_send(): ...
 
 ### Task 7: Patreon publisher and daily schedule
 
-**Files:**
-- Create: `publisher/patreon/__init__.py`, `publisher/patreon/run.py`, `publisher/patreon/page.py`, `publisher/patreon/config.py`, `publisher/requirements.txt` (`playwright`, `httpx`), `publisher/register-task.ps1`, `publisher/README.md`
-- Test: `publisher/tests/test_run.py`
-
-**Interfaces:**
-- Consumes: `POST /api/publishing/claims`, `POST /api/publishing/attempts/{id}/report`.
-- Produces:
-  - `config.load() -> PublisherConfig(backend_url: str, profile_dir: Path, browsers_path: Path, headless: bool, failure_dir: Path, creator_slug: str)`; launches installed Chrome with `channel="chrome"` and sets `PLAYWRIGHT_BROWSERS_PATH` from `browsers_path` (Task 0: bundled Chromium cannot sign in) from the file named by `PUBLISHER_CONFIG_FILE` (outside the repo).
-  - `class PatreonPage` protocol in `page.py`: `prepare(title: str, tier: str, files: list[str]) -> None` (everything up to, not including, the publish click), `publish(publish_before: datetime) -> str` (clicks within the deadline, returns post URL). Raises `PageError(code)` with codes `login_required`, `challenge_detected`, `layout_changed`, `upload_failed`, `timeout`, `profile_in_use`, `notify_switch_on`. `prepare` exposes `draft_url`. Selectors and the step order come from the "Editor flow" in Task 0 evidence; `prepare` must turn off the switch labelled `允許會員在此文章發佈時收到通知` inside the `電郵和通知` panel, select only the batch tier, wait for `已儲存`, and raise `notify_switch_on` if the switch still reads on.
-  - `run_once(api, page_factory) -> str` in `run.py`: claim → prepare →
-    publish → report. Open Chrome only after receiving a valid claim and attempt ID.
-    `not_due`, `paused` and `nothing_ready` exit successfully.
-    Blocked claims already have a Backend record. A lost claim response ends the
-    process without opening Chrome, calling report, or immediately reclaiming.
-    A preparation error with a valid claim reports `failed_before_publish`
-    with its code and any known draft URL. Once `publish()` starts, an
-    ambiguous result reports `unknown_after_publish`. Confirm the configured
-    creator slug on the editor redirect before uploading. Success requires the
-    same creator and post ID on the published page. If reporting fails, leave the
-    attempt for Backend reconciliation. The publish click happens at most once.
-    The claim carries `publish_before`, an offset-aware ISO 8601 deadline defined
-    in Task 9. Pass it to `publish(publish_before)` and enforce it at the
-    actual click as well as in the runner. Treat expiry proven before entry as a
-    preparation failure. Exercise the deadline in Task 7 with fake claims.
-  - `register-task.ps1`: registers task `ai-drawing-patreon-publisher` to run every 15 minutes with `StartWhenAvailable`. The Backend decides whether a run is due, so changing `publish_time` in any interface needs no re-registration, a PC that slept through the time publishes on wake, and a retried batch publishes on the next tick.
-
-- [ ] **Step 1: Write the failing tests**
-
-```python
-def test_failure_after_click_reports_unknown(): ...
-    # fake page: publish() raises -> report outcome "unknown_after_publish"
-def test_failure_before_click_reports_code(): ...
-    # fake page: prepare() raises PageError("login_required") -> report "failed_before_publish", error_code "login_required"
-```
-
-- [ ] **Step 2:** Run `python -m pytest -c pytest.ini publisher/tests -q --timeout=60` → FAIL.
-- [ ] **Step 3:** Implement against a local fake editor fixture first. Confirm the
-  intended count and order, empty body, exact paid tier, saved state after the
-  final edits, and the labeled notification switch off. Keep failures before
-  the click on the same draft. Store optional screenshots only in the configured
-  local failure directory. On Windows, bind the scheduled action to the dedicated
-  profile's Windows user, absolute accepted source, venv and private config paths,
-  with a single running instance. Check the registration script and settings
-  offline here. Task 9 verifies logged-off execution on an isolated schedule.
-- [ ] **Step 4:** Run → PASS. (The hand run against a real Backend waits for Task 9, which registers the router.)
-- [ ] **Step 5:** Commit `git commit -m "Add scripted Patreon publisher and daily task"`.
+The [historical verification](../../tasks/p10-candidate-verification/evidence.md)
+records the former Windows publisher. Current scheduling belongs to Codex.
+Maintain publishing instructions only in the [Patreon skill](../../../publisher/codex/patreon-publish/SKILL.md)
+and its [Gallery reference](../../../publisher/codex/patreon-publish/references/gallery.md).
 
 ---
 
@@ -425,33 +387,18 @@ Runs after Task 7. Task 8 runs last, after this task.
   bot's existing revision-bound ledger history handoff and recovery on Windows.
 - [ ] **Step 3:** Before the wired candidate can publish, verify two Backend rules.
   Reject settings outside the configured image bounds and ensure claim cannot
-  return a now-invalid ready batch. Give the publisher a Backend-issued click
-  deadline inside the active lease and Asia/Taipei day. Check it immediately
-  before the click and bound Playwright's action timeout to the remaining window.
-  Hold new claims when a publish may have landed across midnight. Let the
-  publisher report an optional `published_at` with offset from a verified
-  Patreon timestamp, and use its Asia/Taipei date. When a published resolution
-  or a success report has only a URL after a cross-day attempt, conservatively
-  count the post against both possible dates.
-  Release the cross-day hold when the owner confirms there was no post. Add one
-  focused business test per changed rule, including expired and cross-day claims.
-  Quiesce the external producer and settle its active claim before a release
-  switch or recovery.
+  return a now-invalid ready batch. Check the Backend-issued claim deadline
+  independently of scheduling. Test lease expiry, unresolved attempts and a
+  subsequent claim after settlement, including a date change. Pause new runs
+  and settle the active claim before a release switch or recovery.
 - [ ] **Step 4:** Fix or record dispositions for the deferred findings in the
   [handoff](../../tasks/p10-handoff/handoff.md). Run the applicable full Windows
-  Backend, MCP, frontend, Discord and publisher suites and frontend build once on
+  Backend, MCP, frontend and Discord suites and frontend build once on
   the final candidate. Compare failures by ID with unchanged `main`.
 - [ ] **Step 5:** On the isolated Windows Backend, verify the router over its
   normal entry point, Gallery reads, MCP workflows and the Discord lifecycle.
-  Use the scheduled launcher against that isolated Backend under the intended
-  Windows user and logged-off mode. Rehearse Patreon with harmless placeholders and the owner's explicit approval
-  for the actual account/tier. The First check's requested test tier was absent.
-  Record post ID, image order, tier, the disabled notification switch, and what
-  outsiders can see in the locked preview and share surface. Patreon documents
-  [separate locked-post preview emails](https://support.patreon.com/hc/en-us/articles/48638197166605-How-preview-emails-work-for-your-locked-posts)
-  and [post access settings](https://support.patreon.com/hc/en-us/articles/37807653033997-Setting-post-access-for-your-Patreon-audience).
-  Confirm both preview surfaces before enabling real content. Account settings
-  remain owner-managed.
+  Use isolated fixtures for claim and report checks. Separate any authorized
+  live acceptance from this rehearsal.
 - [ ] **Step 6:** Rehearse a supported additive database transition from a
   restored copy of the actual incumbent database. The current
   `verify_database_compatibility` in `scripts/windows-release/release_trial.py`
@@ -488,7 +435,7 @@ See the [production cutover and acceptance checklist](../../tasks/p10-production
   Workbench build, the registered MCP in a fresh session, and the resynced bot
   against the accepted Backend before reopening client writes. Confirm the
   creator, paid tier, Discord owner and age-restricted channel, then enable
-  the production schedule.
+  the owner-approved Codex schedule.
 - [ ] **Step 3:** Verify three consecutive real Asia/Taipei daily posts, each
   approved and arranged through the supported interfaces, with zero manual
   fixes. Record revision, local date, batch and attempt IDs, post URL, count,

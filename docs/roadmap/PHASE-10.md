@@ -2,10 +2,8 @@
 
 **Role.** Publish one owner-approved, owner-arranged, tier-locked image post to
 Patreon per eligible run from the Windows host, controlled from the computer,
-Discord and MCP. Under the [Phase 6.6 scheduling decision](../superpowers/specs/2026-12-17-unified-windows-release-design.md#patreon-scheduling-and-outcomes),
-Codex defaults to one daily run when enabled. Additional same-day runs can
-publish further ready batches. The installed workflow is documented separately
-in [publishing](../publishing.md#daily-gallery-run-on-windows).
+Discord and MCP. Codex alone sets the schedule. A later run on the same day
+can take the next eligible batch.
 
 **Depends on.** The Phase 7 Windows-local stack and Backend Gallery. Runs in
 parallel with Phase 9 acceptance; it edits Phase 9's files only in a final
@@ -19,11 +17,9 @@ Owner direction: [request](../requests/2026-12-10-phase-10-patreon-publishing.md
 
 The Backend owns image approvals, batches (one batch is one post), the queue,
 publish attempts and notifications. The computer UI, Discord and MCP are clients
-of that state. A [local Codex automation](../publishing.md) starts at 09:00
-Asia/Taipei. It uses the Patreon and Ego Lite skills to claim one ready batch,
-create and verify the post, publish it and report the outcome in the same run.
-Only the first image goes above the title. The remaining images appear in order
-in the paid body. Keep image comparisons local and image data out of model input.
+of that state. The [Patreon skill](../../publisher/codex/patreon-publish/SKILL.md)
+and its [Gallery reference](../../publisher/codex/patreon-publish/references/gallery.md)
+define how Codex publishes and reports the result in a single run.
 
 ## Remove
 
@@ -45,20 +41,22 @@ non-patrons.
 
 ## Verification
 
-One test per business rule, per the plan: approval and batch rules, exclusive
-daily claims, failure before and after the publish click, needs-check
-resolution, skip notifications, MCP results without image locations, Discord
-owner-only and NSFW-only controls, notifications acknowledged only after send,
-and the publisher's before/after-click reporting. No schema, migration, parity
-or harness tests.
+Keep one test per business rule. Cover approvals and batches, exclusive
+claims, same-day runs after success, failure or a skip, reporting before
+and after the publish click, and resolution of uncertain outcomes. Cover
+MCP results without image locations, owner-only Discord controls in
+age-restricted channels, a separate record for each skipped submission
+and notification acknowledgment by attempt after delivery. Exclude schema,
+migration, parity and harness tests.
 
 ## Exit
 
 Three consecutive real daily posts, each from a batch approved and arranged
-through the interfaces, with zero manual fixes.
+through the interfaces, with zero manual fixes. This measures reliability
+across days. Additional eligible runs can proceed on the same day.
 
 ## Demo
 
 The owner approves images from Discord on the phone, arranges the batch on the
-computer, and the next day's post appears on Patreon with the right images,
-order and tier; its URL shows on the publishing page and in Discord.
+computer and sees the next post's link on the publishing page and in Discord.
+Use the recorded batch, upload order and tier for the demo.

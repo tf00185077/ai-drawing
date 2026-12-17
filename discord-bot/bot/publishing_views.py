@@ -1,6 +1,5 @@
 """Owner-only components for approving and managing Patreon batches."""
 import asyncio
-from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
 
 import discord
@@ -21,19 +20,19 @@ RECOVERY_HINTS = {
     "batch_not_needs_check": "請重新整理，並在電腦上檢查批次狀態。",
     "batch_too_large": "請在電腦上移除圖片，使批次符合張數上限。",
     "batch_too_small": "請加入更多圖片，使批次達到最低張數。",
-    "challenge_detected": "請在發布用的 Chrome 中手動完成 Patreon 驗證。",
+    "challenge_detected": "請在 Ego Lite 中手動完成 Patreon 驗證。",
     "claim_lost": "請先到 Patreon 確認文章是否已發出。",
-    "image_already_published": "請在電腦上查看已發布的圖片。",
+    "image_already_published": "請在電腦上查看這張圖片的發布紀錄。",
     "image_file_missing": "請恢復圖庫檔案，或在電腦上將該圖移出批次。",
     "image_not_approved": "請先核准圖片，再加入批次。",
     "image_not_found": "請在圖庫中確認圖片仍然存在。",
-    "layout_changed": "請在發布用的 Chrome 中檢查 Patreon 版面及發文步驟。",
-    "login_required": "請在發布用的 Chrome 中重新登入 Patreon。",
+    "layout_changed": "請在 Ego Lite 中檢查 Patreon 編輯器及發文步驟。",
+    "login_required": "請在 Ego Lite 中重新登入 Patreon。",
     "notify_switch_on": "請在 Patreon 編輯器關閉會員發文通知，再重試。",
-    "profile_in_use": "請關閉使用發布專用設定檔的 Chrome 視窗，再重試。",
+    "profile_in_use": "請確認發布用的瀏覽器設定檔已可使用，再重試。",
     "tier_not_set": "請在電腦上設定預設會員等級或此批次的會員等級。",
     "timeout": "請檢查 Patreon 是否可連線，並確認草稿狀態後再重試。",
-    "upload_failed": "請檢查批次圖片及 Patreon 上傳狀態後再重試。",
+    "upload_failed": "請確認批次檔案可讀取，並檢查 Patreon 上傳狀態後再重試。",
 }
 
 
@@ -87,13 +86,6 @@ def display_tier(batch: dict) -> str:
     return discord.utils.escape_markdown(tier[:85])
 
 
-def _status_date(value: str) -> str:
-    timestamp = datetime.fromisoformat(value)
-    today = date.today()
-    day = {today: "今天", today + timedelta(days=1): "明天"}.get(timestamp.date(), timestamp.date().isoformat())
-    return f"{day} {timestamp:%H:%M}"
-
-
 def _bounded_items(items: list[str], *, limit: int = 750) -> str:
     lines: list[str] = []
     size = 0
@@ -119,8 +111,7 @@ def render_status(state: dict) -> str:
     elif head is None:
         next_text = "目前沒有可發布的批次"
     else:
-        scheduled = _status_date(state["next_run"]["time"])
-        next_text = f"{scheduled} 起可領取「{display_name(head)}」{image_count(head)} 張 → Tier: {display_tier(head)}"
+        next_text = f"「{display_name(head)}」{image_count(head)} 張 → Tier: {display_tier(head)}"
     queue_text = _bounded_items([
         f"{batch['queue_position'] or index}. {display_name(batch)} {image_count(batch)} 張 {display_tier(batch)}"
         for index, batch in enumerate(ready, start=1)
@@ -136,7 +127,7 @@ def render_status(state: dict) -> str:
         if batch["status"] in {"publishing", "needs_check"} and (saved := batch.get("upload")):
             notices.append(f"批次 #{batch['id']} 已於 {saved['captured_at']} 保存上傳版本，後續修改只影響工作副本。")
     return (
-        f"📅 下一篇：{next_text}\n"
+        f"📅 下一篇（由 Codex 排程）：{next_text}\n"
         f"佇列（可發布）  {queue_text}\n"
         f"草稿            {draft_text}\n"
         f"未分批已核准：{len(state['pool'])} 張"

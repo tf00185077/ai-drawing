@@ -1,4 +1,4 @@
-# Daily AI Drawing Gallery run
+# AI Drawing Gallery run
 
 This workflow is for the owner's local Codex automation on the Taipei Windows host, for the creator explicitly named in the local automation. Stop if no creator has been specified. The owner authorizes each Codex invocation to handle at most one ready batch. Codex alone sets the schedule. A review, simulation or interactive troubleshooting request gives no such permission. Never trigger the scheduled run as a test.
 

@@ -65,7 +65,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 | `gallery_search` | read | filter/paginate images |
 | `gallery_get` | read | one image or artifact; optional PNG bytes |
 | `gallery_rerun` | mutate | replay recorded parameters; no revision lineage |
-| `publishing_status` | read | Patreon publishing queue: settings, pool, batches, next run; per image only `prompt` and `created_at` |
+| `publishing_status` | read | Patreon settings, pool, batches and next ready batch for Codex. Per image only `prompt` and `created_at` |
 | `publishing_manage` | mutate | approve/withdraw images, create and edit batches and tiers, ready/draft/retry/resolve, reorder the queue, pause/resume; IDs and text only |
 | `comfyui_admin` | admin | restart, free_memory or install_node on the configured ComfyUI |
 | `prompt_search` | read | discover Prompt Library categories and entries |
@@ -161,7 +161,10 @@ when available.
 
 ## Publishing tools
 
-`publishing_status` returns the queue state plus `images`, a map of image ID to
+`publishing_status` identifies Codex as the scheduler. Its `next_run.batch_id`
+is the first ready batch. The legacy Backend time fields do not specify
+an execution time. Follow the [project Skill](../publisher/codex/patreon-publish/SKILL.md)
+for publication. MCP returns the queue state plus `images`, a map of image ID to
 `{prompt, created_at}` read from the Gallery; it never returns image paths, URLs or
 bytes, so group images by prompt and refer to them by ID. `publishing_manage` takes an
 `action` and the IDs and text it requires. Use `image_ids` for approval and

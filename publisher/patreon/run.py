@@ -1,4 +1,4 @@
-"""Claim one daily batch and report the observed Patreon result."""
+"""Retired Chrome publisher. The current Codex workflow is in publisher/README.md."""
 import argparse
 import logging
 import os
