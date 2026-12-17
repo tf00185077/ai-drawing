@@ -18,7 +18,19 @@ Base = declarative_base()
 # 既有 SQLite DB 缺少的可為空欄位 → 啟動時以 ALTER TABLE 補上（此專案無 migration 框架）。
 # 僅新增 nullable 欄位，對既有資料無破壞性。
 _ADDITIVE_COLUMNS: dict[str, dict[str, str]] = {
-    "publish_settings": {"active_attempt_id": "INTEGER"},
+    "publish_settings": {
+        "active_attempt_id": "INTEGER",
+        "folder_error": "VARCHAR(64)",
+        "folders_activated": "BOOLEAN",
+    },
+    "publish_approvals": {"revision": "VARCHAR(32)"},
+    "publish_batch_members": {"revision": "VARCHAR(32)"},
+    "publish_batches": {
+        "working_revision": "INTEGER",
+        "history_saved": "BOOLEAN",
+        "membership_pending": "BOOLEAN",
+    },
+    "publish_attempts": {"folder_mode": "BOOLEAN", "claimed_title": "VARCHAR(256)"},
     "downloaded_resources": {
         "civitai_file_id": "VARCHAR(128)",
         "air": "VARCHAR(512)",

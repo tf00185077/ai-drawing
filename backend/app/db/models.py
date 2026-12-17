@@ -3,8 +3,9 @@
 欄位：圖片路徑、checkpoint、LoRA、seed、steps、prompt、生成時間
 """
 from datetime import datetime, timezone
+from uuid import uuid4
 from sqlalchemy.orm import relationship
-from sqlalchemy import Boolean, CheckConstraint, Column, Integer, String, Text, DateTime, Float, BigInteger, ForeignKey, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Column, Integer, String, Text, DateTime, Float, BigInteger, ForeignKey, UniqueConstraint, JSON
 
 from app.db.database import Base
 
@@ -474,6 +475,8 @@ class PublishApproval(Base):
     image_id = Column(Integer, ForeignKey("generated_images.id"), primary_key=True)
     approved_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     approved_via = Column(String(32), nullable=False)
+    # Old rows have a null revision. Withdrawing and approving again always creates a new one.
+    revision = Column(String(32), default=lambda: uuid4().hex)
 
 
 class PublishBatch(Base):
@@ -488,6 +491,9 @@ class PublishBatch(Base):
     post_url = Column(String(512), nullable=True)
     published_at = Column(DateTime, nullable=True)
     last_error_code = Column(String(64), nullable=True)
+    working_revision = Column(Integer, default=0)
+    history_saved = Column(Boolean)
+    membership_pending = Column(Boolean)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -505,6 +511,7 @@ class PublishBatchMember(Base):
     image_id = Column(Integer, ForeignKey("generated_images.id"), primary_key=True)
     batch_id = Column(Integer, ForeignKey("publish_batches.id"), nullable=False, index=True)
     position = Column(Integer, nullable=False)
+    revision = Column(String(32), default=lambda: uuid4().hex)
 
 
 class PublishSettings(Base):
@@ -518,6 +525,8 @@ class PublishSettings(Base):
     max_images = Column(Integer, nullable=False, default=60)
     paused = Column(Boolean, nullable=False, default=False)
     active_attempt_id = Column(Integer, nullable=True)  # claim lock: set while a publish run is open
+    folder_error = Column(String(64))
+    folders_activated = Column(Boolean)
 
 
 class PublishAttempt(Base):
@@ -534,8 +543,35 @@ class PublishAttempt(Base):
     draft_url = Column(String(512), nullable=True)
     notified_at = Column(DateTime, nullable=True)
     claimed_tier = Column(String(128), nullable=True)
+    claimed_title = Column(String(256))
+    folder_mode = Column(Boolean)
     published_at = Column(DateTime, nullable=True)  # verified Patreon timestamp in Taipei wall time
     resolved_published = Column(Boolean, nullable=True)  # owner settlement of an unknown outcome
+
+
+class PublishUpload(Base):
+    """One immutable selection per attempt, retained even if the post fails."""
+    __tablename__ = "publish_uploads"
+
+    attempt_id = Column(Integer, ForeignKey("publish_attempts.id"), primary_key=True)
+    batch_id = Column(Integer, ForeignKey("publish_batches.id"), nullable=False, index=True)
+    captured_at = Column(DateTime, nullable=False)  # Taipei wall time
+    manifest = Column(JSON, nullable=False)
+    confirmed = Column(Boolean, nullable=False, default=False)
+    archived = Column(Boolean, nullable=False, default=False)
+    archive_error = Column(String(64))
+
+
+class PublishSentImage(Base):
+    """Confirmed Gallery identities, independent of later assignment or withdrawal."""
+    __tablename__ = "publish_sent_images"
+
+    batch_id = Column(Integer, ForeignKey("publish_batches.id"), primary_key=True)
+    image_id = Column(Integer, ForeignKey("generated_images.id"), primary_key=True, index=True)
+    position = Column(Integer, nullable=False)
+    approval_revision = Column(String(32))
+    assignment_revision = Column(String(32))
+    attempt_id = Column(Integer, ForeignKey("publish_attempts.id"))
 
 
 # Register the series tables on the same metadata used by startup and managed trials.

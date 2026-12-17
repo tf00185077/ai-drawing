@@ -1,21 +1,25 @@
 """Daily Patreon publishing API: approvals, batches, queue, claims and notifications."""
 from datetime import datetime, timedelta
+from ipaddress import ip_address
 from typing import Callable
+from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import GeneratedImage, PublishApproval, PublishBatch, PublishBatchMember
+from app.db.models import GeneratedImage, PublishApproval, PublishBatch, PublishBatchMember, PublishUpload
 from app.schemas.publishing import (
     ApprovalsIn,
     ApprovalsOut,
     BatchCreate,
     BatchOut,
     BatchPatch,
+    CaptureIn,
     ClaimOut,
+    DraftIn,
     ImageIdsIn,
     BatchImagesIn,
     JobImageOut,
@@ -25,9 +29,12 @@ from app.schemas.publishing import (
     ReportIn,
     ResolveIn,
     RetryIn,
+    SelectionIn,
+    SelectionScope,
     SettingsOut,
     SettingsPatch,
     StateOut,
+    UploadOut,
 )
 from app.services import publishing as pub
 
@@ -54,6 +61,36 @@ class PublishingRoute(APIRoute):
 router = APIRouter(prefix="/api/publishing", tags=["publishing"], route_class=PublishingRoute)
 
 
+def _local(host: str | None) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host or "").is_loopback
+    except ValueError:
+        return False
+
+
+def require_local_publisher(request: Request) -> None:
+    """The owner UI and daily publisher may access local media from this host only."""
+    origin = request.headers.get("origin")
+    try:
+        allowed = (request.client and (
+                       (_local(request.client.host) and _local(request.url.hostname))
+                       or (request.client.host == "testclient" and request.url.hostname == "testserver")
+                   )
+                   and request.headers.get("sec-fetch-site") != "cross-site"
+                   and (not origin or _local(urlsplit(origin).hostname))
+                   and all(_local(ip.strip()) for header in request.headers.getlist("x-forwarded-for")
+                           for ip in header.split(",")))
+    except ValueError:
+        allowed = False
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Local publisher access required.")
+
+
+_LOCAL = [Depends(require_local_publisher)]
+
+
 def tx_db():
     """Service functions commit on success; whatever is left uncommitted (errors) is rolled back."""
     gen = get_db()
@@ -65,11 +102,14 @@ def tx_db():
         gen.close()
 
 
-def _batch_out(db: Session, batch: PublishBatch, settings=None, attempts=None) -> BatchOut:
+def _batch_out(
+    db: Session, batch: PublishBatch, settings=None, attempts=None, *, captured: dict[int, str] | None = None,
+) -> BatchOut:
     settings = settings if settings is not None else pub.get_settings(db)
     if attempts is None:
         attempts = pub.latest_batch_attempts(db, [batch.id])
     attempt = attempts.get(batch.id)
+    upload = db.get(PublishUpload, attempt.id) if attempt and attempt.folder_mode else None
     tier = batch.tier_override or settings.default_tier
     if attempt and batch.status in (pub.PUBLISHING, pub.PUBLISHED, pub.NEEDS_CHECK, pub.FAILED):
         tier = attempt.claimed_tier
@@ -79,6 +119,18 @@ def _batch_out(db: Session, batch: PublishBatch, settings=None, attempts=None) -
         status=batch.status,
         queue_position=batch.queue_position,
         tier=tier,
+        working_tier=batch.tier_override or settings.default_tier,
+        captured_batches=captured or None,
+        folder_error=settings.folder_error if pub.folders_enabled() else None,
+        membership_pending=bool(batch.membership_pending),
+        active_attempt_id=attempt.id if attempt and batch.status == pub.PUBLISHING else None,
+        upload=UploadOut(
+            attempt_id=upload.attempt_id, captured_at=upload.captured_at.replace(tzinfo=pub.TAIPEI),
+            confirmed=upload.confirmed, archived=upload.archived, archive_error=upload.archive_error,
+            title=upload.manifest["title"], tier=upload.manifest["tier"], names=upload.manifest["names"],
+            image_ids=upload.manifest["image_ids"], hashes=upload.manifest["hashes"],
+            excluded=upload.manifest["excluded"],
+        ) if upload else None,
         tier_override=batch.tier_override,
         recovery_attempt_id=attempt.id if attempt and batch.status in (pub.NEEDS_CHECK, pub.FAILED) else None,
         image_ids=[m.image_id for m in sorted(batch.members, key=lambda m: m.position)],
@@ -120,6 +172,8 @@ def get_state(db: Session = Depends(tx_db)):
     posted_today = pub.day_blocked(db, now)
     run_day = now.date() + timedelta(days=1) if posted_today else now.date()
     return StateOut(
+        folders_enabled=pub.folders_enabled(),
+        folder_error=settings.folder_error,
         settings=_settings_out(settings),
         pool=pool,
         batches=[_batch_out(db, b, settings, attempts) for b in batches],
@@ -127,18 +181,53 @@ def get_state(db: Session = Depends(tx_db)):
     )
 
 
+def _selection(db: Session, image_ids: list[int], scope: SelectionScope | None = None) -> dict[int, str]:
+    """Check the selected originals under the same SQLite writer as the ensuing change."""
+    if not image_ids or (not scope and not pub.folders_enabled()):
+        return {}
+    pub._reserve(db)
+    captured = {}
+    for state in pub.publish_state_for(db, image_ids).values():
+        batch_id = state["batch_id"]
+        if state.get("captured_at") and batch_id is not None:
+            captured[batch_id] = state["captured_at"]
+        if scope:
+            if state["published"]:
+                status = "published"
+            elif batch_id is not None:
+                status = "batched"
+            else:
+                status = "approved" if state["approved"] else "unapproved"
+            if scope.publish_status != status or (scope.batch_id is not None and scope.batch_id != batch_id):
+                raise pub.PublishingError("selection_changed", "Refresh Gallery and select the matching images again.")
+    return captured
+
+
+def _approval_result(db: Session, ids: list[int], captured: dict[int, str], batch=None):
+    output = ApprovalsOut(image_ids=ids)
+    if batch is not None:
+        output.batch = _batch_out(db, batch)
+    if captured:
+        output.captured_batches = captured
+    if pub.folders_enabled() and (error := pub.get_settings(db).folder_error):
+        output.folder_error = error
+    return output
+
+
 @router.post("/approvals", response_model=ApprovalsOut, response_model_exclude_unset=True)
 def approve(body: ApprovalsIn, db: Session = Depends(tx_db)):
+    captured = _selection(db, body.image_ids, body.expected_scope)
     if body.batch_id is None and body.new_batch_name is None:
-        return ApprovalsOut(image_ids=pub.approve_images(db, body.image_ids, body.via))
+        return _approval_result(db, pub.approve_images(db, body.image_ids, body.via), captured)
     ids, batch = pub.approve_into_draft(db, body.image_ids, body.via,
                                         batch_id=body.batch_id, new_batch_name=body.new_batch_name)
-    return ApprovalsOut(image_ids=ids, batch=_batch_out(db, batch))
+    return _approval_result(db, ids, captured, batch)
 
 
 @router.post("/approvals/withdraw", response_model=ApprovalsOut, response_model_exclude_unset=True)
-def withdraw_many(body: ImageIdsIn, db: Session = Depends(tx_db)):
-    return ApprovalsOut(image_ids=pub.withdraw_approvals(db, body.image_ids))
+def withdraw_many(body: SelectionIn, db: Session = Depends(tx_db)):
+    captured = _selection(db, body.image_ids, body.expected_scope)
+    return _approval_result(db, pub.withdraw_approvals(db, body.image_ids), captured)
 
 
 @router.delete("/approvals/{image_id}", status_code=204)
@@ -149,7 +238,9 @@ def withdraw(image_id: int, db: Session = Depends(tx_db)):
 
 @router.post("/batches", response_model=BatchOut)
 def create_batch(body: BatchCreate, db: Session = Depends(tx_db)):
-    return _batch_out(db, pub.create_batch(db, name=body.name, image_ids=body.image_ids))
+    captured = _selection(db, body.image_ids)
+    batch = pub.create_batch(db, name=body.name, image_ids=body.image_ids)
+    return _batch_out(db, batch, captured=captured)
 
 
 @router.patch("/batches/{batch_id}", response_model=BatchOut)
@@ -160,12 +251,16 @@ def patch_batch(batch_id: int, body: BatchPatch, db: Session = Depends(tx_db)):
 
 @router.post("/batches/{batch_id}/images", response_model=BatchOut)
 def append_images(batch_id: int, body: ImageIdsIn, db: Session = Depends(tx_db)):
-    return _batch_out(db, pub.append_to_batch(db, batch_id, body.image_ids))
+    captured = _selection(db, body.image_ids)
+    batch = pub.append_to_batch(db, batch_id, body.image_ids)
+    return _batch_out(db, batch, captured=captured)
 
 
 @router.put("/batches/{batch_id}/images", response_model=BatchOut)
 def set_images(batch_id: int, body: BatchImagesIn, db: Session = Depends(tx_db)):
-    return _batch_out(db, pub.set_batch_images(db, batch_id, **body.model_dump()))
+    captured = _selection(db, body.image_ids)
+    batch = pub.set_batch_images(db, batch_id, **body.model_dump())
+    return _batch_out(db, batch, captured=captured)
 
 
 @router.post("/batches/{batch_id}/ready", response_model=BatchOut)
@@ -209,20 +304,34 @@ def patch_settings(body: SettingsPatch, db: Session = Depends(tx_db)):
     return _settings_out(pub.update_settings(db, **body.model_dump(exclude_unset=True)))
 
 
-@router.post("/claims", response_model=ClaimOut)
-def claim(db: Session = Depends(tx_db)):
-    claimed = pub.claim_next(db)
-    return ClaimOut(
-        attempt_id=claimed.attempt_id,
-        batch_id=claimed.batch_id,
-        title=claimed.title,
-        tier=claimed.tier,
-        files=claimed.files,
-        publish_before=claimed.publish_before,
-    )
+@router.post("/claims", response_model=ClaimOut, dependencies=_LOCAL)
+def claim(db: Session = Depends(tx_db), codex_head: int | None = Query(None, gt=0)):
+    return pub.claim_next(db, codex_head=codex_head)
 
 
-@router.post("/attempts/{attempt_id}/report", response_model=BatchOut)
+@router.post("/attempts/{attempt_id}/capture", response_model=ClaimOut, dependencies=_LOCAL)
+def capture(attempt_id: int, body: CaptureIn, db: Session = Depends(tx_db)):
+    return pub.capture_attempt(db, attempt_id, **body.model_dump())
+
+
+@router.get("/attempts/{attempt_id}/capture", response_model=ClaimOut, dependencies=_LOCAL)
+def active_capture(attempt_id: int, response: Response, db: Session = Depends(tx_db)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return pub.active_capture(db, attempt_id)
+
+
+@router.post("/attempts/{attempt_id}/draft", status_code=204, dependencies=_LOCAL)
+def bind_draft(attempt_id: int, body: DraftIn, db: Session = Depends(tx_db)):
+    pub.bind_draft(db, attempt_id, body.draft_url)
+    return Response(status_code=204)
+
+
+@router.post("/attempts/{attempt_id}/archive", response_model=BatchOut, dependencies=_LOCAL)
+def retry_archive(attempt_id: int, db: Session = Depends(tx_db)):
+    return _batch_out(db, pub.retry_archive(db, attempt_id))
+
+
+@router.post("/attempts/{attempt_id}/report", response_model=BatchOut, dependencies=_LOCAL)
 def report(attempt_id: int, body: ReportIn, db: Session = Depends(tx_db)):
     batch = pub.report_attempt(
         db,
@@ -250,8 +359,13 @@ def job_images(job_id: str, db: Session = Depends(tx_db)):
     ]
 
 
-def _attempt_out(a) -> NotificationOut:
+def _attempt_out(db: Session, a) -> NotificationOut:
+    upload = db.get(PublishUpload, a.id) if a.folder_mode else None
     return NotificationOut(
+        claimed_title=a.claimed_title,
+        captured_at=upload.captured_at.replace(tzinfo=pub.TAIPEI) if upload else None,
+        upload_count=len(upload.manifest["files"]) if upload else None,
+        archive_pending=bool(upload and upload.confirmed and not upload.archived),
         attempt_id=a.id,
         batch_id=a.batch_id,
         claimed_tier=a.claimed_tier,
@@ -270,12 +384,12 @@ def _attempt_out(a) -> NotificationOut:
 @router.get("/notifications", response_model=list[NotificationOut])
 def notifications(db: Session = Depends(tx_db)):
     pub.expire_stale_claims(db)
-    return [_attempt_out(a) for a in pub.pending_notifications(db)]
+    return [_attempt_out(db, a) for a in pub.pending_notifications(db)]
 
 
 @router.get("/attempts", response_model=list[NotificationOut])
 def attempts(limit: int = Query(50, ge=1, le=100), db: Session = Depends(tx_db)):
-    return [_attempt_out(a) for a in pub.recent_attempts(db, limit)]
+    return [_attempt_out(db, a) for a in pub.recent_attempts(db, limit)]
 
 
 @router.post("/notifications/{attempt_id}/ack", status_code=204)

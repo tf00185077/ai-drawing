@@ -129,11 +129,18 @@ def render_status(state: dict) -> str:
         f"· {display_name(batch)} {image_count(batch)}/{settings['min_images']}"
         for batch in state["batches"] if batch["status"] == "draft"
     ])
+    notices = []
+    if state.get("folder_error"):
+        notices.append("資料夾尚未同步，請在電腦上檢查。")
+    for batch in state["batches"]:
+        if batch["status"] in {"publishing", "needs_check"} and (saved := batch.get("upload")):
+            notices.append(f"批次 #{batch['id']} 已於 {saved['captured_at']} 保存上傳版本，後續修改只影響工作副本。")
     return (
         f"📅 下一篇：{next_text}\n"
         f"佇列（可發布）  {queue_text}\n"
         f"草稿            {draft_text}\n"
         f"未分批已核准：{len(state['pool'])} 張"
+        + ("\n" + _bounded_items(notices) if notices else "")
     )
 
 
@@ -309,8 +316,12 @@ class ApprovalView(PublishingView):
                 destination += f"現在 {len(state['pool'])} 張"
         else:
             destination = f"「{display_name(batch)}」現在 {image_count(batch)}/{self.min_images} 張"
+        if approved.get("folder_error"):
+            destination += "\n資料夾尚未同步，請在電腦上檢查。"
+        for batch_id, when in (approved.get("captured_batches") or {}).items():
+            destination += f"\n批次 #{batch_id} 已於 {when} 擷取，修改只影響工作副本。"
         await interaction.edit_original_response(
-            content=f"✅ 已核准 {image_text} → {destination}", view=None, allowed_mentions=NO_MENTIONS,
+            content=f"✅ 已核准 {image_text} → {destination}"[:1999], view=None, allowed_mentions=NO_MENTIONS,
         )
         self.stop()
 
@@ -392,7 +403,7 @@ class NotificationView(PublishingView):
             self.add_action(discord.ui.Button(label=PAUSE_LABEL), self.pause)
         elif outcome == "unknown_after_publish" and batch_id is not None:
             self.add_action(discord.ui.Button(label="已發出（貼網址）"), self.ask_for_url)
-            self.add_action(discord.ui.Button(label="沒發出，退回佇列"), self.return_to_queue)
+            self.add_action(discord.ui.Button(label="確認未發出"), self.confirm_unpublished)
 
     async def retry(self, interaction):
         await interaction.response.defer()
@@ -419,10 +430,15 @@ class NotificationView(PublishingView):
         )
         await self.confirm(interaction, f"✅ 已確認發出：<{post_url}>")
 
-    async def return_to_queue(self, interaction):
+    async def confirm_unpublished(self, interaction):
         await interaction.response.defer()
-        await self.api.resolve(self.batch_id, expected_attempt_id=self.attempt_id, published=False)
-        await self.confirm(interaction, "✅ 已退回發布佇列。")
+        batch = await self.api.resolve(self.batch_id, expected_attempt_id=self.attempt_id, published=False)
+        text = "✅ 已確認未發出。"
+        if batch["status"] == "draft":
+            text += "批次已退回草稿。如要重新排入佇列，請再次「標為可發布」。"
+        elif batch["status"] == "ready":
+            text += "已退回發布佇列。"
+        await self.confirm(interaction, text)
 
     async def confirm(self, interaction, text: str):
         await interaction.edit_original_response(content=text, view=None, allowed_mentions=NO_MENTIONS)

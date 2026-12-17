@@ -141,7 +141,7 @@ def test_managed_drain_allows_only_settlement_until_response_finishes(tmp_path, 
             raise AssertionError("release command was not observed")
 
         try:
-            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1") as client:
                 assert (await client.post(path, json=body)).status_code == 503
                 await command("open")
                 await command("close")

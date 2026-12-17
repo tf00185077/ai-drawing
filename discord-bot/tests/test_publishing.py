@@ -281,11 +281,12 @@ async def test_notification_ack_failure_retries_ack_without_resending():
     assert api.ack.await_count == 2
 
 
-async def test_needs_check_url_modal_rechecks_authorization_before_resolving():
+@pytest.mark.parametrize("error_code", ["claim_lost", "returned_to_draft"])
+async def test_needs_check_url_modal_rechecks_authorization_before_resolving(error_code):
     from bot.publishing import NotificationPoller
 
     api = SimpleNamespace(
-        notifications=AsyncMock(return_value=[notification(result="unknown_after_publish", error="claim_lost")]),
+        notifications=AsyncMock(return_value=[notification(result="unknown_after_publish", error=error_code)]),
         ack=AsyncMock(), resolve=AsyncMock(),
         state=AsyncMock(return_value=state(batch(1, "Hana", "needs_check", [101, 102]))),
     )
@@ -468,12 +469,44 @@ async def test_concurrent_approval_click_gets_an_ephemeral_response_while_view_i
     api.approve.assert_not_awaited()
 
 
+@pytest.mark.parametrize("status", ["ready", "draft"])
+async def test_unpublished_confirmation_reports_the_returned_batch_status(status):
+    from bot.publishing_views import NotificationView
+
+    api = SimpleNamespace(resolve=AsyncMock(return_value=batch(1, "Hana", status, [101])))
+    view = NotificationView("unknown_after_publish", 1, 13, OWNER, api=api, guild_id=GUILD)
+    click = interaction()
+    await view.children[1].callback(click)
+    text = click.edit_original_response.await_args.kwargs["content"]
+    if status == "draft":
+        assert "草稿" in text and "標為可發布" in text and "已退回發布佇列" not in text
+    else:
+        assert "佇列" in text
+    assert "佇列" not in view.children[1].label
+
+
+async def test_returning_to_draft_is_not_a_retryable_failure():
+    from bot.publishing import NotificationPoller
+
+    api = SimpleNamespace(
+        notifications=AsyncMock(return_value=[notification(error="returned_to_draft")]),
+        state=AsyncMock(return_value=state(batch(1, "Hana", "draft", [101]))),
+        ack=AsyncMock(),
+    )
+    destination = channel()
+    await NotificationPoller(api, destination, owner_user_id=OWNER, guild_id=GUILD).poll_once()
+    message = destination.send.await_args
+    assert "草稿" in message.args[0] and "失敗" not in message.args[0]
+    assert "view" not in message.kwargs
+
+
 @pytest.mark.parametrize("resolved, headline", [(True, "已確認發布"), (False, "已確認未發出")])
 async def test_delayed_notice_uses_the_owner_settlement_without_stale_controls(resolved, headline):
     from bot.publishing import NotificationPoller
 
     attempt = notification(result="unknown_after_publish", error="claim_lost")
     attempt["resolved_published"] = resolved
+    attempt.update(claimed_title="Original", claimed_tier="Gold", upload_count=9)
     attempt["post_url"] = "https://www.patreon.com/posts/hana-123" if resolved else None
     api = SimpleNamespace(
         notifications=AsyncMock(return_value=[attempt]),
@@ -484,5 +517,7 @@ async def test_delayed_notice_uses_the_owner_settlement_without_stale_controls(r
     await NotificationPoller(api, destination, owner_user_id=OWNER, guild_id=GUILD).poll_once()
     message = destination.send.await_args
     assert headline in message.args[0]
+    assert "Original" in message.args[0] and "9 張" in message.args[0] and "Gold" in message.args[0]
+    assert "Hana" not in message.args[0]
     assert "view" not in message.kwargs
     api.ack.assert_awaited_once_with(13)

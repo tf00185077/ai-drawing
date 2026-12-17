@@ -1,4 +1,6 @@
+import type { GalleryStatus } from "../types/api";
 import type {
+  BatchFolder,
   PublishBatch,
   PublishAttempt,
   PublishSettings,
@@ -37,11 +39,36 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const getState = () => request<PublishingState>("GET", "/state");
 export const getAttempts = () => request<PublishAttempt[]>("GET", "/attempts");
+export const getBatchFolder = (id: number) => request<BatchFolder>("GET", `/batches/${id}/folder`);
+export const retryBatchFolder = (id: number) => request<BatchFolder>("POST", `/batches/${id}/folder/retry`);
+export const retryFolders = () => request<void>("POST", "/folder/retry");
 
-export const approveImages = (imageIds: number[], via = "web") =>
-  request<{ image_ids: number[] }>("POST", "/approvals", { image_ids: imageIds, via });
-export const withdrawApprovals = (imageIds: number[]) =>
-  request<{ image_ids: number[] }>("POST", "/approvals/withdraw", { image_ids: imageIds });
+export type ApprovalDestination =
+  | { new_batch_name: string; batch_id?: never }
+  | { batch_id: number; new_batch_name?: never };
+
+export interface ApprovalScope {
+  publish_status: Exclude<GalleryStatus, "all">;
+  batch_id?: number;
+}
+
+export interface ApprovalResult {
+  image_ids: number[];
+  batch?: PublishBatch;
+  captured_batches?: Record<string, string> | null;
+  folder_error?: string | null;
+}
+
+export const approveImages = (
+  imageIds: number[], via = "web", destination?: ApprovalDestination, expectedScope?: ApprovalScope,
+) =>
+  request<ApprovalResult>("POST", "/approvals", {
+    image_ids: imageIds, via, ...destination, expected_scope: expectedScope,
+  });
+export const withdrawApprovals = (imageIds: number[], expectedScope?: ApprovalScope) =>
+  request<ApprovalResult>("POST", "/approvals/withdraw", {
+    image_ids: imageIds, expected_scope: expectedScope,
+  });
 
 export const createBatch = (name?: string, imageIds: number[] = []) =>
   request<PublishBatch>("POST", "/batches", { name: name || null, image_ids: imageIds });

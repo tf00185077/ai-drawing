@@ -3,8 +3,10 @@
  * Sections: unbatched pool, batches by status, queue, settings, attempts/errors.
  * Reordering uses native HTML5 drag-and-drop plus up/down buttons.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "../api/publishing";
+import BatchFolderPanel, { patreonPostLink } from "../components/BatchFolderPanel";
+import { batchLabels } from "../types/publishing";
 import type {
   BatchStatus,
   PublishBatch,
@@ -13,16 +15,10 @@ import type {
   PublishingState,
 } from "../types/publishing";
 
-const EDITABLE: BatchStatus[] = ["draft", "ready", "failed"];
+function canEdit(batch: PublishBatch, state: PublishingState) {
+  return state.folders_enabled || ["draft", "ready", "failed"].includes(batch.status);
+}
 const STATUS_ORDER: BatchStatus[] = ["draft", "ready", "failed", "needs_check", "publishing", "published"];
-const STATUS_LABEL: Record<BatchStatus, string> = {
-  draft: "草稿",
-  ready: "就緒",
-  failed: "失敗",
-  needs_check: "待確認",
-  publishing: "發佈中",
-  published: "已發佈",
-};
 
 const IMAGE_MIME = "application/x-publish-image";
 const BATCH_MIME = "application/x-publish-batch";
@@ -72,11 +68,15 @@ export default function Publishing() {
   const [attempts, setAttempts] = useState<PublishAttempt[]>([]);
   const [error, setError] = useState<{ message: string; hint: string } | null>(null);
   const [selectedPool, setSelectedPool] = useState<number[]>([]);
+  const latestRead = useRef(0);
 
   const reload = useCallback(async () => {
+    const read = ++latestRead.current;
     const [current, history] = await Promise.all([api.getState(), api.getAttempts()]);
+    if (read !== latestRead.current) return;
     setState(current);
     setAttempts(history);
+    setSelectedPool((selected) => selected.filter((id) => current.pool.includes(id)));
   }, []);
 
   const run = useCallback(
@@ -95,15 +95,21 @@ export default function Publishing() {
     [reload],
   );
 
-  useEffect(() => {
-    run(async () => {});
-  }, [run]);
+  const refresh = useCallback(() => {
+    setError(null);
+    return reload().catch((e) => setError({ message: e.message, hint: e.hint }));
+  }, [reload]);
+
+  useEffect(() => { refresh(); }, [refresh]);
 
   if (!state) {
     return (
       <div>
         <h1 className="text-2xl font-bold text-white">發佈</h1>
-        {error ? <ErrorBanner error={error} /> : <p className="mt-4 text-slate-500">載入中...</p>}
+        {error ? <>
+          <ErrorBanner error={error} />
+          <button className={btn} onClick={refresh}>重新整理</button>
+        </> : <p className="mt-4 text-slate-500">載入中...</p>}
       </div>
     );
   }
@@ -118,7 +124,7 @@ export default function Publishing() {
     run(async () => {
       const { imageId, from } = drag;
       const source = from === null ? undefined : batchById.get(from);
-      if (from !== null && (!source || !EDITABLE.includes(source.status))) return;
+      if (from !== null && (!source || !canEdit(source, state))) return;
       if (target === null) {
         if (source) await api.setBatchImages(
           source.id, source.image_ids.filter((id) => id !== imageId), source.image_ids, { [imageId]: from },
@@ -126,7 +132,7 @@ export default function Publishing() {
         return;
       }
       const destination = batchById.get(target);
-      if (!destination || !EDITABLE.includes(destination.status)) return;
+      if (!destination || !canEdit(destination, state)) return;
       const order = destination.image_ids.filter((id) => id !== imageId);
       order.splice(index ?? order.length, 0, imageId);
       await api.setBatchImages(target, order, destination.image_ids, { [imageId]: from });
@@ -142,7 +148,11 @@ export default function Publishing() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">發佈</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-bold text-white">發佈</h1>
+          <button className={btn} onClick={refresh}>重新整理</button>
+          <a className="text-sm text-emerald-400 hover:underline" href="/gallery">返回圖庫</a>
+        </div>
         <p className="text-slate-400 mt-1">
           下次發佈：{state.next_run.time.replace("T", " ")}
           {state.next_run.batch_id != null && `（批次 #${state.next_run.batch_id}）`}
@@ -151,6 +161,12 @@ export default function Publishing() {
       </div>
 
       {error && <ErrorBanner error={error} />}
+      {state.folders_enabled && state.folder_error && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded border border-amber-600 bg-amber-950/40 px-3 py-2 text-sm text-amber-300">
+          工作資料夾同步未完成 · {state.folder_error}
+          <button className={btn} onClick={() => run(api.retryFolders)}>重試全部本機同步</button>
+        </div>
+      )}
 
       <section>
         <h2 className="text-lg font-semibold text-white">未分批圖片（{state.pool.length}）</h2>
@@ -253,11 +269,11 @@ export default function Publishing() {
         {batchesByStatus.map((g) => (
           <div key={g.status} className="mt-4">
             <h3 className="text-slate-300 font-medium">
-              {STATUS_LABEL[g.status]}（{g.batches.length}）
+              {batchLabels[g.status]}（{g.batches.length}）
             </h3>
             <div className="mt-2 space-y-3">
               {g.batches.map((b) => (
-                <BatchCard key={b.id} batch={b} state={state} run={run} moveImage={moveImage} />
+                <BatchCard key={b.id} batch={b} state={state} run={run} moveImage={moveImage} refresh={refresh} />
               ))}
             </div>
           </div>
@@ -279,6 +295,9 @@ export default function Publishing() {
                 </div>
                 {n.error_code && <div className="text-amber-500">錯誤：{n.error_code}{n.error_hint && " · " + n.error_hint}</div>}
                 {n.post_url && <div className="text-slate-400 break-all">貼文：{n.post_url}</div>}
+                {n.batch_id != null && state.folders_enabled && (
+                  <a className="text-sky-300 hover:underline" href={`#history-${n.batch_id}`}>查看批次上傳紀錄</a>
+                )}
                 {n.draft_url && <div className="text-slate-400 break-all">草稿：{n.draft_url}</div>}
                 <div className="text-slate-500">{n.started_at.slice(0, 19).replace("T", " ")}</div>
               </div>
@@ -299,30 +318,20 @@ function ErrorBanner({ error }: { error: { message: string; hint: string } }) {
   );
 }
 
-function patreonPostLink(value: string | null): string | null {
-  if (!value) return null;
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === "https:" && (parsed.host === "www.patreon.com" || parsed.host === "patreon.com") &&
-      !parsed.username && !parsed.password && /^\/(?:[^/]+\/)?posts\/[^/]+\/?$/.test(parsed.pathname)
-      ? parsed.href : null;
-  } catch {
-    return null;
-  }
-}
-
 function BatchCard({
   batch,
   state,
   run,
   moveImage,
+  refresh,
 }: {
   batch: PublishBatch;
   state: PublishingState;
   run: (fn: () => Promise<unknown>) => Promise<void>;
   moveImage: (drag: ImageDrag, target: number | null, index?: number) => Promise<void>;
+  refresh: () => Promise<void>;
 }) {
-  const editable = EDITABLE.includes(batch.status);
+  const editable = canEdit(batch, state);
   const [editedName, setEditedName] = useState<string | null>(null);
   const [editedTier, setEditedTier] = useState<string | null>(null);
   const name = editedName ?? batch.name ?? "";
@@ -334,12 +343,14 @@ function BatchCard({
   const ids = batch.image_ids;
   const count = `${ids.length}/${state.settings.max_images}`;
   const postHref = patreonPostLink(batch.post_url);
+  const workingTier = batch.working_tier === undefined ? batch.tier : batch.working_tier;
 
   const reorder = (from: number, to: number) => run(() => api.setBatchImages(batch.id, moveItem(ids, from, to), ids, { [ids[from]]: batch.id }));
 
   return (
     <div
-      className="p-3 rounded-lg border border-slate-700 bg-slate-900/50"
+      id={`history-${batch.id}`}
+      className="scroll-mt-4 p-3 rounded-lg border border-slate-700 bg-slate-900/50 target:border-sky-500"
       onDragOver={(e) => editable && e.preventDefault()}
       onDrop={(e) => {
         const raw = e.dataTransfer.getData(IMAGE_MIME);
@@ -390,9 +401,9 @@ function BatchCard({
         ) : (
           <span className="text-white">{batch.name || `批次 #${batch.id}`}</span>
         )}
-        <span className="px-2 py-0.5 rounded bg-slate-800 text-xs text-slate-300">{STATUS_LABEL[batch.status]}</span>
+        <span className="px-2 py-0.5 rounded bg-slate-800 text-xs text-slate-300">{batchLabels[batch.status]}</span>
         <span className="text-xs text-slate-400">
-          {count} 張{batch.tier ? `，方案 ${batch.tier}` : ""}
+          {state.folders_enabled && "圖庫指派 · "}{count} 張{workingTier ? `，方案 ${workingTier}` : ""}
         </span>
       </div>
 
@@ -408,6 +419,18 @@ function BatchCard({
             {batch.post_url}
           </a>
         </p>
+      )}
+      {state.folders_enabled && (
+        <>
+          <BatchFolderPanel
+            batch={batch}
+            maxImages={state.settings.max_images}
+            syncError={state.folder_error}
+            refresh={refresh}
+            returnToDraft={() => run(() => api.markDraft(batch.id))}
+          />
+          <p className="mt-3 text-xs text-slate-400">圖庫原圖 · 拖曳以排序或移至其他批次，移出後保留核准。</p>
+        </>
       )}
 
       <div className="mt-2 flex flex-wrap gap-3">
@@ -472,11 +495,12 @@ function BatchCard({
         {batch.status === "needs_check" && !resolution && (
           <>
             <button className={btnPrimary} disabled={!canRecover} onClick={() => canRecover && setResolution({ attemptId: recoveryId })}>
-              Published (enter URL)
+              {state.folders_enabled ? "已發布，填寫貼文網址" : "Published (enter URL)"}
             </button>
             <button className={btn} disabled={!canRecover} onClick={() => canRecover && run(() => api.resolveBatch(batch.id, false, undefined, recoveryId))}>
-              Not published, return to queue
+              {state.folders_enabled ? "確認未發布，退回草稿" : "Not published, return to queue"}
             </button>
+            {state.folders_enabled && <span className="self-center text-sm text-slate-400">退回草稿後，須重新標為就緒才會排入佇列。</span>}
           </>
         )}
       </div>

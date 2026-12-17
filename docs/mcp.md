@@ -171,6 +171,12 @@ returns every member to the pool. `clear_tier` restores the default tier.
 Use `batch_ids` for queue ordering. Both `retry` and `resolve` require a positive
 `expected_attempt_id`. Read the batch's `recovery_attempt_id` from `publishing_status` first.
 A published resolution requires `published=true` and the Patreon `post_url`.
+With [publishing folders](publishing-folders.md), `image_ids` describes the working
+selection. The separate `upload` includes the captured order, count, title, tier and
+time. A null ID is a folder-only file. A captured image can still publish even
+when moved or withdrawn. Check `captured_batches` for the affected sources and
+`folder_error` for pending disk work. A negative resolution of a folder attempt
+returns it to draft until the owner authorizes it again.
 The Backend returns stable error codes and recovery hints.
 [Publishing operations](publishing.md)
 

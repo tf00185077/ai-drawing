@@ -16,9 +16,11 @@ Owner direction: [request](../requests/2026-12-10-phase-10-patreon-publishing.md
 
 The Backend owns image approvals, batches (one batch is one post), the queue,
 publish attempts and notifications. The computer UI, Discord and MCP are clients
-of that state. A scripted Playwright publisher on the same host, started by
-Windows Task Scheduler, publishes the first ready batch once per day after the
-configured time and reports back. No LLM sees images.
+of that state. A [local Codex automation](../publishing.md) starts at 09:00
+Asia/Taipei. It uses the Patreon and Ego Lite skills to claim one ready batch,
+create and verify the post, publish it and report the outcome in the same run.
+Only the first image goes above the title. The remaining images appear in order
+in the paid body. Keep image comparisons local and image data out of model input.
 
 ## Remove
 
@@ -26,10 +28,10 @@ Pending the owner's decision.
 
 ## Unknowns, riskiest first
 
-1. How long the saved Patreon login lasts in the automated Chrome session, and
+1. How long the saved Patreon login lasts in the Ego Lite session, and
    whether Patreon challenges repeated automated sessions.
 2. The real per-post image limit above 60.
-3. Patreon UI changes that break the selectors.
+3. Patreon UI changes that affect inline uploads and verification.
 
 ## First check
 

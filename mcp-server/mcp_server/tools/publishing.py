@@ -18,12 +18,30 @@ Action = Literal[
 _BATCH_KEYS = (
     "id", "name", "status", "queue_position", "tier", "tier_override", "image_ids",
     "post_url", "last_error_code", "last_error_hint", "recovery_attempt_id",
+    "active_attempt_id", "membership_pending", "working_tier", "folder_error", "captured_batches",
 )
 _SETTINGS_KEYS = ("publish_time", "default_tier", "min_images", "max_images", "paused")
 
 
 def _ok(tool: str, data: Any) -> str:
     return json.dumps({"ok": True, "tool": tool, "data": data}, ensure_ascii=False)
+
+
+def _batch_info(batch: dict) -> dict:
+    result = {key: batch[key] for key in _BATCH_KEYS if key in batch}
+    if upload := batch.get("upload"):
+        keys = ("attempt_id", "captured_at", "title", "tier", "image_ids",
+                "confirmed", "archived", "archive_error")
+        saved = {key: upload.get(key) for key in keys}
+        saved["count"] = len(saved["image_ids"] or [])
+        saved["excluded_count"] = len(upload.get("excluded") or [])
+        result["upload"] = saved
+    if batch.get("captured_batches") or batch.get("upload"):
+        result["edit_effect"] = (
+            "Edits affect working copies only. Saved uploads are unchanged, "
+            "so a moved image may still appear in the original post."
+        )
+    return result
 
 
 def _failure(tool: str, exc: Exception) -> str:
@@ -51,7 +69,7 @@ def publishing_status() -> str:
     try:
         client = _get_client()
         state = client.get("publishing/state")
-        batches = [{k: b.get(k) for k in _BATCH_KEYS} for b in state.get("batches", [])]
+        batches = [_batch_info(b) for b in state.get("batches", [])]
         pool = list(state.get("pool", []))
         next_run = state.get("next_run") or {}
         ids: list[int] = []
@@ -67,6 +85,8 @@ def publishing_status() -> str:
                 images[str(image_id)] = {"prompt": None, "created_at": None}
         settings = state.get("settings") or {}
         return _ok("publishing_status", {
+            "folders_enabled": bool(state.get("folders_enabled")),
+            "folder_error": state.get("folder_error"),
             "settings": {k: settings.get(k) for k in _SETTINGS_KEYS},
             "pool": pool,
             "batches": batches,
@@ -119,8 +139,11 @@ def publishing_manage(
         if action == "approve":
             resp = c.post("publishing/approvals", json={"image_ids": image_ids, "via": "mcp"})
         elif action == "withdraw":
-            c.post("publishing/approvals/withdraw", json={"image_ids": image_ids})
+            result = c.post("publishing/approvals/withdraw", json={"image_ids": image_ids}) or {}
             resp = {"withdrawn": list(image_ids)}
+            for key in ("captured_batches", "folder_error"):
+                if result.get(key):
+                    resp[key] = result[key]
         elif action == "create_batch":
             body: dict[str, Any] = {}
             if name is not None:
@@ -149,6 +172,12 @@ def publishing_manage(
             if post_url is not None:
                 body["post_url"] = post_url
             resp = c.post(f"{bp}/resolve", json=body)
+        if isinstance(resp, list):
+            resp = [_batch_info(b) for b in resp]
+        elif isinstance(resp, dict) and "id" in resp and "status" in resp:
+            resp = _batch_info(resp)
+        elif isinstance(resp, dict) and resp.get("captured_batches"):
+            resp["edit_effect"] = "The saved uploads are unchanged. This edit affects working copies only."
         return _ok(tool, resp)
     except Exception as e:
         return _failure(tool, e)

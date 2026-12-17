@@ -4,20 +4,24 @@
  */
 import { useEffect, useState } from "react";
 import ExecutionTargetSelect from "../components/ExecutionTargetSelect";
-import type { ExecutionTarget } from "../types/api";
+import GalleryApprovalDialog from "../components/GalleryApprovalDialog";
+import GalleryPublishFilters, {
+  ImageHistory, PublishBadge, initialFilters, rememberView, restoreView, type GalleryFilters,
+} from "../components/GalleryPublishFilters";
+import type { ExecutionTarget, GalleryListResponse } from "../types/api";
 import { parseGalleryList } from "../api/gallery";
 import type { GalleryDisplayItem } from "../api/gallery";
-import { approveImages, withdrawApprovals, PublishingApiError } from "../api/publishing";
-import type { PublishState } from "../types/publishing";
-
-function PublishBadge({ state }: { state?: PublishState | null }) {
-  if (!state?.approved) return null;
-  const label = state.published ? "已發佈" : state.batch_id != null ? `批次 #${state.batch_id}` : "已核准";
-  const color = state.published ? "bg-sky-600" : state.batch_id != null ? "bg-amber-600" : "bg-emerald-600";
-  return <span className={`absolute top-1 right-1 px-1.5 py-0.5 rounded text-xs text-white ${color}`}>{label}</span>;
-}
+import { approveImages, withdrawApprovals, PublishingApiError, type ApprovalScope, type ApprovalResult } from "../api/publishing";
 
 const API = "/api";
+const limit = 20;
+
+function approvalWarnings({ captured_batches, folder_error }: ApprovalResult) {
+  const messages = Object.entries(captured_batches ?? {}).map(([id, time]) =>
+    `批次 #${id} 已於 ${time.slice(0, 19).replace("T", " ")} 擷取，變更只影響工作版本。`);
+  if (folder_error) messages.push(`資料夾同步未完成（${folder_error}），請到發佈頁重試本機同步。`);
+  return messages.join(" ");
+}
 
 export default function Gallery() {
   const [items, setItems] = useState<GalleryDisplayItem[]>([]);
@@ -25,45 +29,55 @@ export default function Gallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<GalleryDisplayItem | null>(null);
-  const [filters, setFilters] = useState({
-    checkpoint: "",
-    lora: "",
-    from_date: "",
-    to_date: "",
-  });
-  const [page, setPage] = useState(0);
+  const [{ filters, page }, setView] = useState(restoreView);
+  const [counts, setCounts] = useState<GalleryListResponse["status_counts"]>();
+  const [batches, setBatches] = useState<GalleryListResponse["batches"]>([]);
+  const [foldersEnabled, setFoldersEnabled] = useState(false);
   const [checked, setChecked] = useState<number[]>([]);
+  const [approvalOpen, setApprovalOpen] = useState(false);
+  const [publishPending, setPublishPending] = useState(false);
   const [reload, setReload] = useState(0);
   const [publishMsg, setPublishMsg] = useState<string | null>(null);
-  const limit = 20;
+  const [approvalResult, setApprovalResult] = useState<string | null>(null);
 
-  const runPublish = async (fn: () => Promise<unknown>) => {
+  const runPublish = async (fn: () => Promise<ApprovalResult>) => {
+    setPublishPending(true);
     setPublishMsg(null);
+    setApprovalResult(null);
     try {
-      await fn();
-      setChecked([]);
+      const result = await fn();
+      setPublishMsg(approvalWarnings(result));
+      setChecked((ids) => ids.filter((id) => !result.image_ids.includes(id)));
     } catch (e) {
       if (e instanceof PublishingApiError) setPublishMsg(`${e.message} ${e.hint}`.trim());
       else setPublishMsg(e instanceof Error ? e.message : "請求失敗");
     } finally {
+      setPublishPending(false);
       // A concurrent change can cause a conflict. Refresh badges from the Backend.
       setReload((n) => n + 1);
     }
   };
-  const approve = (ids: number[]) => runPublish(() => approveImages(ids, "web"));
-  const withdraw = (ids: number[]) => runPublish(() => withdrawApprovals(ids));
+  const expectedScope: ApprovalScope | undefined = filters.publish_status === "all" ? undefined : {
+    publish_status: filters.publish_status,
+    ...(filters.batch_id && { batch_id: Number(filters.batch_id) }),
+  };
+  const approve = (ids: number[]) => runPublish(() => approveImages(ids, "web", undefined, expectedScope));
+  const withdraw = (ids: number[]) => runPublish(() => withdrawApprovals(ids, expectedScope));
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    rememberView(filters, page);
     const params = new URLSearchParams();
     params.set("limit", String(limit));
     params.set("offset", String(page * limit));
-    if (filters.checkpoint) params.set("checkpoint", filters.checkpoint);
-    if (filters.lora) params.set("lora", filters.lora);
-    if (filters.from_date) params.set("from_date", filters.from_date);
-    if (filters.to_date) params.set("to_date", filters.to_date);
+    // Snapshot the selection on navigation or refresh. Toggling a checkbox alone is local.
+    const submitted = new Set(checked);
+    if (submitted.size) params.set("checked_ids", checked.join(","));
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) params.set(key, value);
+    }
     fetch(`${API}/gallery/?${params}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -72,8 +86,21 @@ export default function Gallery() {
       .then((text) => {
         const data = parseGalleryList(text);
         if (!cancelled) {
+          if (submitted.size && data.matching_ids != null) {
+            const matching = new Set(data.matching_ids);
+            setChecked((ids) => ids.filter((id) => !submitted.has(id) || matching.has(id)));
+          }
+          const lastPage = Math.max(0, Math.ceil(data.total / limit) - 1);
+          if (page > lastPage) {
+            cancelled = true;
+            setView({ filters, page: lastPage });
+            return;
+          }
           setItems(data.items);
           setTotal(data.total);
+          setCounts(data.status_counts);
+          setBatches(data.batches ?? []);
+          setFoldersEnabled(!!data.folders_enabled);
         }
       })
       .catch((e) => {
@@ -81,6 +108,8 @@ export default function Gallery() {
           setError(e instanceof Error ? e.message : "載入失敗");
           setItems([]);
           setTotal(0);
+          setCounts(undefined);
+          setBatches([]);
         }
       })
       .finally(() => {
@@ -89,12 +118,18 @@ export default function Gallery() {
     return () => {
       cancelled = true;
     };
-  }, [page, reload, filters.checkpoint, filters.lora, filters.from_date, filters.to_date]);
+  }, [page, reload, filters]);
 
-  const handleFilterChange = (key: keyof typeof filters, value: string) => {
-    setFilters((f) => ({ ...f, [key]: value }));
-    setPage(0);
+  const changeFilters = (next: GalleryFilters) => {
+    if (checked.length && !window.confirm(`切換篩選會清除已選的 ${checked.length} 張圖片。確定繼續？`)) return;
+    setChecked([]);
+    setPublishMsg(null);
+    setApprovalResult(null);
+    if (next.publish_status !== filters.publish_status) setBatches([]);
+    setView({ filters: next, page: 0 });
   };
+  const handleFilterChange = (key: "checkpoint" | "lora" | "from_date" | "to_date", value: string) =>
+    changeFilters({ ...filters, [key]: value });
 
   const imageUrl = (item: GalleryDisplayItem) =>
     item.image_url || `/gallery/${encodeURIComponent(item.image_path)}`;
@@ -104,9 +139,9 @@ export default function Gallery() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-white">圖庫</h1>
-      <p className="text-slate-400 mt-1">瀏覽、篩選生成圖片與參數</p>
+      <p className="text-slate-400 mt-1">這裡顯示圖庫原圖。到<a className="mx-1 text-emerald-400 hover:underline" href="/publishing">發佈頁</a>查看修圖與上傳紀錄。</p>
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      <fieldset className="mt-6 flex flex-wrap gap-3" disabled={publishPending || approvalOpen}>
         <input
           type="text"
           placeholder="篩選 Checkpoint"
@@ -123,6 +158,7 @@ export default function Gallery() {
         />
         <input
           type="date"
+          aria-label="生成日期起"
           placeholder="從日期"
           value={filters.from_date}
           onChange={(e) => handleFilterChange("from_date", e.target.value)}
@@ -130,48 +166,77 @@ export default function Gallery() {
         />
         <input
           type="date"
+          aria-label="生成日期迄"
           placeholder="至日期"
           value={filters.to_date}
           onChange={(e) => handleFilterChange("to_date", e.target.value)}
           className="px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white w-40"
         />
         <button
-          onClick={() => setFilters({ checkpoint: "", lora: "", from_date: "", to_date: "" })}
+          onClick={() => changeFilters({ ...initialFilters })}
           className="px-3 py-2 rounded-lg border border-slate-600 text-slate-400 hover:text-white hover:border-slate-500"
         >
           清除篩選
         </button>
-      </div>
+        <button
+          disabled={loading}
+          onClick={() => setReload((n) => n + 1)}
+          className="px-3 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 disabled:opacity-50"
+        >
+          重新整理
+        </button>
+        <div className="basis-full min-w-0">
+          <GalleryPublishFilters filters={filters} counts={counts} batches={batches} onChange={changeFilters} />
+        </div>
+      </fieldset>
 
       {loading && <p className="mt-4 text-slate-500">載入中...</p>}
       {error && <p className="mt-4 text-amber-500">{error}</p>}
 
       {!loading && !error && (
         <>
-          <p className="mt-4 text-slate-400">共 {total} 張</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-slate-400">共 {total} 張</span>
             <span className="text-slate-400">已選 {checked.length} 張</span>
+            <span className="text-slate-400">第 {page + 1} / {totalPages} 頁</span>
+            {checked.length > 0 && (
+              <button
+                disabled={publishPending}
+                className="text-slate-300 hover:underline"
+                onClick={() => setChecked([])}
+              >清除選取</button>
+            )}
             <button
-              disabled={checked.length === 0}
-              onClick={() => approve(checked)}
+              disabled={publishPending || checked.length === 0}
+              onClick={() => {
+                setPublishMsg(null);
+                setApprovalResult(null);
+                setApprovalOpen(true);
+              }}
               className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white"
             >
               核准選取
             </button>
             <button
-              disabled={checked.length === 0}
+              disabled={publishPending || checked.length === 0}
               onClick={() => withdraw(checked)}
               className="px-3 py-1 rounded border border-slate-600 hover:bg-slate-800 disabled:opacity-50"
             >
               撤回選取
             </button>
-            {publishMsg && <span className="text-amber-500">{publishMsg}</span>}
+            {publishMsg && <span role="alert" className="text-amber-400">{publishMsg}</span>}
+            {approvalResult && (
+              <span role="status" className="break-all text-emerald-400">
+                {approvalResult} <a className="ml-1 underline" href="/publishing">查看發佈頁</a>
+              </span>
+            )}
           </div>
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {items.map((item) => (
               <div key={item.id} className="relative">
                 <input
                   type="checkbox"
+                  disabled={publishPending}
                   aria-label={`選取 #${item.id}`}
                   checked={checked.includes(item.id)}
                   onChange={(e) =>
@@ -199,8 +264,10 @@ export default function Gallery() {
                     {item.prompt?.slice(0, 40) || `#${item.id}`}...
                   </div>
                 </button>
-                {item.publish_state?.published ? null : item.publish_state?.approved ? (
+                <ImageHistory state={item.publish_state} />
+                {item.publish_state?.published && !foldersEnabled ? null : item.publish_state?.approved ? (
                   <button
+                    disabled={publishPending}
                     onClick={() => withdraw([item.id])}
                     className="mt-1 w-full px-2 py-1 rounded border border-slate-600 text-xs hover:bg-slate-800"
                   >
@@ -208,6 +275,7 @@ export default function Gallery() {
                   </button>
                 ) : (
                   <button
+                    disabled={publishPending}
                     onClick={() => approve([item.id])}
                     className="mt-1 w-full px-2 py-1 rounded border border-emerald-600 text-emerald-400 text-xs hover:bg-slate-800"
                   >
@@ -221,8 +289,8 @@ export default function Gallery() {
           {totalPages > 1 && (
             <div className="mt-6 flex gap-2">
               <button
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                disabled={page === 0}
+                onClick={() => setView({ filters, page: page - 1 })}
+                disabled={page === 0 || publishPending}
                 className="px-3 py-1 rounded border border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 上一頁
@@ -231,8 +299,8 @@ export default function Gallery() {
                 {page + 1} / {totalPages}
               </span>
               <button
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                disabled={page >= totalPages - 1}
+                onClick={() => setView({ filters, page: page + 1 })}
+                disabled={page >= totalPages - 1 || publishPending}
                 className="px-3 py-1 rounded border border-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 下一頁
@@ -242,12 +310,37 @@ export default function Gallery() {
 
           {items.length === 0 && (
             <div className="mt-8 text-center text-slate-500 py-12 border border-dashed border-slate-700 rounded-lg">
-              尚無圖片。生圖完成後會自動記錄至此。
+              {filters.batch_id ? (
+                <>
+                  此批次目前沒有符合篩選條件的原圖。
+                  <button className="ml-2 text-emerald-400 hover:underline" onClick={() => changeFilters({ ...filters, batch_id: "" })}>
+                    顯示全部批次
+                  </button>
+                </>
+              ) : "目前沒有符合篩選條件的圖片。"}
             </div>
           )}
         </>
       )}
 
+      {approvalOpen && (
+        <GalleryApprovalDialog
+          imageIds={checked}
+          expectedScope={expectedScope}
+          checkingSelection={loading || !!error}
+          onCancel={() => setApprovalOpen(false)}
+          onRefresh={() => setReload((n) => n + 1)}
+          onApproved={(result) => {
+            const { batch } = result;
+            setPublishMsg(approvalWarnings(result));
+            setApprovalResult(batch
+              ? `已核准 ${checked.length} 張，草稿批次 #${batch.id}「${batch.name || "未命名"}」`
+              : `已核准 ${checked.length} 張`);
+            setChecked([]);
+            setApprovalOpen(false);
+          }}
+        />
+      )}
       {selected && (
         <DetailModal item={selected} onClose={() => setSelected(null)} imageUrl={imageUrl(selected)} />
       )}

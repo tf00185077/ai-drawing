@@ -59,8 +59,12 @@ def _write(db, scope, run_id, action, body):
     db.execute(text("BEGIN IMMEDIATE"))
     try:
         _readable(db, scope, run_id)
+        if action is series_picks.save:
+            publishing.initialize_folders(db)
         result = action(db, scope, run_id, body)
         db.commit()
+        if action is series_picks.save:
+            publishing.sync_folders(db)
         return result
     except publishing.PublishingError as exc:
         db.rollback()

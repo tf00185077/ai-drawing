@@ -1,5 +1,6 @@
 """Private series history, durable selections and explicit publishing decisions."""
 from app.api import series
+from app.config import get_settings
 from app.db import database
 from app.db.models import PublishBatch
 from app.services import publishing as pub, series_picker_media as media
@@ -74,6 +75,20 @@ def test_picks_survive_reopen_with_owner_and_revision_isolation_and_approval_onl
     _reject(_save(client, picked["revision"], new_batch_name="Duplicate"), "series_picker_changed")
     state = _ok(client.get(PICK, headers=AUTH))
     assert state["selected"] == [] and state["approved"] == [2] and state["available"] == [1, 2]
+
+
+def test_series_approval_copies_selection_to_pool_and_draft_after_commit(client, runtime, tmp_path, monkeypatch):
+    root = tmp_path / "private-publishing"
+    monkeypatch.setattr(get_settings(), "publishing_dir", str(root))
+    ids = _workbench(client, runtime, 2)
+    picked = _pick(client, [1])
+    saved = _ok(_save(client, picked["revision"]))
+    pool = root / "發布批次" / "未建立批次" / f"{ids[0]}.png"
+    assert pool.read_bytes() == runtime.content
+    picked = _pick(client, [2], saved["revision"])
+    saved = _ok(_save(client, picked["revision"], new_batch_name="Review"))
+    batch = root / "發布批次" / f"Review [{saved['batch']['id']:03}]"
+    assert (batch / f"001_{ids[1]}.png").read_bytes() == runtime.content
 
 
 def test_selected_numbers_append_in_order_and_require_separate_queue_confirmation(client, runtime):

@@ -150,7 +150,8 @@ def enqueue(db, scope, run_id, body):
     if any(eligible.get(int(n) - 1) != image for n, image in selected.items()):
         raise _unavailable()
     media.verify(db, run_id, [int(n) - 1 for n in selected])
-    pub.resolve_files(db, current)
+    if not pub.folders_enabled():
+        pub.resolve_files(db, current)
     batch = pub.ready_in_transaction(db, body.batch_id)
     picks.receipt = None
     picks.revision += 1

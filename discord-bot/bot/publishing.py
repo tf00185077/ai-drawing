@@ -110,10 +110,15 @@ class NotificationPoller:
         resolved = attempt.get("resolved_published") if outcome == "unknown_after_publish" else None
         batch_id = attempt["batch_id"]
         attempt_id = attempt["attempt_id"]
-        description = f"次數 #{attempt_id}" if batch is None else (
-            f"「{display_name(batch)}」{image_count(batch)} 張 → Tier: {display_tier(batch)}"
-        )
+        if attempt.get("upload_count") is not None:
+            saved = dict(id=batch_id, name=attempt.get("claimed_title"), tier=attempt.get("claimed_tier"))
+            description = f"「{display_name(saved)}」{attempt['upload_count']} 張 → Tier: {display_tier(saved)}"
+        elif batch is not None and not batch.get("membership_pending"):
+            description = f"「{display_name(batch)}」{image_count(batch)} 張 → Tier: {display_tier(batch)}"
+        else:
+            description = f"次數 #{attempt_id}"
         error = attempt["error_code"]
+        returned_to_draft = outcome == "failed_before_publish" and error == "returned_to_draft"
         error_text = f"（`{error}`）" if error else ""
         hint = RECOVERY_HINTS.get(error, "請在電腦上檢查發布紀錄。") if error else ""
         if outcome == "published" or resolved is True:
@@ -121,8 +126,14 @@ class NotificationPoller:
             link = f"\n<{post_url}>" if patreon_post_url(post_url) else ""
             headline = "已確認發布" if resolved is True else "已發布"
             text = f"✅ {headline}：{description}{link}"
+            if attempt.get("archive_pending"):
+                text += "\n歸檔尚未完成，請在電腦上重試歸檔。"
+            if batch and batch.get("membership_pending"):
+                text += "\n實際發布的圖片清單待核對。"
         elif resolved is False:
             text = f"↩️ 已確認未發出：{description}"
+        elif returned_to_draft:
+            text = f"↩️ 已在上傳前退回草稿：{description}"
         elif outcome == "failed_before_publish":
             position = batch["queue_position"] if batch else None
             queue = f"目前佇列第 {position} 位。\n" if position is not None else ""
@@ -143,7 +154,7 @@ class NotificationPoller:
             return False
 
         options = {"allowed_mentions": NO_MENTIONS, "suppress_embeds": True}
-        if (self.owner_user_id is not None and resolved is None
+        if (self.owner_user_id is not None and resolved is None and not returned_to_draft
                 and outcome in {"failed_before_publish", "unknown_after_publish"}):
             view = NotificationView(
                 outcome, batch_id, attempt_id, self.owner_user_id, api=self.api, guild_id=self.guild_id,

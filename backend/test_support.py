@@ -23,6 +23,7 @@ def activate():
     root.mkdir(parents=True, exist_ok=True)
     values = {
         'DATABASE_URL': f'sqlite:///{root / "test.db"}',
+        'PUBLISHING_DIR': '',
         'COMFYUI_MODE': 'disabled', 'COMFYUI_RECORD_EXTERNAL': 'false',
         'NVIDIA_WORKER_URL': '', 'NVIDIA_WORKER_DISCOVERY_ENABLED': 'false',
         'LLM_CAPTION_URL': '', 'CIVITAI_AUTHORIZATION': '', 'CIVITAI_API_KEY_FILE': '',

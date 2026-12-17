@@ -94,6 +94,33 @@ def test_claim_after_sleep_past_publish_time(db):
     assert pub.claim_next(db, DAY.replace(hour=23)).attempt_id
 
 
+def test_codex_claim_is_per_invocation_and_pinned_to_the_ready_head(db, client, monkeypatch):
+    first = _ready(db, name="First").id
+    second = _ready(db, name="Second").id
+    monkeypatch.setattr(pub, "_clock", lambda: DAY - timedelta(seconds=29))
+
+    def claim(head):
+        return client.post("/api/publishing/claims", params={"codex_head": head})
+
+    assert claim(second).json()["error"]["code"] == "queue_changed"
+    result = claim(first)
+    assert result.is_success, result.text
+    assert result.json()["batch_id"] == first
+    assert claim(second).json()["error"]["code"] == "not_due"
+    pub.report_attempt(db, result.json()["attempt_id"], "published", post_url="https://patreon.com/posts/1")
+    assert claim(first).json()["error"]["code"] == "queue_changed"
+    assert claim(second).json()["batch_id"] == second
+
+
+def test_codex_claim_stops_on_unresolved_post_even_later_that_day(db):
+    first = _ready(db, name="First").id
+    second = _ready(db, name="Second").id
+    claim = pub.claim_next(db, codex_head=first)
+    pub.report_attempt(db, claim.attempt_id, "unknown_after_publish")
+    with pytest.raises(pub.PublishingError, match="not_due"):
+        pub.claim_next(db, codex_head=second)
+
+
 def test_failed_today_can_publish_after_retry(db):
     _ready(db)
     claim = pub.claim_next(db, DAY)

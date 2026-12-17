@@ -37,11 +37,22 @@ class GalleryItem(BaseModel):
     publish_state: dict | None = None  # {approved, batch_id, published}; filled by the list endpoint
 
 
+class GalleryBatchChoice(BaseModel):
+    id: int
+    name: str | None
+    status: str
+    count: int
+
+
 class GalleryListResponse(BaseModel):
     """GET /api/gallery/ 的 Response"""
 
     items: list[GalleryItem]
     total: int
+    status_counts: dict[str, int] = Field(default_factory=dict)
+    folders_enabled: bool = False
+    matching_ids: list[int] | None = None
+    batches: list[GalleryBatchChoice] = Field(default_factory=list)
 
 
 class ImageDetail(GalleryItem):

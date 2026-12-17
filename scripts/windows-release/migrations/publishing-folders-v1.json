@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "publishing-folders-v1",
+  "tables": {
+    "publish_uploads": {
+      "columns": {
+        "attempt_id": "INTEGER",
+        "batch_id": "INTEGER",
+        "captured_at": "DATETIME",
+        "manifest": "JSON",
+        "confirmed": "BOOLEAN",
+        "archived": "BOOLEAN",
+        "archive_error": "VARCHAR(64)"
+      },
+      "required": ["attempt_id", "batch_id", "captured_at", "manifest", "confirmed", "archived"],
+      "constraints": [
+        {"primary_key": ["attempt_id"]},
+        {"references": ["attempt_id", "publish_attempts", "id"]},
+        {"references": ["batch_id", "publish_batches", "id"]}
+      ]
+    },
+    "publish_sent_images": {
+      "columns": {
+        "batch_id": "INTEGER",
+        "image_id": "INTEGER",
+        "position": "INTEGER",
+        "approval_revision": "VARCHAR(32)",
+        "assignment_revision": "VARCHAR(32)",
+        "attempt_id": "INTEGER"
+      },
+      "required": ["batch_id", "image_id", "position"],
+      "constraints": [
+        {"primary_key": ["batch_id", "image_id"]},
+        {"references": ["batch_id", "publish_batches", "id"]},
+        {"references": ["image_id", "generated_images", "id"]},
+        {"references": ["attempt_id", "publish_attempts", "id"]}
+      ]
+    }
+  },
+  "add_columns": {
+    "publish_approvals": {"revision": "VARCHAR(32)"},
+    "publish_batches": {"working_revision": "INTEGER", "history_saved": "BOOLEAN", "membership_pending": "BOOLEAN"},
+    "publish_batch_members": {"revision": "VARCHAR(32)"},
+    "publish_settings": {"folder_error": "VARCHAR(64)", "folders_activated": "BOOLEAN"},
+    "publish_attempts": {"folder_mode": "BOOLEAN", "claimed_title": "VARCHAR(256)"}
+  },
+  "indexes": {
+    "ix_publish_uploads_batch_id": {"table": "publish_uploads", "columns": ["batch_id"]},
+    "ix_publish_sent_images_image_id": {"table": "publish_sent_images", "columns": ["image_id"]}
+  }
+}

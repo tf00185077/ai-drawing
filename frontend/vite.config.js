@@ -16,6 +16,8 @@ export default defineConfig({
       "/api": {
         target: backendTarget,
         changeOrigin: true,
+        // Preserve the client address for the Backend's local publishing endpoints.
+        xfwd: true,
       },
       // Leave /gallery and /gallery/ (including queries) to the SPA.
       "^/gallery/(?![?]|$)": {

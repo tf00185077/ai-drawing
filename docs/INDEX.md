@@ -39,6 +39,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | Prompt Workbench, templates, shared image styles | [prompt-dashboard.md](prompt-dashboard.md) |
 | Series Generator, one-time XLSX import, results and backup | [series-generator.md](series-generator.md) |
 | Daily Patreon publishing: approvals, batches, queue, claims, error codes | [publishing.md](publishing.md) |
+| Editable publishing folders, Gallery status filters, backfill and archive recovery | [publishing-folders.md](publishing-folders.md) |
 
 ## Team
 

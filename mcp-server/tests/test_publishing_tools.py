@@ -44,6 +44,37 @@ def test_publishing_tools_never_return_image_locations():
     assert out["data"]["images"]["5"] == {"prompt": "p5", "created_at": "2026-12-01T00:00:00"}
     assert set(out["data"]["images"]) == {"5", "6", "7"}
 
+
+def test_post_capture_edit_returns_saved_order_without_filenames():
+    backend = Mock()
+    backend.patch.return_value = {
+        "id": 5, "name": "Later", "status": "publishing", "image_ids": [2],
+        "upload": {"attempt_id": 9, "captured_at": "2026-12-17T09:00:00+08:00",
+                   "image_ids": [1, None], "names": ["private.png", "extra.png"],
+                   "excluded": ["missing.png"], "files": ["C:/secret"], "confirmed": False},
+    }
+    with patch("mcp_server.tools.publishing._get_client", return_value=backend):
+        response = publishing_manage("rename", batch_id=5, name="Later")
+    assert ".png" not in response and "C:/secret" not in response
+    batch = json.loads(response)["data"]
+    assert batch["image_ids"] == [2] and batch["upload"]["image_ids"] == [1, None]
+    assert batch["upload"]["captured_at"] and batch["upload"]["count"] == 2
+
+
+def test_moving_to_uncaptured_batch_warns_about_the_source_upload():
+    backend = Mock()
+    backend.post.return_value = {
+        "id": 8, "status": "draft", "image_ids": [7], "folder_error": "folder_conflict",
+        "captured_batches": {"5": "2026-12-17T09:00:00+08:00"}, "files": ["C:/secret.png"],
+    }
+    with patch("mcp_server.tools.publishing._get_client", return_value=backend):
+        response = publishing_manage("append", batch_id=8, image_ids=[7])
+    result = json.loads(response)["data"]
+    assert result.get("captured_batches") == {"5": "2026-12-17T09:00:00+08:00"}
+    assert "unchanged" in result["edit_effect"] and "working" in result["edit_effect"]
+    assert result["folder_error"] == "folder_conflict" and "secret.png" not in response
+
+
 def test_withdraw_uses_one_batch_operation():
     backend = Mock()
     backend.post.return_value = None

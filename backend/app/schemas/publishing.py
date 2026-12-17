@@ -1,5 +1,6 @@
 """Request/response contracts for /api/publishing."""
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,6 +33,20 @@ class SettingsPatch(BaseModel):
     paused: bool | None = None
 
 
+class UploadOut(BaseModel):
+    attempt_id: int
+    captured_at: datetime
+    title: str
+    tier: str
+    image_ids: list[int | None]
+    names: list[str]
+    hashes: list[str]
+    excluded: list[str]
+    confirmed: bool
+    archived: bool
+    archive_error: str | None = None
+
+
 class BatchOut(BaseModel):
     id: int
     name: str | None = None
@@ -39,6 +54,12 @@ class BatchOut(BaseModel):
     queue_position: int | None = None
     tier: str | None = None
     tier_override: str | None = None
+    working_tier: str | None = None
+    active_attempt_id: int | None = None
+    membership_pending: bool = False
+    upload: UploadOut | None = None
+    captured_batches: dict[int, str] | None = None
+    folder_error: str | None = None
     recovery_attempt_id: int | None = None
     image_ids: list[int]
     post_url: str | None = None
@@ -52,24 +73,39 @@ class NextRun(BaseModel):
 
 
 class StateOut(BaseModel):
+    folders_enabled: bool = False
+    folder_error: str | None = None
     settings: SettingsOut
     pool: list[int]
     batches: list[BatchOut]
     next_run: NextRun
 
 
-class ApprovalsIn(BaseModel):
+class SelectionScope(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    publish_status: Literal["approved", "unapproved", "batched", "published"]
+    batch_id: int | None = Field(default=None, gt=0)
+
+
+class SelectionIn(BaseModel):
+    image_ids: list[int]
+    expected_scope: SelectionScope | None = None
+
+
+class ApprovalsIn(SelectionIn):
     model_config = ConfigDict(extra="forbid")
 
     batch_id: int | None = None
     new_batch_name: str | None = Field(default=None, min_length=1, max_length=256)
-    image_ids: list[int]
     via: str = Field(min_length=1, max_length=32)
 
 
 class ApprovalsOut(BaseModel):
     image_ids: list[int]
     batch: BatchOut | None = None
+    folder_error: str | None = None
+    captured_batches: dict[int, str] | None = None
 
 
 class BatchCreate(BaseModel):
@@ -114,6 +150,25 @@ class ClaimOut(BaseModel):
     tier: str
     files: list[str]
     publish_before: datetime
+    capture_required: bool
+    draft_url: str | None = None
+    captured_at: datetime | None = None
+    image_ids: list[int | None]
+    names: list[str]
+    hashes: list[str]
+    excluded: list[str]
+
+
+class CaptureIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str
+    tier: str
+    draft_url: str | None = None
+
+
+class DraftIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    draft_url: str
 
 
 class ReportIn(BaseModel):
@@ -131,6 +186,10 @@ class JobImageOut(BaseModel):
 
 
 class NotificationOut(BaseModel):
+    claimed_title: str | None = None
+    captured_at: datetime | None = None
+    upload_count: int | None = None
+    archive_pending: bool = False
     claimed_tier: str | None = None
     published_at: datetime | None = None
     resolved_published: bool | None = None

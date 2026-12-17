@@ -1,6 +1,48 @@
 # Patreon publisher
 
-The Windows-local publisher asks the Backend for one claim and opens installed
+## Current workflow
+
+The Windows owner runs **Patreon 每日發文** as a local Codex automation for the
+`ai-drawing` project every day at 09:00 Asia/Taipei. Keep the computer awake, the
+owner signed in, Codex running and authenticated, the Backend available at
+`http://127.0.0.1:8001` and the Hergent creator session usable in Ego Lite.
+Keep account details and credentials out of the project.
+
+Codex reads the installed `patreon-publish` skill, its `references/gallery.md` and
+`ego-browser`. The skills cover Gallery claims and reports, UI actions, verification
+and recovery. The daily job needs no publisher installation, private MCP server,
+custom launcher or background draft preparation. Keep both Windows tasks
+`ai-drawing-patreon-codex` and `ai-drawing-patreon-publisher` disabled.
+The files and Python requirements in this folder belong to the retired Chrome flow.
+
+See [daily publishing](../docs/publishing.md) for the queue and HTTP contract.
+Marking a batch ready only places it in the queue. Each job handles at most one
+ready batch from claim through publication in the same session. The installed
+daily job still checks the Gallery schedule. The offline per-invocation candidate
+uses the Codex trigger alone and permits another run on the same date.
+Pause the queue in Gallery or pause
+the automation in Codex to stop future publishing.
+
+## Verification and recovery
+
+- Require an exact match between the first source and the single image above the
+  title. Every following file must appear once, in order, in the paid body. Check
+  the saved editor and unlocked preview. Reject a gallery of all the files above
+  the title, a repeated cover, missing or reordered images, or exposed paid content.
+- Check the paid tier, disabled sale, notifications and scheduling, and the active
+  claim and its deadline before publishing. A definite pre-click failure is
+  `failed_before_publish`. Inspect any partially completed draft before retrying.
+- A possible click without verified success is `unknown_after_publish`. Check
+  the exact creator and post ID on Patreon, then reconcile the attempt in Gallery.
+  Never click a second time. Verify the Backend attempt after a lost report.
+- Never use a live run to test configuration. A normal run can publish to members.
+
+The remaining sections document the legacy implementation for reference only.
+Its media checks are incompatible with the current layout. Leave it disabled.
+
+## Legacy Chrome publisher
+
+The original Windows-local publisher asks the Backend for one claim and opens installed
 Google Chrome only for a valid, unexpired claim. The Backend owns the publish
 time, pause state, queue and recovery. The Chrome profile belongs to a dedicated
 Windows user. Use the Traditional Chinese Patreon editor for this profile.

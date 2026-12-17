@@ -218,6 +218,7 @@ else:
         prompt_library,
         prompt_recipes,
         publishing,
+        publishing_folders,
         series,
         series_catalog,
         series_discord,
@@ -244,6 +245,7 @@ else:
     app.include_router(series_discord.router)
     app.include_router(series_picker.router)
     app.include_router(publishing.router)
+    app.include_router(publishing_folders.router)
     app.include_router(analytics.router)
     app.include_router(comfyui.router)
     app.include_router(workflow_catalog.router)

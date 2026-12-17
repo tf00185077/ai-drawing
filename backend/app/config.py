@@ -144,6 +144,8 @@ class Settings(BaseSettings):
     # 輸出目錄
     output_dir: str = _project_root_path("backend", "outputs")
     gallery_dir: str = _project_root_path("backend", "outputs", "gallery")
+    # Blank keeps existing Gallery publication until verified folder adoption.
+    publishing_dir: str = ""
     # Fixed Discord video uploads/work data are intentionally external-volume defaults.
     # Deployments may override these with another absolute non-system-volume path.
     video_staging_dir: str = "/Volumes/AI-Drawing-16T/ai-drawing/staging/discord-video"
@@ -288,6 +290,21 @@ class Settings(BaseSettings):
         if self.lora_anima_t5_tokenizer_path:
             self.lora_anima_t5_tokenizer_path = _resolve_project_path(self.lora_anima_t5_tokenizer_path)
         self.watch_dirs = _resolve_path_list(self.watch_dirs)
+        if self.publishing_dir:
+            root = Path(self.publishing_dir)
+            if not root.is_absolute() or ".." in root.parts or not root.name:
+                raise ValueError("PUBLISHING_DIR must be a dedicated absolute directory")
+            resolved = root.resolve()
+            if resolved != root:
+                raise ValueError("PUBLISHING_DIR must not traverse a link")
+            private_from = [_PROJECT_ROOT, self.gallery_dir, self.comfyui_output_dir,
+                            *self.watch_dirs.split(",")]
+            for other in private_from:
+                if other:
+                    path = Path(other).resolve()
+                    if path.is_relative_to(resolved) or resolved.is_relative_to(path):
+                        raise ValueError("PUBLISHING_DIR overlaps the project, Gallery or watched media")
+            self.publishing_dir = str(root)
         return self
 
     class Config:

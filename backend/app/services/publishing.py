@@ -1,13 +1,14 @@
 """Approvals, batches, the publish queue and publish runs for daily Patreon publishing."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from functools import wraps
+from itertools import chain
 import re
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import unquote, urlsplit
 
-from sqlalchemy import func, or_, text, update
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
@@ -18,7 +19,9 @@ from app.db.models import (
     PublishAttempt,
     PublishBatch,
     PublishBatchMember,
+    PublishSentImage,
     PublishSettings,
+    PublishUpload,
 )
 
 DRAFT = "draft"
@@ -68,21 +71,120 @@ def _wall(value: datetime) -> datetime:
     return value.astimezone(TAIPEI).replace(tzinfo=None) if value.tzinfo else value
 
 
+def folders_enabled() -> bool:
+    return bool(get_app_settings().publishing_dir)
+
+
+def _reserve(db: Session) -> None:
+    # Reserve SQLite's writer even with no settings row or an existing transaction.
+    db.execute(text("UPDATE publish_settings SET id = id WHERE 0"))
+    db.flush()
+    db.expire_all()
+
+
 def _mutation(operation):
     @wraps(operation)
     def run(db: Session, *args, **kwargs):
         try:
-            # A zero-row UPDATE reserves SQLite's writer even for an empty
-            # settings table or a caller with an existing transaction.
-            db.execute(text("UPDATE publish_settings SET id = id WHERE 0"))
-            db.flush()
-            db.expire_all()
+            _reserve(db)
             result = operation(db, *args, **kwargs)
             db.commit()
             return result
         except Exception:
             db.rollback()
             raise
+    return run
+
+
+def initialize_folders(db: Session) -> None:
+    """Initialize only an empty inventory. Existing selections need verified backfill."""
+    if folders_enabled() and not get_settings(db).folders_activated:
+        from app.services import publishing_files as files
+        try:
+            if not files.initialize(db):
+                raise PublishingError("folder_unavailable", "Verify and activate the publishing backfill first.")
+            get_settings(db).folders_activated = True
+        except files.FolderError as exc:
+            raise PublishingError(exc.code, exc.hint) from exc
+
+
+def _working_edit(operation):
+    @_mutation
+    @wraps(operation)
+    def edit(db, *args, **kwargs):
+        initialize_folders(db)
+        return operation(db, *args, **kwargs)
+
+    @wraps(operation)
+    def run(db, *args, **kwargs):
+        result = edit(db, *args, **kwargs)
+        sync_folders(db)
+        return result
+    return run
+
+
+@_mutation
+def _sync_inventory(db: Session) -> str | None:
+    from app.services import publishing_files as files
+    settings = get_settings(db)
+    if not settings.folders_activated:
+        raise PublishingError("folder_unavailable", "Verify and activate the publishing backfill first.")
+    try:
+        files.sync(db)
+        settings.folder_error = None
+    except files.FolderError as exc:
+        settings.folder_error = exc.code
+    except OSError:
+        settings.folder_error = "folder_unavailable"
+    return settings.folder_error
+
+
+def sync_folders(db: Session) -> None:
+    """Apply committed inventory only. A failed copy leaves a durable, retryable warning."""
+    if folders_enabled():
+        _sync_inventory(db)
+
+
+@_mutation
+def retry_archive(db: Session, attempt_id: int) -> PublishBatch:
+    from app.services import publishing_files as files
+    upload = db.get(PublishUpload, attempt_id)
+    if not folders_enabled() or not get_settings(db).folders_activated or not upload or not upload.confirmed:
+        raise PublishingError("archive_unavailable", "Check the confirmed post and its saved upload first.")
+    batch = _get_batch(db, upload.batch_id)
+    if not upload.archived:
+        try:
+            files.archive(db, batch, attempt_id, upload.manifest)
+            upload.archived = True
+            upload.archive_error = None
+        except files.FolderError as exc:
+            upload.archive_error = exc.code
+        except OSError:
+            upload.archive_error = "folder_unavailable"
+    return batch
+
+
+def retry_folders(db: Session, batch_id: int | None = None) -> None:
+    """Local retry only, never claims or submits a post."""
+    if not folders_enabled():
+        return
+    sync_folders(db)
+    pending = db.query(PublishUpload.attempt_id).filter_by(confirmed=True, archived=False)
+    if batch_id is not None:
+        pending = pending.filter_by(batch_id=batch_id)
+    for attempt_id, in pending.all():
+        retry_archive(db, attempt_id)
+
+
+def _settlement(operation):
+    settle = _mutation(operation)
+
+    @wraps(operation)
+    def run(db, *args, **kwargs):
+        batch = settle(db, *args, **kwargs)
+        if folders_enabled() and batch.status == PUBLISHED and get_settings(db).folders_activated:
+            retry_folders(db, batch.id)
+        return batch
     return run
 
 
@@ -128,12 +230,34 @@ def _get_batch(db: Session, batch_id: int) -> PublishBatch:
 
 def _editable_batch(db: Session, batch_id: int) -> PublishBatch:
     batch = _get_batch(db, batch_id)
-    if batch.status not in EDITABLE:
+    if batch.status not in EDITABLE and not folders_enabled():
         raise PublishingError(
             "batch_locked",
             f"Batch {batch.id} is {batch.status} and can no longer be edited.",
         )
     return batch
+
+
+def _members_at_capture(db: Session, batch: PublishBatch) -> list[dict]:
+    rows = db.query(PublishBatchMember, PublishApproval.revision).join(
+        PublishApproval, PublishApproval.image_id == PublishBatchMember.image_id,
+    ).filter(PublishBatchMember.batch_id == batch.id).order_by(PublishBatchMember.position)
+    return [dict(image_id=m.image_id, approval_revision=revision, assignment_revision=m.revision)
+            for m, revision in rows]
+
+
+def _touch_working(db: Session, batch: PublishBatch) -> None:
+    # Pre-cutover published batches used their working members as the post history.
+    # Preserve that evidence before the first edit, including a move out of the batch.
+    if batch.status == PUBLISHED and not batch.history_saved and not batch.membership_pending:
+        attempt = latest_batch_attempts(db, [batch.id]).get(batch.id)
+        if attempt and not attempt.claimed_title:
+            attempt.claimed_title = batch.name or attempt.started_at.date().isoformat()
+        for position, member in enumerate(_members_at_capture(db, batch), 1):
+            db.add(PublishSentImage(batch_id=batch.id, attempt_id=attempt.id if attempt else None,
+                                    position=position, **member))
+        batch.history_saved = True
+    batch.working_revision = (batch.working_revision or 0) + 1
 
 
 def _renumber_queue(db: Session) -> None:
@@ -178,12 +302,14 @@ def _release(db: Session, image_ids: list[int], keep_batch_id: int | None) -> li
         if member is None or member.batch_id == keep_batch_id:
             continue
         other = db.get(PublishBatch, member.batch_id)
-        if other.status == PUBLISHED:
+        if not folders_enabled() and other.status == PUBLISHED:
             raise PublishingError("image_already_published", f"Image {image_id} is already published.")
-        if other.status not in EDITABLE:
+        if not folders_enabled() and other.status not in EDITABLE:
             raise PublishingError(
                 "batch_locked", f"Image {image_id} is in batch {other.id}, which is {other.status}."
             )
+        if other.id not in touched:
+            _touch_working(db, other)
         db.delete(member)
         touched[other.id] = other
     return list(touched.values())
@@ -191,6 +317,9 @@ def _release(db: Session, image_ids: list[int], keep_batch_id: int | None) -> li
 
 def _write_members(db: Session, batch: PublishBatch, image_ids: list[int]) -> None:
     """Replace the batch membership with image_ids in order (images already validated)."""
+    if [member.image_id for member in batch.members] == image_ids:
+        return
+    _touch_working(db, batch)
     keep = set(image_ids)
     for member in list(batch.members):
         if member.image_id not in keep:
@@ -227,12 +356,12 @@ def approve_pool_in_transaction(db: Session, image_ids: list[int], via: str) -> 
     return ids
 
 
-@_mutation
+@_working_edit
 def approve_images(db: Session, image_ids: list[int], via: str) -> list[int]:
     return approve_pool_in_transaction(db, image_ids, via)
 
 
-@_mutation
+@_working_edit
 def approve_into_draft(db: Session, image_ids: list[int], via: str, *,
                        batch_id: int | None, new_batch_name: str | None):
     return approve_in_transaction(db, image_ids, via, batch_id=batch_id, new_batch_name=new_batch_name)
@@ -265,7 +394,7 @@ def withdraw_approval(db: Session, image_id: int) -> None:
     withdraw_approvals(db, [image_id])
 
 
-@_mutation
+@_working_edit
 def withdraw_approvals(db: Session, image_ids: list[int]) -> list[int]:
     ids = _unique(image_ids)
     for image_id in ids:
@@ -278,14 +407,15 @@ def _withdraw_one(db: Session, image_id: int) -> None:
     member = db.get(PublishBatchMember, image_id)
     batch = db.get(PublishBatch, member.batch_id) if member else None
     if batch is not None:
-        if batch.status == PUBLISHED:
+        if not folders_enabled() and batch.status == PUBLISHED:
             raise PublishingError(
                 "image_already_published", f"Image {image_id} is already published and stays approved."
             )
-        if batch.status not in EDITABLE:
+        if not folders_enabled() and batch.status not in EDITABLE:
             raise PublishingError(
                 "batch_locked", f"Image {image_id} is in batch {batch.id}, which is {batch.status}."
             )
+        _touch_working(db, batch)
         db.delete(member)
     approval = db.get(PublishApproval, image_id)
     if approval is not None:
@@ -294,7 +424,7 @@ def _withdraw_one(db: Session, image_id: int) -> None:
         _demote_if_small(db, batch)
 
 
-@_mutation
+@_working_edit
 def create_batch(db: Session, name: str | None = None, image_ids: Iterable[int] = ()) -> PublishBatch:
     ids = _unique(image_ids)
     _check_approved(db, ids)
@@ -306,7 +436,7 @@ def create_batch(db: Session, name: str | None = None, image_ids: Iterable[int] 
     return _finish(db, batch, others)
 
 
-@_mutation
+@_working_edit
 def append_to_batch(db: Session, batch_id: int, image_ids: list[int]) -> PublishBatch:
     batch = _editable_batch(db, batch_id)
     current = [m.image_id for m in batch.members]
@@ -314,7 +444,7 @@ def append_to_batch(db: Session, batch_id: int, image_ids: list[int]) -> Publish
     return _set_batch_images(db, batch, ids)
 
 
-@_mutation
+@_working_edit
 def set_batch_images(
     db: Session, batch_id: int, image_ids: list[int], *,
     expected_image_ids: list[int] | None = None, expected_sources: dict[int, int | None] | None = None,
@@ -337,9 +467,12 @@ def _set_batch_images(db: Session, batch: PublishBatch, image_ids: list[int]) ->
     return _finish(db, batch, others)
 
 
-@_mutation
+@_working_edit
 def update_batch(db: Session, batch_id: int, *, name: Any = UNSET, tier_override: Any = UNSET) -> PublishBatch:
     batch = _editable_batch(db, batch_id)
+    if ((name is not UNSET and batch.name != name)
+            or (tier_override is not UNSET and batch.tier_override != tier_override)):
+        _touch_working(db, batch)
     if name is not UNSET:
         batch.name = name
     if tier_override is not UNSET:
@@ -375,6 +508,8 @@ def mark_ready(db: Session, batch_id: int) -> PublishBatch:
 def ready_in_transaction(db: Session, batch_id: int) -> PublishBatch:
     """Validate and enqueue under the writer lock held by the caller."""
     batch = _editable_batch(db, batch_id)
+    if batch.status not in EDITABLE or batch.post_url:
+        raise PublishingError("batch_locked", "Only an unpublished draft can enter the queue.")
     settings = get_settings(db)
     _check_ready(batch, settings)
     if batch.status == DRAFT:
@@ -396,6 +531,19 @@ def ready_in_transaction(db: Session, batch_id: int) -> PublishBatch:
 @_mutation
 def mark_draft(db: Session, batch_id: int) -> PublishBatch:
     batch = _editable_batch(db, batch_id)
+    if batch.status == PUBLISHING:
+        settings = get_settings(db)
+        attempt = db.get(PublishAttempt, settings.active_attempt_id) if settings.active_attempt_id else None
+        now = _wall(_clock())
+        if (not attempt or not attempt.folder_mode or attempt.batch_id != batch_id
+                or now >= attempt.started_at + LEASE or db.get(PublishUpload, attempt.id)):
+            raise PublishingError("batch_locked", "Check the existing upload before changing the queue.")
+        attempt.outcome = OUTCOME_FAILED
+        attempt.finished_at = now
+        attempt.error_code = "returned_to_draft"
+        _release_lock(db, attempt.id)
+    elif batch.status not in EDITABLE or batch.post_url:
+        raise PublishingError("batch_locked", "This batch cannot be queued again.")
     _demote(batch)
     _renumber_queue(db)
     return batch
@@ -417,27 +565,59 @@ def reorder_queue(db: Session, batch_ids: list[int]) -> None:
         batch.queue_position = position
 
 
+def published_members(db: Session):
+    """Gallery badges use only confirmed records with the same approval and assignment."""
+    m, a, b, sent = PublishBatchMember, PublishApproval, PublishBatch, PublishSentImage
+    current = (
+        select(m.image_id, m.batch_id)
+        .join(a, a.image_id == m.image_id)
+        .join(b, b.id == m.batch_id)
+        .outerjoin(sent, and_(sent.image_id == m.image_id, sent.batch_id == m.batch_id))
+        .where(
+            b.status == PUBLISHED,
+            b.membership_pending.is_not(True),
+            or_(
+                b.history_saved.is_not(True),  # untouched pre-cutover publication
+                and_(sent.image_id.is_not(None),
+                     sent.approval_revision.is_not_distinct_from(a.revision),
+                     sent.assignment_revision.is_not_distinct_from(m.revision)),
+            ),
+        )
+    )
+    return current.subquery()
+
+
 def publish_state_for(db: Session, image_ids: list[int]) -> dict[int, dict]:
     ids = _unique(image_ids)
     approved = {
         row[0] for row in db.query(PublishApproval.image_id).filter(PublishApproval.image_id.in_(ids))
     }
-    members = {
-        image_id: (batch_id, status)
-        for image_id, batch_id, status in db.query(
-            PublishBatchMember.image_id, PublishBatchMember.batch_id, PublishBatch.status
-        )
-        .join(PublishBatch, PublishBatch.id == PublishBatchMember.batch_id)
-        .filter(PublishBatchMember.image_id.in_(ids))
-    }
-    return {
-        image_id: {
-            "approved": image_id in approved,
-            "batch_id": members[image_id][0] if image_id in members else None,
-            "published": image_id in members and members[image_id][1] == PUBLISHED,
-        }
-        for image_id in ids
-    }
+    results = {i: dict(approved=i in approved, batch_id=None, published=False) for i in ids}
+    current = published_members(db)
+    m, b = PublishBatchMember, PublishBatch
+    members = (db.query(m.image_id, m.batch_id, current.c.image_id, b.membership_pending, b.status)
+               .join(b, b.id == m.batch_id)
+               .outerjoin(current, current.c.image_id == m.image_id)
+               .filter(m.image_id.in_(ids))).all()
+    active = [bid for _, bid, _, _, status in members if status in (PUBLISHING, NEEDS_CHECK, PUBLISHED)]
+    captured = {}
+    if active:
+        latest = latest_batch_attempts(db, active)
+        captured = dict(db.query(PublishUpload.batch_id, PublishUpload.captured_at).filter(
+            PublishUpload.attempt_id.in_([a.id for a in latest.values()])).all())
+    for image_id, batch_id, sent_id, pending, _ in members:
+        state = results[image_id]
+        state.update(batch_id=batch_id, published=sent_id is not None)
+        if pending:
+            state["verification_pending"] = True
+        if batch_id in captured:
+            state["captured_at"] = captured[batch_id].replace(tzinfo=TAIPEI).isoformat()
+    previous = db.query(PublishSentImage.image_id, PublishSentImage.batch_id).filter(
+        PublishSentImage.image_id.in_(ids)).order_by(PublishSentImage.attempt_id.desc())
+    for image_id, batch_id in previous:
+        if not results[image_id]["published"]:
+            results[image_id].setdefault("previous_batch_id", batch_id)
+    return results
 
 
 # ---------------------------------------------------------------------------
@@ -454,6 +634,13 @@ class Claim:
     tier: str
     files: list[str]
     publish_before: datetime
+    capture_required: bool = False
+    draft_url: str | None = None
+    captured_at: datetime | None = None
+    image_ids: list[int | None] = field(default_factory=list)
+    names: list[str] = field(default_factory=list)
+    hashes: list[str] = field(default_factory=list)
+    excluded: list[str] = field(default_factory=list)
 
 
 def _day_bounds(now: datetime) -> tuple[datetime, datetime]:
@@ -472,6 +659,13 @@ def _attempts_today(db: Session, now: datetime, *outcomes: str):
 
 def day_blocked(db: Session, now: datetime) -> bool:
     today, tomorrow = _day_bounds(now)
+    if folders_enabled():
+        # A failed upload still used today's single run. Unknown attempts block all
+        # subsequent dates until explicitly reconciled against the same post.
+        if _attempts_today(db, now, OUTCOME_FAILED, OUTCOME_UNKNOWN, OUTCOME_PUBLISHED).first():
+            return True
+        if db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
+            return True
     # A verified post consumes its actual date, even if the claim began on
     # the other side of midnight. Unverified results use the time at risk.
     if db.query(PublishAttempt.id).filter(
@@ -527,15 +721,21 @@ def resolve_files(db: Session, batch: PublishBatch) -> list[str]:
     return files
 
 
-def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
-    if now.strftime("%H:%M") < settings.publish_time:
-        raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
+def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, codex_head: int | None):
+    if bool(settings.folders_activated) != folders_enabled():
+        raise PublishingError("folder_unavailable", "Restore or activate the verified publishing root before claiming.")
     if settings.active_attempt_id is not None:
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
-    if day_blocked(db, now):
-        raise PublishingError(
-            "not_due", "Check unresolved overnight attempts or wait for the next eligible publishing day."
-        )
+    if codex_head is None:
+        # Polling clients rely on server-side daily scheduling.
+        if now.strftime("%H:%M") < settings.publish_time:
+            raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
+        if day_blocked(db, now):
+            raise PublishingError(
+                "not_due", "Check unresolved overnight attempts or wait for the next eligible publishing day."
+            )
+    elif db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
+        raise PublishingError("not_due", "Resolve the uncertain post before starting another run.")
     if settings.paused:
         _record_skip(db, now, OUTCOME_SKIPPED_PAUSED)
         raise PublishingError("paused", "Publishing is paused; resume it in publishing settings.")
@@ -548,9 +748,14 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
     if batch is None:
         _record_skip(db, now, OUTCOME_SKIPPED_NOTHING)
         raise PublishingError("nothing_ready", "Mark a batch ready to queue it for publishing.")
+    # A Codex run can claim only the ready head it observed, even on replay.
+    if codex_head is not None and batch.id != codex_head:
+        raise PublishingError("queue_changed", "The first ready batch changed. Stop this run.")
+    if batch.post_url:
+        raise PublishingError("batch_locked", "Check the already recorded post before claiming.")
     try:
         _check_ready(batch, settings)
-        files = resolve_files(db, batch)
+        files = [] if folders_enabled() else resolve_files(db, batch)
     except PublishingError as exc:
         _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, exc.code)
         raise
@@ -558,12 +763,12 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
 
 
 @_mutation
-def claim_next(db: Session, now: datetime | None = None) -> Claim:
+def claim_next(db: Session, now: datetime | None = None, *, codex_head: int | None = None) -> Claim:
     now = _wall(now or _clock())
     _expire_stale(db, now, LEASE)
     settings = get_settings(db)
     try:
-        batch, files = _claimable_batch(db, settings, now)
+        batch, files = _claimable_batch(db, settings, now, codex_head)
     except PublishingError:
         # Expiry and skipped runs are durable even when no claim is granted.
         db.commit()
@@ -571,7 +776,9 @@ def claim_next(db: Session, now: datetime | None = None) -> Claim:
     tier = batch.tier_override or settings.default_tier
     batch_id, title = batch.id, batch.name or now.strftime("%Y-%m-%d")
 
-    attempt = PublishAttempt(batch_id=batch_id, started_at=now, claimed_tier=tier)
+    draft_url = _check_remote_identity(db, batch_id)
+    attempt = PublishAttempt(batch_id=batch_id, started_at=now, claimed_tier=tier, claimed_title=title,
+                             folder_mode=folders_enabled(), draft_url=draft_url)
     db.add(attempt)
     db.flush()
     locked = db.execute(
@@ -586,7 +793,8 @@ def claim_next(db: Session, now: datetime | None = None) -> Claim:
     batch.queue_position = None
     _renumber_queue(db)
     deadline = min(now + LEASE, _day_bounds(now)[1]).replace(tzinfo=TAIPEI)
-    return Claim(attempt_id=attempt.id, batch_id=batch_id, title=title, tier=tier, files=files, publish_before=deadline)
+    return Claim(attempt_id=attempt.id, batch_id=batch_id, title=title, tier=tier, files=files,
+                 publish_before=deadline, capture_required=bool(attempt.folder_mode), draft_url=draft_url)
 
 
 def _release_lock(db: Session, attempt_id: int) -> None:
@@ -595,6 +803,116 @@ def _release_lock(db: Session, attempt_id: int) -> None:
         .where(PublishSettings.id == 1, PublishSettings.active_attempt_id == attempt_id)
         .values(active_attempt_id=None)
     )
+
+
+def _live_attempt(db: Session, attempt_id: int) -> tuple[PublishAttempt, PublishBatch, datetime]:
+    attempt = db.get(PublishAttempt, attempt_id)
+    settings = db.get(PublishSettings, 1)
+    if (not folders_enabled() or not attempt or not attempt.folder_mode or attempt.finished_at
+            or not settings or not settings.folders_activated or settings.active_attempt_id != attempt_id):
+        raise PublishingError("attempt_not_open", "Review the active publishing attempt.")
+    deadline = min(attempt.started_at + LEASE, _day_bounds(attempt.started_at)[1])
+    batch = _get_batch(db, attempt.batch_id)
+    if batch.status != PUBLISHING or _wall(_clock()) >= deadline:
+        raise PublishingError("attempt_not_open", "Do not publish after the claim deadline.")
+    if settings.paused:
+        raise PublishingError("paused", "Publishing is paused. Do not upload or click publish.")
+    return attempt, batch, deadline.replace(tzinfo=TAIPEI)
+
+
+def _authorization(db: Session, attempt: PublishAttempt, batch: PublishBatch, title: str, tier: str) -> None:
+    settings = get_settings(db)
+    _check_bounds(settings.min_images, settings.max_images)
+    if not tier or not tier.strip() or (batch.tier_override or settings.default_tier) != tier:
+        raise PublishingError("authorization_changed", "Verify the current paid tier before capture.")
+    if (batch.name or attempt.started_at.date().isoformat()) != title:
+        raise PublishingError("authorization_changed", "Repeat the duplicate check with the current title.")
+
+
+def _captured_claim(attempt: PublishAttempt, upload: PublishUpload, deadline: datetime) -> Claim:
+    saved = upload.manifest
+    return Claim(attempt_id=attempt.id, batch_id=attempt.batch_id, publish_before=deadline,
+                 captured_at=upload.captured_at.replace(tzinfo=TAIPEI), draft_url=attempt.draft_url,
+                 title=saved["title"], tier=saved["tier"], files=saved["files"],
+                 names=saved["names"], hashes=saved["hashes"], image_ids=saved["image_ids"],
+                 excluded=saved["excluded"])
+
+
+def active_capture(db: Session, attempt_id: int) -> Claim:
+    """Read-only final verification against the saved bytes, never the working list."""
+    from app.services import publishing_files as files
+    _live_attempt(db, attempt_id)
+    upload = db.get(PublishUpload, attempt_id)
+    if not upload:
+        raise PublishingError("capture_required", "Save the upload before continuing.")
+    try:
+        files.verify_capture(attempt_id, upload.manifest)
+    except files.FolderError as exc:
+        raise PublishingError(exc.code, exc.hint) from exc
+    # Verification of many large files may span a pause, report or lease deadline.
+    db.expire_all()
+    attempt, _, deadline = _live_attempt(db, attempt_id)
+    return _captured_claim(attempt, upload, deadline)
+
+
+@_mutation
+def capture_attempt(db: Session, attempt_id: int, *, title: str, tier: str, draft_url: str | None = None) -> Claim:
+    """Release SQLite's writer during the file scan, then check for concurrent edits."""
+    from app.services import publishing_files as files
+    for _ in range(3):
+        attempt, batch, _ = _live_attempt(db, attempt_id)
+        if db.get(PublishUpload, attempt_id):
+            db.commit()
+            return active_capture(db, attempt_id)
+        if bool(attempt.draft_url) != bool(draft_url):
+            raise PublishingError("draft_check_required", "Verify the existing Patreon draft and its media before recovery.")
+        if draft_url:
+            _match_post_to_draft(_patreon_url(draft_url, draft=True), _patreon_url(attempt.draft_url, draft=True))
+        _authorization(db, attempt, batch, title, tier)
+        try:
+            files.sync(db)
+        except files.FolderError as exc:
+            get_settings(db).folder_error = exc.code
+            db.commit()
+            raise PublishingError(exc.code, exc.hint) from exc
+        get_settings(db).folder_error = None
+        revision = batch.working_revision
+        db.commit()
+        scan_error = None
+        try:
+            manifest = files.capture(db, batch, attempt_id)
+        except files.FolderError as exc:
+            scan_error = exc
+        _reserve(db)
+        attempt, batch, deadline = _live_attempt(db, attempt_id)
+        if db.get(PublishUpload, attempt_id):
+            db.commit()
+            return active_capture(db, attempt_id)
+        _authorization(db, attempt, batch, title, tier)
+        if revision != batch.working_revision:
+            continue
+        if scan_error:
+            raise PublishingError(scan_error.code, scan_error.hint) from scan_error
+        if not manifest["files"]:
+            raise PublishingError("folder_empty", "Provide at least one complete still image.")
+        if len(manifest["files"]) > get_settings(db).max_images:
+            raise PublishingError("folder_too_large", "Reduce the working folder to the configured maximum.")
+        manifest.update(batch_id=batch.id, batch_name=batch.name, title=title, tier=tier,
+                        working_revision=revision, original_members=_members_at_capture(db, batch))
+        upload = PublishUpload(attempt_id=attempt.id, batch_id=batch.id, captured_at=_wall(_clock()),
+                               manifest=manifest)
+        db.add(upload)
+        attempt.claimed_title, attempt.claimed_tier = title, tier
+        return _captured_claim(attempt, upload, deadline)
+    raise PublishingError("batch_members_changed", "The selection changed repeatedly. Review it before capture.")
+
+
+@_mutation
+def bind_draft(db: Session, attempt_id: int, draft_url: str) -> None:
+    attempt, _, _ = _live_attempt(db, attempt_id)
+    if not db.get(PublishUpload, attempt.id):
+        raise PublishingError("capture_required", "Save the upload before binding its editor.")
+    attempt.draft_url = _check_remote_identity(db, attempt.batch_id, draft_url=draft_url)
 
 
 def _patreon_url(value: str | None, *, draft: bool = False) -> tuple[str, str | None] | None:
@@ -630,6 +948,44 @@ def _match_post_to_draft(post: tuple[str, str | None] | None, draft: tuple[str, 
             raise PublishingError("post_draft_mismatch", "Check the Patreon post ID and creator against the draft URL for this attempt.")
 
 
+def _check_remote_identity(db: Session, batch_id: int, *, post_url: str | None = None,
+                           draft_url: str | None = None) -> str | None:
+    """Under the writer lock, reserve one numeric Patreon ID for exactly one batch.
+
+    Read all earlier outcomes, including negative resolutions. A post-only report
+    still identifies the editor to recover on a subsequent authorized run.
+    """
+    known = _patreon_url(post_url)
+    prior = db.query(PublishAttempt.post_url, PublishAttempt.draft_url).filter(
+        PublishAttempt.batch_id == batch_id,
+        or_(PublishAttempt.post_url.is_not(None), PublishAttempt.draft_url.is_not(None)),
+    ).order_by(PublishAttempt.id.desc())
+    editor = None
+    for post, draft in chain(prior, [(None, draft_url)]):
+        for identity in (_patreon_url(post), _patreon_url(draft, draft=True)):
+            if identity:
+                _match_post_to_draft(identity, known)
+                if not known or identity[1]:
+                    known = identity
+        editor = editor or draft
+    if not known:
+        return None
+    other_attempts = db.query(PublishAttempt.post_url, PublishAttempt.draft_url).filter(
+        PublishAttempt.batch_id != batch_id,
+        or_(PublishAttempt.post_url.is_not(None), PublishAttempt.draft_url.is_not(None)),
+    )
+    other_batches = db.query(PublishBatch.post_url).filter(
+        PublishBatch.id != batch_id, PublishBatch.post_url.is_not(None))
+    for post, draft in chain(other_attempts, ((url, None) for url, in other_batches)):
+        for identity in (_patreon_url(post), _patreon_url(draft, draft=True)):
+            if identity and identity[0] == known[0]:
+                raise PublishingError("post_already_bound", "Check the batch that already owns this Patreon post ID.")
+    if editor:
+        return editor
+    creator = f"/{known[1]}" if known[1] else ""
+    return f"https://www.patreon.com{creator}/posts/{known[0]}/edit"
+
+
 def _publication_evidence(
     published: bool, post_url: str | None, published_at: datetime | None, started: datetime, now: datetime,
     draft_url: str | None,
@@ -649,7 +1005,38 @@ def _publication_evidence(
     return None
 
 
-@_mutation
+def _confirm_publication(db: Session, batch: PublishBatch, attempt: PublishAttempt) -> None:
+    batch.status = PUBLISHED
+    batch.post_url = attempt.post_url
+    batch.published_at = attempt.published_at
+    batch.queue_position = None
+    batch.last_error_code = None
+    if not attempt.folder_mode:
+        return
+    upload = db.get(PublishUpload, attempt.id)
+    if not upload:
+        # The remote post still consumes this batch. Never guess who was sent.
+        batch.membership_pending = True
+        return
+    originals = {m["image_id"]: m for m in upload.manifest["original_members"]}
+    for position, image_id in enumerate(upload.manifest["image_ids"], 1):
+        if image_id is None:
+            continue
+        member = originals.pop(image_id)
+        db.add(PublishSentImage(batch_id=batch.id, attempt_id=attempt.id, position=position, **member))
+    for image_id, saved in originals.items():
+        member = db.get(PublishBatchMember, image_id)
+        approval = db.get(PublishApproval, image_id)
+        if (member and approval and member.batch_id == batch.id
+                and member.revision == saved["assignment_revision"]
+                and approval.revision == saved["approval_revision"]):
+            db.delete(member)
+            db.delete(approval)
+    batch.history_saved = True
+    upload.confirmed = True
+
+
+@_settlement
 def report_attempt(
     db: Session,
     attempt_id: int,
@@ -674,10 +1061,9 @@ def report_attempt(
         raise PublishingError("attempt_not_open", "Check the expired attempt on Patreon and resolve its batch.")
     if outcome not in REPORTABLE:
         raise PublishingError("invalid_outcome", f"Report one of: {', '.join(REPORTABLE)}.")
-    if attempt.draft_url and draft_url and draft_url != attempt.draft_url:
-        _match_post_to_draft(_patreon_url(draft_url, draft=True), _patreon_url(attempt.draft_url, draft=True))
+    _check_remote_identity(db, attempt.batch_id, post_url=post_url, draft_url=draft_url)
     recorded_time = _publication_evidence(
-        outcome == OUTCOME_PUBLISHED, post_url, published_at, attempt.started_at, now, draft_url or attempt.draft_url
+        outcome == OUTCOME_PUBLISHED, post_url, published_at, attempt.started_at, now, attempt.draft_url or draft_url
     )
     batch = _get_batch(db, attempt.batch_id)
     attempt.outcome = outcome
@@ -685,13 +1071,9 @@ def report_attempt(
     attempt.published_at = recorded_time
     attempt.error_code = error_code
     attempt.post_url = post_url
-    attempt.draft_url = draft_url or attempt.draft_url
+    attempt.draft_url = attempt.draft_url or draft_url
     if outcome == OUTCOME_PUBLISHED:
-        batch.status = PUBLISHED
-        batch.post_url = post_url
-        batch.published_at = recorded_time
-        batch.queue_position = None
-        batch.last_error_code = None
+        _confirm_publication(db, batch, attempt)
     elif outcome == OUTCOME_FAILED:
         batch.status = FAILED
         batch.last_error_code = error_code
@@ -767,7 +1149,7 @@ def retry_batch(db: Session, batch_id: int, expected_attempt_id: int | None = No
     return batch
 
 
-@_mutation
+@_settlement
 def resolve_needs_check(
     db: Session, batch_id: int, *, published: bool, post_url: str | None = None,
     published_at: datetime | None = None, expected_attempt_id: int | None = None,
@@ -780,17 +1162,18 @@ def resolve_needs_check(
         )
     if attempt.outcome != OUTCOME_UNKNOWN or attempt.resolved_published is not None:
         raise PublishingError("attempt_mismatch", "Review the latest attempt before settling this batch.")
+    _check_remote_identity(db, batch_id, post_url=post_url)
     recorded_time = _publication_evidence(
         published, post_url, published_at, attempt.started_at, _wall(_clock()), attempt.draft_url
     )
     attempt.resolved_published = published
     attempt.published_at = recorded_time
-    if published:
+    if published or (post_url and not attempt.post_url):
         attempt.post_url = post_url
-        batch.status = PUBLISHED
-        batch.post_url = post_url
-        batch.published_at = recorded_time
-        batch.queue_position = None
+    if published:
+        _confirm_publication(db, batch, attempt)
+    elif attempt.folder_mode:
+        _demote(batch)
     else:
         batch.status = READY
         batch.queue_position = 0  # renumbering puts it first
@@ -803,6 +1186,12 @@ def error_hint(code: str | None) -> str | None:
     if not code:
         return None
     hints = {
+        "folder_empty": "Provide a complete still image in the working folder.",
+        "folder_too_large": "Reduce the working folder to the configured maximum.",
+        "folder_unavailable": "Restore access to the publishing root and retry local synchronization.",
+        "folder_conflict": "Review the conflicting files and retry local synchronization.",
+        "capture_mismatch": "Check the saved upload before any further publishing.",
+        "returned_to_draft": "The owner returned the selection to draft before upload.",
         "batch_too_small": "Add approved images or lower the configured minimum.",
         "batch_too_large": "Remove images or raise the configured maximum.",
         "image_file_missing": "Restore the missing Gallery file or remove its image from the batch.",

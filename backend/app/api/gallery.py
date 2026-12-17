@@ -8,9 +8,11 @@ import io
 import json
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import Response
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -18,8 +20,8 @@ from app.core.gallery_paths import portable_gallery_relative_path
 from app.core.queue import QueueFullError, submit, submit_custom
 from app.db.database import get_db
 from app.core.revision_context import project_context
-from app.db.models import GeneratedArtifact, GeneratedImage
-from app.services.publishing import publish_state_for
+from app.db.models import GeneratedArtifact, GeneratedImage, PublishApproval, PublishBatch, PublishBatchMember
+from app.services import publishing
 from app.services.recipe_capture import eligible_recipe_source, public_artifact_metadata
 from app.schemas.gallery import (
     ArtifactDetail,
@@ -129,12 +131,57 @@ def _image_to_item(row: GeneratedImage) -> GalleryItem:
     )
 
 
+def _filter_publication(db: Session, query, status: str, batch_id: int | None):
+    """Count each original once, independently of the grid's page and chosen batch."""
+    sent = publishing.published_members(db)
+    member = PublishBatchMember
+    group = case(
+        (sent.c.image_id.is_not(None), "published"),
+        (member.image_id.is_not(None), "batched"),
+        (PublishApproval.image_id.is_not(None), "approved"),
+        else_="unapproved",
+    ).label("publication_group")
+    batch = func.coalesce(sent.c.batch_id, member.batch_id).label("publication_batch")
+    query = (query.outerjoin(PublishApproval, PublishApproval.image_id == GeneratedImage.id)
+             .outerjoin(member, member.image_id == GeneratedImage.id)
+             .outerjoin(sent, sent.c.image_id == GeneratedImage.id))
+    grouped = query.with_entities(group, batch, func.count()).group_by(group, batch)
+    counts = dict(all=0, unapproved=0, approved=0, batched=0, published=0)
+    per_batch = {}
+    for kind, assigned, count in grouped:
+        counts[kind] += count
+        counts["all"] += count
+        if assigned is not None and status in ("all", kind):
+            per_batch[assigned] = per_batch.get(assigned, 0) + count
+
+    options = []
+    if status in ("batched", "published"):
+        batches = db.query(PublishBatch).order_by(PublishBatch.id.desc()).all()
+        posts = (publishing.latest_batch_attempts(db, [b.id for b in batches if b.status == publishing.PUBLISHED])
+                 if status == "published" else {})
+        for row in batches:
+            # An already published batch may also have newer working members.
+            if (row.status == publishing.PUBLISHED) != (status == "published") and row.id not in per_batch:
+                continue
+            title = posts[row.id].claimed_title if row.id in posts else None
+            options.append(dict(id=row.id, name=title or row.name, status=row.status, count=per_batch.get(row.id, 0)))
+    if status != "all":
+        query = query.filter(group == status)
+    if batch_id is not None:
+        query = query.filter(batch == batch_id)
+    total = counts[status] if batch_id is None else per_batch.get(batch_id, 0)
+    return query, total, counts, options
+
+
 @router.get("/", response_model=GalleryListResponse)
 async def list_images(
     checkpoint: str | None = Query(None, description="篩選 checkpoint"),
     lora: str | None = Query(None, description="篩選 LoRA"),
     from_date: str | None = Query(None, description="ISO 日期起"),
     to_date: str | None = Query(None, description="ISO 日期迄"),
+    publish_status: Literal["all", "unapproved", "approved", "batched", "published"] = "all",
+    batch_id: int | None = Query(None, ge=1),
+    checked_ids: str | None = Query(None, pattern=r"^[1-9][0-9]{0,17}(,[1-9][0-9]{0,17})*$"),
     image_id: int | None = Query(None, description="依圖片 ID 精確查詢"),
     image_name: str | None = Query(None, description="依圖片路徑/檔名關鍵字模糊查詢"),
     limit: int = Query(20, ge=1, le=100),
@@ -166,14 +213,19 @@ async def list_images(
         except ValueError:
             pass
 
-    total = q.count()
-    rows = q.order_by(GeneratedImage.created_at.desc()).offset(offset).limit(limit).all()
+    q, total, counts, choices = _filter_publication(db, q, publish_status, batch_id)
+    matches = None
+    if checked_ids:
+        checked = [int(value) for value in checked_ids.split(",")]
+        matches = [row[0] for row in q.with_entities(GeneratedImage.id).filter(GeneratedImage.id.in_(checked))]
+    rows = q.order_by(GeneratedImage.created_at.desc(), GeneratedImage.id.desc()).offset(offset).limit(limit).all()
 
     items = [_image_to_item(r) for r in rows]
-    states = publish_state_for(db, [r.id for r in rows])
+    states = publishing.publish_state_for(db, [r.id for r in rows])
     for item in items:
         item.publish_state = states.get(item.id)
-    return GalleryListResponse(items=items, total=total)
+    return GalleryListResponse(items=items, total=total, status_counts=counts, batches=choices,
+                               folders_enabled=publishing.folders_enabled(), matching_ids=matches)
 
 
 @router.get("/artifacts/{artifact_id}", response_model=ArtifactDetail, response_model_exclude_unset=True)

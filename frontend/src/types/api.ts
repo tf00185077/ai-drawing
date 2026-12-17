@@ -3,7 +3,7 @@
  * 與 docs/api-contract.md 對齊，供 API 呼叫與型別檢查使用
  */
 
-import type { PublishState } from "./publishing";
+import type { BatchStatus, PublishState } from "./publishing";
 
 // ---- 生圖 ----
 
@@ -82,9 +82,15 @@ export interface GalleryItem {
   created_at: string;
 }
 
+export type GalleryStatus = "all" | "unapproved" | "approved" | "batched" | "published";
+
 export interface GalleryListResponse {
   items: GalleryItem[];
   total: number;
+  folders_enabled?: boolean;
+  status_counts: Record<GalleryStatus, number>;
+  matching_ids?: number[] | null;
+  batches: { id: number; name: string | null; count: number; status: BatchStatus }[];
 }
 
 export interface RerunResponse {
