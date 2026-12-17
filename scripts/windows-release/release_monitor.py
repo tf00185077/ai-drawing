@@ -61,6 +61,13 @@ class ReleaseMonitor:
         self.stop_requested = False
         self._pending_receipt: tuple | None = None
         self._inbox_error: str | None = None
+        self.unified = None
+        if "unified" in settings:
+            # Imported here while service_runtime has the protected installer
+            # directory on sys.path. Legacy installations do not need these files.
+            from release_unified import UnifiedRelease
+
+            self.unified = UnifiedRelease(self, settings["unified"])
 
     def _stop(self, _signal, _frame) -> None:
         self.stop_requested = True
@@ -76,21 +83,26 @@ class ReleaseMonitor:
         self.journal = ReleaseJournal(self.store.private / "bindings.json", initial, self.store.releases)
         signal.signal(signal.SIGINT, self._stop)
         signal.signal(signal.SIGBREAK, self._stop)
-        self.journal.boot_recover()
-        confirmed = self.journal.confirmed
         try:
-            self.child = self._start(confirmed)
-            self._report_active()
+            if self.unified:
+                self.unified.boot()
+            else:
+                self.journal.boot_recover()
+                self.child = self._start(self.journal.confirmed)
+                self._report_active()
             recovered = False
             while not self.stop_requested:
-                if not self.child or not self.child.running:
+                if self.unified:
+                    self.unified.tick()
+                elif not self.child or not self.child.running:
                     raise ReleaseError("active_backend_exited")
                 if not self._flush_receipt():
                     time.sleep(0.25)
                     continue
                 try:
                     if not recovered:
-                        self.store.recover_claims(confirmed.commit, self.journal.confirmed_request_id)
+                        self.store.recover_claims(self.journal.confirmed.commit,
+                                                  None if self.unified else self.journal.confirmed_request_id)
                         recovered = True
                     request = self.store.claim_next(self.journal.confirmed.commit)
                     self._inbox_error = None
@@ -110,7 +122,11 @@ class ReleaseMonitor:
         except ServiceStopping:
             pass
         finally:
-            self._stop_child()
+            try:
+                if self.unified:
+                    self.unified.shutdown()
+            finally:
+                self._stop_child()
 
     def _report_inbox_error(self, failure: Exception) -> None:
         code = failure.code if isinstance(failure, ReleaseError) else "release_io_failed"
@@ -145,6 +161,8 @@ class ReleaseMonitor:
             control = database.parent if database else Path(tempfile.mkdtemp(prefix="control-", dir=self.store.private))
             config = binding_config(self.deployed, binding.checkout, control=control,
                                     commit=binding.commit, held=held, port=port, database=database)
+            if self.unified:
+                self.unified.configure(config, binding, trial=database is not None)
         if self.hooks.listeners(config["port"]):
             raise ReleaseError("backend_port_busy")
         child = BackendChild(config, self.hooks, control=control, commit=binding.commit)
@@ -236,7 +254,20 @@ class ReleaseMonitor:
             return
         if not self._installation_verified():
             raise ReleaseError("installation_not_verified")
+        if request.action == "decision":
+            if not self.unified:
+                raise ReleaseError("unified_mode_required")
+            self.unified.decide(request)
+            self._record_result(request, "recorded")
+            return
         active = self.journal.confirmed
+        if self.unified:
+            if request.action == "release":
+                self.unified.stage(request)
+                self._record_result(request, "prepared")
+                return
+            if request.action != "export-recipes" or not self.unified.can_export():
+                raise ReleaseError("release_already_pending")
         if request.action == "bootstrap":
             if active.managed or (request.commit, request.tree, request.approval_ref) != self.bootstrap:
                 raise ReleaseError("bootstrap_not_approved")
@@ -254,12 +285,12 @@ class ReleaseMonitor:
         else:
             self._activate(request, active)
 
-    def _trial(self, binding: Binding, request: ReleaseRequest, migration: Migration | None) -> Path:
-        directory = self.store.private / ("trial-" + request.request_id)
-        directory.mkdir()
+    def _trial(self, binding: Binding, request: ReleaseRequest, migration: Migration | None,
+               *, baseline: Path | None = None) -> Path:
+        directory = Path(tempfile.mkdtemp(prefix="trial-" + request.request_id + "-", dir=self.store.private))
         before = directory / "before.db"
         trial = directory / "candidate.db"
-        snapshot_database(self._persisted_idle(), before)
+        snapshot_database(baseline or self._persisted_idle(), before)
         snapshot_database(before, trial)
         expected = before
         if migration:

@@ -1,5 +1,6 @@
 """Durable authority for the confirmed Windows Backend checkout."""
 
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,6 +38,7 @@ class _State:
     confirmed_request_id: str | None = None
     pending: Binding | None = None
     request_id: str | None = None
+    unified: dict | None = None
 
     def document(self) -> dict:
         return {
@@ -45,6 +47,7 @@ class _State:
             "confirmed_request_id": self.confirmed_request_id,
             "pending": self.pending._document() if self.pending is not None else None,
             "request_id": self.request_id,
+            **({"unified": self.unified} if self.unified is not None else {}),
         }
 
 
@@ -97,6 +100,16 @@ class ReleaseJournal:
     def request_id(self) -> str | None:
         return self._state.request_id
 
+    @property
+    def unified(self) -> dict | None:
+        return deepcopy(self._state.unified)
+
+    def managed_binding(self, data: dict) -> Binding:
+        binding = self._read_binding(data, check_checkout=False)
+        if not binding.managed:
+            raise ReleaseError("invalid_release_binding")
+        return binding
+
     def _validate_binding(self, binding: Binding, *, check_checkout: bool = True) -> None:
         if (not _matches(_OBJECT, binding.commit) or not _matches(_OBJECT, binding.tree) or
                 type(binding.managed) is not bool or not isinstance(binding.checkout, Path) or
@@ -125,8 +138,8 @@ class ReleaseJournal:
 
     def _load(self) -> _State:
         try:
-            data = _read_request(self.path)
-            if (not isinstance(data, dict) or set(data) != _JOURNAL_FIELDS or
+            data = _read_request(self.path, limit=1_048_576)
+            if (not isinstance(data, dict) or set(data) not in (_JOURNAL_FIELDS, _JOURNAL_FIELDS | {"unified"}) or
                     type(data["schema_version"]) is not int or data["schema_version"] != 1):
                 raise ReleaseError("invalid_release_journal")
             confirmed = self._read_binding(data["confirmed"], check_checkout=True)
@@ -134,6 +147,11 @@ class ReleaseJournal:
             if confirmed_id is not None:
                 self._match_candidate(confirmed, confirmed_id)
             pending_id = data["request_id"]
+            if "unified" in data:
+                if (not confirmed.managed or not isinstance(data["unified"], dict) or
+                        data["pending"] is not None or pending_id is not None):
+                    raise ReleaseError("invalid_release_journal")
+                return _State(confirmed, confirmed_id, unified=data["unified"])
             if data["pending"] is None:
                 if pending_id is not None:
                     raise ReleaseError("invalid_release_journal")
@@ -149,14 +167,30 @@ class ReleaseJournal:
             raise ReleaseError("invalid_release_journal") from None
 
     def _save(self, state: _State) -> None:
+        if self._state.unified is not None and state.unified is None:
+            raise ReleaseError("unified_journal_required")
         try:
             atomic_json(self.path, state.document())
         except OSError:
             raise ReleaseError("release_journal_write_failed") from None
         self._state = state
 
+    def save_activation(self, document: dict, *, loaded: Binding | None = None) -> None:
+        """Change the boot binding and its admission authority in one durable write."""
+        if self.pending is not None:
+            raise ReleaseError("release_already_pending")
+        binding = loaded or self.confirmed
+        self._validate_binding(binding)
+        self._match_candidate(binding, binding.checkout.name)
+        state = document["live"]
+        if (state["commit"], state["tree"]) != (binding.commit, binding.tree):
+            raise ReleaseError("invalid_release_binding")
+        self._save(_State(binding, binding.checkout.name, unified=deepcopy(document)))
+
     def boot_recover(self) -> str | None:
         """Discard an interrupted trial and keep the last confirmed checkout."""
+        if self._state.unified is not None:
+            raise ReleaseError("unified_journal_required")
         interrupted = self.request_id
         if interrupted is not None:
             self._save(_State(self.confirmed, self.confirmed_request_id))
