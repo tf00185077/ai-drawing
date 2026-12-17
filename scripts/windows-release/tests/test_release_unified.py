@@ -289,6 +289,25 @@ def test_selection_does_not_revoke_an_open_subset_until_owner_confirmation(servi
     assert service.live()["opened"] == previous["opened"]
 
 
+def test_expanding_the_open_subset_does_not_stop_an_existing_generation(service):
+    open_generation(service)
+    service.bad.clear()
+    service.decide("select", ["generation", "mcp", "discord"])
+
+    def observe_busy_worker(action):
+        state = service.live()
+        if state["stage"] not in ("partial", "open") or "generation" not in state["opened"]:
+            # A worker still finishing a job cannot immediately restart.
+            service.bad.add("generation")
+        assert "discord" not in state["opened"]
+
+    service.monitor.child.on_admission = observe_busy_worker
+    service.decide("open")
+    assert {"generation", "discord"} <= set(service.current()["authorized"])
+    service.restart()
+    assert "generation" in service.live()["opened"]
+
+
 def test_durable_attempt_blocks_switch_even_when_the_child_is_gone(service):
     open_generation(service)
     service.stage()

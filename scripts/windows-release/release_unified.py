@@ -139,6 +139,10 @@ class UnifiedRelease:
         state = self.live
         if state["stage"] == "selected" and self.document["authorized"]:
             state = dict(state, selected=self.document["authorized"], stage="partial")
+        if state["stage"] == "opening" and state["opened"]:
+            # On an in-place expansion only the still-requested, previously
+            # acknowledged workers can keep running through preparation.
+            state = dict(state, stage="partial")
         if state["stage"] == "partial" and state["opened"] == self.enabled:
             state = dict(state, stage="open")
         return dict(state, target=self.decision["commit"], decision_stage=self.decision["stage"],
@@ -681,7 +685,7 @@ class UnifiedRelease:
 
     def _open_prepared(self, proposed, *, new_grant):
         # Refresh the public proofs with the existing permissions only. During
-        # owner confirmation this is explicitly opening with opened=[].
+        # first admission this is opening with no previous permits.
         self._publish()
         prepared = self._acknowledged(proposed, "prepared") if proposed else []
         if not prepared:
@@ -715,7 +719,8 @@ class UnifiedRelease:
         if not self._owned():
             raise ReleaseError("backend_owner_unverified")
         if not reboot:
-            state.update(stage="opening", opened=[])
+            retained = sorted(set(state["opened"]) & set(requested) & set(self.document["authorized"]))
+            state.update(stage="opening", opened=retained)
             self.document["authorized"] = []
             self._save(history=True)
         else:
