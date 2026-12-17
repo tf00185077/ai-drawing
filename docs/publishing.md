@@ -7,7 +7,7 @@ for the Backend design and [current setup and recovery](../publisher/README.md) 
 See [publishing folders](publishing-folders.md) for the activation procedure,
 Gallery filters, versioned upload contract and recovery.
 
-## Daily Gallery run on Windows
+## Gallery publishing on Windows
 
 The [Patreon Skill](../publisher/codex/patreon-publish/SKILL.md) and its
 [Gallery reference](../publisher/codex/patreon-publish/references/gallery.md)

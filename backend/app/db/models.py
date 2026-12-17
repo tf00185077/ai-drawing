@@ -531,7 +531,7 @@ class PublishSettings(Base):
 
 
 class PublishAttempt(Base):
-    """One publish run, or a skipped day, for the daily publisher."""
+    """One publication attempt or one skipped claim request."""
     __tablename__ = "publish_attempts"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -19,7 +19,7 @@ history across Gallery, the publishing page, Discord and MCP.
 - Allow edits to working images and batches at any time, including while
   publishing, awaiting confirmation and after success. Keep the published
   record and archive independent of later edits.
-- Marking ready authorizes the daily run. Capture the folder immediately
+- Marking ready authorizes the next eligible run. Capture the folder immediately
   before upload. Missing Gallery members do not veto the upload. Never
   fetch replacements from Gallery at upload time.
 - Only after confirmed publication, archive the uploaded version and
