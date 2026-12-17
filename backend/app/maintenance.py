@@ -14,7 +14,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from starlette.responses import JSONResponse
 
-from app.release_policy import OPERATIONS, ReleasePolicy, denied
+from app.release_policy import OPERATIONS, ReleasePolicy, denied, publishing_available
 
 
 _CONTROL_ENV = (
@@ -112,6 +112,8 @@ class ReleaseAdmission:
         except Exception:
             pass
         failures = self.selection.unavailable(state["enabled"], self.ready) if self.selection else frozenset()
+        if "automation" not in state["enabled"] or not publishing_available():
+            available.discard("automation")
         available.difference_update(failures)
         if "generation" not in available:
             available.discard("series")
@@ -119,6 +121,9 @@ class ReleaseAdmission:
         if not self.closed and "data" in available:
             prepared = self.policy.supported(self.policy.prepared(state) - failures)
             admitted = self.policy.supported(self.policy.permits(state) & (self.ready - failures))
+            if "automation" not in available:
+                prepared = prepared - {"automation"}
+                admitted = admitted - {"automation"}
         return JSONResponse({
             **state, "loaded_commit": self.policy.commit, "loaded_epoch": self.policy.epoch,
             "available": sorted(available), "prepared": sorted(prepared), "admitted": sorted(admitted),
@@ -480,7 +485,12 @@ class ReleaseControl:
                 ):
                     await self._open()
             except Exception:
-                self.gate.close()
+                # A transient database or worker error is not a sealed drain.
+                # Keep only the existing settlement window. Every use checks
+                # the same loaded activation, live drain and active attempt.
+                self.gate.close(settle_existing=bool(
+                    self.gate.policy and self.gate.settling and code is None and not self._ending.is_set()
+                ))
                 code = code or "release_worker_state_unavailable"
                 if not self._last_status or self._last_status.get("code") != code:
                     _logger.exception("Could not establish managed release worker state")

@@ -44,7 +44,9 @@ def publish(policy, *capabilities, stage="partial", **extra):
 
 @pytest.fixture
 def policy(tmp_path):
-    return ReleasePolicy(tmp_path / "unified.json", COMMIT, EPOCH)
+    status = tmp_path / "status"
+    status.mkdir()
+    return ReleasePolicy(status / "unified.json", COMMIT, EPOCH)
 
 
 def web(gate):
@@ -145,6 +147,20 @@ def test_permission_is_rechecked_after_receiving_a_slow_upload(policy):
     asyncio.run(exercise())
 
 
+def test_series_can_count_catalog_pairs_without_catalog_edit_permission(policy):
+    gate = maintenance.ReleaseAdmission(policy=policy)
+    app = web(gate)
+
+    @app.post("/api/series/catalog/pairs")
+    def count():
+        return {"matching": 3}
+
+    client = TestClient(app)
+    gate.ready = frozenset(publish(policy, "workbench", "comfy", "generation", "series")["opened"])
+    assert client.post("/api/series/catalog/pairs", headers=headers("workbench")).json() == {"matching": 3}
+    assert client.post("/api/series/catalog/entries", headers=headers("workbench")).status_code == 503
+
+
 def _attempt(start):
     with database.SessionLocal() as db:
         batch = PublishBatch(status=pub.PUBLISHING)
@@ -175,18 +191,47 @@ def test_held_probe_exposes_only_public_evidence_and_cannot_expire_a_claim(polic
         assert db.get(PublishSettings, 1).active_attempt_id == 42
 
 
-def test_claim_requires_verified_patreon_and_observed_head_and_preserves_local_check(policy):
+def test_claim_requires_verified_patreon_and_observed_head_and_preserves_local_check(policy, tmp_path, monkeypatch):
+    from app.config import get_settings
+    from app.services.publishing_inventory import Inventory
+
     gate = maintenance.ReleaseAdmission(policy=policy)
     app = web(gate)
     client = TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
     path = "/api/publishing/claims"
-    state = publish(policy, "mcp", "publishing", "patreon", "automation")
+    binding = "d" * 64
+    state = publish(policy, "mcp", "publishing", "patreon", "automation", task_binding_sha256=binding)
+    evidence = policy.path.parent.parent / "observations" / "automation.json"
+    evidence.parent.mkdir()
+    proof = dict(verified=True, paused=False, commit=COMMIT, epoch=EPOCH, request_id=state["request_id"],
+                 checked_at=time.time(), binding=binding)
+    evidence.write_text(json.dumps(proof))
     gate.ready = frozenset(state["opened"])
+    root = tmp_path / "publishing"
+    monkeypatch.setattr(get_settings(), "publishing_dir", str(root))
+    with database.SessionLocal() as db:
+        db.add(PublishSettings(id=1, folders_activated=True))
+        db.commit()
+    tags = headers("patreon")
+    assert "automation" not in client.get("/api/system/release").json()["available"]
+    assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
+    assert not root.exists()
+    Inventory(root, create=True)
+    assert "automation" in client.get("/api/system/release").json()["available"]
     assert client.post(path + "?codex_head=1", headers=headers()).status_code == 503
     assert client.post(path, headers=headers("patreon")).status_code == 503
-    tags = headers("patreon")
     assert TestClient(app).post(path + "?codex_head=1", headers=tags).status_code == 403
     assert client.post(path + "?codex_head=1", headers=tags).json()["error"]["code"] == "nothing_ready"
+    assert binding not in client.get("/api/system/release").text
+    # The supervisor still advertises the previous successful check.
+    for change in (dict(paused=True), dict(binding="e" * 64), dict(verified=False), dict(epoch="old"),
+                   dict(checked_at=time.time() - 301), dict(request_id="previous")):
+        evidence.write_text(json.dumps(proof | change))
+        assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
+    evidence.write_text("{")
+    assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
+    evidence.unlink()
+    assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
 
 
 def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_needs_check(policy, monkeypatch):
@@ -330,6 +375,57 @@ def test_restarted_draining_incumbent_can_finish_its_existing_report_without_ope
                 assert response.status_code == 200 and response.json()["status"] == pub.FAILED
                 assert control.gate.closed and await control._drain()
                 assert not control.gate.settling
+        finally:
+            control.stop()
+            await task
+
+    asyncio.run(exercise())
+
+
+def test_temporary_drain_failure_keeps_settlement_until_sealed(policy, monkeypatch):
+    from app import main
+
+    started = datetime(2026, 12, 17, 9)
+    monkeypatch.setattr(pub, "_clock", lambda: started)
+    monkeypatch.setattr(maintenance, "_POLL_SECONDS", 0.01)
+    _attempt(started)
+    publish(policy, stage="draining")
+    control = maintenance.ReleaseControl(
+        maintenance.ReleaseConfiguration(policy.path.parent, COMMIT, True, policy=policy),
+        main._release_workers(policy),
+    )
+    attempts = 0
+
+    def settle():
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise OSError("temporary SQLite lock")
+
+    monkeypatch.setattr(control.gate, "settle_expired", settle)
+    (policy.path.parent / "control.json").write_text(json.dumps(
+        dict(schema_version=1, command_id="same-drain", action="close")))
+
+    async def exercise():
+        task = await control.start()
+        try:
+            for _ in range(100):
+                if attempts >= 2 or (attempts and not control.gate.settling):
+                    break
+                await asyncio.sleep(.01)
+            assert attempts >= 2 and control.gate.closed and control.gate.settling
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=web(control.gate)), base_url="http://127.0.0.1",
+                headers=headers("patreon"),
+            ) as client:
+                path = "/api/publishing/attempts/42/report"
+                assert (await client.post(path, json={"outcome": pub.OUTCOME_FAILED})).status_code == 200
+                for _ in range(100):
+                    if control._last_status["drained"]:
+                        break
+                    await asyncio.sleep(.01)
+                assert control._last_status["drained"] and not control.gate.settling
+                assert (await client.post(path, json={"outcome": pub.OUTCOME_FAILED})).status_code == 503
         finally:
             control.stop()
             await task

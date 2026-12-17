@@ -2,8 +2,10 @@
 from dataclasses import dataclass
 import json
 import math
+import os
 from pathlib import Path
 import re
+import stat
 import time
 
 from fastapi import HTTPException, Request
@@ -28,12 +30,69 @@ _ATTEMPT = re.compile(r"/api/publishing/attempts/[1-9][0-9]*/(capture|draft|repo
 _MAX_BYTES = 256 * 1024
 
 
-def _snapshot(path: Path) -> dict:
+def _unique(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError
+    return fields
+
+
+def publishing_available() -> bool:
+    """Inspect the activated private tree without scanning a batch or repairing files."""
+    from app.config import get_settings
+    from app.services.lora_observation import _reader
+    from app.services.publishing_inventory import Inventory, POSTED, WORK, configured_root
+
+    try:
+        with _reader() as db:
+            flags = db.execute(
+                "SELECT folders_activated, folders_on_gallery_volume FROM publish_settings WHERE id = 1"
+            ).fetchone()
+        if not flags or flags[0] != 1:
+            return False
+        root = get_settings().validate_publishing_root(configured_root(bool(flags[1])))
+        inventory = Inventory(root)
+        for directory in (root, inventory.private, inventory.path(WORK), inventory.path(POSTED)):
+            if not directory.is_dir() or not os.access(directory, os.R_OK | os.W_OK):
+                return False
+            with os.scandir(directory):
+                pass
+        return True
+    except Exception:
+        return False
+
+
+def _claim_verified(path: Path, state: dict) -> bool:
+    """Check the current task observation at claim time, between launcher polls."""
+    expected = state.get("task_binding_sha256")
+    if not isinstance(expected, str) or not re.fullmatch("[0-9a-f]{64}", expected):
+        return False
+    evidence = path.parent.parent / "observations" / "automation.json"
+    for item in (evidence.parent, evidence):
+        info = item.lstat()
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            return False
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        return False
+    with evidence.open("rb") as stream:
+        data = stream.read(16_385)
+    if len(data) > 16_384:
+        return False
+    proof = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique)
+    return (
+        isinstance(proof, dict) and proof.get("verified") is True and proof.get("paused") is False
+        and proof.get("binding") == expected
+        and all(proof.get(k) == state[k] for k in ("commit", "epoch", "request_id"))
+        and type(proof.get("checked_at")) in (float, int) and 0 <= time.time() - proof["checked_at"] <= 300
+    )
+
+
+def _snapshot(path: Path, *, claim: bool) -> dict:
     with path.open("rb") as source:
         payload = source.read(_MAX_BYTES + 1)
     if len(payload) > _MAX_BYTES:
         raise ValueError
-    raw = json.loads(payload)
+    raw = json.loads(payload, object_pairs_hook=_unique)
     result = {}
     for key in ("request_id", "epoch", "challenge", "commit", "tree", "previous"):
         value = raw.get(key)
@@ -47,6 +106,12 @@ def _snapshot(path: Path) -> dict:
     if raw["stage"] not in _STAGES:
         raise ValueError
     result["stage"] = raw["stage"]
+    if raw.get("decision_stage") in _STAGES and _HASH.fullmatch(raw.get("target", "")):
+        result.update(target=raw["target"], decision_stage=raw["decision_stage"])
+        for key in ("choices", "authorized"):
+            values = raw.get(key)
+            if isinstance(values, list) and all(_TOKEN.fullmatch(item) for item in values):
+                result[key] = values
     for key in ("enabled", "selected", "opened"):
         keys = raw[key]
         if not isinstance(keys, list) or not all(_TOKEN.fullmatch(k) for k in keys):
@@ -68,6 +133,8 @@ def _snapshot(path: Path) -> dict:
         if stamp is not None and (type(stamp) not in (float, int) or not math.isfinite(stamp)):
             raise ValueError
         result["checks"].append(clean)
+    if claim and (not _claim_verified(path, raw) or not publishing_available()):
+        raise ValueError
     return result
 
 
@@ -97,6 +164,8 @@ def _operation(method: str, path: str, client: str) -> str | None:
                                                 "/api/workflow-catalog/")):
         return "library"
     if path.startswith("/api/series/"):
+        if method == "POST" and path == "/api/series/catalog/pairs":
+            return "series"
         if path.endswith(("/picker/save", "/picker/queue")):
             return "publishing"
         if path.startswith(("/api/series/catalog", "/api/series/presets")):
@@ -132,9 +201,9 @@ class ReleasePolicy:
     commit: str
     epoch: str
 
-    def snapshot(self) -> dict:
+    def snapshot(self, *, claim=False) -> dict:
         try:
-            return _snapshot(self.path)
+            return _snapshot(self.path, claim=claim)
         except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError, RecursionError):
             # Never return stale permissions or file/parse diagnostics.
             return {"stage": "blocked", "enabled": [], "selected": [], "opened": [], "checks": []}
@@ -194,11 +263,11 @@ class ReleasePolicy:
 
     def authorize(self, request: Request, ready: frozenset[str]) -> bool:
         """Return true only for the narrow existing-attempt settlement exception."""
-        state = self.snapshot()
-        if not self.matches(state):
-            raise denied()
         method = request.method
         path = request.scope["path"].rstrip("/")
+        state = self.snapshot(claim=method == "POST" and path == "/api/publishing/claims")
+        if not self.matches(state):
+            raise denied()
         client = request.headers.get("X-AI-Drawing-Client", "")
         operation = _operation(method, path, client)
         allowed = self.permits(state) & ready
