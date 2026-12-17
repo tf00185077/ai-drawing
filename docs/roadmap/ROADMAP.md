@@ -228,6 +228,14 @@ and the [Phase 6.5 plan](PHASE-6.5.md).
   and its deployment result. The Backend starts from the accepted revision
   after a Windows reboot.
 
+### Phase 6.6 — Unified Windows deployment and version management (design draft)
+
+The [Phase 6.6 proposal](PHASE-6.6.md) extends the accepted Phase 6.5
+release path. It would report independent checks for each entry point,
+let CTY open a verified subset and retain a compatible predecessor for recovery.
+The phase number groups deployment work. The proposal leaves the active
+phase, delivery order and existing acceptance records unchanged.
+
 ### Phase 7 — Windows service startup and job resources (technical exit met 2026-12-09)
 
 See the [Phase 7 plan](PHASE-7.md) and the
