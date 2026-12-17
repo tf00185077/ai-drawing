@@ -21,6 +21,8 @@ history across Gallery, the publishing page, Discord and MCP.
 - After confirmed publication, archive the uploaded version and automatically
   withdraw approval for batch members omitted from it. Keep their originals
   available for reselection. A failed or uncertain outcome cannot withdraw them.
+- Filter the Gallery by one publishing status at a time. Within assigned or
+  published images, optionally select a particular batch.
 
 **Example.** The owner selects 30 images. At upload, two are missing and five
 have been retouched. Patreon receives 28 images including the five edits.
@@ -80,6 +82,70 @@ owner's publishing page. Once prepared, show the captured version and any
 later local differences separately. Keep local paths out of publishing tool
 responses and Discord. Keep Gallery previews tied to the originals.
 
+## Gallery filters
+
+The owner chose a **single status** and an optional **specific batch**.
+Use the top-level Gallery page (`/gallery`) reached from Prompt Workbench.
+Keep the existing image grid, original previews and multi-image selection.
+Place the status row below Checkpoint, LoRA and generation dates.
+
+In this example 74 images have a batch awaiting publication. Selecting
+batch #5 narrows the grid to 30. The example counts are illustrative.
+
+```text
+[Checkpoint] [LoRA] [生成日期起] [生成日期迄] [清除篩選]
+
+[全部 1,200] [未核准 1,062] [已核准 0] [✓ 已有批次 74] [已發布 64]
+批次  [#5 夏日海邊 · 30 張 · 就緒 ▾]
+
+共 30 張    已選 0 張    第 1 / 2 頁
+```
+
+| Status | Gallery originals shown |
+| --- | --- |
+| 全部 | All results matching the other search fields. Default on first visit. |
+| 未核准 | Never approved or approval withdrawn. |
+| 已核准 | Approved and unassigned, corresponding to the shared pool. |
+| 已有批次 | Assigned with publication still unconfirmed. Includes unnamed drafts, ready, publishing, failed and needs-check batches. |
+| 已發布 | Confirmed published members, including those awaiting local archival. |
+
+Each image belongs to exactly one of the four groups. An approval flag
+alone does not distinguish them. Match the card badge and show a count
+on each control. Use the group label alongside gray, green, amber or blue
+respectively. Filtering alone never changes approvals or files.
+
+### Choosing a batch
+
+For 已有批次 and 已發布, show a dropdown starting at 全部批次. List
+batches for that status by stable ID, name (未命名 if blank), matching
+Gallery count and batch state. Include read-only batches and empty drafts.
+Browsing a batch never makes it a destination for approval.
+Clear the batch when switching status. If an existing selection stops
+matching after a refresh, show an empty result with a way to reset it.
+Never silently widen a selected batch to all batches.
+
+### Counts, paging and selection
+
+- Use Backend Gallery records for filters. Calculate group counts after
+  Checkpoint, LoRA and generation date filters, before choosing a status
+  or batch. Calculate the grid total after applying all active filters,
+  then paginate at 20 images per page. Apply a stable newest-first order.
+- Changing or clearing filters returns to page one. Remember filters and
+  page on a return from the publishing screen. Retain checked images in
+  selection order across pages of the same result set. If a filter change
+  would clear checked images, offer to cancel or clear them and switch.
+  Do not apply bulk actions to selections left over from another filter.
+- Refresh badges, counts and results after approval, withdrawal, assignment
+  or a conflict. Fill gaps and return to the last valid page if necessary.
+  Keep published or locked images viewable with their parameters. Disable
+  selection for disallowed changes and explain why.
+- In the 30-image example, all 30 stay in 已有批次 while the post is pending.
+  After confirmed success, 28 move to 已發布 and two return to 未核准.
+  A retouch retains its Gallery original. One extra file without a Gallery ID
+  would raise the post count to 29 while Gallery would still show 28.
+  If the post is confirmed but individual membership awaits reconciliation,
+  keep unresolved IDs under 已有批次 with a pending-verification label.
+
 ## Upload and publication
 
 1. **Ready.** Keep the current tier, schedule and batch selection controls.
@@ -119,15 +185,40 @@ responses and Discord. Keep Gallery previews tied to the originals.
    upload and preserve later changes separately. A move failure means
    published with archive pending. Retry only the local operation.
 
-### Edits while a draft is being prepared
+### What a batch lock means today
 
-Allow changes until the Backend reserves the batch for upload. Check its
-version and finish pending file operations at that boundary. An earlier
-withdrawal wins. From capture through verification, reject edits visibly
-across all clients, including withdrawals. This short reservation must work
-without consuming a daily claim. Release it on a verified outcome. After
-interruption, check the upload marker and linked post before resuming.
-If no send started, discard the unused selection and read the folder again.
+The Backend checks the status of one batch when a client requests a change.
+This controls edits through the publishing page, Gallery, Discord and MCP.
+It does not lock the Windows directory, stop ComfyUI from writing files or
+prevent browsing. Other editable batches remain available.
+
+| Current batch status | Can the owner change membership, order, name, tier or withdraw approval? |
+| --- | --- |
+| Draft, ready or failed | Yes, via the applicable editing controls. Gallery's add-to-draft picker accepts drafts only. |
+| Publishing | No. The publisher has claimed this batch for the daily run. |
+| Needs check | No. Verify the outcome on Patreon first. A confirmed non-publication returns the batch to ready. |
+| Published | No. Preserve the published history. |
+
+Today, marking ready authorizes the publisher. The batch stays ready and
+editable during advance draft preparation. A daily claim changes it to
+publishing and permits only one active attempt. A failure before posting
+returns it to an editable failed state. An unknown result or expiry of the
+30-minute claim leads to needs check, with edits still blocked.
+
+### Proposed protection during advance upload
+
+The folder design adds a short edit restriction when preparing a future
+draft. For example, if a user withdraws image 7 while the publisher is
+already sending it, the UI could otherwise report a withdrawal even though
+Patreon received it. This extra restriction is a proposal. It takes no
+daily claim and does not run for the entire wait until publication.
+
+Before capture, apply earlier withdrawals, verify the batch version and
+finish pending file operations. From capture until upload verification,
+reject competing edits and withdrawals with a visible reason. Release the
+restriction once the outcome is verified. After interruption, check the
+upload marker and linked post before resuming. If no send started, discard
+the unused selection and read the folder again.
 
 After preparation the owner can return the batch to draft to stop scheduling
 and edit it. Keep the Patreon draft link. Before reauthorizing, reconcile
@@ -189,7 +280,11 @@ Follow [Phase 10 verification](../../roadmap/PHASE-10.md#verification).
 Exercise a retouch, a move, an omission below the selection minimum, a late
 file change, positive and negative resolutions, and an archive retry. Check
 that the actual published count is correct and withdrawn originals remain
-selectable. Report offline tests, Windows service checks, file readback and
+selectable. Check counts across pages, an unnamed batch, a status change
+that empties the last page, and switching filters with checked images.
+Verify that an earlier withdrawal wins and a later competing edit is
+rejected during upload while the rest of Gallery stays usable.
+Report offline tests, Windows service checks, file readback and
 real publication separately. Design review and backfill grant no permission
 to create or publish a test post.
 
