@@ -22,12 +22,14 @@ gate with three consecutive production runs and zero manual fixes. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
 
-## Phase 6.6 parallel implementation
+## Phase 6.6 unified Windows releases
 
 CTY authorized [unified Windows deployment](roadmap/PHASE-6.6.md) and review
 on 2026-12-17. The [first check](tasks/p66-00-first-check/evidence.md) records
-the baseline. [Attended adoption](unified-releases.md), external registration
-and production acceptance remain pending. Keep the automation paused.
+the baseline. The Windows host now uses the unified coordinator. Follow the
+[single-approval procedure](unified-releases.md) for routine updates. Check
+the active version with `-Current` and the running Backend. Full phase exit
+verification remains separate. Keep the automation paused.
 The [project Patreon Skill](../publisher/codex/patreon-publish/SKILL.md)
 and its [Gallery reference](../publisher/codex/patreon-publish/references/gallery.md)
 supply the instructions for the user installation and the Codex task.

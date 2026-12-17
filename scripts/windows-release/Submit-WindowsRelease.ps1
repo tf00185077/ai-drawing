@@ -141,7 +141,7 @@ if ($Decision) {
         throw 'Specify capabilities for selection or optionally for recheck.'
     }
     if ([string]::IsNullOrWhiteSpace($ApprovalRef) -or $ApprovalRef -cne $ApprovalRef.Trim()) {
-        throw 'Supply the recorded approval for this specific step.'
+        throw 'Supply the deployment approval reference for this command. Routine steps share one owner approval.'
     }
     $request['action'] = 'decision'
     $request['expected'] = $Expected

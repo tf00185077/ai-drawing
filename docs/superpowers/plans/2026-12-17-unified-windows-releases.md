@@ -13,13 +13,23 @@ processes pin identities, perform independent probes and enforce the selected su
 **Spec** · [Approved design](../specs/2026-12-17-unified-windows-release-design.md)
 · [First check](../../tasks/p66-00-first-check/evidence.md) · [Phase and exit](../../roadmap/PHASE-6.6.md)
 
+**Operating update · 2026-12-18** · For routine deployments after adoption,
+follow the [operator procedure](../../unified-releases.md). After export and
+push, ask once to deploy current `main`. Codex submits the individual steps
+through `ack` under that approval. The launcher validates each step. Preserve
+the entire approved scope and existing exclusions. The approval covers a
+verified Discord ledger rebind limited to the new version's directory and
+source. Skip interim updates and prompts. Report completion once, or stop
+and report an exception for changed scope, failed required checks or unsafe
+changes. Rollback requires a separate owner decision.
+
 ## Global Constraints
 
 Work under the isolated Windows checkout only. Preserve Phase 6.5 and unmanaged
 behavior when the new mode is absent. Use the existing service, Python 3.11,
 React/Vite and stdio. No real switch, login, message, claim, generation, task
-change or secrets. No automatic open or rollback of pending maintenance.
-Independent checklist results and explicit owner selection. No age-based
+change or secrets. The launcher cannot open or roll back pending maintenance
+on its own. Keep independent checks and the owner-approved scope. No age-based
 expiry, scheduler binding, Skill edits, additional GPU check or configuration
 fingerprint. A disabled operation stays closed. Keep code and docs in English and test business behavior only.
 

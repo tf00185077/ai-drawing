@@ -25,7 +25,7 @@ while Phase 6.5 installation and verification remained pending.
 
 - **Fields.** Every phase states Role, Depends on, Scope, Remove, Unknowns, First check, Exit and Demo. *Remove* names the code, tools or docs the phase deletes or freezes, so each phase leaves the project smaller outside its own scope. *First check* is a hand run of the riskiest part before any task spec is written.
 - **Exit counts.** An exit is met only after **3 consecutive real runs with zero manual fixes**. A manual fix is any human action, retry, workaround or call outside MCP between the request and the result. The first run of a phase records its baseline count of manual fixes.
-- **Phase 6.6 only.** Record [planned stage confirmations](PHASE-6.6.md#verification-and-exit) without counting them as manual fixes. All other interventions count, including a new session needed to recover a failed check.
+- **Phase 6.6 only.** Record the [single deployment approval](PHASE-6.6.md#verification-and-exit) without counting it as a manual fix. Unplanned interventions count, including a new session needed to recover a failed check.
 - **Windows verification.** Use MCP for acceptance of agent flows. Test Backend operations outside that surface through their direct API or UI. Those planned calls belong to their own acceptance paths. MCP tools are added for a defined user intent. See [direct Backend verification](../backend-windows-audit.md).
 - **Phase close.** Producer records actual exit evidence and reviews order, scope and the next phase against this accepted roadmap. When its requirements are met without changing the project boundary, adopt the recommended continuation, record roadmap-level changes in [decisions](../decisions/roadmap.md) and proceed; report choices with results. Ask CTY before changing approved order, scope, architecture or constraints. CTY's artistic judgment remains separate ([current delegation](../requests/2026-11-26-phase-2-start-and-key-file.md)).
 
@@ -232,8 +232,8 @@ and the [Phase 6.5 plan](PHASE-6.5.md).
 ### Phase 6.6 — Unified Windows deployment and version management
 
 The [Phase 6.6 implementation](PHASE-6.6.md) extends the accepted Phase 6.5
-release path with independent checks for each entry point, owner selection
-of a verified subset and a retained predecessor for recovery. The owner
+release path with independent checks for each entry point, [one approval](../unified-releases.md)
+for the deployment and a retained predecessor for recovery. The owner
 authorized implementation and review on 2026-12-17. The active phase,
 delivery order and existing acceptance records remain unchanged.
 

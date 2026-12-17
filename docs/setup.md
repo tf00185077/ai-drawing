@@ -85,8 +85,9 @@ the verification sequence.
 
 ### Windows service release setup
 
-For an existing managed installation, see [Phase 6.6 adoption and release
-decisions](unified-releases.md) before enabling the unified coordinator.
+On the unified Windows host follow the [single-approval release procedure](unified-releases.md).
+After one confirmation Codex completes the switch and verifies admission.
+For a host being upgraded, see [attended adoption](unified-releases.md#attended-adoption).
 The Phase 6.5 procedure below applies before that upgrade.
 
 Phase 6.5 keeps the existing `AIDrawingBackend` registration and Windows

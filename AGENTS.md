@@ -43,12 +43,20 @@ Workbench saves update recipe files for immediate use by the running Backend.
 A resulting Git diff is an ordinary recipe edit. Keep the running release and
 its Windows service registration in place when saving or committing recipes.
 
-Windows releases follow `origin/main`. Merge phase branches and export live
-recipe changes into the authoring checkout before asking the owner to confirm
-deploying the current `main`. Include the exported changes on `origin/main`.
-After confirmation, resolve the current `origin/main` tip for the deployment.
-[Phase 6.5](docs/roadmap/PHASE-6.5.md) uses its exact commit and tree to verify
-the release and record the version loaded by the existing service.
+Windows releases follow `origin/main`. Merge phase branches, reconcile live
+recipe exports, verify the changes and push them to `origin/main`. Ask the
+owner **once** whether to deploy the current `main`. Include the proposed
+scope and recovery target in that question. A push alone leaves production
+unchanged.
+
+After approval, resolve the current `origin/main` commit and tree. Codex runs
+the [full release procedure](docs/unified-releases.md) automatically through
+backup, cutover, routine Discord ledger rebind, checks, reopening the approved
+capabilities, acknowledgement and verification that the service accepts work.
+Use the same approval for every stage of this release. Keep separate command
+receipts. Do not ask again or send intermediate updates on a normal run.
+Report completion once. Interrupt only for an exception such as a changed
+scope, a failed required check or an uncertain outcome.
 
 ## Verification
 
@@ -85,7 +93,7 @@ including resource selection, recording, revisions, key secrecy and download bou
 - The [Phase 4 test scope](docs/roadmap/PHASE-4.md#verification) governs fixed image-to-video tests. Phase 5 adds tests for the Windows-local train → register → generate business rules once its first check identifies the changes needed. The [Phase 6 verification scope](docs/roadmap/PHASE-6.md#verification) governs the Workbench and recipe business tests. The [Phase 6.5 scope](docs/roadmap/PHASE-6.5.md#verification-exit-and-demo) governs approved Windows release intake, exact Git staging, recovery and admission tests. Worker and unrelated launcher tests stay outside the active scope.
 - When Phase 9 becomes active, its [verification scope](docs/roadmap/PHASE-9.md#verification) covers shared-style business rules in Backend, MCP and Workbench. Discord tests are in scope only for shared-style selection, confirmed rejection and forwarding of draw overrides during Phase 9.
 - [Phase 10 verification](docs/roadmap/PHASE-10.md#verification) covers publishing business rules in Backend, MCP, Workbench, Discord and the publisher. Use the Phase 6.5 focused launcher suite for managed admission and recovery changes.
-- [Phase 6.6 verification](docs/roadmap/PHASE-6.6.md#verification-and-exit) covers changed release admission, job handling and recovery business rules across the Windows launcher, Backend, Workbench, MCP, project Skills and Discord. After adoption, use the [interactive release procedure](docs/unified-releases.md) and record each owner decision.
+- [Phase 6.6 verification](docs/roadmap/PHASE-6.6.md#verification-and-exit) covers changed release admission, job handling and recovery business rules across the Windows launcher, Backend, Workbench, MCP, project Skills and Discord. Record the [single deployment approval](docs/unified-releases.md) and any exception decisions.
 - [Series Generator verification](plans/series-generator.md#verification-and-exit) covers one-time import, catalog edits, selection, literal composition, position-based reuse, frozen admission, single-slot dispatch, recovery and Gallery links in the Backend and Workbench.
 - Do not add tests for schemas, documentation, migrations, cross-layer parity or test harnesses.
 - Add one test per fixed behavior or new business rule. Remove a test together with the code it checks.

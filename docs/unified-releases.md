@@ -1,12 +1,21 @@
 # Unified Windows releases
 
-[Phase 6.6](roadmap/PHASE-6.6.md) is opt-in. A Git update alone leaves the
-existing service, client registrations and task unchanged. Use the
-[Windows release procedure](setup.md#windows-service-release-setup) until
-the attended upgrade below. The [first check](tasks/p66-00-first-check/evidence.md)
-records the gaps to verify on this host.
+## One approval per deployment
 
-## Reading a decision
+CTY's direction of 2026-12-18 replaces the earlier per-stage prompts.
+Ask once whether to deploy the current `main`. After approval, Codex executes
+the complete routine release, including maintenance, backups, the Discord
+handoff, checks, selection, opening and acknowledgement. **Do not send
+progress messages or ask for more approvals during normal execution.**
+Report completion once the approved services accept work. Interrupt only
+for an exception.
+
+The Windows service verifies each command independently. Codex submits the
+commands and checks their receipts under that one approval. Pushing Git
+changes alone leaves the running release unchanged. For a host without
+[Phase 6.6](roadmap/PHASE-6.6.md), see [attended adoption](#attended-adoption).
+
+## Read the current release
 
 From the ordinary operator account use PowerShell 7. The evidence in
 `-Current` is available when the UI or the Backend is unavailable.
@@ -30,22 +39,38 @@ recovery. `opened` is the last acknowledged subset. A worker can become
 unavailable before the next service poll. Treat an offline service or a
 missing, stale or contradictory status as unverified.
 
+## Prepare and confirm once
+
 1. Export live recipes with `-ExportRecipes -Expected $current.active`.
-   Read the receipt, apply the patch and reconcile workflows. Include the
-   export and reviewed changes on `origin/main`. Report proposed changes,
-   recovery target and enabled features. Ask CTY to deploy the current main.
-2. Only after approval, fetch and resolve `origin/main` and its tree. Submit
-   the usual `-Expected`, `-Commit`, `-Tree`, `-ExportId` and `-ApprovalRef`
-   with the [approved migration](setup.md#approved-database-additions) if needed.
-   The service stages that exact tree and trials a copy. Show the staged result
-   and any scope changes. The incumbent can keep working during preparation.
-3. For **each** step show actual results, admission, the proposed action and
-   alternatives in chat. Wait for the owner's decision. Preserve the exact
-   displayed `$current` and `$step` when submitting it. Use a separate reference
-   and command ID per decision. For example, after explicit selection of the
-   Workbench, MCP and generation, submit just that choice.
+   Verify the receipt, apply any changes and reconcile workflows. Test and
+   push the reviewed changes and export to `origin/main`.
+2. Save the incumbent version, approved capability list and existing exclusions
+   before draining. Default to the incumbent's authorized operations. Include
+   dependencies and any intended changes in the proposed scope. A feature
+   already excluded from that scope stays excluded.
+3. In one question summarize the changes, planned service interruption,
+   scope, any [migration](setup.md#approved-database-additions) and recovery
+   target. Ask whether to deploy the current `main`. Wait for approval.
+
+## Complete the approved release
+
+Fetch and resolve `origin/main` after approval. Check ancestry and that the
+changes match the approved proposal. Submit `-Expected`, `-Commit`, `-Tree`,
+`-ExportId`, `-ApprovalRef` and any approved `-MigrationId`. Wait for the
+prepared receipt and verify the exact staged build and copied-data trial.
+Keep the incumbent serving until preparation succeeds.
+
+Codex advances each step below automatically. Read `-Current` before each
+command. Check the target, activation, stage, prior receipt and offered
+`choices`. Keep the exact observed challenge. Use a new command ID for
+each action. Reference the same chat approval in every `ApprovalRef`, with
+the action as a suffix for traceability. Keep it printable and within 256
+characters. The following example uses the scope saved before maintenance,
+`$approvedCapabilities`, and the original approval reference, `$releaseApproval`.
 
 ```powershell
+$current = & $submit -Current | ConvertFrom-Json
+$step = $current.decision
 $commandId = [guid]::NewGuid()
 $decision = @{
     Expected = $current.active
@@ -55,40 +80,53 @@ $decision = @{
     Stage = $step.stage
     Challenge = $step.challenge
     RequestId = $commandId
-    ApprovalRef = $recordedOwnerDecision
+    ApprovalRef = "$releaseApproval / select"
 }
-& $submit @decision -Decision select -Capabilities workbench,mcp,generation
+& $submit @decision -Decision select -Capabilities $approvedCapabilities
 & $submit -Status -RequestId $commandId
 ```
 
-Read `-Status` again after a timeout. A terminal receipt describes the
-command. Refresh `-Current` for the next decision. Never silently replace
-the challenge, retry an effect, auto-open or roll back. A disconnected
-conversation can read the same status. Waiting has no overall deadline.
+Poll `-Status` with the same request ID through a terminal receipt, including
+after a timeout. Never repeat an effect to infer its outcome. Preserve the
+approval, IDs, receipts and observations across a session change.
 
-| Choice | Outcome to report before the next choice |
+| Routine command | What Codex does and verifies |
 |---|---|
-| `drain` or `cancel` | Stop new work, wait for current work and retain a database backup, or discard the staged change before draining. A held drain can be rechecked. |
-| `load` | Repeat the final file handoff, database trial and idle checks. Load the target held with a fresh activation. Report evidence of the answering process. |
-| `check` | Run independent probes, including the external observations below. Keep failed, paused and unverified rows closed. |
-| `recheck` | Optionally name capabilities to refresh. Report newly lost prerequisites and earlier failures. No expansion beyond the confirmed subset. |
-| `select` | Supply the **whole** desired subset. Show the computed prerequisites, exclusions and effect on existing admission. |
-| `open` | Revalidate, prepare, record the grant and require acknowledgement. Check effective admission and every exclusion. |
-| `ack` | Record receipt of the result. Acknowledging cannot grant additional access. |
-| `repair` | Drain and verify the currently bound release again with a fresh activation. Available also when the rollback reader cannot load retained data. |
-| `rollback` | Drain and stage the retained predecessor against current data. Confirm `load` separately. Repeat checks, selection and opening. |
+| `drain` | Cleanly stop the incumbent Bot and verify its exit, drain receipt and paired backup. Stop admission through the launcher, let accepted work settle, and verify idle checks and the database backup. |
+| `load` | Verify the final file handoff and copied-data trial. Load the target with admission closed. Match the answering Backend's commit and epoch. |
+| `check` | Collect the [client evidence](#clients-and-independent-evidence) below, including the verified Discord rebind and held startup. Run all independent probes. Allow normal startup and evidence refresh. |
+| `select` | Submit the whole approved list after every required check passes. Verify the computed selection, dependencies and exclusions match that list. |
+| `open` | Revalidate the grant. Match the launcher's `opened` and the Backend's `admitted` to the approved scope. A `partial` state is expected when only previously excluded features remain closed. |
+| `ack` | Acknowledge the matching result. Verify the receipt, running version, effective admission and readiness of the approved clients. Report completion once. |
 
-Use only the offered `choices`. A failed or interrupted change stays held
-after maintenance begins. A committed subset can resume after ordinary
+## Exceptions
+
+Report a changed target or scope, a failed or unresolved required check,
+conflicting data, uncertain delivery, stale decision or unexpected loss of
+admission. Include the last verified step, what can still accept work and the
+available recovery choices. Continue independent checks. Ask only for the
+decision needed to resolve the exception. Routine waiting, a previously
+excluded capability and informational file checks do not require another
+approval. Never silently expand or reduce the approved scope.
+
+Use only the offered `choices`. Refresh evidence with `recheck` as needed.
+Before draining, `cancel` discards the staged change. For exceptional recovery,
+`repair` verifies the current binding again and `rollback` stages the retained
+predecessor against current data. Obtain the owner's recovery decision before
+changing the target. Never roll back automatically.
+
+A failed or interrupted change stays held after maintenance begins.
+A committed subset can resume after ordinary
 reboot as its dependencies return. An outage suspends only affected work.
 When a reboot interrupts a drain, first verify the old owner is gone and
 the GPU queue is idle. A confirmed drain recheck lets the held incumbent
 settle known interrupted local records without issuing generation or download
 requests. Keep unresolved outcomes held. Review the original IDs and do
 not resubmit a job or publication to clear a drain.
-A new binding or an entry that never acknowledged needs fresh evidence
-and owner consent. Keep the journal, activation records, snapshots, pending
-bundles, fallback, live recipe changes and Discord history. Never restore
+Resuming a failed switch or adding an entry outside the confirmed scope
+requires fresh evidence and an owner decision. Keep the journal, activation
+records, snapshots, pending bundles, fallback, live recipe changes and
+Discord history. Never restore
 an old database or erase a receipt to simulate rollback.
 
 ## Clients and independent evidence
@@ -115,9 +153,12 @@ may still show its last successful result until a new observation arrives.
   clients and supplies no authentication.
 - **Discord** — Use the existing private `DISCORD_CONFIG_FILE` and absolute
   ledger location. Verify the stopped owner, paired backup and proposed
-  [ledger binding](../discord-bot/README.md) with `inspect-ledger`. Rehearse on
-  a copy first. After explicit approval use `rebind --ledger <digest>
-  --checkpoint <digest> --target <digest>`. Start `discord` held. Verify the
+  [ledger binding](../discord-bot/README.md#approve-an-offline-rebind) with
+  `inspect-ledger`. The deployment approval covers the expected version
+  change. If the trial passes with zero unfinished attempts and only expected
+  differences, use the exact returned digests for `rebind --ledger <digest>
+  --checkpoint <digest> --target <digest>` when a rebind is needed. Verify
+  the resulting pair and target. Start `discord` held. Verify the
   local operator endpoint, guild commands, gateway and ledger without syncing
   commands or sending messages. Stop the prior owner cleanly during drain.
   Reconcile an unpaired ledger, an uncertain delivery, a missing drain receipt,

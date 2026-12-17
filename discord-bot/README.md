@@ -72,7 +72,8 @@ shutdown privileges. Compare
 `commit`, `epoch` and the startup source digest `version` to the verified export.
 `ready` covers the live gateway, `commands` covers registration and local dispatch,
 and `ledger` requires valid history without holds. Review `command_changes`
-privately and obtain separate approval for any registration change.
+privately. A registration change outside the approved scope is an exception
+that requires an owner decision. Never sync commands as a readiness probe.
 `local_closed` reports a local stop or hold independently of release admission.
 A competing owner cannot log in or certify a drain.
 
@@ -95,18 +96,30 @@ receipt, unfinished send or failed backup requires operator review.
 
 ### Approve an offline rebind
 
+For a [routine Windows deployment](../docs/unified-releases.md), the owner's
+single approval includes the Bot handoff. Codex performs these checks and
+the rebind without a second prompt or a chat exchange about digests. The
+approved release can change the versioned working directory and Bot source.
+Keep the existing ledger, owner, guild, destinations and private settings.
+
 1. Drain and stop the incumbent. Preserve its paired backup. Run the installed
    helper's `inspect-ledger` command with the intended candidate selected. It
    locks and verifies the pair, rehearses the new binding on a private copy and
    reports changed binding fields, unfinished attempts and three SHA-256 digests.
-2. Review those changes and obtain explicit owner approval for the exact
-   `ledger`, `checkpoint` and `target` digests. Keep the values for recovery.
+2. Verify the trial passed, no attempts are unfinished, and every change
+   matches the approved release. Keep the exact `ledger`, `checkpoint` and
+   `target` digests for recovery. If the binding matches, skip the rebind.
+   Stop and report unexpected changes, an invalid pair or uncertain sends.
+   For a standalone rebind outside a deployment, obtain owner approval for
+   the specific change and digests.
    Run the same helper's `rebind --ledger <sha256> --checkpoint <sha256> --target <sha256>`.
    The helper calls `python -m bot.rebind inspect` and `python -m bot.rebind apply`
    in the selected Bot directory. Installation verifies the backup again, changes
    only the binding and preserves the ledger ID, attempts, receipts and holds.
-3. If interrupted, repeat **the same approved command**. It accepts only the
-   original pair, the exact interrupted transition or the installed result.
+3. Verify the new binding and zero unfinished attempts before starting the
+   Bot. If interrupted, reconcile the pair before resuming with **the same
+   approved command**. It accepts only the original pair, the exact
+   interrupted transition or the installed result.
    On any other change, stop and reconcile. Never provision over history.
    Rollback requires another review against the current pair and predecessor
    binding. Confirm the ledger and gateway checks before selecting admission.

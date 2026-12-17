@@ -10,7 +10,7 @@ const names: Record<string, string> = {
 };
 const stages: Record<string, string> = {
   staged: "已備妥", draining: "等待工作結束", drained: "等待切換", loaded: "等待檢查",
-  checked: "等待選擇", selected: "等待開放確認", opening: "開放中", open: "已開放",
+  checked: "檢查完成", selected: "已選定功能", opening: "開放中", open: "已開放",
   partial: "部分開放", blocked: "停止接單",
 };
 const findings: Record<string, string> = {
@@ -85,7 +85,7 @@ export default function ReleasePanel() {
       {visible.target && visible.target !== visible.commit &&
         <p className="mb-3 text-sm text-amber-200">候選版本{stages[visible.decision_stage ?? ""]}。下方顯示目前服務的檢查結果。</p>}
       {!!visible.choices?.length && <p className="mb-3 text-sm text-slate-300">
-        下一步可在 Codex 選擇　{visible.choices.map(key => actions[key] ?? key).join("、")}</p>}
+        可用操作　{visible.choices.map(key => actions[key] ?? key).join("、")}</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-slate-400"><tr>
@@ -110,7 +110,7 @@ export default function ReleasePanel() {
           })}</tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-400">此處僅供查詢。請在 Codex 確認要開放的功能、指定重驗或回退。</p>
+      <p className="mt-3 text-xs text-slate-400">此處僅供查詢。在 Codex 確認部署一次後，系統會自動完成例行步驟。遇到異常時，Codex 會通知你。</p>
     </>}
   </section>;
 }

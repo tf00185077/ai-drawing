@@ -4,14 +4,18 @@
 
 ## Owner decisions
 
+**2026-12-18 update.** The [operator procedure](../../unified-releases.md)
+replaces the original per-stage chat confirmations for routine releases.
+The launcher still validates and records each step separately.
+
 The owner should be able to ask “What will my next action actually run?” and
 see one approved version, the evidence for each entry point and what still
 needs attention. A Backend receipt alone cannot answer that question.
 
 | Situation | Decision |
 |---|---|
-| Changing versions | Complete every independent check. The owner decides whether to open the passed subset, recheck or roll back. Failed and unverified capabilities stay closed. |
-| Waiting or failing in maintenance | Report each step in chat. Wait for the owner at stage boundaries. Individual checks run through without pauses. No overall deadline, automatic promotion or automatic rollback. Stay closed across disconnects until an explicit decision. |
+| Changing versions | After export and push, confirm deploying current `main` once. Codex carries out the verified switch through `ack` for the existing approved scope. Preserve exclusions. |
+| Reporting and exceptions | Skip routine progress messages and prompts. Report completion once. If scope changes, required evidence fails or continuing is unsafe, stop and report the exception. Never silently expand or reduce scope or roll back automatically. |
 | An old Codex conversation retains MCP | Allow a fresh session to verify the new server. Fence stale writers. No need to refresh every conversation. |
 | Discord enabled | Require the new Bot to log in, connect and prove command readiness. An offline Bot fails its own check and prevents Discord delivery. |
 | After a confirmed release, including normal reboot | Keep healthy features available. Stop affected capabilities until they revalidate. Do not roll back on an external outage. |
@@ -20,7 +24,7 @@ needs attention. A Backend receipt alone cannot answer that question.
 | Existing callers | Untagged API calls keep working for open operations. Tagged clients must match the current activation. |
 | Skills and external tasks | Distribute the original files unchanged. File results are informational. Leave the scheduler, task, user Skills and account settings outside deployment. |
 | Active publication at cutover | Stop new claims first. Let the current attempt finish or settle within its original authorization and deadline before switching. Preserve uncertain outcomes for owner review. |
-| Phase 6.6 acceptance | Exclude only scheduled owner confirmations between deployment stages from the manual-fix count. Log them. Corrective actions still count. |
+| Phase 6.6 acceptance | Record the planned deployment confirmation separately from manual fixes. Corrective actions still count. |
 
 The owner's final checklist decision supersedes the earlier all-or-nothing
 gate. There is no automatic timeout action. Everything below is a
@@ -37,8 +41,8 @@ every entry to pass together makes an external outage block
 unrelated work. The owner chose **independent checks with explicit selection
 of what opens**. Stage a single release, then allow only proven capabilities
 from it. An untagged legacy caller cannot be identified by build.
-Prepare as much as possible while the incumbent runs. Show that maintenance
-can last indefinitely if the owner steps away.
+Prepare as much as possible while the incumbent runs. An unresolved
+exception can keep maintenance open indefinitely.
 
 ## What travels together
 
@@ -86,35 +90,37 @@ tasks stay outside production. No additional scheduling engine.
   private prompts, creator identifiers and raw configuration out of Git and
   status reports.
 
-## Interactive release
+## Release under one approval
 
 Keep the current service and approved submission channel. Extend the durable
 journal in [release_journal.py](../../../scripts/windows-release/release_journal.py)
 and the switch in [release_monitor.py](../../../scripts/windows-release/release_monitor.py).
 The current monitor confirms the Backend before opening it. The new journal
 also retains the previous bundle, maintenance state, current step, observations
-and each decision. Submission records intent. It cannot silently advance all steps.
+and each decision. Codex submits each approved step when the launcher offers
+it, using the deployment approval, a distinct request ID and the current challenge.
+The launcher checks the evidence before each transition.
 
-| Step | Evidence reported to the owner | What the next confirmation permits |
-|---|---|---|
-| 1. Prepare | Read `-Current`, export live recipes, reconcile workflows, merge and push reviewed changes. Show proposed changes, current version, expected entries, rollback target and special migrations. | Confirm deployment of current `main`. |
-| 2. Stage | Fetch and resolve `origin/main` after confirmation. Verify ancestry, exact commit/tree, source, locks, disk, ACLs, isolated builds, trial on copied data and rollback compatibility. Show any difference from the reviewed scope. | Approve the identified bundle and the start of maintenance. Resolve a changed scope before proceeding. |
-| 3. Drain | Close new submissions and autonomous work. Report active job, publication and delivery counts, remaining holds and verified backups. | Switch to the candidate with admission closed. |
-| 4. Load | Validate final handoff, approved additive database change, service identities and actual versions. Start candidate processes held. | Begin read-only checks. |
-| 5. Run checklist | Run all feasible checks, report each result as it arrives and present the whole list. No failed row stops the next. | Choose the passed subset, recheck selected rows, keep waiting or request rollback. A new session can supply MCP evidence. |
-| 6. Open | Show the exact requested subset, dependencies, exclusions and refreshed proofs. | Open only the confirmed passing subset. A changed selection requires a new decision. |
-| 7. Confirm result | Show admission, actual running versions, preserved settings, active data roots, unsuccessful probes and recovery target. | Acknowledge the receipt. No further actions are bundled with this step. |
+| Step | Codex actions and evidence |
+|---|---|
+| 1. Prepare | Read `-Current`, export live recipes, reconcile workflows, merge and push reviewed changes. Show the changes, current version, approved scope, exclusions, recovery target and special migrations. Ask once to deploy current `main`. |
+| 2. Stage | After confirmation, fetch and resolve `origin/main`. Verify scope, ancestry, exact commit/tree, source, locks, disk, ACLs, isolated builds, trial on copied data and rollback compatibility. |
+| 3. Drain | Close new submissions and autonomous work. Verify active job, publication and delivery counts, holds and backups. |
+| 4. Load | Validate final handoff, approved additive database change, service identities and actual versions. Start candidate processes held. |
+| 5. Check | Run all feasible independent checks. Record each result. A fresh session can supply MCP evidence. |
+| 6. Select and open | Verify the entire approved set, dependencies and exclusions before selection and again before opening. Hold on a mismatch. |
+| 7. Acknowledge | Verify actual admission against the approved set, running versions, preserved settings, data roots and recovery target. Submit `ack`, verify its receipt and report completion once. |
 
-Each prompt states the observed result, whether new work is allowed, the
-specific next action and the safe alternatives. A fresh session can read
-the same request and resume through the ordinary authenticated operator path.
-Replaying a step returns its receipt. Stale, conflicting or repeated approvals
-cannot advance the journal. Never accept a generic reply meant for another step.
-A changed `main` after staging cannot retarget the request.
+For an exception, report the last proven state, actual admission, blocker
+and safe choices. A changed scope or rollback requires a new owner decision.
+A fresh session can inspect the same request through the authenticated
+operator path. Replaying a step returns its receipt. Stale or conflicting
+commands cannot advance the journal. A changed `main` after staging cannot
+retarget the request.
 
 **Waiting has no deadline.** Keep finite operation timeouts, job leases and
-publication deadlines. A timeout triggers observation of the existing ID and
-a report, never a resubmission. While waiting, monitor health, refresh
+publication deadlines. On timeout, check the existing ID without resubmitting.
+While waiting, monitor health, refresh
 side-effect-free evidence and invalidate changed proofs. Recheck the exact
 versions, data, owners and live connections immediately before opening.
 Elapsed time alone never invalidates a check. Selecting a subset cannot
@@ -174,9 +180,9 @@ still check the UI files, MCP startup, Skill file copies and Bot ledger. Mark
 their API checks **unverified** with the missing prerequisite. A failed command
 has an observed error. An unexecuted probe has no result to infer.
 
-Show this in chat, in a small read-only Workbench system panel and through
-the existing operator status channel when the UI is unavailable. Example
-only, using a fictional release R42 during maintenance.
+Keep the checklist in the read-only Workbench system panel and the existing
+operator status channel. Include relevant findings in the completion or
+exception report. This example uses a fictional release R42 during maintenance.
 
 | Check | Target / observed | Finding | Effect or remedy |
 |---|---|---|---|
@@ -267,9 +273,9 @@ claims. A GET method alone is insufficient. Validate the held allowlist in
 Register a stable launcher once. Each new process pins a verified client
 bundle and isolated interpreter. Check the actual registered transport,
 loaded build, API capabilities and a read-only round trip. If this conversation
-has a cached server, show its observed version and let the owner open another
-Codex session. That session uses the same pending request and can verify before
-opening. An unrelated command-line launch cannot certify Codex's registration.
+has a cached server, use a fresh Codex session to verify the same pending
+request before opening. An unrelated command-line launch cannot certify
+Codex's registration.
 
 Fence stale sessions before cutover. Include the direct Discord delivery and
 ComfyUI administration paths in the [tool catalog](../../../mcp-server/mcp_server/tool_catalog.py).
@@ -289,9 +295,11 @@ Report readiness evidence separately from an actual user interaction.
 
 Drain the old owner first. Verify a paired backup of the existing ledger and
 checkpoint. The [binding](../../../discord-bot/bot/config.py) includes the
-working directory, source, runtime and configuration. Rehearse any proposed
-rebind on an isolated copy, preserve identity, receipts, attempts and holds,
-then approve that specific change before installation. One owner at a time.
+working directory, source, runtime and configuration. The deployment approval
+covers a rebind only when changes are limited to the new version's working
+directory and Bot source. Rehearse on an isolated copy, verify the exact ledger,
+checkpoint and target digests, and preserve identity, receipts, attempts and
+holds. Stop on any other change or uncertain evidence. One owner at a time.
 Unknown sends stay on hold. Never initialize over history. Repeat compatibility
 checks on rollback, including queued series notifications.
 
@@ -330,7 +338,7 @@ remain in the Backend. Publishing requires no visual inspection of images.
 
 | Failure | Containment and remaining risk |
 |---|---|
-| Owner away during maintenance | Prepare while live. Keep read-only status available across sessions. Downtime is unbounded after the owner chooses to drain. |
+| Owner away during maintenance | Prepare while live. Keep read-only status available across sessions. An exception requiring an owner decision can prolong downtime. |
 | Stale or unreachable client | Tagged clients report the mismatch. Untagged callers cannot be checked by version. Retain operation controls and identify duplicate writers during cutover. |
 | Bot cannot connect or history is uncertain | Keep delivery closed. Continue independent checks. Ledger review or external recovery may require the owner. |
 | An extra Codex invocation starts after a successful post | It can publish the next eligible batch. Control frequency in Codex. Check the prior outcome before rerunning a failed job. |

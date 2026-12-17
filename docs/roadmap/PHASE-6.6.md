@@ -5,14 +5,16 @@
 · [Implementation review](../tasks/p66-01-unified-releases/evidence.md)
 · [Operator procedure](../unified-releases.md).
 The owner approved implementation and review in parallel with [CURRENT](../CURRENT.md).
-Privileged installation, production activation and exit verification remain pending.
+The Windows host has adopted the unified release path. Full phase exit verification remains pending.
 
 ## Role
 
 Extend [Phase 6.5](PHASE-6.5.md) so the owner can see what actually runs
 after approving the current `main`. Complete independent checks even when
-one fails. CTY chooses which verified capabilities to open, what to recheck
-or whether to return to the previous version. Keep unverified writers closed.
+one fails. Under the [2026-12-18 owner direction](../unified-releases.md),
+one confirmation covers the whole routine deployment. Codex restores the
+approved capabilities automatically and verifies admission. Report exceptions
+such as a lost prerequisite or changed scope. Keep unverified writers closed.
 
 ## Depends on
 
@@ -37,7 +39,7 @@ RTX 4070 Ti, existing service identities, local CUDA ComfyUI and paused LAN work
   quota or Codex execution-ID check. During a switch, stop new claims and
   wait for the active attempt to finish or settle under its original terms.
   Keep uncertain outcomes pending review.
-- Interactive stage decisions, a read-only version panel and a status path
+- Separate recorded commands under one approval, a read-only version panel and a status path
   independent of the UI. Preserve recipe export and handoff. No overall
   deadline or automatic rollback. Persist the approved subset across reboots.
 
@@ -79,8 +81,8 @@ For the full exit, exercise all intended entries and retain the complete
 checklist, then use MCP `generate_from_recipe`,
 `wait_for_job` and `gallery_get` to retrieve the original PNG. Include a saved
 and exported Workbench recipe in one release. Record the first run's baseline.
-Record each owner decision and all interventions. **For Phase 6.6 only**,
-CTY excludes the preplanned [stage confirmations](../superpowers/specs/2026-12-17-unified-windows-release-design.md#interactive-release)
+Record the deployment approval, stage receipts and any exception decisions.
+**For Phase 6.6 only**, CTY excludes the single planned deployment approval
 from the manual-fix count. Any unplanned retry, manual repair, workaround,
 extra elevation or new session opened to recover a failed probe counts as
 a manual fix and resets the streak. A failed run also resets the streak.
