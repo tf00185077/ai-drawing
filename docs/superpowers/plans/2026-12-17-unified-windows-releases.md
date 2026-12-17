@@ -72,57 +72,60 @@ identity via a dedicated non-mutating path.
 
 **Files** · scripts/windows-release/release_monitor.py, release_journal.py, release_store.py, Submit-WindowsRelease.ps1, new release_unified.py and tests/test_release_unified.py
 
-- [ ] Reproduce in an isolated business test and verify failure when a pending activation restarts closed, wrong or repeated confirmations cannot advance, a failed Bot permits explicitly selected generation, rollback is owner-only.
-- [ ] Implement the opt-in coordinator in the monitor and PowerShell controls. Use the existing exact request, journal, candidate trial, carry-forward, migration and owned child. Persist stages, decisions, history, dependency closure, recheck, same-version repair, opening acknowledgements and rollback. Call the bundle API above. Keep legacy installations functional.
-- [ ] Run `python -m pytest -c pytest.ini scripts/windows-release/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
-- [ ] Commit scoped paths and review the task diff.
+- [x] Reproduce in an isolated business test and verify failure when a pending activation restarts closed, wrong or repeated confirmations cannot advance, a failed Bot permits explicitly selected generation, rollback is owner-only.
+- [x] Implement the opt-in coordinator in the monitor and PowerShell controls. Use the existing exact request, journal, candidate trial, carry-forward, migration and owned child. Persist stages, decisions, history, dependency closure, recheck, same-version repair, opening acknowledgements and rollback. Call the bundle API above. Keep legacy installations functional.
+- [x] Run `python -m pytest -c pytest.ini scripts/windows-release/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
+- [x] Commit scoped paths and review the task diff.
 
 ### Task 2 — Backend admission
 
 **Files** · backend/app/main.py, maintenance.py, new release_policy.py, backend/tests/test_release_policy.py
 
-- [ ] Reproduce in an isolated business test and verify failure when untagged and stale writes fail closed, selected operations survive unrelated failures, drain allows only existing publication effects.
-- [ ] Implement snapshot reader, safe status, request classification, worker selection and drain. Preserve current auth. Serve fresh observation of identity even held. Gate autonomous producers on selection changes and avoid GET side effects in probes.
-- [ ] Run `python -m pytest -c pytest.ini backend/tests/test_release_policy.py -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
-- [ ] Commit scoped paths and review the task diff.
+- [x] Reproduce in an isolated business test and verify failure when untagged and stale writes fail closed, selected operations survive unrelated failures, drain allows only existing publication effects.
+- [x] Implement snapshot reader, safe status, request classification, worker selection and drain. Preserve current auth. Serve fresh observation of identity even held. Gate autonomous producers on selection changes and avoid GET side effects in probes.
+- [x] Run `python -m pytest -c pytest.ini backend/tests/test_release_policy.py -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
+- [x] Commit scoped paths and review the task diff.
 
 ### Task 3 — Discord ownership and readiness
 
 **Files** · discord-bot/bot/main.py, maintenance.py, operator_api.py, delivery.py, config.py, publishing.py, client modules, new release.py and discord-bot/tests/test_release.py
 
-- [ ] Reproduce in an isolated business test and verify failure when a held Bot cannot send, uncertain sends and history survive rebind, stale client cannot deliver.
-- [ ] Implement managed gateway/readiness without sync or sending, gated effects and tagged clients. Expose authenticated status with actual commit, epoch, ready, commands and ledger state. Implement explicit locked, recoverable ledger pair rebind with expected digests and preserved holds.
-- [ ] Run `python -m pytest -c pytest.ini discord-bot/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
-- [ ] Commit scoped paths and review the task diff.
+- [x] Reproduce in an isolated business test and verify failure when a held Bot cannot send, uncertain sends and history survive rebind, stale client cannot deliver.
+- [x] Implement managed gateway/readiness without sync or sending, gated effects and tagged clients. Expose authenticated status with actual commit, epoch, ready, commands and ledger state. Implement explicit locked, recoverable ledger pair rebind with expected digests and preserved holds.
+- [x] Run `python -m pytest -c pytest.ini discord-bot/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
+- [x] Commit scoped paths and review the task diff.
 
 ### Task 4 — MCP and project Skills
 
 **Files** · mcp-server/mcp_server/, mcp-server/tests/test_release.py, .agents/skills/ai-drawing-patreon/, publisher/codex/ and publisher/README.md
 
-- [ ] Reproduce in an isolated business test and verify failure when direct administration and delivery blocked when stale, health still works, outgoing requests carry pinned identity.
-- [ ] Tag clients, return loaded identity through health, enforce direct permits, provide safe production Skill helper and short schedule prompt. No execution ID or daily skip. Preserve folder capture and recovery. Include Civitai production resolution and update MCP docs where applicable.
-- [ ] Run `python -m pytest -c pytest.ini mcp-server/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
-- [ ] Commit scoped paths and review the task diff.
+- [x] Reproduce in an isolated business test and verify failure when direct administration and delivery blocked when stale, health still works, outgoing requests carry pinned identity.
+- [x] Tag clients, return loaded identity through health, enforce direct permits, provide safe production Skill helper and short schedule prompt. No execution ID or daily skip. Preserve folder capture and recovery. Include Civitai production resolution and update MCP docs where applicable.
+- [x] Run `python -m pytest -c pytest.ini mcp-server/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
+- [x] Commit scoped paths and review the task diff.
 
 ### Task 5 — Workbench
 
 **Files** · frontend/src/, frontend/vite.config.js and frontend tests
 
-- [ ] Reproduce in an isolated business test and verify failure when old tab cannot send under a new build or epoch and the checklist shows partial results.
-- [ ] Embed build ID, pin identity and tag managed requests including multipart. Implement read-only system panel in Traditional Chinese and visible stale tab feedback. Preserve forms and Gallery paths. Keep Vite developer workflow isolated.
-- [ ] Run `npm --prefix frontend test` and `npm --prefix frontend run build`. Expect the new behavior to pass. Compare existing failures with baseline.
-- [ ] Commit scoped paths and review the task diff.
+- [x] Reproduce in an isolated business test and verify failure when old tab cannot send under a new build or epoch and the checklist shows partial results.
+- [x] Embed build ID, pin identity and tag managed requests including multipart. Implement read-only system panel in Traditional Chinese and visible stale tab feedback. Preserve forms and Gallery paths. Keep Vite developer workflow isolated.
+- [x] Run `npm --prefix frontend test` and `npm --prefix frontend run build`. Expect the new behavior to pass. Compare existing failures with baseline.
+- [x] Commit scoped paths and review the task diff.
 
 ### Task 6 — Verified bundles and adoption
 
 **Files** · scripts/windows-release/release_bundle.py, release_clients.py, protected setup scripts, scripts/windows-release/tests/test_release_bundle.py, docs/setup.md
 
-- [ ] Reproduce in an isolated business test and verify failure when altered bundle cannot activate, absent client evidence leaves individual checks unknown and stale reports cannot open a capability.
-- [ ] Implement prepare/probe contract, fixed operator launch paths, isolated dependency builds, snapshot-bound observation and independent status, immutable exports and production static serving. Integrate actual clients and rehearsal, document protected upgrade and task migration.
-- [ ] Run `python -m pytest -c pytest.ini scripts/windows-release/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
-- [ ] Commit scoped paths and review the task diff.
+- [x] Reproduce in an isolated business test and verify failure when altered bundle cannot activate, absent client evidence leaves individual checks unknown and stale reports cannot open a capability.
+- [x] Implement prepare/probe contract, fixed operator launch paths, isolated dependency builds, snapshot-bound observation and independent status, immutable exports and production static serving. Integrate actual clients and rehearsal, document protected upgrade and task migration.
+- [x] Run `python -m pytest -c pytest.ini scripts/windows-release/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
+- [x] Commit scoped paths and review the task diff.
 
 ### Final verification
 
-- [ ] Compare Windows regression suites with the untouched base. Review changes across all six tasks, address defects and repeat the affected checks.
-- [ ] Distinguish isolated evidence from the future attended deployment, three real switches, reboot and retrieval checks in the phase brief.
+See the [Windows review record](../../tasks/p66-01-unified-releases/evidence.md)
+for the results and outstanding production checks.
+
+- [x] Compare Windows regression suites with the untouched base. Review changes across all six tasks, address defects and repeat the affected checks.
+- [x] Distinguish isolated evidence from the future attended deployment, three real switches, reboot and retrieval checks in the phase brief.

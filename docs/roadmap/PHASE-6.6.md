@@ -2,6 +2,7 @@
 
 **Implementation authorized · 2026-12-17.** [Design and decisions](../superpowers/specs/2026-12-17-unified-windows-release-design.md)
 · [Plan](../superpowers/plans/2026-12-17-unified-windows-releases.md)
+· [Implementation review](../tasks/p66-01-unified-releases/evidence.md)
 · [Operator procedure](../unified-releases.md).
 The owner approved implementation and review in parallel with [CURRENT](../CURRENT.md).
 Privileged installation, production activation and exit verification remain pending.
