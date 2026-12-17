@@ -31,7 +31,7 @@ class ToolCatalogEntry:
 
 
 INTENDED_TOOLS: tuple[ToolCatalogEntry, ...] = (
-    ToolCatalogEntry('health', 'mcp_server.tools.health', 'health', 'read', ('GET /health', 'GET /api/system/status', 'GET /api/workers/status')),
+    ToolCatalogEntry('health', 'mcp_server.tools.health', 'health', 'read', ('GET /health', 'GET /api/system/release', 'GET /api/system/status', 'GET /api/workers/status')),
     ToolCatalogEntry('list_workers', 'mcp_server.tools.health', 'list_workers', 'read', ('GET /api/workers/status',)),
     ToolCatalogEntry('civitai_search', 'mcp_server.tools.civitai', 'civitai_search', 'read', ('GET /api/civitai/search',)),
     ToolCatalogEntry('civitai_inspect', 'mcp_server.tools.civitai', 'civitai_inspect', 'read', ('GET /api/civitai/inspect',)),

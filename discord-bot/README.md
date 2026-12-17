@@ -50,6 +50,67 @@ Press **Ctrl+C** in that PowerShell window to close admission and drain active d
 
 If initial command synchronization or operator listener startup fails, the bot drains admitted work, closes the gateway, releases its ledger and reports the startup error in the console.
 
+## Managed Windows handoff
+
+Use the installed `release_clients.py` helper from the [Windows setup](../docs/setup.md)
+with the private Bot environment. The `discord` command supplies the verified
+directory, interpreter, commit, epoch and snapshot path. Configure the operator
+token and aliases for the authenticated loopback probe on port 8765. Leave
+`AI_DRAWING_MAINTENANCE` at its default for managed admission. An explicit
+`closed` additionally fences this process until restart.
+
+A managed candidate with exclusive ledger ownership logs in while held. It
+compares the configured guild's actual slash commands with local handlers and
+options using read-only Discord requests. No automatic registration, test
+interaction or test message is performed. Check
+`GET /operator/v1/maintenance/status` with the existing bearer token only
+after confirming the listener. The managed launcher uses a fresh random
+32-character lowercase hexadecimal nonce in `X-AI-Drawing-Probe` and sends
+an HMAC-SHA256 in `X-AI-Drawing-Proof`. It verifies the signed report against
+that nonce without sending the token. This proof grants no delivery or
+shutdown privileges. Compare
+`commit`, `epoch` and the startup source digest `version` to the verified export.
+`ready` covers the live gateway, `commands` covers registration and local dispatch,
+and `ledger` requires valid history without holds. Review `command_changes`
+privately and obtain separate approval for any registration change.
+`local_closed` reports a local stop or hold independently of release admission.
+A competing owner cannot log in or certify a drain.
+
+Callbacks, notification polling, acknowledgments and replies require passed checks
+for the pinned commit and an explicitly opened Discord entry and delivery operation.
+Generation, series and publishing actions additionally need the corresponding
+operation. Every operator delivery requires bearer authentication and an allowed
+destination. Legacy callers can omit all release headers. A caller supplying
+any release header also needs MCP admission and all matching startup headers.
+Checks remain valid for the activation. Missing state, a changed epoch, a
+failed check or a lost gateway suspend effects. Reconnecting triggers another
+command check. To stop a managed Bot, use
+Ctrl+C or the authenticated `POST /operator/v1/maintenance/close` with
+`{"timeout":30,"stop":true}`. On HTTP 202, wait for active work to finish and
+request the stop again. Verify process exit and the matching positive receipt
+at `AI_DRAWING_BOT_DRAIN_RECEIPT`. The receipt is invalidated on startup.
+A clean stop verifies a lock-held backup beside the ledger, named
+`<ledger>.<sha256>.bak` with its matching `.checkpoint`. A missing or stale
+receipt, unfinished send or failed backup requires operator review.
+
+### Approve an offline rebind
+
+1. Drain and stop the incumbent. Preserve its paired backup. Run the installed
+   helper's `inspect-ledger` command with the intended candidate selected. It
+   locks and verifies the pair, rehearses the new binding on a private copy and
+   reports changed binding fields, unfinished attempts and three SHA-256 digests.
+2. Review those changes and obtain explicit owner approval for the exact
+   `ledger`, `checkpoint` and `target` digests. Keep the values for recovery.
+   Run the same helper's `rebind --ledger <sha256> --checkpoint <sha256> --target <sha256>`.
+   The helper calls `python -m bot.rebind inspect` and `python -m bot.rebind apply`
+   in the selected Bot directory. Installation verifies the backup again, changes
+   only the binding and preserves the ledger ID, attempts, receipts and holds.
+3. If interrupted, repeat **the same approved command**. It accepts only the
+   original pair, the exact interrupted transition or the installed result.
+   On any other change, stop and reconcile. Never provision over history.
+   Rollback requires another review against the current pair and predecessor
+   binding. Confirm the ledger and gateway checks before selecting admission.
+
 ## Commands
 
 - `/draw` — pick a ready shared image recipe saved through MCP or Prompt Workbench. The picker reads the Backend each time it opens. Edit the recipe's prompts and dimensions, choose 1–8 images (default 4), and submit for a job ID. The edits apply to that Windows-local draw. Reopen the picker if the recipe changes before submission.
@@ -82,8 +143,12 @@ owner-only approval controls to eligible Gallery image deliveries in
 age-restricted guild channels. The bot verifies the destination again before
 sending media. Set `DISCORD_PUBLISHING_CHANNEL_ID` to receive status and recovery
 messages in an age-restricted channel in that guild. The bot acknowledges an
-attempt only after Discord accepts the notification. A restart between send
-and acknowledgment can repeat the notification.
+attempt only after Discord accepts the notification. In unmanaged mode a restart between
+send and acknowledgment can repeat the notification. Managed releases use
+the publishing attempt ID to retry only the acknowledgment after a recorded
+send, even if the destination has changed. Changing the managed publishing
+channel or owner requires an approved ledger rebind. A lost
+Discord receipt holds delivery for owner review.
 
 Recovery controls address the attempt shown in the notification. After a bot
 restart, use Workbench for recovery or reopen `/publish` for current status.

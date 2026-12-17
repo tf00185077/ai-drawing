@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hmac
+import json
+import re
 from dataclasses import dataclass
 from typing import Mapping, cast
 
@@ -61,9 +63,30 @@ class OperatorDeliveryServer:
     def _authorized(self, request):
         return hmac.compare_digest(request.headers.get('Authorization',''),f'Bearer {self._config.token}')
 
+    def _probe_authorized(self, request, nonce):
+        if self.admission.release is None or not re.fullmatch(r"[0-9a-f]{32}", nonce):
+            return False
+        supplied = request.headers.get("X-AI-Drawing-Proof", "")
+        expected = hmac.new(self._config.token.encode(), b"probe:" + nonce.encode(), "sha256").hexdigest()
+        return supplied.isascii() and hmac.compare_digest(supplied, expected)
+
     async def _handle_status(self, request):
-        if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
-        return web.json_response(self._delivery.status() if callable(getattr(self._delivery,'status',None)) else self.admission.status())
+        # A proof authenticates this read only. Never treat it as an operator
+        # bearer credential or fall back to bearer auth for an invalid probe.
+        nonce = request.headers.get("X-AI-Drawing-Probe")
+        authorized = self._authorized(request) if nonce is None else self._probe_authorized(request, nonce)
+        if not authorized:
+            return self._error("unauthorized", "operator authentication failed", 401)
+        readiness = getattr(self._client, "readiness", None)
+        observation = await readiness.refresh() if readiness else {}
+        status = self._delivery.status() if callable(getattr(self._delivery, "status", None)) else self.admission.status()
+        report = {**status, **observation}
+        if nonce is not None:
+            canonical = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+            message = b"report:" + nonce.encode() + b":" + canonical
+            proof = hmac.new(self._config.token.encode(), message, "sha256").hexdigest()
+            report = {"report": report, "proof": proof}
+        return web.json_response(report, headers={"Cache-Control": "no-store"})
 
     async def _handle_close(self, request):
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
@@ -71,17 +94,30 @@ class OperatorDeliveryServer:
         try:
             payload=await request.json()
             timeout=payload.get('timeout',0)
-            if set(payload)-{'timeout'} or type(timeout) not in (int,float) or not 0<=timeout<=30:raise ValueError()
-        except Exception:return self._error('invalid_request','timeout must be 0..30 seconds',400)
+            stop = payload.get("stop", False)
+            allowed = {"timeout", "stop"} if self.admission.release else {"timeout"}
+            if (set(payload) - allowed or type(stop) is not bool or type(timeout) not in (int, float)
+                    or not 0 <= timeout <= 30):
+                raise ValueError()
+        except Exception:
+            return self._error("invalid_request", "invalid drain request", 400)
         await self.admission.drain(timeout)
         # Drain tracks process-local work; the receipt must also validate history.
         status = self._delivery.status()
-        return web.json_response(status,status=202 if status['active'] else 200)
+        if stop and not status["active"]:
+            self._client.request_stop()
+        return web.json_response(status, status=202 if status["active"] else 200)
 
     async def _handle_delivery(self, request: web.Request) -> web.Response:
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
+        release = self.admission.release
+        operations = ("delivery",)
+        if release and any(key in request.headers for key in release.headers()):
+            if not release.matches_operator(request.headers):
+                return self._error("release_stale", "MCP identity incomplete or stale", 409)
+            operations = ("mcp", "delivery")
         try:
-            with self.admission.enter('operator'):
+            with self.admission.enter("operator", *operations):
                 return await self._admitted_delivery(request)
         except MaintenanceClosed:
             return self._error('maintenance_closed','maintenance admission is closed',503)

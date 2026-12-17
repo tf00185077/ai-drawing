@@ -22,6 +22,18 @@ gate with three consecutive production runs and zero manual fixes. See the
 [MCP catalog audit](mcp-windows-audit.md#catalog-history) and
 [direct Backend checks](backend-windows-audit.md) for the baselines.
 
+## Phase 6.6 parallel implementation
+
+CTY authorized [unified Windows deployment](roadmap/PHASE-6.6.md) and review
+on 2026-12-17. The [first check](tasks/p66-00-first-check/evidence.md) records
+the baseline. [Attended adoption](unified-releases.md), external registration
+and production acceptance remain pending. Keep the automation paused.
+The [project Patreon Skill](../publisher/codex/patreon-publish/SKILL.md)
+and its [Gallery reference](../publisher/codex/patreon-publish/references/gallery.md)
+supply the instructions for the user installation and the Codex task.
+Codex controls the trigger. The release checks file copies only.
+Legacy HTTP access remains available for open operations.
+
 ## Phase 6.5 accepted by CTY
 
 After [independent review of the original Phase 6.5 plan](roadmap/reviews/PHASE-6.5.r3.md),

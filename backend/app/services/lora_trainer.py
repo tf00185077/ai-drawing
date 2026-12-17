@@ -154,6 +154,7 @@ _running: _RunningJob | None = None
 _last_result: dict | None = None  # {"folder": str, "success": bool, "path": str | None, "error": str | None}
 _on_complete_callbacks: list[OnCompleteCallback] = []
 _worker_thread: threading.Thread | None = None
+_recovery_permit: Callable[[], bool] | None = None
 _stop_event = threading.Event()
 _children: list = []
 # 訓練完成後待執行的生圖參數，key 為 folder
@@ -1612,7 +1613,7 @@ def _recover_resource_admissions() -> None:
         return [(row.job_id, row.run_locator) for row in rows if _eligible_resource_admission(row)]
 
     for job_id, locator in _with_db(candidates):
-        if _stop_event.is_set():
+        if _stop_event.is_set() or (_recovery_permit and not _recovery_permit()):
             return
         try:
             resource_id = _admit_owned_output(job_id)
@@ -2037,8 +2038,10 @@ def stop_worker(timeout: float = 5.0) -> bool:
         return not _children
 
 
-def ensure_worker() -> None:
+def ensure_worker(*, permit: Callable[[], bool] | None = None) -> None:
     """公開 API：確保 worker 在 app 啟動時即就緒"""
+    global _recovery_permit
+    _recovery_permit = permit
     _ensure_worker()
 
 

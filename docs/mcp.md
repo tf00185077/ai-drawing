@@ -11,7 +11,7 @@ and the client's discovered schemas; this page keeps how to use them.
 cd mcp-server && uv sync        # Python 3.10+; or: python -m pip install -e .
 ```
 
-For the [Windows-local deployment](setup.md#windows-local-deployment), register
+For the existing [Windows-local deployment](setup.md#windows-local-deployment) before unified adoption, register
 `scripts\run-mcp-server.bat` with Codex as a stdio server using the script's
 absolute path and an empty `args` list. On macOS or Linux use the executable
 `scripts/run-mcp-server.sh`. Both launchers locate `mcp-server` relative to the
@@ -31,6 +31,38 @@ Other deployments use their own Backend URL and the Gallery path visible to
 the MCP process. The optional Discord integration uses
 `MCP_DISCORD_OPERATOR_URL` and `MCP_DISCORD_OPERATOR_TOKEN`.
 
+## Managed Windows sessions
+
+After [unified adoption](setup.md), use the installed `release_clients.py mcp`
+stdio launcher. Each process pins its commit and activation at startup.
+Run `health` through the actual Codex registration. A separate CLI launch
+cannot check that registration. Managed `data.release` shows the MCP
+`commit` and `epoch`, the answering Backend's `loaded_commit` and
+`loaded_epoch` when available, and `verified`. During attended setup compare
+`data.release.client` from the actual stdio initialization with the protected
+`mcp_client` setting. Each explicit `health` call records the result of
+the read-only `/health` and `/api/system/release` checks for that client and activation.
+The result has no time limit. A failed recheck replaces the previous result
+for that client. Other clients keep separate files. The launcher checks the
+name independently. An absent or malformed name cannot produce evidence.
+During maintenance, dependency reads are withheld. Verification gives no
+permission to submit work. A stale conversation keeps its original tags.
+Use a fresh Codex session to verify the new release.
+
+Managed Backend requests carry the startup identity. Direct administration
+also needs open admission for MCP, ComfyUI and `comfy_admin`. Discord sends
+need MCP, Discord and `delivery`, the operator token and an allowed destination.
+Both paths register a busy marker before rechecking the release. Missing,
+mismatched or failed checks close the operation. A lost response,
+unverified send or Manager installation still busy at the polling deadline
+returns `direct_effect_unconfirmed` with the marker name. The marker holds
+drain and further calls to that direct service, including forced resends.
+Never replay the action. Inspect Manager queue state and installation
+history or the Bot ledger and destination receipts. Only after explicit
+reconciliation and confirmation that work has ended may the operator clear
+the identified `observations/effect-<uuid>.busy` file. Preserve the marker
+on any uncertainty. A definitive pre-send rejection needs no reconciliation.
+
 ## Response envelope
 
 Every tool returns `{"ok": true, "data": {...}}` or
@@ -46,7 +78,7 @@ capability; authority comes from the [operating policy](OPERATING-POLICY.md).
 <!-- MCP-CATALOG:START -->
 | Tool | Risk | Intent |
 |---|---|---|
-| `health` | read | Backend, Backend-local ComfyUI and worker reachability |
+| `health` | read | Backend, Backend-local ComfyUI and worker reachability, plus managed release identity |
 | `list_workers` | read | the configured worker, configuration separate from observation |
 | `civitai_search` | read | one page of public model search |
 | `civitai_inspect` | read | inspect one version; returns the acquire `source_url` |

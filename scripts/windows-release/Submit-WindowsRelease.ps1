@@ -4,11 +4,13 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Release')]
     [Parameter(Mandatory, ParameterSetName = 'Bootstrap')]
     [Parameter(Mandatory, ParameterSetName = 'Export')]
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
     [ValidatePattern('\A[0-9a-f]{40}\z', Options = 'None')]
     [string]$Expected,
 
     [Parameter(Mandatory, ParameterSetName = 'Release')]
     [Parameter(Mandatory, ParameterSetName = 'Bootstrap')]
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
     [ValidatePattern('\A[0-9a-f]{40}\z', Options = 'None')]
     [string]$Commit,
 
@@ -19,8 +21,30 @@ param(
 
     [Parameter(Mandatory, ParameterSetName = 'Release')]
     [Parameter(Mandatory, ParameterSetName = 'Bootstrap')]
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
     [ValidatePattern('\A[^\p{Cc}]{1,256}\z')]
     [string]$ApprovalRef,
+
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
+    [ValidateSet('drain', 'load', 'check', 'select', 'recheck', 'open', 'ack', 'repair', 'rollback', 'cancel')]
+    [string]$Decision,
+
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
+    [guid]$ActivationId,
+
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
+    [guid]$Epoch,
+
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
+    [guid]$Challenge,
+
+    [Parameter(Mandatory, ParameterSetName = 'Decision')]
+    [ValidateSet('staged', 'draining', 'drained', 'loaded', 'blocked', 'checked', 'selected', 'open', 'partial')]
+    [string]$Stage,
+
+    [Parameter(ParameterSetName = 'Decision')]
+    [ValidatePattern('\A[a-z][a-z0-9_]{0,63}\z', Options = 'None')]
+    [string[]]$Capabilities = @(),
 
     [Parameter(Mandatory, ParameterSetName = 'Release')]
     [ValidatePattern('\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z', Options = 'None')]
@@ -54,6 +78,7 @@ param(
     [Parameter(ParameterSetName = 'Bootstrap')]
     [Parameter(ParameterSetName = 'Probe')]
     [Parameter(ParameterSetName = 'Export')]
+    [Parameter(ParameterSetName = 'Decision')]
     [Parameter(Mandatory, ParameterSetName = 'Status')]
     [ValidatePattern('\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z', Options = 'None')]
     [string]$RequestId = [guid]::NewGuid().ToString('D')
@@ -110,7 +135,27 @@ if (-not [IO.Directory]::Exists($inbox)) {
 }
 
 $request = [ordered]@{schema_version = 1; request_id = $RequestId}
-if ($ExportRecipes) {
+if ($Decision) {
+    if (($Decision -eq 'select' -and !$Capabilities.Count) -or
+        ($Decision -notin 'select', 'recheck' -and $Capabilities.Count)) {
+        throw 'Specify capabilities for selection or optionally for recheck.'
+    }
+    if ([string]::IsNullOrWhiteSpace($ApprovalRef) -or $ApprovalRef -cne $ApprovalRef.Trim()) {
+        throw 'Supply the recorded approval for this specific step.'
+    }
+    $request['action'] = 'decision'
+    $request['expected'] = $Expected
+    $request['commit'] = $Commit
+    $request['approval_ref'] = $ApprovalRef
+    $request['decision'] = [ordered]@{
+        action = $Decision.ToLowerInvariant()
+        activation_id = $ActivationId.ToString('D')
+        epoch = $Epoch.ToString('D')
+        stage = $Stage.ToLowerInvariant()
+        challenge = $Challenge.ToString('D')
+        capabilities = $Capabilities
+    }
+} elseif ($ExportRecipes) {
     $request['action'] = 'export-recipes'
     $request['expected'] = $Expected
 } else {
@@ -140,6 +185,15 @@ if ($ExportRecipes) {
     $shallow = & $git @gitOptions rev-parse --is-shallow-repository
     if ($LASTEXITCODE -ne 0 -or $shallow -cne 'false') {
         throw 'Publish the release from a checkout with complete Git history.'
+    }
+    if ($PSCmdlet.ParameterSetName -eq 'Release' -and
+        [IO.File]::Exists((Join-Path $root 'status\unified.json'))) {
+        & $git @gitOptions fetch --no-tags --no-recurse-submodules origin refs/heads/main:refs/remotes/origin/main
+        if ($LASTEXITCODE -ne 0) { throw 'Unable to refresh origin/main after approval.' }
+        $tip = & $git @gitOptions rev-parse --verify 'refs/remotes/origin/main^{commit}'
+        if ($LASTEXITCODE -ne 0 -or $tip -cne $Commit) {
+            throw 'The current origin/main differs from the requested commit. Review its scope before submission.'
+        }
     }
     $actualCommit = & $git @gitOptions rev-parse --verify "$Commit^{commit}"
     if ($LASTEXITCODE -ne 0 -or $actualCommit -cne $Commit) {
@@ -181,7 +235,7 @@ if ($ExportRecipes) {
 
 $temp = Join-Path $inbox ('.' + [guid]::NewGuid().ToString('N') + '.tmp')
 try {
-    $bytes = [Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Compress))
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Compress -Depth 4))
     $stream = [IO.FileStream]::new($temp, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
     try {
         $stream.Write($bytes, 0, $bytes.Length)

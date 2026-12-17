@@ -5,6 +5,8 @@ Backend API Client 抽象層
 """
 from typing import Any, Protocol
 
+from mcp_server.release import transport_options
+
 
 # Civitai import and resource acquisition fetch remote metadata (with
 # retries) and admit destination files before answering.
@@ -62,7 +64,7 @@ class HttpBackendClient:
         import httpx
 
         url = self._url(path)
-        with httpx.Client(timeout=self._timeout_for(path)) as client:
+        with httpx.Client(timeout=self._timeout_for(path), **transport_options()) as client:
             resp = client.get(url, params=params or {})
             resp.raise_for_status()
             return resp.json() if resp.content else {}
@@ -77,7 +79,7 @@ class HttpBackendClient:
         """
         import httpx
 
-        async with httpx.AsyncClient(timeout=self._timeout_for(path)) as client:
+        async with httpx.AsyncClient(timeout=self._timeout_for(path), **transport_options()) as client:
             resp = await client.get(self._url(path), params=params or {})
             resp.raise_for_status()
             return resp.json() if resp.content else {}
@@ -86,7 +88,7 @@ class HttpBackendClient:
         import httpx
 
         url = self._url(path)
-        with httpx.Client(timeout=self._timeout_for(path)) as client:
+        with httpx.Client(timeout=self._timeout_for(path), **transport_options()) as client:
             resp = client.post(url, json=json or {})
             resp.raise_for_status()
             return resp.json() if resp.content else {}
@@ -95,7 +97,7 @@ class HttpBackendClient:
         import httpx
 
         url = self._url(path)
-        with httpx.Client(timeout=self._timeout) as client:
+        with httpx.Client(timeout=self._timeout, **transport_options()) as client:
             resp = client.put(url, json=json or {})
             resp.raise_for_status()
             return resp.json() if resp.content else {}
@@ -104,7 +106,7 @@ class HttpBackendClient:
         import httpx
 
         url = self._url(path)
-        with httpx.Client(timeout=self._timeout) as client:
+        with httpx.Client(timeout=self._timeout, **transport_options()) as client:
             resp = client.patch(url, json=json or {})
             resp.raise_for_status()
             return resp.json() if resp.content else {}
@@ -113,7 +115,7 @@ class HttpBackendClient:
         import httpx
 
         url = self._url(path)
-        with httpx.Client(timeout=self._timeout) as client:
+        with httpx.Client(timeout=self._timeout, **transport_options()) as client:
             resp = client.delete(url)
             resp.raise_for_status()
             return resp.json() if resp.content else {}

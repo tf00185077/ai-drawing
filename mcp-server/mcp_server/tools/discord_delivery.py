@@ -6,8 +6,10 @@ from typing import Any
 import httpx
 
 from mcp_server.config import get_mcp_settings
+from mcp_server import release
 
 
+@release.direct_effect("delivery", "discord")
 def deliver_generation_result_to_discord(
     job_id: str,
     destination_alias: str,
@@ -32,17 +34,21 @@ def deliver_generation_result_to_discord(
         "force_resend": force_resend,
     }
     try:
+        release.sending()
         response = httpx.post(
             f"{settings.discord_operator_url.rstrip('/')}/operator/v1/deliver-result",
             json=payload,
             headers={
+                **release.headers(),
                 "Authorization": (
                     f"Bearer {settings.discord_operator_token.get_secret_value()}"
                 )
             },
             timeout=30.0,
+            trust_env=release.session is None,
         )
-    except httpx.HTTPError:
+    except httpx.HTTPError as exc:
+        release.first_post_failed(exc)
         return _error(
             "operator_unavailable",
             "Discord operator endpoint is unavailable",
@@ -80,6 +86,7 @@ def deliver_generation_result_to_discord(
                 "Discord operator omitted the delivered artifact count",
                 "inspect the Discord bot logs",
             )
+        release.settled()
         return {
             "ok": True,
             "tool": "deliver_generation_result_to_discord",
@@ -93,6 +100,14 @@ def deliver_generation_result_to_discord(
     remote_error = body.get("error")
     code = remote_error.get("code") if isinstance(remote_error, dict) else None
     message = remote_error.get("message") if isinstance(remote_error, dict) else None
+    if not response.is_success and body.get("ok") is False and isinstance(code, str) and code in {
+        "unauthorized", "release_stale", "maintenance_closed", "invalid_request", "invalid_job_id",
+        "destination_not_allowed", "destination_unavailable", "destination_invalid", "job_not_found",
+        "backend_error", "backend_unavailable", "series_private", "age_restriction_required",
+        "job_not_completed", "generation_failed", "invalid_job_status", "artifacts_missing",
+        "invalid_artifacts", "artifacts_too_large",
+    }:
+        release.settled()
     return _error(
         code if isinstance(code, str) else "operator_request_failed",
         message if isinstance(message, str) else "Discord operator rejected delivery",

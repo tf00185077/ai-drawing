@@ -9,6 +9,8 @@ import sys
 from urllib.parse import urlsplit
 from importlib.metadata import version, PackageNotFoundError
 
+from .release import Release
+
 
 class ConfigError(Exception):
     pass
@@ -30,6 +32,7 @@ class Config:
     publishing_channel_id: int | None = None
     series_channel_id: int | None = None
     series_token: str | None = field(default=None, repr=False)
+    release: Release | None = None
 
 
 def source_version() -> str:
@@ -58,6 +61,8 @@ def ledger_binding(config: Config | None = None, path: Path | None = None) -> di
         try:versions[name]=version(name)
         except PackageNotFoundError:versions[name]='unavailable'
     public['runtime']={'python':sys.version,'dependencies':versions}
+    if config and config.release:
+        public["publishing"] = (config.owner_user_id, config.publishing_channel_id)
     if config and config.series_channel_id:
         public['series'] = (config.owner_user_id, config.series_channel_id)
     return {'cwd':path_key(Path.cwd().resolve()),'root':path_key(path.parent.resolve()),
@@ -171,7 +176,12 @@ def load_config(env: dict | None = None) -> Config:
         target = urlsplit(base)
         if target.scheme not in ("http", "https") or target.hostname not in ("127.0.0.1", "localhost", "::1"):
             raise ConfigError("系列生成只允許本機 Backend")
+    try:
+        release = Release.from_env(env)
+    except ValueError as exc:
+        raise ConfigError(str(exc)) from exc
     return Config(
+        release=release,
         discord_token=token,
         guild_id=guild_id,
         backend_base_url=base.rstrip("/"),

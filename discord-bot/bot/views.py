@@ -61,7 +61,7 @@ class DrawModal(discord.ui.Modal, title="生圖設定"):
         ):
             self.add_item(item)
 
-    @guarded('callback', resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
+    @guarded('callback', operations=("generation", "delivery"), resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
     async def on_submit(self, interaction: discord.Interaction):
         try:
             width = parse_dimension(self.width.value, field="寬")
@@ -157,7 +157,7 @@ class FixedVideoModal(discord.ui.Modal):
         ):
             self.add_item(item)
 
-    @guarded('callback', resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
+    @guarded('callback', operations=("generation", "delivery"), resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
     async def on_submit(self, interaction: discord.Interaction):
         prompt = self.prompt.value.strip()
         try:
@@ -256,7 +256,7 @@ class MiniMaxH3I2VModal(discord.ui.Modal, title="MiniMax H3 I2V 設定"):
         self.add_item(self.prompt)
         self.add_item(self.total_seconds)
 
-    @guarded('callback', resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
+    @guarded('callback', operations=("generation", "delivery"), resolve=lambda self,*a,**k:getattr(self._api,'admission',None))
     async def on_submit(self, interaction: discord.Interaction):
         prompt = self.prompt.value.strip()
         try:
@@ -303,7 +303,7 @@ class SharedStyleSelect(discord.ui.Select):
         self._api = api
         self._recipe_ids = recipe_ids
 
-    @guarded('callback', resolve=lambda self, *args: self._api.admission)
+    @guarded('callback', operations=("generation", "delivery"), resolve=lambda self, *args: self._api.admission)
     async def callback(self, interaction: discord.Interaction):
         recipe_id = self._recipe_ids[self.values[0]]
         try:
@@ -370,11 +370,11 @@ class SharedStyleView(discord.ui.View):
         await interaction.response.edit_message(content=self.content, view=self)
 
     @discord.ui.button(label="上一頁", row=1)
-    @guarded('callback', resolve=lambda self, *args: self._api.admission)
+    @guarded('callback', operations=("generation", "delivery"), resolve=lambda self, *args: self._api.admission)
     async def previous_page(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self._turn_page(interaction, -1)
 
     @discord.ui.button(label="下一頁", row=1)
-    @guarded('callback', resolve=lambda self, *args: self._api.admission)
+    @guarded('callback', operations=("generation", "delivery"), resolve=lambda self, *args: self._api.admission)
     async def next_page(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self._turn_page(interaction, 1)

@@ -6,6 +6,7 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from mcp_server import release
 from mcp_server.client import HttpBackendClient
 from mcp_server.config import get_mcp_settings
 
@@ -102,15 +103,20 @@ def _not_observed(component: str, error: dict[str, Any]) -> dict[str, Any]:
 
 
 def health() -> dict[str, Any]:
-    """Read Backend, Backend-local ComfyUI and worker reachability. Keep all three entries on failed/partial reads; no direct dependency fallback or readiness certification."""
+    """Read Backend, ComfyUI and worker reachability. Managed sessions also show the pinned MCP and answering Backend versions, including during maintenance."""
     client = _client()
     _, error = _read(client, "/health", _BackendStatus)
+    data = release.health(client, backend_reachable=error is None)
     if error:
-        return {"backend": {"reachable": False, "reason_code": error["code"], "reason": error["message"], "read_error": error},
+        return {**data, "backend": {"reachable": False, "reason_code": error["code"], "reason": error["message"], "read_error": error},
                 "comfyui": _not_observed("Backend-local ComfyUI", error),
                 "worker": _not_observed("Worker", error)}
 
-    data: dict[str, Any] = {"backend": {"reachable": True, "reason": None}}
+    data["backend"] = {"reachable": True, "reason": None}
+    if "release" in data and data["release"].get("stage") not in ("open", "partial"):
+        held = {"code": "release_closed", "message": "Dependency reads held.", "hint": _READ_HINT}
+        return {**data, "comfyui": _not_observed("Backend-local ComfyUI", held),
+                "worker": _not_observed("Worker", held)}
     system, error = _read(client, "/api/system/status", _SystemStatus)
     if error:
         data["comfyui"] = _not_observed("Backend-local ComfyUI", error)

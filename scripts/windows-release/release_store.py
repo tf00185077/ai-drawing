@@ -21,7 +21,8 @@ _FIELDS = frozenset({"schema_version", "request_id", "action", "expected", "comm
                      "approval_ref", "export_id", "migration_id"})
 _MIGRATION = re.compile(r"(?=.{1,64}\Z)[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[1-9][0-9]*\Z")
 MAX_MIGRATION_BYTES = 64 * 1024
-_ACTIONS = frozenset({"probe", "release", "bootstrap", "export-recipes"})
+_ACTIONS = frozenset({"probe", "release", "bootstrap", "export-recipes", "decision"})
+_DECISIONS = {"drain", "load", "check", "select", "recheck", "open", "ack", "repair", "rollback", "cancel"}
 _IN_PROGRESS = frozenset({"claimed", "staging", "staged", "running", "draining", "validating", "pending"})
 
 
@@ -49,10 +50,11 @@ class ReleaseRequest:
     approval_ref: str | None = None
     export_id: str | None = None
     migration_id: str | None = None
+    decision: dict | None = None
 
     @classmethod
     def from_document(cls, data: object, request_id: str) -> "ReleaseRequest":
-        if (not isinstance(data, dict) or data.keys() - _FIELDS or
+        if (not isinstance(data, dict) or data.keys() - _FIELDS - {"decision"} or
                 type(data.get("schema_version")) is not int or data["schema_version"] != 1 or
                 _request_id(data.get("request_id")) != request_id):
             raise ReleaseError("invalid_request")
@@ -66,6 +68,25 @@ class ReleaseRequest:
         if "migration_id" in data and (action != "release" or not _matches(_MIGRATION, migration)):
             raise ReleaseError("invalid_request")
         if not isinstance(action, str) or action not in _ACTIONS or not _matches(_OBJECT, expected):
+            raise ReleaseError("invalid_request")
+        if action == "decision":
+            step = data.get("decision")
+            if (not _matches(_OBJECT, commit) or tree is not None or export_id is not None or
+                    not isinstance(approval, str) or not 1 <= len(approval) <= 256 or
+                    approval != approval.strip() or not approval.isprintable() or
+                    not isinstance(step, dict) or step.keys() != {
+                        "action", "activation_id", "epoch", "stage", "challenge", "capabilities"
+                    } or not all(_matches(_ID, step[key]) for key in ("activation_id", "epoch", "challenge")) or
+                    not _matches(_TOKEN, step["stage"]) or not _matches(_TOKEN, step["action"]) or
+                    step["action"] not in _DECISIONS):
+                raise ReleaseError("invalid_decision")
+            choices = step["capabilities"]
+            if (not isinstance(choices, list) or not all(_matches(_TOKEN, item) for item in choices)
+                    or len(set(choices)) != len(choices) or (step["action"] == "select" and not choices)
+                    or (step["action"] not in {"select", "recheck"} and choices)):
+                raise ReleaseError("invalid_selection")
+            return cls(request_id, action, expected, commit, approval_ref=approval, decision=step)
+        if "decision" in data:
             raise ReleaseError("invalid_request")
         if action == "export-recipes":
             if any(value is not None for value in (commit, tree, approval, export_id)):
@@ -89,6 +110,8 @@ class ReleaseRequest:
         document = {"schema_version": 1, **asdict(self)}
         if self.migration_id is None:
             del document["migration_id"]
+        if self.decision is None:
+            del document["decision"]
         return document
 
 
@@ -181,14 +204,14 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
-def _read_request(path: Path) -> object:
+def _read_request(path: Path, *, limit: int = 16_384) -> object:
     try:
         with os.fdopen(_open_request(path), "rb") as stream:
             status = os.fstat(stream.fileno())
             if not stat.S_ISREG(status.st_mode) or _is_reparse(status) or status.st_nlink != 1:
                 raise ReleaseError("invalid_request")
-            data = stream.read(16_385)
-        if len(data) > 16_384:
+            data = stream.read(limit + 1)
+        if len(data) > limit:
             raise ReleaseError("invalid_request")
         return json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique_object)
     except (OSError, UnicodeError, ValueError, RecursionError):
@@ -274,6 +297,7 @@ class ReleaseStore:
             "attempted": request.commit if request else None,
             "active": active,
             "approval_ref": request.approval_ref if request else None,
+            **({"decision": request.decision} if request and request.decision else {}),
             **({"migration_id": request.migration_id} if request and request.migration_id else {}),
             "state": state,
             "code": code,

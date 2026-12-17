@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import { StaleNotice } from "./components/ReleasePanel";
 import Generate from "./pages/Generate";
 import Gallery from "./pages/Gallery";
 import Publishing from "./pages/Publishing";
@@ -14,6 +15,7 @@ function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-slate-950 text-slate-200">
+        <StaleNotice />
         <nav className="border-b border-slate-800 px-4 py-3">
           <div className="flex gap-4">
             <Link to="/" className="text-emerald-400 hover:underline">儀表板</Link>

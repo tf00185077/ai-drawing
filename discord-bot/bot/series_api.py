@@ -5,12 +5,18 @@ import httpx
 
 from .api_client import BackendError, _backend_error
 from .config import Config
+from .maintenance import Admission, MaintenanceClosed
 
 
 class SeriesApi:
-    def __init__(self, config: Config, *, client: httpx.AsyncClient | None = None):
+    def __init__(self, config: Config, *, client: httpx.AsyncClient | None = None,
+                 admission: Admission | None = None):
+        if config.release and (not admission or admission.release != config.release):
+            raise MaintenanceClosed("managed series requires Bot admission")
+        self.admission = admission
         self._client = client or httpx.AsyncClient(base_url=config.backend_base_url, timeout=30, trust_env=False)
         self._headers = {
+            **(admission.headers() if admission else {}),
             "Authorization": f"Bearer {config.series_token}",
             "X-Series-Scope": f"{config.guild_id}:{config.series_channel_id}:{config.owner_user_id}",
         }
@@ -19,6 +25,13 @@ class SeriesApi:
         await self._client.aclose()
 
     async def _request(self, path, *, body=None, media_type=None, **params):
+        if self.admission:
+            if path.startswith("notifications"):
+                self.admission.require("delivery")
+            elif path.endswith(("/picker/queue", "/picker/save")):
+                self.admission.require("publishing")
+            else:
+                self.admission.require("series")
         response = await self._client.request(
             "GET" if body is None else "POST", "/api/series/discord/" + path,
             headers=self._headers, params=params, json=body, follow_redirects=False,
@@ -100,7 +113,10 @@ class SeriesApi:
     async def download(self, image_url):
         if not re.fullmatch(r"/gallery/series/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.png", image_url):
             raise BackendError("Invalid series original")
-        response = await self._client.get(image_url, follow_redirects=False)
+        if self.admission:
+            self.admission.require("delivery")
+        response = await self._client.get(image_url, follow_redirects=False,
+                                          headers=self.admission.headers() if self.admission else {})
         if not response.is_success:
             raise BackendError("Series original unavailable", response.status_code)
         return response.content

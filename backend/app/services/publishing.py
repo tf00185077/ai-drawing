@@ -1029,8 +1029,10 @@ def report_attempt(
 
 
 @_mutation
-def expire_stale_claims(db: Session, now: datetime | None = None, lease: timedelta = LEASE) -> list[int]:
-    return _expire_stale(db, _wall(now or _clock()), lease)
+def expire_stale_claims(
+    db: Session, now: datetime | None = None, lease: timedelta = LEASE, *, attempt_id: int | None = None,
+) -> list[int]:
+    return _expire_stale(db, _wall(now or _clock()), lease, attempt_id=attempt_id)
 
 
 def _expire_stale(db: Session, now: datetime, lease: timedelta, attempt_id: int | None = None) -> list[int]:
