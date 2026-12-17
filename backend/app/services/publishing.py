@@ -527,15 +527,19 @@ def resolve_files(db: Session, batch: PublishBatch) -> list[str]:
     return files
 
 
-def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
-    if now.strftime("%H:%M") < settings.publish_time:
-        raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
+def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, codex_head: int | None):
     if settings.active_attempt_id is not None:
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
-    if day_blocked(db, now):
-        raise PublishingError(
-            "not_due", "Check unresolved overnight attempts or wait for the next eligible publishing day."
-        )
+    if codex_head is None:
+        # Polling clients rely on server-side daily scheduling.
+        if now.strftime("%H:%M") < settings.publish_time:
+            raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
+        if day_blocked(db, now):
+            raise PublishingError(
+                "not_due", "Check unresolved overnight attempts or wait for the next eligible publishing day."
+            )
+    elif db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
+        raise PublishingError("not_due", "Resolve the uncertain post before starting another run.")
     if settings.paused:
         _record_skip(db, now, OUTCOME_SKIPPED_PAUSED)
         raise PublishingError("paused", "Publishing is paused; resume it in publishing settings.")
@@ -548,6 +552,8 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
     if batch is None:
         _record_skip(db, now, OUTCOME_SKIPPED_NOTHING)
         raise PublishingError("nothing_ready", "Mark a batch ready to queue it for publishing.")
+    if codex_head is not None and batch.id != codex_head:
+        raise PublishingError("queue_changed", "The first ready batch changed. Stop this run.")
     try:
         _check_ready(batch, settings)
         files = resolve_files(db, batch)
@@ -558,12 +564,12 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime):
 
 
 @_mutation
-def claim_next(db: Session, now: datetime | None = None) -> Claim:
+def claim_next(db: Session, now: datetime | None = None, *, codex_head: int | None = None) -> Claim:
     now = _wall(now or _clock())
     _expire_stale(db, now, LEASE)
     settings = get_settings(db)
     try:
-        batch, files = _claimable_batch(db, settings, now)
+        batch, files = _claimable_batch(db, settings, now, codex_head)
     except PublishingError:
         # Expiry and skipped runs are durable even when no claim is granted.
         db.commit()

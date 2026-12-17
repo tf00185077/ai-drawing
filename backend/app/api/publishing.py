@@ -1,8 +1,10 @@
 """Daily Patreon publishing API: approvals, batches, queue, claims and notifications."""
 from datetime import datetime, timedelta
+from ipaddress import ip_address
 from typing import Callable
+from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
@@ -209,9 +211,39 @@ def patch_settings(body: SettingsPatch, db: Session = Depends(tx_db)):
     return _settings_out(pub.update_settings(db, **body.model_dump(exclude_unset=True)))
 
 
+def _local(host: str | None) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host or "").is_loopback
+    except ValueError:
+        return False
+
+
+def require_local_publisher(request: Request) -> None:
+    """Only the local operator can claim outside the polling schedule."""
+    origin = request.headers.get("origin")
+    try:
+        allowed = (
+            request.client is not None
+            and _local(request.client.host)
+            and _local(request.url.hostname)
+            and request.headers.get("sec-fetch-site") != "cross-site"
+            and (origin is None or _local(urlsplit(origin).hostname))
+            and all(_local(ip.strip()) for header in request.headers.getlist("x-forwarded-for")
+                    for ip in header.split(","))
+        )
+    except ValueError:
+        allowed = False
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Local publisher access required.")
+
+
 @router.post("/claims", response_model=ClaimOut)
-def claim(db: Session = Depends(tx_db)):
-    claimed = pub.claim_next(db)
+def claim(request: Request, db: Session = Depends(tx_db), codex_head: int | None = Query(None, gt=0)):
+    if codex_head is not None:
+        require_local_publisher(request)
+    claimed = pub.claim_next(db, codex_head=codex_head)
     return ClaimOut(
         attempt_id=claimed.attempt_id,
         batch_id=claimed.batch_id,

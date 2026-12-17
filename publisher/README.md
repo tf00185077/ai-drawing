@@ -1,5 +1,20 @@
 # Patreon publisher
 
+## Offline Codex templates
+
+The [prompt](codex/automation-prompt.txt), [Patreon skill](codex/patreon-publish/SKILL.md)
+and [Gallery instructions](codex/patreon-publish/references/gallery.md) are templates.
+Committing these files does not install a skill, update an automation, publish a post
+or deploy the Backend. The creator placeholder belongs in the operator's local copy.
+Keep credentials, private sign-in integrations and session data out of Git.
+
+The [per-invocation claim](../docs/publishing.md#local-codex-schedule) uses a local
+Codex schedule, the installed Ego Lite skill and a compatible Backend. The job
+handles one ready batch per invocation. The clock and earlier attempts on the same
+day do not gate the job. Do not run both publishers against the same queue.
+
+## Legacy Chrome publisher
+
 The Windows-local publisher asks the Backend for one claim and opens installed
 Google Chrome only for a valid, unexpired claim. The Backend owns the publish
 time, pause state, queue and recovery. The Chrome profile belongs to a dedicated

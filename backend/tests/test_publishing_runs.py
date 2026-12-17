@@ -5,6 +5,7 @@ from threading import Barrier
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -92,6 +93,54 @@ def test_claim_waits_for_publish_time(db):
 def test_claim_after_sleep_past_publish_time(db):
     _ready(db)
     assert pub.claim_next(db, DAY.replace(hour=23)).attempt_id
+
+
+def test_codex_claim_is_per_invocation_and_pinned_to_the_ready_head(db, client, monkeypatch):
+    first = _ready(db, name="First").id
+    second = _ready(db, name="Second").id
+    monkeypatch.setattr(pub, "_clock", lambda: DAY - timedelta(seconds=29))
+
+    local = TestClient(client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+
+    def claim(head):
+        return local.post("/api/publishing/claims", params={"codex_head": head})
+
+    assert claim(second).json()["error"]["code"] == "queue_changed"
+    result = claim(first)
+    assert result.is_success, result.text
+    assert result.json()["batch_id"] == first
+    assert claim(second).json()["error"]["code"] == "not_due"
+    pub.report_attempt(db, result.json()["attempt_id"], "published", post_url="https://patreon.com/posts/1")
+    assert claim(first).json()["error"]["code"] == "queue_changed"
+    assert claim(second).json()["batch_id"] == second
+
+
+def test_codex_claim_stops_on_unresolved_post_even_later_that_day(db):
+    first = _ready(db, name="First").id
+    second = _ready(db, name="Second").id
+    claim = pub.claim_next(db, codex_head=first)
+    pub.report_attempt(db, claim.attempt_id, "unknown_after_publish")
+    with pytest.raises(pub.PublishingError, match="not_due"):
+        pub.claim_next(db, codex_head=second)
+
+
+def test_codex_claim_can_advance_after_a_failed_attempt(db):
+    first = _ready(db, name="First").id
+    second = _ready(db, name="Second").id
+    claim = pub.claim_next(db, codex_head=first)
+    pub.report_attempt(db, claim.attempt_id, "failed_before_publish", error_code="login_required")
+    assert pub.claim_next(db, codex_head=second).batch_id == second
+
+
+def test_codex_claim_requires_a_local_caller(db, client):
+    batch_id = _ready(db).id
+    route = f"/api/publishing/claims?codex_head={batch_id}"
+    local = TestClient(client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+    assert client.post(route).status_code == 403
+    for headers in ({"Origin": "https://example.org"}, {"Sec-Fetch-Site": "cross-site"},
+                    {"X-Forwarded-For": "192.0.2.1"}, {"Host": "example.org"}):
+        assert local.post(route, headers=headers).status_code == 403
+    assert db.get(PublishSettings, 1).active_attempt_id is None
 
 
 def test_failed_today_can_publish_after_retry(db):

@@ -1,9 +1,30 @@
 # Daily Patreon publishing
 
-The Backend owns publishing state. The computer UI, Discord bot, MCP and the publisher script
-all use the HTTP API under `/api/publishing`; the domain rules live in
+The Backend owns publishing state. The computer UI, Discord bot, MCP and publishing clients
+use the HTTP API under `/api/publishing`. The domain rules live in
 `backend/app/services/publishing.py`. The reasons behind the design are in
 [the design spec](superpowers/specs/2026-12-10-daily-patreon-publishing-design.md).
+
+## Local Codex schedule
+
+The [offline templates](../publisher/README.md) describe a separate local Codex job for
+each invocation. The scheduler controls the start time, normally 09:00 in Asia/Taipei.
+Marking a batch ready only queues it. No draft or upload is prepared ahead of time.
+
+Read `next_run.batch_id` from the state and request `POST /claims?codex_head=<id>`
+once. This local request requires the same first ready batch under the database lock.
+A changed head, a paused queue, another open claim or a pending owner check stops
+the run. A previous success, failure or skip on the same date does not block it.
+Do not retry a lost claim or move to a second batch in the same job.
+
+Create at most one draft. Use the first file above the title and insert the rest in
+order as individual images in the paid body. Verify the reopened editor, exact paid
+tier, locked and unlocked previews and live claim. Compare the layout and media order
+with the actual upload list. Do not use the working Gallery count as a second check.
+
+The polling client still uses `POST /claims` without parameters. Its start time,
+daily slot and `next_run.time` rules below apply to that client. Both modes retain
+batch eligibility, the exclusive claim, expiry, reporting and duplicate checks.
 
 ## Concepts
 
@@ -80,7 +101,8 @@ Every business-rule failure returns `{"error": {"code", "message", "hint"}}`. Th
 | `batch_too_large` | Remove images until the batch has at most `max_images`. |
 | `tier_not_set` | Set a default tier in publishing settings or a tier override on the batch. |
 | `image_file_missing` | An image has no file inside the Gallery folder; restore it or remove the image from the batch. |
-| `not_due` | Before the publish time, another run is open, or today already has a post. The publisher exits quietly. |
+| `not_due` | An open claim or unresolved check blocks publishing. Polling clients also check the start time and daily slot. |
+| `queue_changed` | The observed first ready batch changed. Stop the current run. |
 | `paused` | Publishing is paused; resume it in publishing settings. The publisher exits quietly. |
 | `nothing_ready` | Mark a batch ready to queue it. The publisher exits quietly. |
 | `attempt_not_open` | Refresh the batch and review the existing attempt. Expired claims require an owner check on Patreon. |
@@ -118,7 +140,7 @@ All routes are under `/api/publishing` and use JSON.
 | `POST /batches/{id}/resolve` `{published, post_url?, published_at?, expected_attempt_id}` | settle a `needs_check` batch |
 | `PUT /queue` `{batch_ids}` | move the listed queued batches to the front, in order |
 | `PATCH /settings` | change any of the settings |
-| `POST /claims` | claim the next batch: `{attempt_id, batch_id, title, tier, files, publish_before}` |
+| `POST /claims` or `POST /claims?codex_head=<id>` | Claim the next batch and receive `{attempt_id, batch_id, title, tier, files, publish_before}` |
 | `POST /attempts/{id}/report` `{outcome, post_url?, published_at?, error_code?, draft_url?}` | finish a claim |
 | `GET /job-images/{job_id}` | Gallery image ids, paths and publish state of one job |
 | `GET /attempts?limit=50` | Read 1 through 100 recent attempts, newest first, including acknowledged or open attempts. |

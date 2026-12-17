@@ -1,0 +1,4 @@
+interface:
+  display_name: "Patreon 圖片發文"
+  short_description: "透過 Ego Lite 將首圖設為封面、其餘圖片依序放入內文並核對會員權限"
+  default_prompt: "請用 $patreon-publish 建立 Patreon 付費會員草稿。首圖放在標題上方，其餘圖片依序插入內文。核對版面和會員權限後停在發佈前。"
