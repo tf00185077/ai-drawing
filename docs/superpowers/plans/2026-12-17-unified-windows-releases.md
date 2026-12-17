@@ -19,8 +19,9 @@ Work under the isolated Windows checkout only. Preserve Phase 6.5 and unmanaged
 behavior when the new mode is absent. Use the existing service, Python 3.11,
 React/Vite and stdio. No real switch, login, message, claim, generation, task
 change or secrets. No automatic open or rollback of pending maintenance.
-Independent checklist results and explicit owner selection. An excluded writer
-stays closed. Keep code and docs in English and test business behavior only.
+Independent checklist results and explicit owner selection. No age-based
+expiry, scheduler binding, Skill edits, additional GPU check or configuration
+fingerprint. A disabled operation stays closed. Keep code and docs in English and test business behavior only.
 
 ## Review Focus
 
@@ -47,14 +48,16 @@ previous,enabled,selected,opened,checks` (previous is prior commit or null).
 `checks` is a list of objects `{id,status,observed,reason,hint,source,checked_at}`,
 status `passed|failed|unverified|paused|disabled`. The three lists contain
 flat capability IDs. `stage` is `staged|draining|drained|loaded|checked|selected|opening|open|partial|blocked`.
-`opened` alone governs serving. An individual writer requires entry AND
-operation. Entries `workbench,mcp,discord,patreon,direct,civitai`, operations
+`opened` alone governs serving. A tagged writer requires entry and operation.
+Entries `workbench,mcp,discord,direct`, informational file checks
+`patreon,civitai`, operations
 `library,generation,series,resources,training,caption,history,publishing,automation,delivery,comfy_admin`,
 shared prerequisites `backend,data,comfy`. Every request for new managed
 effects carries `X-AI-Drawing-Client`, `X-AI-Drawing-Commit` and
 `X-AI-Drawing-Epoch`. They select version checks in addition to existing
-authentication. Treat missing tags as stale. An active claim gets only its
-existing deadline-limited operations while draining.
+authentication. Untagged clients keep the operation's normal access. Reject
+partial and stale tags. The original publisher can still check the queue,
+read attempts and settle its active claim during drain.
 
 Trusted launcher exports immutable clients under `<root>/clients/<commit>`.
 The service calls `release_bundle.prepare(store, binding, settings) -> dict`
@@ -81,7 +84,7 @@ identity via a dedicated non-mutating path.
 
 **Files** · backend/app/main.py, maintenance.py, new release_policy.py, backend/tests/test_release_policy.py
 
-- [x] Reproduce in an isolated business test and verify failure when untagged and stale writes fail closed, selected operations survive unrelated failures, drain allows only existing publication effects.
+- [x] Verify that legacy calls work for open operations, stale tags are rejected, unrelated failures stay isolated and the existing publisher can finish during drain.
 - [x] Implement snapshot reader, safe status, request classification, worker selection and drain. Preserve current auth. Serve fresh observation of identity even held. Gate autonomous producers on selection changes and avoid GET side effects in probes.
 - [x] Run `python -m pytest -c pytest.ini backend/tests/test_release_policy.py -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
 - [x] Commit scoped paths and review the task diff.
@@ -97,10 +100,10 @@ identity via a dedicated non-mutating path.
 
 ### Task 4 — MCP and project Skills
 
-**Files** · mcp-server/mcp_server/, mcp-server/tests/test_release.py, .agents/skills/ai-drawing-patreon/, publisher/codex/ and publisher/README.md
+**Files** · mcp-server/mcp_server/, mcp-server/tests/test_release.py, scripts/windows-release/release_build.py and publisher/README.md
 
 - [x] Reproduce in an isolated business test and verify failure when direct administration and delivery blocked when stale, health still works, outgoing requests carry pinned identity.
-- [x] Tag clients, return loaded identity through health, enforce direct permits, provide safe production Skill helper and short schedule prompt. No execution ID or daily skip. Preserve folder capture and recovery. Include Civitai production resolution and update MCP docs where applicable.
+- [x] Tag clients, return loaded identity through health, enforce direct permits and copy the original Skill files unchanged. No execution ID or daily skip. Preserve folder capture and recovery. Report Skill file checks separately. Leave Codex tasks untouched.
 - [x] Run `python -m pytest -c pytest.ini mcp-server/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
 - [x] Commit scoped paths and review the task diff.
 
@@ -118,7 +121,7 @@ identity via a dedicated non-mutating path.
 **Files** · scripts/windows-release/release_bundle.py, release_clients.py, protected setup scripts, scripts/windows-release/tests/test_release_bundle.py, docs/setup.md
 
 - [x] Reproduce in an isolated business test and verify failure when altered bundle cannot activate, absent client evidence leaves individual checks unknown and stale reports cannot open a capability.
-- [x] Implement prepare/probe contract, fixed operator launch paths, isolated dependency builds, snapshot-bound observation and independent status, immutable exports and production static serving. Integrate actual clients and rehearsal, document protected upgrade and task migration.
+- [x] Implement prepare/probe contract, fixed operator launch paths, isolated dependency builds, snapshot-bound observation and independent status, immutable exports and production static serving. Integrate actual clients and rehearsal, document protected upgrade and the external task boundary.
 - [x] Run `python -m pytest -c pytest.ini scripts/windows-release/tests -q --timeout=60`. Expect the new behavior to pass. Compare existing failures with baseline.
 - [x] Commit scoped paths and review the task diff.
 

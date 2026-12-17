@@ -28,6 +28,9 @@ CTY authorized [unified Windows deployment](roadmap/PHASE-6.6.md) and review
 on 2026-12-17. The [first check](tasks/p66-00-first-check/evidence.md) records
 the baseline. [Attended adoption](unified-releases.md), external registration
 and production acceptance remain pending. Keep the automation paused.
+The owner retained the original Skills and legacy HTTP access. The
+release checks file copies only. Codex settings and Patreon authorization
+remain outside deployment.
 
 ## Phase 6.5 accepted by CTY
 

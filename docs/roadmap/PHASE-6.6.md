@@ -26,8 +26,11 @@ RTX 4070 Ti, existing service identities, local CUDA ComfyUI and paused LAN work
 - One verified Git commit and tree, identified builds and installed runtime
   requirements, a protected activation record and an operator-readable result.
 - Backend and workers, built Workbench, production MCP registration, Discord
-  and project Skills. Check external dependencies and the Codex task binding
-  separately. Preserve the owner's enablement choices and private state.
+  and unchanged project Skill files. File checks are informational. Leave
+  Codex tasks and Patreon accounts outside verification. Keep the existing
+  API usable without release tags for open operations. A tagged client must
+  match the current activation. No five-minute timeout, GPU model or
+  settings fingerprint is required for unified activation.
 - [Patreon scheduling](../superpowers/specs/2026-12-17-unified-windows-release-design.md#patreon-scheduling-and-outcomes)
   follows Codex alone. The default is one daily run when enabled. Additional
   invocations can publish further ready batches that day. No Backend daily
@@ -47,8 +50,8 @@ Retain development tools, user-managed Skills, recovery bundles and all data.
 
 ## Unknowns
 
-1. Can a held candidate prove a fresh registered MCP connection, correct Skill
-   resolution and Bot readiness without admitting work or sending anything?
+1. Can a held candidate prove a fresh registered MCP connection, accurate Skill
+   file copies and Bot readiness without admitting work or sending anything?
 2. Can the service and operator exchange version evidence with separate Windows
    permissions and recover safely across a crash or logout?
 3. Can the previous bundle read every retained format and resume the existing
@@ -88,7 +91,7 @@ A release check never authorizes a Patreon post or Discord message.
 
 ## Demo
 
-Show an approved release, the versions that answered, a stale client refused
+Show an approved release, the versions that answered, a stale tagged client refused
 before writing, a fresh Codex session and the retrieved original. Show a failed
 Discord check alongside a passing generation check, CTY's partial opening
 and a later recheck. Demonstrate a separately confirmed rollback, retained

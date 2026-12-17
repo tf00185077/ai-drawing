@@ -97,13 +97,14 @@ The stable operator commands use the protected Python 3.11 interpreter,
 `-B -s -X utf8` and the installed `release_clients.py` beneath
 `%ProgramFiles%\AI Drawing Services`. Keep `PYTHONPATH` and `PYTHONHOME`
 unset. All evidence must refer to the actual current activation. Allow a
-supervisor refresh (normally 30 seconds) or explicitly recheck. External
-proofs expire after five minutes. A pending owner decision can wait longer.
+supervisor refresh (normally 30 seconds) or explicitly recheck. Observations
+are tied to the activation and have no time limit. Read the recorded time
+when deciding whether to repeat a check. A client that silently goes away
+may still show its last successful result until a new observation arrives.
 
 - **Workbench** — Use a fresh tab at `http://127.0.0.1:5173/` and verify
   navigation, reload and original retrieval at `/gallery`. The production
-  JavaScript pins its build and API activation, then renews its browser
-  observation. An old tab stops writes. Preserve unsaved edits before reload.
+  JavaScript pins its build and API activation at the first handshake. An old tab stops writes. Preserve unsaved edits before reload.
   For separate development set `AI_DRAWING_ISOLATED_DEV=1`, run Vite on
   15173 with a separate Backend on 18001 and isolated storage.
 - **MCP** — Register the installed `release_clients.py mcp` stdio command.
@@ -125,35 +126,30 @@ proofs expire after five minutes. A pending owner decision can wait longer.
   any stranded marker. Never replay a send to resolve uncertainty.
 - **Direct API** — Use `direct GET /api/system/release` to prove the installed
   client. The same command accepts API paths and JSON on stdin for supported
-  writes. Legacy scripts without pinned headers cannot start new work.
+  writes. Legacy clients can omit all release headers. They still need an
+  open operation and its normal authentication. The launcher cannot tell
+  which version sent an untagged request. Partial or mismatched release
+  tags on managed clients are rejected.
   Direct ComfyUI administration and Discord delivery have separate permits.
-- **Project Skills** — Use `%ProgramData%\AI-Drawing-WindowsRelease\clients\project`
-  as the stable production working directory. In the actual Codex session
-  verify the uniquely resolved `ai-drawing-patreon` and `civitai-to-template`
-  sources. From that project run
-  `python -I -B -X utf8 .agents/skills/production.py "<absolute selected SKILL.md>" verify`.
-  Stop there for deployment checks. A correct file alone cannot establish
-  which instructions the model executed. Retain the returned pin only for
-  the current invocation.
-- **Codex task** — Keep the existing task paused. With separate consent,
-  preserve ID, recurrence, model, reasoning, permissions and pause while
-  changing only the working directory and prompt to the project and
-  [short instruction](../.agents/skills/ai-drawing-patreon/task-prompt.txt).
-  Keep the private creator mapping and account outside the release. Verify
-  before and after through supported controls. Pass a fresh JSON readback
-  on stdin to `verify-task --expected-id <existing-id>`. It uses `id`, `status`
-  (`PAUSED` or `ACTIVE`), `executionEnvironment` (`local`), `cwds`, `prompt`,
-  `rrule`, `model`, `reasoningEffort` and `permissions`. Preserve their values
-  and types when normalizing the readback. Missing evidence stays unverified.
-  The installer uses the original `task-fingerprint` from the same readback.
-  Do not save raw task data or infer a successful future run from this check.
+- **Project Skills** — The copy under
+  `%ProgramData%\AI-Drawing-WindowsRelease\clients\project\.agents\skills`
+  contains the original [patreon-publish](../publisher/codex/patreon-publish/SKILL.md)
+  and [civitai-to-template](../.agents/skills/civitai-to-template/SKILL.md)
+  files. The optional checklist rows compare file contents only. They do
+  not affect authorization, confirm Skill selection in a session or replace
+  the user's installed Skills.
+- **Codex task** — Codex owns the schedule, prompt, account and permissions.
+  The release process leaves them alone. The automation row reports Backend
+  capability only. A passing result says nothing about the external task,
+  Patreon sign-in, or availability of individual images. Keep the task paused.
 
 Never claim, capture, upload, publish, send or change the task as a probe.
-An authorized future invocation refreshes the Skill and active task readback
-before claiming. Codex controls frequency. Each invocation can take the
+The [per-invocation workflow](../publisher/README.md#production-gallery-workflow)
+follows the Codex trigger. Each authorized invocation can take the
 first ready batch, including after another success that day. No date or
 execution-ID lock applies. An accepted claim retains only its original
-deadline and ID-bound completion path during drain. A confirmed post leaves
+deadline during drain. It can still read the queue and attempts, capture,
+bind a draft and report its result. A confirmed post leaves
 the queue and archives the capture under `已發佈`. Retry an archive failure
 alone. Preserve `needs_check` until the owner resolves an uncertain result.
 
@@ -167,38 +163,35 @@ alone. Preserve `needs_check` until the owner resolves an uncertain result.
    Keep Phase 7 capability checks at point of use. Rehearse a stopped-service
    recovery on a copy, including launcher files, ACLs, options and private
    binding journal. This is required before a managed fallback exists.
-2. Provision administrator-owned local Python 3.11, uv, Node, npm CLI and
-   an offline wheel directory. Give the service read/execute access. The
-   operator needs read/execute access to the base Python runtime. From a
-   trusted build host prepare wheels for each of `backend.lock`, `mcp.lock`
-   and `discord-bot.lock` in `scripts/windows-release` with Python 3.11 on
-   Windows using `python -m pip download --only-binary=:all: --require-hashes -r <lock> -d <wheelhouse>`.
-   Seed a dedicated npm cache from the approved `frontend/package-lock.json`
-   with `npm --prefix frontend ci --ignore-scripts --cache <cache> --no-audit --no-fund`
-   in a disposable checkout. Retain just cached packages and integrity data.
-   Rehearse offline builds. Keep the protected incumbent and each sealed
-   export. Do not patch environments in place.
+2. Configure Python 3.11, Node and the npm CLI for service access. The
+   operator needs read/execute access to the base Python runtime. Provide
+   `uv` if desired. Otherwise the build uses Python venv and pip. Set
+   `wheelhouse` and `npm_cache` to use prepared offline packages. If either
+   is omitted, the corresponding package manager can fetch locked dependencies.
+   Prepare each of `backend.lock`, `mcp.lock` and `discord-bot.lock` with
+   `python -m pip download --only-binary=:all: --require-hashes -r <lock> -d <wheelhouse>`.
+   Populate the npm cache with `npm --prefix frontend ci --ignore-scripts --cache <cache> --no-audit --no-fund`
+   in a disposable checkout. Keep the confirmed and fallback builds.
 3. In a separately approved window stop new work, settle accepted work
-   and back up data. Isolate the specific old Vite instance, direct writers,
+   and back up data. Stop conflicting instances of Vite,
    old MCP sessions, Bot and duplicate launchers. Verify ports and process
    ownership. Stop the registered Backend after drain. Preserve its identity.
 4. Place the reviewed installer, `service_runtime.py` and all `release_*.py` modules in
    the protected `release-bootstrap` directory. Use exact approved Git bytes.
-   Prepare private `unified.json` there. Use absolute protected paths for
-   `python`, `uv`, `node`, `npm_cli`, `wheelhouse` and `discord_token_file`
-   (only the operator endpoint token, readable by the service). Include
-   `enabled` as the reviewed list below. Set `mcp_client` to the actual
-   registered client name and `task_binding_sha256` to the original
-   `task-fingerprint` result. Missing external bindings stay unavailable.
-   Optionally increase `min_free_bytes` above the 2 GiB default. Do not copy
-   secrets into the JSON. A settings change after adoption requires attended
-   reconciliation with the stored configuration digest.
-5. Run `Install-UnifiedRelease.ps1 -ExpectedCommit <current-sha> -OperatorAccount <account> -LegacyWritersIsolated -WhatIf`
+   Prepare private `unified.json` there with `enabled` and absolute tool paths
+   for `python`, `node`, `npm_cli` and any optional inputs above. Set `mcp_client`
+   for the registered transport check and `discord_token_file` for Discord's
+   operator endpoint when needed. Keep credentials out of the JSON. An
+   unavailable integration affects its own checklist. A valid settings
+   change allows restart. Only previously authorized operations still
+   enabled with their prerequisites can resume. New permissions require
+   owner selection. Build inputs are used for new builds. Existing bundles
+   retain their interpreter and sealed files.
+5. Run `Install-UnifiedRelease.ps1 -ExpectedCommit <current-sha> -OperatorAccount <account> -WhatIf`
    from that protected directory in elevated PowerShell 7. Verify access and
    the exact revision before running the same approved command without
    `-WhatIf`. The installer backs up protected modules and settings and
-   leaves the service stopped. Seed the created `npm-cache` with the prepared
-   packages. Verify inherited rights. The service owns `clients`, the
+   leaves the service stopped. Verify inherited rights. The service owns `clients`, the
    operator reads it and can submit observations separately. Rehearse
    service reads, operator reads, denied writes and exports before restart.
    If the installer fails, keep admission closed and inspect the backup
@@ -212,10 +205,13 @@ alone. Preserve `needs_check` until the owner resolves an uncertain result.
 | Configuration group | Capability names |
 |---|---|
 | Required | `backend`, `data` |
-| Entrypoints | `workbench`, `mcp`, `discord`, `direct`, `patreon`, `civitai` |
+| Managed clients | `workbench`, `mcp`, `discord`, `direct` |
+| Optional file checks | `patreon`, `civitai` |
 | Services | `comfy` for `generation` and `history`, `generation` for `series` |
-| Independent operations | `library`, `resources`, `training`, `caption`, `publishing` |
-| Additional controls | `automation` requires `patreon`, `delivery` requires `discord`, `comfy_admin` requires `mcp` and `comfy` |
+| Independent operations | `library`, `resources`, `training`, `caption`, `publishing`, `automation` |
+| Additional controls | `delivery` requires `discord`, `comfy_admin` requires `mcp` and `comfy` |
 
-Include all dependencies in `enabled`. A dependency never authorizes an
-excluded entry. Every new writer requires its own entry and operation.
+A missing prerequisite holds only the affected operations. The ComfyUI
+check reads its queue. Phase 6.6 adds no GPU device or model requirement.
+A tagged client needs both entry and operation approval. An untagged client
+still needs the operation. The file checks do not count as grants.

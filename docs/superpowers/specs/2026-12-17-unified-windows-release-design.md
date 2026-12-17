@@ -1,6 +1,6 @@
 # Phase 6.6 — Unified deployment and version management
 
-**Windows design draft · 2026-12-17** · [Phase brief](../../roadmap/PHASE-6.6.md) · [Existing release procedure](../../setup.md#windows-service-release-setup)
+**Windows design · revised at owner request on 2026-12-17** · [Phase brief](../../roadmap/PHASE-6.6.md) · [Existing release procedure](../../setup.md#windows-service-release-setup)
 
 ## Owner decisions
 
@@ -16,6 +16,9 @@ needs attention. A Backend receipt alone cannot answer that question.
 | Discord enabled | Require the new Bot to log in, connect and prove command readiness. An offline Bot fails its own check and prevents Discord delivery. |
 | After a confirmed release, including normal reboot | Keep healthy features available. Stop affected capabilities until they revalidate. Do not roll back on an external outage. |
 | Patreon cadence | Codex schedules one run per day by default when enabled. Each run handles one eligible batch. Additional runs may publish additional batches on the same day. No date quota or deduplication by Codex run ID. Keep the task paused during migration. |
+| Deployment checklist | Checks have no time-based expiry. The release reads the ComfyUI queue without matching hardware and accepts changed deployment settings. Existing grants can only narrow on restart. |
+| Existing callers | Untagged API calls keep working for open operations. Tagged clients must match the current activation. |
+| Skills and external tasks | Distribute the original files unchanged. File results are informational. Leave the scheduler, task, user Skills and account settings outside deployment. |
 | Active publication at cutover | Stop new claims first. Let the current attempt finish or settle within its original authorization and deadline before switching. Preserve uncertain outcomes for owner review. |
 | Phase 6.6 acceptance | Exclude only scheduled owner confirmations between deployment stages from the manual-fix count. Log them. Corrective actions still count. |
 
@@ -33,7 +36,7 @@ extension would expose drift while leaving those writers live. Requiring
 every entry to pass together makes an external outage block
 unrelated work. The owner chose **independent checks with explicit selection
 of what opens**. Stage a single release, then allow only proven capabilities
-from it. Never keep an older failed client writing alongside newer components.
+from it. An untagged legacy caller cannot be identified by build.
 Prepare as much as possible while the incumbent runs. Show that maintenance
 can last indefinitely if the owner steps away.
 
@@ -41,10 +44,10 @@ can last indefinitely if the owner steps away.
 
 | Boundary | Included | Evidence or handling |
 |---|---|---|
-| One approved Git release | Backend API, background producers, workflow defaults, built Workbench, MCP adapter and tools, Discord Bot, supported project Skills and their helpers | Exact commit and tree plus immutable build outputs. Probe the process or artifact actually used. |
-| Managed production configuration | Enabled entries, required capabilities, stable paths, ports, client registrations, dependency locks, database change identifier | Version a non-secret contract. Compare the installed values privately. Record the intended set and actual open subset separately. A disconnected entry stays visible. |
+| One approved Git release | Backend API, background producers, workflow defaults, built Workbench, MCP adapter and tools, Discord Bot, unchanged project Skill files | Exact commit and tree plus immutable build outputs. Probe the process or artifact actually used. |
+| Managed production configuration | Enabled entries, required capabilities, stable paths, ports, client registrations, dependency locks, database change identifier | Apply valid settings at startup without requiring a matching configuration fingerprint. Record the intended set and actual open subset separately. A disconnected entry stays visible. |
 | Separately installed prerequisites | WinSW, protected launcher, service settings, Python and Node runtimes, CUDA, ComfyUI, drivers, custom nodes, training tools, browser integration | Record installed identities, compatibility requirements and observed readiness. Upgrade through their own maintenance procedures. Keep Phase 7 checks for optional models and tools at point of use. |
-| Third-party operation | Codex task, app session, permissions, model, trigger, Discord and Patreon services | Verify the integration to the stated boundary. Display external state separately. No automatic rescheduling, model replacement, login changes or live test posts. |
+| Third-party operation | Codex task, app session, permissions, model, trigger, Discord and Patreon services | Verify the enabled Discord integration. Codex and Patreon settings stay outside the deployment checks. No automatic rescheduling, model replacement, login changes or live test posts. |
 | Persistent state | SQLite, Gallery, publishing folders including private captures and archives, outputs, models, datasets, Prompt Library, recipes, generated workflows, Bot ledger and checkpoint, tokens and browser profiles | Keep existing locations and access rules. Carry mutable recipe and workflow changes forward. Release rollback preserves current data and delivery history. |
 
 Keep the Windows RTX 4070 Ti, local CUDA service and existing Backend service
@@ -69,11 +72,11 @@ tasks stay outside production. No additional scheduling engine.
   before the first managed release. Record interpreter, lock and output digests.
   Reuse verified unchanged artifacts. Never upgrade the active environment in
   place. Keep the confirmed and fallback bundles plus every pending bundle.
-  Refuse staging on inadequate space.
+  Report actual storage or build failures.
 - Extend the administrator-managed launcher once, with its own backup, rights
   check and predecessor rehearsal. Use immutable, service-owned application
   directories and a separate read-only client export. Only an installed,
-  fixed-purpose operator helper starts user processes and probes Codex.
+  fixed-purpose operator helper starts the managed MCP and Discord processes.
   The service never executes a user-writable script or accepts arbitrary paths,
   commands or credentials from chat. The helper cannot write the service journal.
   Prove Windows permissions and build provenance in the First check.
@@ -114,7 +117,7 @@ publication deadlines. A timeout triggers observation of the existing ID and
 a report, never a resubmission. While waiting, monitor health, refresh
 side-effect-free evidence and invalidate changed proofs. Recheck the exact
 versions, data, owners and live connections immediately before opening.
-Expired evidence requires another verification. Selecting a subset cannot
+Elapsed time alone never invalidates a check. Selecting a subset cannot
 waive its dependencies. A previously disabled
 feature cannot be enabled as a side effect of the switch.
 
@@ -167,7 +170,7 @@ feature cannot be enabled as a side effect of the switch.
 
 Run each eligible probe to a terminal result even after another fails. Keep
 local checks separate from end-to-end checks. If the Backend cannot start,
-still check the UI files, MCP startup, Skill resolution and Bot ledger. Mark
+still check the UI files, MCP startup, Skill file copies and Bot ledger. Mark
 their API checks **unverified** with the missing prerequisite. A failed command
 has an observed error. An unexecuted probe has no result to infer.
 
@@ -182,8 +185,7 @@ only, using a fictional release R42 during maintenance.
 | MCP generation | R42 / R42 in new session | Passed | Old session on R41 must reconnect |
 | Discord connection | R42 / R42 | Failed · gateway unavailable | Retry connection |
 | MCP delivery to Discord | R42 / unknown | Unverified · Bot unavailable | Delivery remains closed |
-| Patreon project Skill | R42 / R42 | Passed · local probe | No posting test |
-| Codex scheduled task | Paused / paused | Intentionally paused | Preserve pause |
+| Patreon Skill files | R42 / R42 | Passed · file comparison | Informational only |
 
 **Owner choices** · Open Backend, Workbench and verified MCP capabilities ·
 Recheck Discord and dependent delivery · Wait · Return to the previous release.
@@ -191,7 +193,7 @@ Recheck Discord and dependent delivery · Wait · Return to the previous release
 For each row include expected and observed identity, evidence source, time,
 result, concise reason, affected operations, next action and actual admission.
 Keep the history of failures when retrying. Update only selected rows and
-affected dependencies, expiring stale proofs. Separate the release outcome
+affected dependencies, replacing changed results. Separate the release outcome
 (held, fully open, partially open or returned) from component readiness.
 Show the previous and target release, the last confirmed subset and the next
 decision. Never display credentials or private payloads.
@@ -212,10 +214,9 @@ decision. Never display credentials or private payloads.
 
 ### Recommended controls for the first release
 
-Offer two levels of selection. The owner can close an entire entry point
-(Workbench, MCP, Discord, a production Skill or a supported direct client)
-or deselect one of its available operations below. An operation needs both
-its entry and its shared service. Show the dependency before confirmation.
+Select a managed client (Workbench, MCP, Discord or the direct operator
+tool) and its available operations. Untagged API clients require only the
+operation and its prerequisites. Show these dependencies before confirmation.
 Use the same decisions for background work even when no UI is open.
 
 | Operation group | Additional dependencies and boundaries |
@@ -226,7 +227,7 @@ Use the same decisions for background work even when no UI is open.
 | Series dispatch | Generation and the series slot. Keep the dispatcher stopped when excluded. |
 | Resource acquisition, training, captioning and history import | Separate switches for the download and registration workers, trainer, caption watcher and history watcher. |
 | Publishing management | Batch and folder operations. No permission to publish follows from this group. |
-| Automated publishing | Verified Skill and task binding, compatible claim handling, active authorization and folder access. A paused task cannot run. |
+| Automated publishing | Backend claim handling, original publishing rules and owner authorization. No external scheduler or Skill proof. |
 | Discord delivery | Live Bot, verified ledger and permitted destination. This also controls MCP delivery and notification acknowledgements. |
 | ComfyUI administration | Separate permit for direct MCP administrative effects. Generation can remain open without it. |
 
@@ -248,13 +249,13 @@ Verify direct navigation, reload, asset reads, actual JS build and its API
 handshake. Refresh stale tabs explicitly. Preserve unsaved input and never
 automatically replay a failed write.
 
-Bind each managed writer's startup identity to the active release and
-capabilities. Reject old or unversioned new production writes before effects.
-Inventory direct API scripts, multipart requests, background producers and
-Bot clients before enforcement. Convert supported callers to the same
-admission protocol and supply a supported operator client. Preserve the
-narrow, ID-bound completion and recovery paths for existing work. Treat
-unsupported scripts as an explicit compatibility change in the rollout.
+Bind managed clients to the active release. Reject partial tags and explicitly
+stale identities. Preserve existing untagged HTTP calls, including multipart,
+local publisher requests and authenticated Discord operator calls. Enforce
+the selected operations, existing authentication and maintenance mode.
+While the incumbent settles an active attempt, keep the original queue and
+attempt reads, capture, draft binding and report available under its lease.
+Stop new claims. Once drained, close the settlement path.
 
 Only allow dedicated side-effect-free probes while held. In the current
 [API](../../../backend/app/api/publishing.py) some state reads expire
@@ -273,11 +274,8 @@ opening. An unrelated command-line launch cannot certify Codex's registration.
 Fence stale sessions before cutover. Include the direct Discord delivery and
 ComfyUI administration paths in the [tool catalog](../../../mcp-server/mcp_server/tool_catalog.py).
 Require a live capability permit before direct effects, track and drain work
-already holding one, and close Bot admission independently. On first adoption
-retire specifically identified legacy processes that bypass these checks.
-Report any unisolated old writer and hold the capability it can affect.
-Never kill all Python processes or assume that opening a new chat stopped an
-old one.
+already holding one, and close Bot admission independently. Check for
+conflicting processes on adoption. A direct API caller needs no migration.
 
 ### Discord
 
@@ -299,34 +297,17 @@ checks on rollback, including queued series notifications.
 
 ### Project Skills and the Codex task
 
-Keep one canonical project source for `civitai-to-template` and a distinct
-`.agents/skills/ai-drawing-patreon/` with instructions, references and required
-helpers. Publish verified read-only files into a stable local production
-project visible to the operator. Check that the actual project context resolves
-the intended Skill and that the selected helper can prove its build to the
-Backend. Keep the editable checkout separate. Verify discovery, refresh and
-duplicate names on Windows. See OpenAI's [Skills guide](https://learn.chatgpt.com/docs/build-skills)
-and [scheduled tasks guide](https://learn.chatgpt.com/docs/automations?surface=app).
+Distribute [patreon-publish](../../../publisher/codex/patreon-publish/SKILL.md)
+and [civitai-to-template](../../../.agents/skills/civitai-to-template/SKILL.md)
+with their existing files unchanged. Optional file comparisons appear in the
+checklist. They do not establish which Skill Codex used or affect permissions.
+There is no additional deployment helper in the Skills.
 
-- Reconcile the installed private Skill, [folder guidance](../../../publisher/gallery-folders.md)
-  and both [daily](../../../publisher/codex/daily-folder-prompt.txt) and
-  [per-invocation](../../../publisher/codex/automation-prompt.txt) variants.
-  Adopt the owner's timing decision independently of unrelated differences.
-  Preserve the existing account, tier, same-post safety, captured-file, order,
-  preview and uncertain-outcome checks. Keep account mapping and login private.
-- In a separately confirmed one-time migration, bind the existing task to
-  that project with a short instruction such as “Run `$ai-drawing-patreon`
-  and report the result.” Preserve its ID, recurrence, model, permissions
-  and pause. Compare through supported controls on later releases. Report
-  drift or unreadable state, never rewrite the task automatically.
-- Check the local Skill, helper compatibility, task binding, pause and actual
-  execution separately. A paused task stays paused. A missing, stale or
-  unknown active binding cannot admit new automated claims. Require current
-  project-helper evidence at the Backend before a new automation claim.
-  Do not trust a version repeated in chat. An old untagged request must
-  have no fallback to a less restrictive production claim route.
-- No deployment probe claims, captures, creates drafts, sends or publishes.
-  Third-party execution and future model behavior remain outside release proof.
+Keep the local task, frequency, prompt, credentials, working directory and
+model under Codex control. Deployment neither reads nor rewrites the task.
+The [per-invocation template](../../../publisher/codex/automation-prompt.txt)
+uses the existing local API. Leave the task paused. No deployment probe
+claims, captures, creates drafts, sends or publishes.
 
 ### Patreon scheduling and outcomes
 
@@ -337,7 +318,7 @@ after that batch. Two successive runs with two eligible batches can publish
 two posts on the same day. The Backend and Skill impose no daily quota,
 require no Codex execution ID and do not deduplicate runs by that ID.
 
-Keep `codex_head` to check that the observed batch is still first. Preserve
+The existing Skill uses the optional `codex_head` to pin its observed batch. Preserve
 authorization, pause, one active claim, outcome reconciliation and
 [folder capture](../../publishing-folders.md) at upload. A new invocation
 does not override an unresolved attempt. Release request IDs, batch IDs
@@ -354,7 +335,7 @@ and publishing attempt IDs still serve their existing purposes.
 | Failure | Containment and remaining risk |
 |---|---|
 | Owner away during maintenance | Prepare while live. Keep read-only status available across sessions. Downtime is unbounded after the owner chooses to drain. |
-| Stale or unreachable client | Check the running process and fence all routes it can use. Show lost capabilities and the reconnect action. Old direct scripts may need migration. |
+| Stale or unreachable client | Tagged clients report the mismatch. Untagged callers cannot be checked by version. Retain operation controls and identify duplicate writers during cutover. |
 | Bot cannot connect or history is uncertain | Keep delivery closed. Continue independent checks. Ledger review or external recovery may require the owner. |
 | An extra Codex invocation starts after a successful post | It can publish the next eligible batch. Control frequency in Codex. Check the prior outcome before rerunning a failed job. |
 | Candidate wrote data the previous code cannot read | Require backward-readable changes or a reader-first release. Incompatible writers stay held pending repair. Restoring code cannot undo a remote action. |
@@ -381,13 +362,12 @@ or service restart belongs in a separately approved window.
 1. Establish inventory, read-only evidence and a compatible rollback reader.
    Capture the incumbent, deployment tools and private settings by reference.
 2. Rehearse the protected launcher upgrade, operator permissions and baseline
-   bundle. Before first enforcement, prove that the old writers can be isolated.
+   bundle. Identify duplicate launchers before the first cutover.
    If the original launcher lacks these controls, keep a separately rehearsed
    attended recovery procedure until a compatible fallback exists.
-3. Rebind production UI, MCP, Bot and project Skills in an approved window.
-   Compare the Codex task before and after its one-time migration. Retain
-   unpublished work, history and paused state. Retire duplicate guidance only
-   after verification.
+3. Rebind production UI, MCP and Bot in an approved window. Compare the
+   project Skill files to the release. Preserve the existing Codex task,
+   paused state, unpublished work and history.
 4. Exercise partial opening, selected recheck, service or chat interruption,
    owner-approved recovery, normal reboot and later external outage separately
    from the [phase exit](../../roadmap/PHASE-6.6.md#verification-and-exit).

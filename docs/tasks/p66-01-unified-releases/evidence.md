@@ -6,15 +6,15 @@
 
 ## Offline checks
 
-Base `042fd3d`, implementation through `b9b38fe`. The Windows suites used
+Base `042fd3d`, implementation through `6eefae3`. The Windows suites used
 Python 3.11, temporary roots and separate client environments.
 
 | Suite | Result |
 |---|---|
-| Windows release | 69 passed |
-| Backend | 933 passed, 1 skipped, 82 failed |
-| MCP | 372 passed, 2 skipped |
-| Discord | 93 passed |
+| Windows release | 72 passed |
+| Backend | 935 passed, 1 skipped, 82 failed |
+| MCP | 368 passed, 2 skipped |
+| Discord | 95 passed |
 | Frontend | 98 passed in 11 files, TypeScript check and Vite production build passed |
 
 All 82 failing Backend test IDs occurred on both unchanged baseline runs.
@@ -25,7 +25,36 @@ The launcher, MCP and Discord checks used separate scratch data with the
 required Windows permissions. The administrator installer was parsed but
 never applied.
 
-## Integration and review
+## Owner revisions and independent review
+
+- Both `.agents/skills` and `publisher/codex` match the original Git trees
+  at `042fd3d`. The sealed build also matched the original file bytes.
+  No installed Skill or external task was changed.
+- Removed task and publisher proofs, the five-minute expiry, additional
+  device and installer checks and the settings fingerprint. A valid change
+  to enabled entries can reduce the saved grant. It cannot expand it.
+  The old ComfyUI service startup check predates this change.
+- Verified untagged requests for open operations, authenticated Discord
+  compatibility, explicit stale client rejection and the original Skill's
+  queue and attempt reads during claim handoff. A new claim stayed closed.
+  An independent review of the integrated changes found no remaining
+  barrier to these flows.
+- On `6eefae3`, an offline build took 48.64 seconds and a second verification
+  took 2.72 seconds. A second offline build using Python venv and pip
+  without uv also passed. Neither run used online dependency downloads.
+  Ran the held Backend and production JavaScript with
+  temporary ports and a scratch database. A missing Discord owner left
+  the remaining checks available. Rehearsed partial opening and expansion,
+  including automation without Codex task evidence. A malformed untagged
+  write reached request validation. A stale tagged client was rejected.
+  Checked the queue, history and the Backend's OpenAPI claim parameter.
+  The first test queried the frontend SPA URL for OpenAPI. The corrected
+  rehearsal used the direct Backend URL specified in the original Skill.
+
+## Earlier integration and review
+
+The following observations describe the implementation before the owner
+revisions. The current results above supersede its task and heartbeat checks.
 
 - Verified local Git staging, offline locked installs, the Windows child
   process tree and the matching build seal. On `7a0bf03` the build took
