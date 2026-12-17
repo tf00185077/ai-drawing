@@ -120,7 +120,7 @@ def render_status(state: dict) -> str:
         next_text = "目前沒有可發布的批次"
     else:
         scheduled = _status_date(state["next_run"]["time"])
-        next_text = f"{scheduled}「{display_name(head)}」{image_count(head)} 張 → Tier: {display_tier(head)}"
+        next_text = f"{scheduled} 起可領取「{display_name(head)}」{image_count(head)} 張 → Tier: {display_tier(head)}"
     queue_text = _bounded_items([
         f"{batch['queue_position'] or index}. {display_name(batch)} {image_count(batch)} 張 {display_tier(batch)}"
         for index, batch in enumerate(ready, start=1)

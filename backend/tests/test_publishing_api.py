@@ -1,4 +1,6 @@
 """Publishing API error contract."""
+from datetime import datetime
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -67,7 +69,7 @@ def test_recent_attempt_history_survives_notification_ack(client):
         pub = publishing_api.pub
         pub.update_settings(db, paused=True, publish_time="00:00")
         with pytest.raises(pub.PublishingError):
-            pub.claim_next(db, publishing_api.datetime(2026, 12, 10, 20, 0))
+            pub.claim_next(db, datetime(2026, 12, 10, 20, 0))
         [attempt] = pub.pending_notifications(db)
         pub.ack_notification(db, attempt.id)
         attempt_id = attempt.id
@@ -82,7 +84,7 @@ def test_batch_tier_reflects_actual_claim_after_default_changes(client):
         batch = PublishBatch(status=pub.FAILED)
         db.add(batch)
         db.flush()
-        attempt = PublishAttempt(batch_id=batch.id, started_at=publishing_api.datetime(2026, 12, 10, 20),
+        attempt = PublishAttempt(batch_id=batch.id, started_at=datetime(2026, 12, 10, 20),
                                  outcome=pub.OUTCOME_FAILED, claimed_tier="Original tier")
         db.add(attempt)
         db.commit()
@@ -103,7 +105,7 @@ def test_recovery_requires_a_positive_observed_attempt_id(client, action, status
         db.add(batch)
         db.flush()
         batch_id = batch.id
-        db.add(PublishAttempt(batch_id=batch_id, started_at=publishing_api.datetime.now(), outcome=outcome))
+        db.add(PublishAttempt(batch_id=batch_id, started_at=datetime.now(), outcome=outcome))
         db.commit()
     route = f"/api/publishing/batches/{batch_id}/{action}"
     for supplied in ({}, {"expected_attempt_id": 0}):

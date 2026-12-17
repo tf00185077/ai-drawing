@@ -77,8 +77,7 @@ def test_claim_is_exclusive(db):
     finally:
         other.close()
     pub.report_attempt(db, claim.attempt_id, "published", post_url="https://patreon.com/posts/1")
-    assert _claim_code(db, DAY + timedelta(hours=1)) == "not_due"
-    assert pub.claim_next(db, DAY + timedelta(days=1)).batch_id == second.id
+    assert pub.claim_next(db, DAY + timedelta(hours=1)).batch_id == second.id
 
 
 def test_claim_waits_for_publish_time(db):
@@ -217,7 +216,7 @@ def test_lost_claim_becomes_needs_check(db):
     batch = db.get(pub.PublishBatch, claim.batch_id)
     db.refresh(batch)
     assert batch.status == pub.NEEDS_CHECK
-    assert _claim_code(db, DAY + timedelta(days=1)) == "nothing_ready"
+    assert _claim_code(db, DAY + timedelta(days=1)) == "not_due"
     assert db.get(PublishSettings, 1).active_attempt_id is None
 
 
@@ -234,7 +233,7 @@ def test_claim_expires_stale_claim_first(db):
     _ready(db)
     claim = pub.claim_next(db, DAY)
     assert _claim_code(db, DAY + timedelta(minutes=10)) == "not_due"
-    # lease over: the lost claim becomes needs_check, which blocks the rest of that day
+    # The expired claim blocks new work until the owner checks the outcome.
     assert _claim_code(db, DAY + timedelta(minutes=31)) == "not_due"
     assert db.get(pub.PublishBatch, claim.batch_id).status == pub.NEEDS_CHECK
 
@@ -368,7 +367,7 @@ def test_unresolved_cross_day_expiry_blocks_until_owner_confirms_no_post(db):
 
 
 @pytest.mark.parametrize("verified", [True, False])
-def test_cross_day_success_charges_verified_or_both_plausible_days(db, monkeypatch, verified):
+def test_overnight_success_does_not_reserve_the_following_day(db, monkeypatch, verified):
     _ready(db)
     _ready(db)
     start = DAY.replace(hour=23, minute=55)
@@ -378,11 +377,7 @@ def test_cross_day_success_charges_verified_or_both_plausible_days(db, monkeypat
     timestamp = start.replace(tzinfo=timezone(timedelta(hours=8))).astimezone(timezone.utc) if verified else None
     pub.report_attempt(db, claim.attempt_id, "published", post_url="https://patreon.com/posts/1",
                        published_at=timestamp)
-    if verified:
-        assert pub.claim_next(db, DAY + timedelta(days=1)).batch_id != claim.batch_id
-    else:
-        assert _claim_code(db, DAY + timedelta(days=1)) == "not_due"
-        assert pub.claim_next(db, DAY + timedelta(days=2)).batch_id != claim.batch_id
+    assert pub.claim_next(db, DAY + timedelta(days=1)).batch_id != claim.batch_id
 
 
 def test_old_notification_cannot_retry_a_later_failure(db):
@@ -450,15 +445,14 @@ def test_expired_publisher_report_requires_manual_settlement(db, monkeypatch):
     assert db.get(pub.PublishBatch, claim.batch_id).status == pub.NEEDS_CHECK
 
 
-def test_owner_url_only_resolution_charges_two_plausible_dates(db):
+def test_owner_confirmation_releases_the_next_batch_even_without_a_timestamp(db):
     _ready(db)
     _ready(db)
     claim = pub.claim_next(db, DAY.replace(hour=23, minute=55))
-    pub.expire_stale_claims(db, DAY + timedelta(days=4))
+    pub.expire_stale_claims(db, DAY + timedelta(days=1))
     pub.resolve_needs_check(db, claim.batch_id, published=True, expected_attempt_id=claim.attempt_id,
                             post_url="https://patreon.com/posts/%E5%9C%96-1")
-    assert _claim_code(db, DAY + timedelta(days=1)) == "not_due"
-    assert pub.claim_next(db, DAY + timedelta(days=4)).batch_id != claim.batch_id
+    assert pub.claim_next(db, DAY + timedelta(days=1)).batch_id != claim.batch_id
 
 
 def test_report_rejects_unrelated_patron_post_timestamp(db):

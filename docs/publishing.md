@@ -11,7 +11,8 @@ Gallery filters, versioned upload contract and recovery.
 
 The [daily folder prompt](../publisher/codex/daily-folder-prompt.txt) and
 [Gallery instructions](../publisher/gallery-folders.md) go together. The daily
-job uses the installed `patreon-publish` and `ego-browser` skills. Keep the
+job uses the installed `patreon-publish` and `ego-browser` skills. This job
+enforces its own start window and same-day attempt checks. Keep the
 automation paused until the Backend and the local instructions agree on folder
 mode. Never switch to Gallery originals if folder capture is unavailable.
 
@@ -94,12 +95,13 @@ differ from the number of captured files.
 - **Attempt**: one publish run (with a batch) or one recorded skipped day (without a final post).
   Finished attempts are announced to the owner through notifications until acknowledged.
 
-Scheduling and daily accounting use Asia/Taipei. The Backend reads its clock after reserving the
+Scheduling uses Asia/Taipei. The Backend reads its clock after reserving the
 SQLite writer for a claim. `publish_before` is an exclusive offset-aware timestamp at the earlier
 of Taipei midnight or the end of the 30-minute lease. The publisher must check it immediately
 before clicking. The full lease remains available to report a click made before the deadline.
-Attempt history timestamps include the Taipei offset. `next_run.time` and daily slot
-accounting apply to parameterless claims. Only the optional `codex_head` request
+Attempt history timestamps include the Taipei offset. `next_run.time` gives today's
+earliest time for a parameterless claim. It can be in the past. The automation
+controls when it actually runs. Only the optional `codex_head` request
 pins the first ready ID under the database lock. Older servers may ignore extra
 query parameters. Verify support in the live API schema before using this mode.
 
@@ -128,14 +130,15 @@ changes affect the working selection alone. A published batch cannot be requeued
 - An expired lease becomes `needs_check`, even when a late success report is the first request
   after expiry. The owner must check the post and resolve that attempt. A recorded draft and a
   confirmed post must share the same post ID and, when both links name a creator, the same creator.
-- In folder mode a failed run also consumes that day's daily slot. An unresolved
-  `needs_check` blocks both modes until the owner reconciles the attempt.
+- The Backend permits another ready batch after a success, failure or skip on
+  the same date. A failed batch still needs an explicit retry. An unresolved
+  `needs_check` blocks both claim modes until the owner reconciles the attempt.
+  A polling client must enforce its own frequency and stop after one claim per run.
 - A success report or owner confirmation may include a `published_at` timestamp with an explicit
-  offset taken from the verified Patreon post. Its Taipei date consumes the daily slot. Without a
+  offset taken from the verified Patreon post. Without a
   verified timestamp, the Backend retains the URL and leaves `published_at` empty. `finished_at`
-  records when the Backend received the report or recorded expiry. When either of
-  two dates is plausible, it reserves the claim date and the following date. A delayed owner check
-  does not consume the date of the check itself.
+  records when the Backend received the report or recorded expiry. These dates
+  are retained for history even when a report arrives after midnight.
 - An ambiguous click whose lease reaches midnight blocks future claims until the owner checks
   Patreon. Resolving with `published=false` returns a folder attempt to draft for explicit
   authorization. Legacy attempts return to the queue front.
@@ -163,7 +166,7 @@ Every business-rule failure returns `{"error": {"code", "message", "hint"}}`. Th
 | `batch_too_large` | Remove images until the batch has at most `max_images`. |
 | `tier_not_set` | Set a default tier in publishing settings or a tier override on the batch. |
 | `image_file_missing` | An image has no file inside the Gallery folder; restore it or remove the image from the batch. |
-| `not_due` | An open claim or unresolved check blocks publishing. Daily claims also check the start time and daily slot. |
+| `not_due` | An open claim or unresolved check blocks publishing. Parameterless claims also check the configured start time. |
 | `queue_changed` | The observed first ready batch changed. Stop the current run. |
 | `paused` | Publishing is paused; resume it in publishing settings. The publisher exits quietly. |
 | `nothing_ready` | Mark a batch ready to queue it. The publisher exits quietly. |

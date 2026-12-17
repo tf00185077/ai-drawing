@@ -16,6 +16,16 @@ POST = "https://www.patreon.com/creator/posts/42"
 DRAFT = POST + "/edit"
 
 
+def _approved_images(db, numbers):
+    ids = []
+    for i in numbers:
+        name = f"{i}.png"
+        Image.new("RGB", (8, 8), (i, 12, 40)).save(Path(get_settings().gallery_dir) / name)
+        ids.append(save(image_path=name, db=db).id)
+    pub.approve_images(db, ids, "workbench")
+    return ids
+
+
 @pytest.fixture
 def selection(tmp_path, monkeypatch):
     settings = get_settings()
@@ -26,12 +36,7 @@ def selection(tmp_path, monkeypatch):
     gallery.mkdir()
     with database.SessionLocal() as db:
         pub.update_settings(db, default_tier="paid", publish_time="09:00")
-        ids = []
-        for i in range(11):
-            name = f"{i}.png"
-            Image.new("RGB", (8, 8), (i, 12, 40)).save(gallery / name)
-            ids.append(save(image_path=name, db=db).id)
-        pub.approve_images(db, ids, "workbench")
+        ids = _approved_images(db, range(11))
         batch = pub.create_batch(db, "Original", ids[:10])
         pub.mark_ready(db, batch.id)
         yield db, batch.id, ids
@@ -349,7 +354,7 @@ def test_pre_cutover_publication_preserves_members_when_owner_edits(selection):
     assert db.query(pub.PublishAttempt).one().claimed_title == "Original"
 
 
-def test_failed_upload_keeps_approvals_and_consumes_daily_run(selection):
+def test_failed_upload_keeps_approvals_and_allows_explicit_same_day_retry(selection):
     db, batch, ids = selection
     _omit(db, batch, 1)
     attempt = pub.claim_next(db).attempt_id
@@ -359,8 +364,27 @@ def test_failed_upload_keeps_approvals_and_consumes_daily_run(selection):
     assert pub.publish_state_for(db, ids)[ids[0]]["approved"]
     assert not db.get(pub.PublishUpload, attempt).archived
     assert pub.retry_batch(db, batch, attempt).name == "Later"
-    with pytest.raises(pub.PublishingError, match="not_due"):
-        pub.claim_next(db)
+    assert pub.claim_next(db).batch_id == batch
+
+
+def test_daily_claim_can_advance_after_a_verified_folder_post_today(client, selection):
+    db, batch, _ = selection
+    local = TestClient(client.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+    prefix = "/api/publishing"
+    before = local.get(prefix + "/state").json()["next_run"]
+    assert before == {"time": NOW.isoformat(timespec="minutes"), "batch_id": batch}
+    attempt = pub.claim_next(db).attempt_id
+    pub.capture_attempt(db, attempt, title="Original", tier="paid")
+    pub.bind_draft(db, attempt, DRAFT)
+    pub.report_attempt(db, attempt, "published", post_url=POST, published_at=NOW.replace(tzinfo=pub.TAIPEI))
+    more = _approved_images(db, range(11, 21))
+    second = pub.create_batch(db, "Next", more).id
+    pub.mark_ready(db, second)
+    assert local.get(prefix + "/state").json()["next_run"] == {"time": before["time"], "batch_id": second}
+    result = local.post(prefix + "/claims")
+    assert result.is_success, result.text
+    assert result.json()["batch_id"] == second and result.json()["capture_required"]
+    assert db.get(pub.PublishBatch, batch).status == pub.PUBLISHED
 
 
 def test_codex_can_claim_a_requeued_batch_after_a_failed_folder_run(selection):

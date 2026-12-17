@@ -154,7 +154,7 @@ export default function Publishing() {
           <a className="text-sm text-emerald-400 hover:underline" href="/gallery">返回圖庫</a>
         </div>
         <p className="text-slate-400 mt-1">
-          下次發佈：{state.next_run.time.replace("T", " ")}
+          今日開放領取時間 {state.next_run.time.replace("T", " ")}
           {state.next_run.batch_id != null && `（批次 #${state.next_run.batch_id}）`}
           {state.settings.paused && <span className="ml-2 text-amber-500">已暫停</span>}
         </p>

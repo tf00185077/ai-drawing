@@ -651,56 +651,16 @@ def _day_bounds(now: datetime) -> tuple[datetime, datetime]:
     return start, start + timedelta(days=1)
 
 
-def _attempts_today(db: Session, now: datetime, *outcomes: str):
-    start, end = _day_bounds(now)
-    return db.query(PublishAttempt).filter(
-        PublishAttempt.started_at >= start,
-        PublishAttempt.started_at < end,
-        PublishAttempt.outcome.in_(outcomes),
-    )
-
-
-def day_blocked(db: Session, now: datetime) -> bool:
-    today, tomorrow = _day_bounds(now)
-    if folders_enabled(db):
-        # A failed upload still used today's single run. Unknown attempts block all
-        # subsequent dates until explicitly reconciled against the same post.
-        if _attempts_today(db, now, OUTCOME_FAILED, OUTCOME_UNKNOWN, OUTCOME_PUBLISHED).first():
-            return True
-        if db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
-            return True
-    # A verified post consumes its actual date, even if the claim began on
-    # the other side of midnight. Unverified results use the time at risk.
-    if db.query(PublishAttempt.id).filter(
-        PublishAttempt.published_at >= today, PublishAttempt.published_at < tomorrow
-    ).first():
-        return True
-    recent = db.query(PublishAttempt).filter(
-        PublishAttempt.started_at >= today - LEASE, PublishAttempt.started_at < tomorrow,
-        PublishAttempt.published_at.is_(None),
-        PublishAttempt.outcome.in_((OUTCOME_PUBLISHED, OUTCOME_UNKNOWN)),
-    )
-    for attempt in recent:
-        if attempt.started_at >= today:
-            return True
-        possible_end = attempt.started_at + LEASE
-        if attempt.outcome == OUTCOME_PUBLISHED:
-            possible_end = min(possible_end, attempt.finished_at or now)
-        if possible_end >= today and attempt.resolved_published is not False:
-            return True
-    # A lost/ambiguous overnight claim holds further publishing until the
-    # owner checks the exact attempt, even several days later.
-    unresolved = db.query(PublishAttempt.started_at).join(PublishBatch).filter(
-        PublishAttempt.outcome == OUTCOME_UNKNOWN, PublishAttempt.resolved_published.is_(None),
-        PublishBatch.status == NEEDS_CHECK,
-    )
-    return any((started + LEASE).date() > started.date() for started, in unresolved)
-
-
 def _record_skip(
     db: Session, now: datetime, outcome: str, batch_id: int | None = None, error_code: str | None = None
 ) -> None:
-    if _attempts_today(db, now, outcome).first() is None:
+    # Limit repeated skip notifications, independently of claim eligibility.
+    start, end = _day_bounds(now)
+    if db.query(PublishAttempt.id).filter(
+        PublishAttempt.started_at >= start,
+        PublishAttempt.started_at < end,
+        PublishAttempt.outcome == outcome,
+    ).first() is None:
         db.add(
             PublishAttempt(
                 batch_id=batch_id, started_at=now, finished_at=now, outcome=outcome, error_code=error_code
@@ -729,15 +689,9 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, code
         raise PublishingError("folder_unavailable", "Restore or activate the verified publishing root before claiming.")
     if settings.active_attempt_id is not None:
         raise PublishingError("not_due", "Another publish run is open; wait for its report or lease expiry.")
-    if codex_head is None:
-        # Polling clients rely on server-side daily scheduling.
-        if now.strftime("%H:%M") < settings.publish_time:
-            raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
-        if day_blocked(db, now):
-            raise PublishingError(
-                "not_due", "Check unresolved overnight attempts or wait for the next eligible publishing day."
-            )
-    elif db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
+    if codex_head is None and now.strftime("%H:%M") < settings.publish_time:
+        raise PublishingError("not_due", f"Publishing starts at {settings.publish_time} local time.")
+    if db.query(PublishBatch.id).filter_by(status=NEEDS_CHECK).first():
         raise PublishingError("not_due", "Resolve the uncertain post before starting another run.")
     if settings.paused:
         _record_skip(db, now, OUTCOME_SKIPPED_PAUSED)

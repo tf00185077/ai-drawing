@@ -1,5 +1,4 @@
 """Daily Patreon publishing API: approvals, batches, queue, claims and notifications."""
-from datetime import datetime, timedelta
 from ipaddress import ip_address
 from typing import Callable
 from urllib.parse import urlsplit
@@ -154,7 +153,7 @@ def _settings_out(settings) -> SettingsOut:
 @router.get("/state", response_model=StateOut)
 def get_state(db: Session = Depends(tx_db)):
     pub.expire_stale_claims(db)
-    now = datetime.now(pub.TAIPEI).replace(tzinfo=None)
+    today = pub._clock().date()
     settings = pub.get_settings(db)
     batched = db.query(PublishBatchMember.image_id)
     pool = [
@@ -170,15 +169,13 @@ def get_state(db: Session = Depends(tx_db)):
     )
     head = next((b for b in batches if b.status == pub.READY), None)
     attempts = pub.latest_batch_attempts(db, [b.id for b in batches])
-    posted_today = pub.day_blocked(db, now)
-    run_day = now.date() + timedelta(days=1) if posted_today else now.date()
     return StateOut(
         folders_enabled=pub.folders_enabled(db),
         folder_error=settings.folder_error,
         settings=_settings_out(settings),
         pool=pool,
         batches=[_batch_out(db, b, settings, attempts) for b in batches],
-        next_run=NextRun(time=f"{run_day.isoformat()}T{settings.publish_time}", batch_id=head.id if head else None),
+        next_run=NextRun(time=f"{today.isoformat()}T{settings.publish_time}", batch_id=head.id if head else None),
     )
 
 
