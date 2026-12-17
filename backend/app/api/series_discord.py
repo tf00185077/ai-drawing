@@ -59,8 +59,7 @@ class DiscordInput(series.SeriesSettings):
             ("open", "open", False, False), ("fixed", "vary", True, False),
             ("vary", "fixed", False, True),
         }
-        if (spec.manual or spec.locked or spec.b or spec.d or self.images_per_group != 1
-                or not (quick or spec.pairing)):
+        if spec.manual or spec.locked or spec.b or spec.d or not (quick or spec.pairing):
             raise series._error("series_mode_invalid", "請選擇快速模式或已分享的方案。", "重新開啟 /series。", 422)
 
     def check(self, db, scope, recipe, view=None):
@@ -70,8 +69,8 @@ class DiscordInput(series.SeriesSettings):
             raise RecipeError("recipe_revision_conflict")
         if self.preset_id is not None:
             preset = get_preset(db, self.preset_id, self.preset_revision)
+            # The preset fixes the selection. Images per group can vary for this run.
             if (not preset.discord_enabled or preset.recipe_id != self.recipe_id
-                    or preset.images_per_group != self.images_per_group
                     or preset.selection != (self.selection.model_dump(mode="json") if self.selection else None)):
                 raise series._error("series_preset_stale", "方案無法使用或已變更。", "請重新選擇方案。")
         else:
@@ -116,6 +115,7 @@ def options(scope: Scope, store: RecipeRepository, db: Session = Depends(get_db)
         "presets": [describe(p) for p in presets if p.recipe_id in allowed],
         "labels": {key: catalog_info["labels"][key] for key in ("a", "c")},
         "max_series_images": catalog_info["max_series_images"],
+        "supports_group_counts": True,
         "supports_cross_pairs": catalog_info["supports_cross_pairs"],
         "last_input": last.settings if last and last.settings["recipe_id"] in allowed else None,
     }

@@ -191,6 +191,22 @@ def test_cross_preset_keeps_the_selected_pairs_and_order_on_discord_subject_swap
     assert [item["entry"]["id"] for item in repeated["items"]] == [i for i in ordered for _ in range(2)]
 
 
+def test_preset_repeat_override_applies_only_to_the_run_and_its_replay(client, catalog):
+    fields = {**NAMED, "discord_enabled": True, "selection": {"count": 2, "entry_ids": [3, 1]}}
+    preset = _ok(client.post(PRESETS, json=fields))
+    request = _preview(client, preset_id=preset["id"], preset_revision=preset["revision"],
+                       selection=preset["selection"], images_per_group=3)
+    changed = {**request, "input": {**request["input"], "images_per_group": 2}}
+    _reject(client.post(BOT + "/start", headers=AUTH, json=changed), "series_preview_stale")
+    run = _admit(client, request)
+    assert [i["entry"]["id"] for i in run["items"]] == [3, 3, 3, 1, 1, 1]
+    assert _ok(client.get(PRESETS))["items"] == [preset]
+    repeat = {**run["input"], "reuse_run_id": run["id"]}
+    _reject(client.post(BOT + "/preview", headers=AUTH, json={**repeat, "images_per_group": 2}),
+            "series_preview_stale")
+    assert _admit(client, _preview(client, "repeat", **repeat))["total"] == 6
+
+
 def test_cannot_forge_a_preset_or_submit_a_different_input_than_previewed(client, catalog):
     preset = _ok(client.post(PRESETS, json={**NAMED, "discord_enabled": True}))
     arbitrary = {**PLAIN, "selection": {"count": 1, "entry_ids": [1]}}
@@ -230,6 +246,23 @@ def test_quick_modes_keep_the_requested_label_and_vary_the_other(client, catalog
     rows = [i["entry"] for i in run["items"]]
     assert len(rows) == 2 and {row[field] for row in rows} == {target}
     assert len({row["c" if field == "a" else "a"] for row in rows}) == 2
+
+
+@pytest.mark.parametrize("rule", [
+    RANDOM,
+    {"action_mode": "fixed", "outfit_mode": "vary", "actions": ["reading"]},
+    {"action_mode": "vary", "outfit_mode": "fixed", "outfits": ["blue"]},
+    {"action_mode": "vary", "outfit_mode": "vary", "pairing": "cross"},
+    {"action_mode": "vary", "outfit_mode": "vary", "pairing": "distinct"},
+])
+def test_quick_selection_repeats_each_previewed_group_with_fresh_seeds(client, catalog, rule):
+    request = _preview(client, selection={"count": 2, **rule}, images_per_group=3)
+    first, second = [row["id"] for row in request["preview"]["items"]]
+    run = _admit(client, request)
+    assert [i["entry"]["id"] for i in run["items"]] == [first, first, first, second, second, second]
+    assert len({i["seed"] for i in run["items"]}) == 6
+    options = _ok(client.get(BOT + "/options", headers=AUTH))
+    assert options["supports_group_counts"] and options["last_input"]["images_per_group"] == 3
 
 
 def test_quick_pairing_counts_and_draws_only_authorized_combinations(client, catalog):

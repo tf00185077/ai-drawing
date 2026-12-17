@@ -55,15 +55,19 @@ Presets are local by default. With a ready shared image style, check **Use in Di
 
 After [Discord series setup](../discord-bot/README.md#discord-series), the configured owner can open `/series` in the designated age-restricted text channel. The channel can be shared. Anyone who can view it sees progress and automatic original uploads, which may include prompt metadata. Select a shared style or preset, enter a subject, review the preview and press **Start generation**. Only the final confirmation submits work. The five quick modes use the following rules.
 
-| Mode | Selection | Images |
+| Mode | Selection | What makes a group |
 | --- | --- | --- |
-| Subject only | No new catalog entry | Repeat one prompt with a fresh seed per image |
-| Random combinations | Open action and outfit | One image per distinct E text |
-| Fixed outfit | Select one outfit and vary actions | One per distinct action in the same B/C/D group |
-| Fixed action | Select one action and vary outfits | One per distinct outfit |
-| Action × outfit | Pick multiple actions and outfits across pages | One per pair by default, or use individually distinct labels |
+| Subject only | No new catalog entry | One prompt for the entire series |
+| Random combinations | Open action and outfit | One group per distinct E text |
+| Fixed outfit | Select one outfit and vary actions | One group per distinct action in the same B/C/D group |
+| Fixed action | Select one action and vary outfits | One group per distinct outfit |
+| Action × outfit | Pick multiple actions and outfits across pages | One group per pair by default, or use individually distinct labels |
 
-Choose 1, 4, 8 or 12 images, or enter a custom count from 1 through 200. To use one prompt for all 200 images, choose **Subject only** and enter **200**. In **Action × outfit**, an empty selection includes every label on that axis. Choose **Select all** for the available pairs, or enter a smaller count. If there are more than 200 pairs the button offers a sample of 200. For B and D filters or multiple images per pair, use a shared Workbench preset. Presets use their saved counts and filters. For example, a preset with two manual entries and four images per group produces eight images in order. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
+In **Subject only**, choose the total number of images. In other quick modes choose 1, 4, 8 or 12 groups or enter a custom group count. Choose 1, 2, 4 or 8 images per group or enter a custom value. Eight groups with four images each produce 32 images. Each group repeats its prompt with a fresh random seed for each image. The total must fit within **200 images** before you can enter the subject. The next quick setup remembers both counts from the last accepted quick run.
+
+In **Action × outfit**, an empty selection includes every label on that axis. You can enter both counts directly on the pairing screen. **Select all** uses all available pairs that fit. If there are more pairs than fit, the button offers the largest sample within the limit, such as 66 groups for three images each.
+
+Use a shared Workbench preset for B and D filters or manual entries. Each preset starts with its saved images per group. You can change that number for this run and restore the saved value before submitting. The group count, filters and order stay as saved. Opening the preset again uses its saved value. Repeating a run from history keeps the count used for that run. The preview can show the full prompts privately. An incomplete selection needs a redraw or a settings change.
 
 Discord and Workbench share the queue and Gallery. The bot sends the originals in groups of up to ten files, using smaller groups when needed to stay within the upload limit. The bot remembers the last accepted style and mode for this user in this channel. The next subject starts empty. Use `/series_history` to reopen the channel's series after a restart or an expired button. The progress card lets you retrieve finished images during a run. After completion, repeat with new seeds, change just the subject, or redraw an automatic selection. All three reopen a preview. Changed or deleted source entries require a fresh selection. Pause, resume and confirmed-failure retries remain in Workbench.
 

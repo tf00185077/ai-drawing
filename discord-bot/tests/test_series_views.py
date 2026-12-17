@@ -34,6 +34,7 @@ def preview(data):
 def runtime():
     options = {
         "max_series_images": 200,
+        "supports_group_counts": True,
         "styles": [{"id": "ink", "title": "Ink", "revision": 2}],
         "presets": [], "last_input": None,
         "labels": {"a": ["wave"], "c": [f"coat {i}" for i in range(26)]},
@@ -106,11 +107,16 @@ async def test_subject_only_starts_exactly_the_confirmed_preview_once(runtime):
 
 async def test_older_backend_does_not_offer_larger_series(runtime):
     del runtime.api.options.return_value["max_series_images"]
+    del runtime.api.options.return_value["supports_group_counts"]
     screen = await builder(runtime)
     assert all(getattr(item, "label", None) != "動作 × 服裝" for item in screen.children)
     invalid = await input_value(screen, "自訂", "26")
     invalid.response.send_message.assert_awaited_once()
     assert "25" in invalid.response.send_message.await_args.args[0]
+    grouped = view_of(await click(screen, "隨機組合"))
+    assert all(getattr(item, "label", None) != "自訂每組" for item in grouped.children)
+    await input_value(grouped, "輸入角色提示詞", "Sam")
+    assert runtime.api.preview.await_args.args[0]["images_per_group"] == 1
 
 
 @pytest.mark.parametrize(("label", "selection"), [
@@ -118,19 +124,25 @@ async def test_older_backend_does_not_offer_larger_series(runtime):
     ("固定動作", dict(action_mode="fixed", outfit_mode="vary", actions=["wave"])),
     ("隨機組合", dict(action_mode="open", outfit_mode="open")),
 ])
-async def test_quick_mode_selects_existing_labels_and_one_image_per_group(runtime, label, selection):
+async def test_quick_mode_remembers_groups_and_copies_through_redraw_and_reopen(runtime, label, selection):
     screen = view_of(await click(await builder(runtime), label))
     if label == "固定服裝":
         screen = view_of(await click(screen, "下一頁"))
     if label != "隨機組合":
         screen = await pick(screen, 0)
-    screen = view_of(await input_value(screen, "自訂", "200"))
+    screen = view_of(await click(screen, "8 組"))
+    screen = view_of(await click(screen, "每組 4 張"))
+    assert "8 組 × 每組 4 張，共 32 張" in screen.content
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
     data = runtime.api.preview.await_args.args[0]
-    assert data["selection"] == dict(selection, count=200)
-    assert data["images_per_group"] == 1
+    assert data["selection"] == dict(selection, count=8)
+    assert data["images_per_group"] == 4
     await click(confirm, "重新抽選")
     assert runtime.api.preview.await_args.args[0] == data
+    runtime.api.options.return_value["last_input"] = data
+    restored = await builder(runtime)
+    await input_value(restored, "輸入角色提示詞", "Lee")
+    assert runtime.api.preview.await_args.args[0] == {**data, "subject": "Lee"}
     runtime.api.start.assert_not_called()
 
 
@@ -160,10 +172,11 @@ async def test_cross_picker_keeps_both_pages_and_all_42_pairs_through_redraw_and
     screen = await pick(screen, 0, row=1)
     screen = view_of(await click(screen, "服裝上頁"))
     assert "可用配對 42 / 42 組" in screen.content
+    screen = view_of(await input_value(screen, "自訂每組", "3"))
     screen = view_of(await click(screen, "全部選取"))
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
     request = pairs.api.preview.await_args.args[0]
-    assert request["images_per_group"] == 1
+    assert request["images_per_group"] == 3
     spec = request["selection"]
     assert spec["action_mode"] == spec["outfit_mode"] == "vary"
     assert spec["pairing"] == "cross" and spec["count"] == 42
@@ -194,12 +207,38 @@ async def test_cross_picker_limits_selection_to_available_pairs_and_series_cap(p
     assert pairs.api.preview.await_args.args[0]["selection"]["count"] == count
 
 
+async def test_cross_picker_recalculates_capacity_after_repeat_change(pairs):
+    screen = view_of(await click(await builder(pairs), "動作 × 服裝"))
+    screen = view_of(await click(screen, "抽選 200 組"))
+    screen = view_of(await input_value(screen, "自訂每組", "3"))
+    assert button(screen, "輸入角色提示詞").disabled
+    screen = view_of(await click(screen, "抽選 66 組"))
+    confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
+    assert "66 組 × 每組 3 張，共 198 張" in confirm.content
+
+
+async def test_quick_mode_blocks_overflow_and_keeps_subject_only_count_separate(runtime):
+    screen = view_of(await click(await builder(runtime), "隨機組合"))
+    screen = view_of(await input_value(screen, "自訂組數", "25"))
+    invalid = await input_value(screen, "自訂每組", "0")
+    invalid.response.send_message.assert_awaited_once()
+    screen = view_of(await input_value(screen, "自訂每組", "9"))
+    assert button(screen, "輸入角色提示詞").disabled
+    screen = view_of(await click(screen, "每組 8 張"))
+    assert not button(screen, "輸入角色提示詞").disabled
+    assert "共 200 張" in screen.content
+    plain = view_of(await click(screen, "僅角色"))
+    await input_value(plain, "輸入角色提示詞", "Sam")
+    data = runtime.api.preview.await_args.args[0]
+    assert data["selection"] is None and data["images_per_group"] == 25
+
+
 async def test_individually_distinct_picker_keeps_selected_axes_and_custom_count(pairs):
     screen = view_of(await click(await builder(pairs), "動作 × 服裝"))
     screen = await pick(screen, *range(7))
     screen = await pick(screen, *range(6), row=1)
     screen = view_of(await click(screen, "各自不重複"))
-    screen = view_of(await input_value(screen, "自訂", "6"))
+    screen = view_of(await input_value(screen, "自訂組數", "6"))
     confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
     assert "各自不重複" in confirm.content
     await click(confirm, "開始生成")
@@ -221,6 +260,38 @@ async def test_remembered_preset_uses_current_revisions_order_and_fresh_subject(
         preset_id=17, preset_revision=3, recipe_id="ink", expected_revision=2,
         selection=preset["selection"], images_per_group=4, subject="red vase",
     )
+
+
+async def test_preset_repeat_override_keeps_filters_and_resets_on_next_open(runtime):
+    options = runtime.api.options.return_value
+    selection = dict(count=2, entry_ids=[7, 2])
+    preset = dict(id=17, revision=3, name="Two cups", recipe_id="ink",
+                  selection=selection, images_per_group=4)
+    options["presets"] = [deepcopy(preset)]
+    screen = await pick(await builder(runtime), 1)
+    screen = view_of(await input_value(screen, "自訂每組", "3"))
+    assert "2 組 × 每組 3 張，共 6 張" in screen.content
+    confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
+    await click(confirm, "開始生成")
+    data = runtime.api.start.await_args.args[1]["input"]
+    assert data == dict(recipe_id="ink", expected_revision=2, subject="Sam", preset_id=17,
+                        preset_revision=3, selection=selection, images_per_group=3)
+    options["last_input"] = data
+    restored = await builder(runtime)
+    assert "2 組 × 每組 4 張，共 8 張" in restored.content
+    assert options["presets"] == [preset]
+
+
+async def test_preset_can_restore_saved_count_after_exceeding_the_limit(runtime):
+    options = runtime.api.options.return_value
+    options["presets"] = [dict(id=7, revision=2, name="Portraits", recipe_id="ink",
+                               selection=dict(count=50), images_per_group=2)]
+    screen = await pick(await builder(runtime), 1)
+    screen = view_of(await click(screen, "每組 8 張"))
+    assert button(screen, "輸入角色提示詞").disabled and "每組最多 4 張" in screen.content
+    screen = view_of(await click(screen, "恢復方案張數"))
+    confirm = view_of(await input_value(screen, "輸入角色提示詞", "Sam"))
+    assert "50 組 × 每組 2 張，共 100 張" in confirm.content
 
 
 @pytest.mark.parametrize(("pairing", "label"), [
