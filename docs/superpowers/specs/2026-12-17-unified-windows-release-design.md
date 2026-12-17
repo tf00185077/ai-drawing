@@ -15,7 +15,9 @@ needs attention. A Backend receipt alone cannot answer that question.
 | An old Codex conversation retains MCP | Allow a fresh session to verify the new server. Fence stale writers. No need to refresh every conversation. |
 | Discord enabled | Require the new Bot to log in, connect and prove command readiness. An offline Bot fails its own check and prevents Discord delivery. |
 | After a confirmed release, including normal reboot | Keep healthy features available. Stop affected capabilities until they revalidate. Do not roll back on an external outage. |
-| Patreon migration | Codex controls timing. Each invocation can handle at most one ready batch. Drop the local 09:00–09:04 window and prior-attempt skip. Preserve folder capture, authorization and duplicate-action safeguards. Keep the task paused. |
+| Patreon cadence | Codex schedules one run per day by default when enabled. Each run handles one eligible batch. Additional runs may publish additional batches on the same day. No date quota or deduplication by Codex run ID. Keep the task paused during migration. |
+| Active publication at cutover | Stop new claims first. Let the current attempt finish or settle within its original authorization and deadline before switching. Preserve uncertain outcomes for owner review. |
+| Phase 6.6 acceptance | Exclude only scheduled owner confirmations between deployment stages from the manual-fix count. Log them. Corrective actions still count. |
 
 The owner's final checklist decision supersedes the earlier all-or-nothing
 gate. There is no automatic timeout action. Everything below is a
@@ -121,7 +123,12 @@ feature cannot be enabled as a side effect of the switch.
 1. Freeze new work at each source and at its destination. Drain accepted
    operations, including Bot callbacks, outstanding deliveries, MCP direct
    operations, series dispatch, local GPU work, file reconciliation and claims.
-   Allow settlement for already accepted IDs under their original restrictions.
+   For Patreon, stop new claims first. Keep the incumbent and its existing
+   claim path available to the authorized attempt, including capture, upload,
+   publication and reporting within its original permissions and deadlines.
+   Do not extend the lease or start a replacement run. Wait for completion
+   or settlement before switching. Preserve an uncertain result as
+   `needs_check` and do not repeat the external action.
    Check durable state and live workers after a crash. An empty process list is
    insufficient. Preserve unresolved outcomes and their holds.
 2. Revalidate the export under the write fence. Repeat the final copied-data
@@ -305,7 +312,7 @@ and [scheduled tasks guide](https://learn.chatgpt.com/docs/automations?surface=a
   and both [daily](../../../publisher/codex/daily-folder-prompt.txt) and
   [per-invocation](../../../publisher/codex/automation-prompt.txt) variants.
   Adopt the owner's timing decision independently of unrelated differences.
-  Preserve the existing account, tier, duplicate-action, captured-file, order,
+  Preserve the existing account, tier, same-post safety, captured-file, order,
   preview and uncertain-outcome checks. Keep account mapping and login private.
 - In a separately confirmed one-time migration, bind the existing task to
   that project with a short instruction such as “Run `$ai-drawing-patreon`
@@ -318,12 +325,29 @@ and [scheduled tasks guide](https://learn.chatgpt.com/docs/automations?surface=a
   project-helper evidence at the Backend before a new automation claim.
   Do not trust a version repeated in chat. An old untagged request must
   have no fallback to a less restrictive production claim route.
-- The Backend keeps authority for approvals, exclusive claims, pauses and
-  recovery. Use the supported `codex_head` path for one observed ready batch
-  per invocation. Preserve [folder capture](../../publishing-folders.md) at
-  upload and existing report paths. Keep general API timing semantics separate.
-  No deployment probe claims, captures, creates drafts, sends or publishes.
+- No deployment probe claims, captures, creates drafts, sends or publishes.
   Third-party execution and future model behavior remain outside release proof.
+
+### Patreon scheduling and outcomes
+
+When enabled, Codex alone sets the default daily trigger. Remove the
+09:00–09:04 local window and any check that skips a run because of an earlier
+attempt that day. Each run takes the first eligible ready batch and stops
+after that batch. Two successive runs with two eligible batches can publish
+two posts on the same day. The Backend and Skill impose no daily quota,
+require no Codex execution ID and do not deduplicate runs by that ID.
+
+Keep `codex_head` to check that the observed batch is still first. Preserve
+authorization, pause, one active claim, outcome reconciliation and
+[folder capture](../../publishing-folders.md) at upload. A new invocation
+does not override an unresolved attempt. Release request IDs, batch IDs
+and publishing attempt IDs still serve their existing purposes.
+
+| Result | Action |
+|---|---|
+| Confirmed published | Mark the batch `published`, clear its queue position and archive the captured version under `已發佈`. Keep history. If archiving fails, retry the archive alone. |
+| Confirmed failure before publication | Report the reason and affected batch. After correction, return the failed batch to `ready` through the existing retry action and run again, including on the same day. |
+| Uncertain whether Patreon published | Keep `needs_check` until the owner reconciles the outcome. Never treat an uncertain result as permission to publish again. |
 
 ## Risks and rollout
 
@@ -332,6 +356,7 @@ and [scheduled tasks guide](https://learn.chatgpt.com/docs/automations?surface=a
 | Owner away during maintenance | Prepare while live. Keep read-only status available across sessions. Downtime is unbounded after the owner chooses to drain. |
 | Stale or unreachable client | Check the running process and fence all routes it can use. Show lost capabilities and the reconnect action. Old direct scripts may need migration. |
 | Bot cannot connect or history is uncertain | Keep delivery closed. Continue independent checks. Ledger review or external recovery may require the owner. |
+| An extra Codex invocation starts after a successful post | It can publish the next eligible batch. Control frequency in Codex. Check the prior outcome before rerunning a failed job. |
 | Candidate wrote data the previous code cannot read | Require backward-readable changes or a reader-first release. Incompatible writers stay held pending repair. Restoring code cannot undo a remote action. |
 | Project files resolve correctly but Codex did not load them | Keep execution evidence separate. A missing supported observation stays unknown. Verify at actual use and keep automation paused until separately authorized. |
 | Checked evidence changes during a long pause | Revalidate affected proofs on each decision. Record a new checklist revision and ask again if the available set changed. |
@@ -370,22 +395,4 @@ or service restart belongs in a separately approved window.
 The builder can choose manifest encoding, IPC primitives, immutable directory
 names and panel layout after the rehearsal. Keep fixed commands, Windows ACLs,
 a single writer for release state and evidence from actual running components.
-The design leaves historical acceptance and other project phases unchanged.
-
-## Remaining owner choices
-
-1. **One claim per invocation.** The current `codex_head` pins an observed
-   batch. It cannot distinguish a helper restart from a new invocation
-   after a completed attempt. Recommend one claim call per Skill invocation
-   and durable deduplication by trusted task execution ID when available.
-   Replays would return the original disposition. Without that ID the owner
-   must choose between accepting a residual cross-restart risk and disabling
-   automated claims. Check availability in the First check.
-2. **Claim already active at drain.** Recommend stopping new claims and
-   letting already authorized work finish or settle within its existing
-   constraints before switching. The alternative stops further uploads and
-   publish actions, permits only reconciliation of previous effects and can
-   leave a draft. Preserve unknown outcomes in both cases.
-3. **Phase exit accounting.** The proposed exception for planned owner
-   confirmations is described in the [phase brief](../../roadmap/PHASE-6.6.md#verification-and-exit).
-   Apply the existing rule until CTY decides.
+Historical acceptance and the delivery order remain unchanged.

@@ -1,8 +1,11 @@
 # Phase 10 — Daily Patreon publishing
 
 **Role.** Publish one owner-approved, owner-arranged, tier-locked image post to
-Patreon every day from the Windows host, controlled from the computer, Discord
-and MCP.
+Patreon per eligible run from the Windows host, controlled from the computer,
+Discord and MCP. Under the [Phase 6.6 scheduling decision](../superpowers/specs/2026-12-17-unified-windows-release-design.md#patreon-scheduling-and-outcomes),
+Codex defaults to one daily run when enabled. Additional same-day runs can
+publish further ready batches. The installed workflow is documented separately
+in [publishing](../publishing.md#daily-gallery-run-on-windows).
 
 **Depends on.** The Phase 7 Windows-local stack and Backend Gallery. Runs in
 parallel with Phase 9 acceptance; it edits Phase 9's files only in a final

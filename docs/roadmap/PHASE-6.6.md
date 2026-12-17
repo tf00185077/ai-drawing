@@ -25,6 +25,12 @@ RTX 4070 Ti, existing service identities, local CUDA ComfyUI and paused LAN work
 - Backend and workers, built Workbench, production MCP registration, Discord
   and project Skills. Check external dependencies and the Codex task binding
   separately. Preserve the owner's enablement choices and private state.
+- [Patreon scheduling](../superpowers/specs/2026-12-17-unified-windows-release-design.md#patreon-scheduling-and-outcomes)
+  follows Codex alone. The default is one daily run when enabled. Additional
+  invocations can publish further ready batches that day. No Backend daily
+  quota or Codex execution-ID check. During a switch, stop new claims and
+  wait for the active attempt to finish or settle under its original terms.
+  Keep uncertain outcomes pending review.
 - Interactive stage decisions, a read-only version panel and a status path
   independent of the UI. Preserve recipe export and handoff. No overall
   deadline or automatic rollback. Persist the approved subset across reboots.
@@ -66,12 +72,11 @@ For the full exit, exercise all intended entries and retain the complete
 checklist, then use MCP `generate_from_recipe`,
 `wait_for_job` and `gallery_get` to retrieve the original PNG. Include a saved
 and exported Workbench recipe in one release. Record the first run's baseline.
-Record each owner decision and all interventions. An extra session needed
-to repair a failed probe, retry, workaround, elevation or failed run resets
-the streak. The existing roadmap counts all human actions inside a run.
-The proposed Phase 6.6 exception would exclude only the specified owner
-approvals between stages. It requires CTY's agreement before use. Until
-then, apply the existing rule and claim no zero-fix interactive exit.
+Record each owner decision and all interventions. **For Phase 6.6 only**,
+CTY excludes the preplanned [stage confirmations](../superpowers/specs/2026-12-17-unified-windows-release-design.md#interactive-release)
+from the manual-fix count. Any unplanned retry, manual repair, workaround,
+extra elevation or new session opened to recover a failed probe counts as
+a manual fix and resets the streak. A failed run also resets the streak.
 
 Demonstrate failure recovery and a controlled reboot separately. Record offline
 checks, running components, actual generation and artifact retrieval separately.

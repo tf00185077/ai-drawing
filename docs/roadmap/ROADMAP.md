@@ -25,6 +25,7 @@ while Phase 6.5 installation and verification remained pending.
 
 - **Fields.** Every phase states Role, Depends on, Scope, Remove, Unknowns, First check, Exit and Demo. *Remove* names the code, tools or docs the phase deletes or freezes, so each phase leaves the project smaller outside its own scope. *First check* is a hand run of the riskiest part before any task spec is written.
 - **Exit counts.** An exit is met only after **3 consecutive real runs with zero manual fixes**. A manual fix is any human action, retry, workaround or call outside MCP between the request and the result. The first run of a phase records its baseline count of manual fixes.
+- **Phase 6.6 only.** Record [planned stage confirmations](PHASE-6.6.md#verification-and-exit) without counting them as manual fixes. All other interventions count, including a new session needed to recover a failed check.
 - **Windows verification.** Use MCP for acceptance of agent flows. Test Backend operations outside that surface through their direct API or UI. Those planned calls belong to their own acceptance paths. MCP tools are added for a defined user intent. See [direct Backend verification](../backend-windows-audit.md).
 - **Phase close.** Producer records actual exit evidence and reviews order, scope and the next phase against this accepted roadmap. When its requirements are met without changing the project boundary, adopt the recommended continuation, record roadmap-level changes in [decisions](../decisions/roadmap.md) and proceed; report choices with results. Ask CTY before changing approved order, scope, architecture or constraints. CTY's artistic judgment remains separate ([current delegation](../requests/2026-11-26-phase-2-start-and-key-file.md)).
 
@@ -326,8 +327,9 @@ scope and coordinated release requirements.
 
 ### Phase 10 — Daily Patreon publishing
 
-- **Role.** Publish one curated, tier-locked image post per day from the
-  Windows host.
+- **Role.** Publish one curated, tier-locked image post per eligible run
+  from the Windows host. The [Phase 6.6 scheduling decision](../superpowers/specs/2026-12-17-unified-windows-release-design.md#patreon-scheduling-and-outcomes)
+  puts the daily default in Codex and allows additional same-day runs.
 - **Depends on.** The Windows-local stack and Backend Gallery. Implementation
   can overlap Phase 9 acceptance. Coordinate the Windows release sequence.
 - **Scope.** Owner-approved Gallery images, ordered batches, Workbench, Discord,
