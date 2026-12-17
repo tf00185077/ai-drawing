@@ -16,7 +16,7 @@ else:
     from pathlib import Path
 
     from contextlib import asynccontextmanager
-    from fastapi import FastAPI
+    from fastapi import Depends, FastAPI
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.staticfiles import StaticFiles
 
@@ -25,6 +25,8 @@ else:
         ReleaseConfiguration,
         ReleaseControl,
         ReleaseWorkers,
+        Worker,
+        WorkerSelection,
     )
 
     release_configuration = ReleaseConfiguration.from_environment()
@@ -122,18 +124,60 @@ else:
             ) is None
 
 
+    def _release_workers(policy):
+        from app.db import database
+        from app.services.download_jobs import owner_for
+
+        def permit(operation):
+            return operation in policy.permits(policy.snapshot())
+
+        def start_training():
+            lora_trainer.register_on_complete(_on_lora_complete)
+            lora_trainer.ensure_worker(permit=lambda: permit("training"))
+
+        def stop_training():
+            return lora_trainer.get_status()["status"] == "idle" and lora_trainer.stop_worker(timeout=0)
+
+        def stop_generation():
+            # The queue consumes accepted requests and recovers existing
+            # series attempts even after new series reservations are fenced.
+            if any(_queue.get_status().values()) or not series_worker.idle():
+                return False
+            return stop_queue_worker(timeout=0)
+
+        def stop_series():
+            series_worker.disable()
+            return True
+
+        def start_history():
+            start_comfyui_watcher(preserve_baseline=True, permit=lambda: permit("history"))
+
+        def start_captions():
+            _caption.resume_watching(permit=lambda: permit("caption"))
+
+        selection = None
+        if policy:
+            selection = WorkerSelection(policy, {
+                "resources": Worker(lambda: owner_for(database.engine), lambda: True),
+                "generation": Worker(start_queue_worker, stop_generation, consumer=True),
+                "training": Worker(start_training, stop_training, consumer=True),
+                "series": Worker(lambda: series_worker.enable(permit=lambda: permit("series")), stop_series),
+                "caption": Worker(start_captions, _caption.pause_watching),
+                "history": Worker(start_history, lambda: stop_comfyui_watcher(timeout=0)),
+            })
+        return ReleaseWorkers(
+            start_consumers=_start_managed_consumers,
+            start_autonomous=_start_managed_autonomous,
+            stop_consumers=_stop_managed_consumers,
+            stop_autonomous=_stop_managed_autonomous,
+            idle=_managed_writers_idle,
+            select=selection,
+        )
+
+
     release_control = None
     if release_configuration is not None:
-        release_control = ReleaseControl(
-            release_configuration,
-            ReleaseWorkers(
-                start_consumers=_start_managed_consumers,
-                start_autonomous=_start_managed_autonomous,
-                stop_consumers=_stop_managed_consumers,
-                stop_autonomous=_stop_managed_autonomous,
-                idle=_managed_writers_idle,
-            ),
-        )
+        release_control = ReleaseControl(release_configuration, _release_workers(release_configuration.policy))
 
 
     @asynccontextmanager
@@ -187,7 +231,9 @@ else:
                 logger.error("Maintenance drain incomplete; preserve isolation and live handles")
 
 
+    unified = release_control is not None and release_configuration.policy is not None
     app = FastAPI(
+        dependencies=[Depends(release_control.gate.recheck)] if unified else [],
         lifespan=lifespan,
         title="AI 自動化出圖系統",
         description="ComfyUI 產圖 · LoRA 訓練 · 參數記錄",
@@ -196,6 +242,8 @@ else:
 
     if release_control is not None:
         app.add_middleware(ReleaseAdmissionMiddleware, gate=release_control.gate)
+        if unified:
+            app.get("/api/system/release")(release_control.gate.status)
 
     app.add_middleware(
         CORSMiddleware,
@@ -254,7 +302,8 @@ else:
 
     # 圖庫靜態檔案
     _gallery_path = Path(get_settings().gallery_dir)
-    _gallery_path.mkdir(parents=True, exist_ok=True)
+    if not unified:
+        _gallery_path.mkdir(parents=True, exist_ok=True)
     app.mount("/gallery", StaticFiles(directory=str(_gallery_path)), name="gallery")
 
 

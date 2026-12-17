@@ -100,7 +100,7 @@ def _process_external_prompt(comfy, prompt_id: str, prompt_data: dict) -> None:
     logger.info("ComfyUI 外部生成已記錄: prompt_id=%s, %d 張", prompt_id, len(images_info))
 
 
-def _poll_once(comfy) -> None:
+def _poll_once(comfy, *, permit=None) -> None:
     """執行一次輪詢"""
     from app.services.series_worker import history_marker
     try:
@@ -120,6 +120,8 @@ def _poll_once(comfy) -> None:
         with _lock:
             if prompt_id in _recorded_prompt_ids:
                 continue
+            if permit and not permit():
+                return
             _recorded_prompt_ids.add(prompt_id)
 
         try:
@@ -130,7 +132,7 @@ def _poll_once(comfy) -> None:
                 _recorded_prompt_ids.discard(prompt_id)
 
 
-def _worker_loop(*, preserve_baseline: bool = False) -> None:
+def _worker_loop(*, preserve_baseline: bool = False, permit=None) -> None:
     """背景 worker：定期輪詢 ComfyUI history"""
     global _history_initialized
     try:
@@ -154,11 +156,12 @@ def _worker_loop(*, preserve_baseline: bool = False) -> None:
         _history_initialized = True
 
     while not _stop_event.is_set():
-        _poll_once(comfy)
+        if permit is None or permit():
+            _poll_once(comfy, permit=permit)
         _stop_event.wait(interval)
 
 
-def start_watcher(*, preserve_baseline: bool = False) -> None:
+def start_watcher(*, preserve_baseline: bool = False, permit=None) -> None:
     """啟動 ComfyUI history 監聽"""
     global _worker_thread
     settings = get_settings()
@@ -167,7 +170,9 @@ def start_watcher(*, preserve_baseline: bool = False) -> None:
     if _worker_thread and _worker_thread.is_alive():
         return
     _stop_event.clear()
-    _worker_thread = threading.Thread(target=_worker_loop, kwargs={"preserve_baseline": preserve_baseline}, daemon=True)
+    _worker_thread = threading.Thread(
+        target=_worker_loop, kwargs={"preserve_baseline": preserve_baseline, "permit": permit}, daemon=True,
+    )
     _worker_thread.start()
     logger.info("ComfyUI history watcher 已啟動（外部生成自動記錄）")
 

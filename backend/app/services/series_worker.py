@@ -33,6 +33,7 @@ from app.services.series_binding import frozen_params
 logger = logging.getLogger(__name__)
 MARKER = "ai_drawing_series_attempt"
 _enabled = threading.Event()
+_permit = None
 _dispatch = threading.Lock()
 _last_history_check = 0.0
 _SLOT = select(SeriesAttempt).where(SeriesAttempt.slot == 1)
@@ -43,8 +44,14 @@ _NEXT = (
 )
 
 
-def enable():
+def enable(*, permit=None):
+    global _permit
+    _permit = permit
     _enabled.set()
+
+
+def can_dispatch():
+    return _enabled.is_set() and (_permit is None or _permit())
 
 
 def disable():
@@ -69,7 +76,7 @@ def _active(db, job_id):
 def _reserve(db):
     db.rollback()
     db.execute(text("BEGIN IMMEDIATE"))
-    if db.scalar(_SLOT) or not _enabled.is_set():
+    if db.scalar(_SLOT) or not can_dispatch():
         return None
     item = db.scalar(_NEXT)
     if item is None:
@@ -351,7 +358,7 @@ def tick(comfy=None):
     with _dispatch, database.SessionLocal() as db:
         attempt = db.scalar(_SLOT)
         if not attempt:
-            if not _enabled.is_set() or any(queue.get_status().values()):
+            if not can_dispatch() or any(queue.get_status().values()):
                 return
             pending = db.scalar(_NEXT) is not None
             if _late_result(db, comfy, pending) or not pending:
@@ -370,7 +377,7 @@ def tick(comfy=None):
             return
         item = db.get(SeriesItem, attempt.item_id)
         run = db.get(SeriesRun, item.run_id)
-        if local or run.paused or not _enabled.is_set():
+        if local or run.paused or not can_dispatch():
             db.rollback()
             _return_unsent(job_id, pause=bool(local))
             return
@@ -384,7 +391,7 @@ def tick(comfy=None):
             _return_unsent(job_id, pause=True)
             return
         db.rollback()
-        if not _enabled.is_set() or db.get(SeriesRun, run.id).paused:
+        if not can_dispatch() or db.get(SeriesRun, run.id).paused:
             db.rollback()
             _return_unsent(job_id)
             return

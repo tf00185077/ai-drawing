@@ -41,6 +41,7 @@ _caption_threads: set[Timer] = set()
 _deferred_images: dict[Path, Path] = {}
 _closing = False
 _finish_pending = False
+_permit = None
 _debounce_lock = Lock()
 
 
@@ -340,6 +341,9 @@ def on_new_image(image_path: Path, *, _lock_retry_attempt: int = 0) -> None:
             with _debounce_lock:
                 if _closing and not _finish_pending:
                     return
+                if _permit and not _permit():
+                    _deferred_images[parent_dir] = path
+                    return
             retry_locked = _process_caption_folder(parent_dir)
         except Exception:
             logger.exception("watchdog caption generation failed for %s", parent_dir)
@@ -447,9 +451,10 @@ def pause_watching() -> bool:
         return not any(timer.is_alive() for timer in _caption_threads)
 
 
-def resume_watching() -> None:
+def resume_watching(*, permit=None) -> None:
     """Replay folders observed while this incumbent was paused."""
-    global _closing, _finish_pending
+    global _closing, _finish_pending, _permit
+    _permit = permit
     start_watching()
     with _debounce_lock:
         _closing = _finish_pending = False
