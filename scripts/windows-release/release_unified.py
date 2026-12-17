@@ -47,6 +47,16 @@ def _eligible(choices, passing) -> list[str]:
     return sorted(key for key in choices if _dependencies([key]) <= passing)
 
 
+def validated_enabled(settings) -> list[str]:
+    """Validate the same capability closure at installation and startup."""
+    enabled = settings.get("enabled") if isinstance(settings, dict) else None
+    if (not isinstance(enabled, list) or not all(isinstance(key, str) for key in enabled)
+            or len(enabled) != len(set(enabled)) or not set(enabled) <= CAPABILITIES
+            or _dependencies(enabled) != set(enabled)):
+        raise ReleaseError("invalid_unified_configuration")
+    return sorted(enabled)
+
+
 def _id() -> str:
     return str(uuid4())
 
@@ -70,12 +80,8 @@ class UnifiedRelease:
         self.store = monitor.store
         self.path = self.store.status / "unified.json"
         self.settings = settings
-        enabled = settings.get("enabled") if isinstance(settings, dict) else None
-        if (not isinstance(enabled, list) or not all(isinstance(key, str) for key in enabled)
-                or len(enabled) != len(set(enabled)) or not set(enabled) <= CAPABILITIES
-                or _dependencies(enabled) != set(enabled)):
-            raise ReleaseError("invalid_unified_configuration")
-        self.enabled = sorted(enabled)
+        self.enabled = validated_enabled(settings)
+        self._verified_activation = None
         self.python = {}
         self.backend_sites = {}
         self.document = None
@@ -88,6 +94,12 @@ class UnifiedRelease:
     @property
     def decision(self):
         return self.document["next"] or self.live
+
+    @property
+    def bundle_verified(self):
+        # Never restore an export attestation from the journal or the cache of
+        # Python paths. Even repair of the same commit receives a new epoch.
+        return self._verified_activation == (self.live["commit"], self.live["epoch"])
 
     def _snapshot(self, binding, request_id, previous, stage):
         return {
@@ -130,6 +142,7 @@ class UnifiedRelease:
         if state["stage"] == "partial" and state["opened"] == self.enabled:
             state = dict(state, stage="open")
         return dict(state, target=self.decision["commit"], decision_stage=self.decision["stage"],
+                    bundle_verified=self.bundle_verified,
                     task_binding_sha256=self.settings.get("task_binding_sha256"),
                     choices=self._choices(), authorized=self.document["authorized"])
 
@@ -179,6 +192,18 @@ class UnifiedRelease:
         self.store.verify_checkout(binding.checkout, binding.commit, binding.tree)
         self._pin_build(binding, self.bundle.prepare(self.store, binding, self.settings))
 
+    def _verify_live(self):
+        binding = self.monitor.journal.confirmed
+        try:
+            self._verify(binding)
+        except (ReleaseError, OSError):
+            self._verified_activation = None
+            self.live["opened"] = []
+            self._write_status(self.path, self._mirror())
+            raise
+        self._verified_activation = (binding.commit, self.live["epoch"])
+        self._write_status(self.path, self._mirror())
+
     def _pin_build(self, binding, manifest):
         digest = _fingerprint(manifest)
         records = self.document["builds"]
@@ -224,14 +249,16 @@ class UnifiedRelease:
             raise ReleaseError("backend_identity_unknown") from None
 
     def _serve(self):
-        if self.live["commit"] not in self.python:
+        if not self.bundle_verified:
             return
         try:
-            self.bundle.serve(self.store, self.monitor.journal.confirmed, self.settings, self.live)
+            self.bundle.serve(self.store, self.monitor.journal.confirmed, self.settings, self._mirror())
         except (ReleaseError, OSError):
             self.monitor.report(event="release_workbench_unavailable")
 
     def boot(self):
+        self._verified_activation = None
+        self._write_status(self.path, {"stage": "blocked", "opened": [], "bundle_verified": False})
         journal = self.monitor.journal
         binding = journal.confirmed
         if not binding.managed or journal.pending is not None:
@@ -265,7 +292,7 @@ class UnifiedRelease:
                 request = ReleaseRequest.from_document(claim["request"], completed)
                 self.monitor._record_result(request, "prepared" if request.action == "release" else "recorded")
         try:
-            self._verify(binding)
+            self._verify_live()
             self._serve()
             self.monitor.child = self.monitor._start(binding, held=True)
             if self.document["authorized"]:
@@ -307,8 +334,9 @@ class UnifiedRelease:
             raise ReleaseError("invalid_release_journal") from None
 
     def shutdown(self):
+        self._verified_activation = None
         if self.document:
-            self._write_status(self.path, dict(self.live, opened=[]))
+            self._write_status(self.path, dict(self.live, opened=[], bundle_verified=False))
             self._write_status(self.store.status / "active.json", {
                 "schema_version": 1, "active": self.live["commit"], "tree": self.live["tree"],
                 "managed_admission": True, "admission_open": False, "opened": [],
@@ -506,6 +534,10 @@ class UnifiedRelease:
         old = self.monitor.journal.confirmed
         target = self.monitor.journal.managed_binding(self.document["target"])
         self._settled()
+        # A persistent static listener can outlive the old Backend. Fence it
+        # throughout verification and trial, including a same-commit repair.
+        self._verified_activation = None
+        self._write_status(self.path, self._mirror())
         self._verify(target)
         request_id = self.decision["request_id"]
         request = ReleaseRequest.from_document(self.store._read_claim(request_id)["request"], request_id)
@@ -532,6 +564,7 @@ class UnifiedRelease:
             self.document["fallback"] = old._document()
         self.document.update(live=self.decision, next=None, target=None, drain_opened=[])
         self.live["stage"] = "loaded"
+        self._verified_activation = (target.commit, self.live["epoch"])
         self._save(loaded=target)
         self._serve()
         try:
@@ -592,7 +625,7 @@ class UnifiedRelease:
                 if (row["id"] not in affected and latest and latest["status"] == "passed"
                         and latest.get("observed") == state["commit"] and self._fresh(latest, now)):
                     rows[row["id"]] = row
-        owned = self._owned()
+        owned = self.bundle_verified and self._owned()
         for key in set(rows) | set(self.enabled):
             row = rows.get(key)
             if (not row or not self._fresh(row, now) or (key == "backend" and not owned)
@@ -675,7 +708,7 @@ class UnifiedRelease:
         if not reboot:
             if any(not self._fresh(row, time.time()) for row in state["checks"] if row["id"] in requested):
                 raise ReleaseError("release_proof_expired")
-            self._verify(self.monitor.journal.confirmed)
+            self._verify_live()
         passed = self._refresh()
         if not reboot and (state["stage"] != "selected" or not set(requested) <= passed):
             raise ReleaseError("release_proof_changed")

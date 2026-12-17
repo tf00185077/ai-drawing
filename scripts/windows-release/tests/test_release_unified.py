@@ -569,3 +569,41 @@ def test_incumbent_keeps_fresh_permits_during_a_long_build_and_copied_trial(serv
     assert all(row["opened"] == incumbent["opened"] and row["epoch"] == incumbent["epoch"] for row in snapshots)
     assert service.current()["decision"]["stage"] == "staged"
     assert service.live()["opened"] == incumbent["opened"]
+
+
+def test_client_export_requires_fresh_verification_on_each_boot_even_when_held(service, monkeypatch):
+    assert service.live()["bundle_verified"] is True
+    bundle = service.monitor.unified.bundle
+    prepare = bundle.prepare
+    served = []
+
+    def reject(*args):
+        assert service.live()["bundle_verified"] is False
+        raise ReleaseError("bundle_changed")
+
+    monkeypatch.setattr(bundle, "serve", lambda *args: served.append(service.live()["bundle_verified"]))
+    monkeypatch.setattr(bundle, "prepare", reject)
+    service.restart()
+    service.decide("check")
+    assert not served
+    assert service.live()["bundle_verified"] is False
+    monkeypatch.setattr(bundle, "prepare", prepare)
+    service.restart()
+    assert served == [True]
+    assert service.monitor.child.held and not service.live()["opened"]
+
+
+def test_failed_load_cannot_serve_a_previously_pinned_export(service, monkeypatch):
+    open_generation(service)
+    service.decide("repair")
+    bundle = service.monitor.unified.bundle
+
+    def changed_build(*args):
+        assert service.live()["bundle_verified"] is False
+        return {"backend_python": "changed"}
+
+    monkeypatch.setattr(bundle, "prepare", changed_build)
+    with pytest.raises(ReleaseError, match="release_build_changed"):
+        service.decide("load")
+    assert service.live()["bundle_verified"] is False
+    assert not service.live()["opened"]
