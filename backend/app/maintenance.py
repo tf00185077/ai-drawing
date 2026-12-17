@@ -280,6 +280,7 @@ class ReleaseWorkers:
     stop_autonomous: Callable[[], bool]
     idle: Callable[[], bool]
     select: WorkerSelection | None = None
+    settle_interrupted: Callable[[], None] | None = None
 
 
 def _read_command(path: Path) -> tuple[str, str] | None:
@@ -310,6 +311,7 @@ class ReleaseControl:
         self.gate = ReleaseAdmission(configuration.start_held, policy=configuration.policy)
         self.gate.selection = workers.select
         self.command: tuple[str, str] | None = None
+        self._resumed_drain: tuple[str, str] | None = None
         self._consumers_started = False
         self._autonomous_started = False
         self._consumers_stopping = False
@@ -334,6 +336,15 @@ class ReleaseControl:
             # stays held and cannot accept the predecessor's settlement.
             state = self.gate.policy.snapshot()
             self.gate.settling = self.gate.policy.matches(state) and state["stage"] == "draining"
+            if self.gate.settling and not state["opened"]:
+                # A command left by a prior process (including a timed-out
+                # close) is never the owner's new recheck of this incarnation.
+                try:
+                    self.command = _read_command(self.configuration.directory / "control.json")
+                except (OSError, RecursionError, ValueError):
+                    pass
+                else:
+                    self._resumed_drain = (state["request_id"], state["tree"])
         self._publish(drained=False)
         return asyncio.create_task(self._run())
 
@@ -341,7 +352,7 @@ class ReleaseControl:
         self.gate.close()
         self._ending.set()
 
-    async def _drain(self) -> bool:
+    async def _drain(self, *, fresh_close: bool = False) -> bool:
         if self.gate.policy:
             self.gate.ready = frozenset()
             pending = await asyncio.to_thread(self.workers.select, frozenset(), bool(self.gate.active))
@@ -349,8 +360,17 @@ class ReleaseControl:
                 return False
             if self.gate.settling:
                 await asyncio.to_thread(self.gate.settle_expired)
+            if (fresh_close and self.command and self.command[1] == "close"
+                    and self._resumed_drain and self.workers.settle_interrupted
+                    and self.gate.settling and not pending and not self.gate.active):
+                state = self.gate.policy.snapshot()
+                if (self.gate.policy.matches(state) and state["stage"] == "draining" and not state["opened"]
+                        and (state["request_id"], state["tree"]) == self._resumed_drain
+                        and _read_command(self.configuration.directory / "control.json") == self.command):
+                    await asyncio.to_thread(self.workers.settle_interrupted)
             if pending or not await asyncio.to_thread(self.workers.idle) or self.gate.active:
                 return False
+            self._resumed_drain = None
             self.gate.close()
             return True
         if self._autonomous_started:
@@ -372,6 +392,7 @@ class ReleaseControl:
         return True
 
     async def _open(self) -> None:
+        self._resumed_drain = None
         if self.gate.policy:
             if self.configuration.trial_database:
                 self.gate.close()
@@ -457,12 +478,14 @@ class ReleaseControl:
         control = self.configuration.directory / "control.json"
         while not self._ending.is_set():
             drained = False
+            fresh_close = False
             code = None
             try:
                 command = _read_command(control)
                 if command is not None:
                     if self.command and command[0] == self.command[0] and command[1] != self.command[1]:
                         raise ValueError("Release control command ID reused")
+                    fresh_close = command[1] == "close" and command != self.command
                     self.command = command
             except (OSError, RecursionError, ValueError):
                 code = "release_control_invalid"
@@ -479,7 +502,7 @@ class ReleaseControl:
                         or last.get("code") != code
                     ):
                         self._try_publish(drained=False, code=code)
-                    drained = await self._drain()
+                    drained = await self._drain(fresh_close=fresh_close)
                 elif (self.command and self.command[1] == "open") or (
                     self.gate.policy and not self.configuration.start_held
                 ):

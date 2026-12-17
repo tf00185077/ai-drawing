@@ -433,6 +433,97 @@ def test_temporary_drain_failure_keeps_settlement_until_sealed(policy, monkeypat
     asyncio.run(exercise())
 
 
+@pytest.mark.parametrize("scenario", [
+    "recheck", "normal", "no_command", "previous_timeout", "different_request", "trial", "busy", "lock_busy",
+])
+def test_only_fresh_incumbent_recheck_reconciles_interrupted_work(policy, monkeypatch, scenario):
+    from app import main
+    from app.core import generation_batches as batches
+    from app.db.models import DownloadJob, GenerationBatchMember, ResourceRegistrationJob
+    from app.services import download_jobs
+
+    with database.SessionLocal() as db:
+        batches.create_batch(db, public_job_id="batch", execution_ids=("done", "lost"),
+                             seeds=(1, 2), submitted_at=datetime(2026, 12, 17))
+        batches.mark_member_terminal(db, public_job_id="batch", batch_index=0, succeeded=True)
+        batches.mark_member_running(db, public_job_id="batch", batch_index=1)
+        old = dict(selection_digest="a" * 64, owner_token="old", status="running")
+        db.add(DownloadJob(id="download", policy_json="{}", **old))
+        db.add(ResourceRegistrationJob(id="registration", stage="hashing", total_bytes=100, **old))
+        db.commit()
+    monkeypatch.setattr(maintenance, "_POLL_SECONDS", .01)
+    local = {"queue_running": [], "queue_pending": []}
+    monkeypatch.setattr(main._queue, "get_status", lambda: local)
+    if scenario == "busy":
+        local["queue_running"].append({"job_id": "batch"})
+    ownership_attempts = []
+    if scenario == "lock_busy":
+        def refuse_lock(engine):
+            ownership_attempts.append(engine)
+            raise OSError("ownership uncertain")
+
+        monkeypatch.setattr(download_jobs, "owner_for", refuse_lock)
+    started = []
+    monkeypatch.setattr(main, "start_queue_worker", lambda: started.append("worker"))
+    monkeypatch.setattr(main._queue, "submit", lambda *a, **kw: started.append("submission"))
+    publish(policy, stage="partial" if scenario == "normal" else "draining")
+    control = maintenance.ReleaseControl(
+        maintenance.ReleaseConfiguration(policy.path.parent, COMMIT, scenario != "normal",
+                                         trial_database=scenario == "trial", policy=policy),
+        main._release_workers(policy),
+    )
+    command = policy.path.parent / "control.json"
+    close = json.dumps(dict(schema_version=1, command_id="owner-check", action="close"))
+
+    async def exercise():
+        if scenario in {"previous_timeout", "recheck"}:
+            command.write_text(close if scenario == "previous_timeout" else close.replace("owner-check", "old"))
+        task = await control.start()
+        try:
+            if scenario in {"normal", "different_request"}:
+                publish(policy, stage="draining",
+                        request_id="another" if scenario == "different_request" else "request-3")
+            if scenario not in {"no_command", "previous_timeout"}:
+                command.write_text(close)
+            if scenario != "no_command":
+                for _ in range(200):
+                    if control._last_status["command_id"] == "owner-check":
+                        break
+                    await asyncio.sleep(.01)
+                assert control._last_status["command_id"] == "owner-check"
+            if scenario == "recheck":
+                for _ in range(200):
+                    if control._last_status["drained"]:
+                        break
+                    await asyncio.sleep(.01)
+            else:
+                await asyncio.sleep(.05)
+                # Becoming idle after a refused command is not a new owner decision.
+                local["queue_running"].clear()
+                await asyncio.sleep(.05)
+            assert control.gate.closed and not control.gate.ready
+            assert control._last_status["drained"] is (scenario == "recheck")
+        finally:
+            control.stop()
+            await task
+
+    asyncio.run(exercise())
+    assert not started
+    if scenario == "lock_busy":
+        assert ownership_attempts == [database.engine]
+    with database.SessionLocal() as db:
+        done, lost = db.query(GenerationBatchMember).order_by(GenerationBatchMember.batch_index).all()
+        assert done.status == "completed"
+        download = db.get(DownloadJob, "download")
+        registration = db.get(ResourceRegistrationJob, "registration")
+        if scenario == "recheck":
+            assert (lost.status, lost.failure_code) == ("failed", "backend_restarted")
+            assert download.status == "failed" and json.loads(download.error_json)["code"] == "download_interrupted"
+            assert registration.status == "interrupted"
+        else:
+            assert lost.status == download.status == registration.status == "running"
+
+
 def test_trial_blocks_incompatible_workflow_or_unsettled_queue_without_repairing_them(policy, monkeypatch, tmp_path):
     from app import main
     from app.core import workflow

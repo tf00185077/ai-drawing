@@ -85,14 +85,7 @@ else:
         return history_stopped and captions_drained
 
 
-    def _managed_writers_idle() -> bool:
-        from sqlalchemy import select
-
-        from app.db.database import SessionLocal
-        from app.db.models import (
-            DownloadJob, GenerationBatch, GenerationBatchMember, PublishSettings, ResourceRegistrationJob,
-        )
-
+    def _local_writers_idle() -> bool:
         if not series_worker.idle() or any(_queue.get_status().values()):
             return False
         training = lora_trainer.get_status()
@@ -102,10 +95,21 @@ else:
             or durable_training.get("nonterminal_total") != 0
         ):
             return False
-        if any(
+        return not any(
             thread.name.startswith(("civitai-acquire-", "resource-registration-"))
             for thread in threading.enumerate()
-        ):
+        )
+
+
+    def _managed_writers_idle() -> bool:
+        from sqlalchemy import select
+
+        from app.db.database import SessionLocal
+        from app.db.models import (
+            DownloadJob, GenerationBatch, GenerationBatchMember, PublishSettings, ResourceRegistrationJob,
+        )
+
+        if not _local_writers_idle():
             return False
         tracked_jobs = (
             (DownloadJob, ("completed", "failed")),
@@ -167,6 +171,17 @@ else:
         def alive(thread):
             return thread is not None and thread.is_alive()
 
+        def settle_interrupted():
+            from app.core.generation_batches import reconcile_interrupted_batches
+
+            if alive(_queue._worker_thread) or not _local_writers_idle():
+                return
+            # The monitor verifies ComfyUI is idle before a resumed close.
+            # Acquire the exclusive owner lock before declaring any work lost.
+            # Neither domain recovery path starts consumers or retries a job.
+            owner_for(database.engine)
+            reconcile_interrupted_batches(database.SessionLocal)
+
         selection = None
         if policy:
             selection = WorkerSelection(policy, {
@@ -190,6 +205,7 @@ else:
             stop_autonomous=_stop_managed_autonomous,
             idle=_managed_writers_idle,
             select=selection,
+            settle_interrupted=settle_interrupted if policy else None,
         )
 
 
