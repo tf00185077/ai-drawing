@@ -5,6 +5,16 @@ const id = "a".repeat(40);
 const status = (epoch: string) => new Response(JSON.stringify({ commit: id, loaded_commit: id, epoch, loaded_epoch: epoch }));
 
 describe("production Workbench", () => {
+  it("proves a running build only after checking the loaded API", async () => {
+    const prove = vi.fn();
+    for (const build of ["b".repeat(40), id]) {
+      const send = vi.fn().mockResolvedValueOnce(status("first")).mockResolvedValueOnce(status("first"));
+      await releaseFetch(build, send, vi.fn(), prove)("/api/system/release");
+    }
+    expect(prove).toHaveBeenCalledOnce();
+    expect(prove).toHaveBeenCalledWith(id, "first");
+  });
+
   it("keeps the first activation even after an identical build is reopened", async () => {
     const stale = vi.fn();
     const send = vi.fn()

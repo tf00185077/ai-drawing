@@ -57,6 +57,7 @@ export default function ReleasePanel() {
 
   if (!releaseId) return null;
   const visible = state && !error ? state : null;
+  const admitted = visible?.admitted ?? visible?.opened ?? [];
   return <section className="mt-6 rounded-xl border border-slate-700 bg-slate-900/60 p-5" aria-label="部署版本">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-semibold text-white">部署版本
@@ -74,7 +75,7 @@ export default function ReleasePanel() {
         <span title={visible.loaded_commit}>Backend　{short(visible.loaded_commit)}</span>
         <span title={releaseId}>此分頁　{short(releaseId)}</span>
         <span title={visible.previous}>前一版　{short(visible.previous)}</span>
-        <span>開放　{visible.opened.length} / {visible.enabled.length}</span>
+        <span>開放　{admitted.length} / {visible.enabled.length}</span>
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -90,7 +91,7 @@ export default function ReleasePanel() {
               <td className={status === "passed" ? "text-emerald-300" : status === "failed" ? "text-rose-300" : "text-amber-200"}>
                 <span className="whitespace-nowrap pr-4">{findings[status] ?? status}</span>
               </td>
-              <td className="whitespace-nowrap pr-4">{visible.opened.includes(key) ? "已開放" : "未開放"}</td>
+              <td className="whitespace-nowrap pr-4">{admitted.includes(key) ? "已開放" : "未開放"}</td>
               <td className="pr-4 font-mono" title={check?.observed ?? ""}>{short(check?.observed)}</td>
               <td className="pr-4 text-xs text-slate-400">{check?.source} {check?.checked_at
                 ? new Date(check.checked_at * 1000).toLocaleString("zh-TW") : "—"}</td>

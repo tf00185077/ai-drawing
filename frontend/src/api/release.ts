@@ -9,7 +9,7 @@ export type Check = {
 export type Snapshot = {
   commit: string; epoch: string; previous?: string; stage: string;
   loaded_commit: string; loaded_epoch: string;
-  opened: string[]; enabled: string[]; selected: string[]; checks: Check[];
+  opened: string[]; admitted?: string[]; enabled: string[]; selected: string[]; checks: Check[];
 };
 
 async function identity(response: Response, build: string) {
@@ -20,14 +20,19 @@ async function identity(response: Response, build: string) {
 }
 
 /** Pin the serving activation once. A refreshed status must never retag an old draft. */
-export function releaseFetch(build: string, send: typeof fetch, onStale: () => void): typeof fetch {
+export function releaseFetch(build: string, send: typeof fetch, onStale: () => void,
+  reportBuild?: (build: string, epoch: string) => void): typeof fetch {
   let stale = false;
   function stop() {
     if (!stale) onStale();
     stale = true;
   }
   const pinned = send(releasePath, { cache: "no-store" })
-    .then(response => identity(response, build)).catch(() => null);
+    .then(response => identity(response, build))
+    .then(epoch => {
+      if (epoch) reportBuild?.(build, epoch);
+      return epoch;
+    }).catch(() => null);
   return async (input, init) => {
     const request = input instanceof Request ? input : null;
     const url = new URL(request ? request.url : String(input), location.href);

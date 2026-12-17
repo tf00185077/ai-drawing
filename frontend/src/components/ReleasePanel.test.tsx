@@ -10,7 +10,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("distinguishes passing, open, failed and unverified operations without granting control", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
-    stage: "partial", enabled: ["generation", "discord", "mcp", "delivery"], opened: ["generation"],
+    stage: "partial", enabled: ["generation", "discord", "mcp", "delivery"],
+    opened: ["generation", "mcp"], admitted: ["generation"],
     checks: [
       { id: "generation", status: "passed" }, { id: "discord", status: "failed", reason: "gateway_offline" },
       { id: "mcp", status: "passed" },
