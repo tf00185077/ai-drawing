@@ -8,7 +8,7 @@ import re
 from fastapi import HTTPException, Request
 
 
-ENTRIES = {"workbench", "mcp", "discord", "direct", "civitai"}
+ENTRIES = {"workbench", "mcp", "discord", "direct"}
 OPERATIONS = {
     "library", "generation", "series", "resources", "training", "caption", "history",
     "publishing", "automation", "delivery", "comfy_admin",
@@ -199,6 +199,13 @@ class ReleasePolicy:
             raise denied()
         client = self._client(request)
         allowed = self.permits(state) & ready
+        # The original publisher checks the live queue and attempt list
+        # before uploading and before clicking. These reads must remain
+        # available through the same settlement window as its report.
+        if state["stage"] == "draining" and method == "GET" and path in {
+            "/api/publishing/state", "/api/publishing/attempts",
+        }:
+            return True
         operation = _operation(method, path, allowed)
         if operation is None:
             if not COMMON <= allowed:

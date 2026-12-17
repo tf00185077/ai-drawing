@@ -257,7 +257,8 @@ def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_
     path = "/api/publishing/attempts/42"
     assert client.post("/api/publishing/claims").status_code == 503
     assert client.post(path + "/archive").status_code == 503
-    assert client.get("/api/publishing/state").status_code == 503
+    assert client.get("/api/publishing/state").json()["batches"][0]["status"] == pub.PUBLISHING
+    assert client.get("/api/publishing/attempts?limit=100").json()[0]["attempt_id"] == 42
     assert client.get(path + "/capture", headers=headers(epoch="old")).status_code == 409
     assert client.get("/api/publishing/attempts/41/capture").status_code == 409
     assert client.get(path + "/capture").json()["error"]["code"] == "attempt_not_open"
@@ -270,6 +271,9 @@ def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_
         assert db.get(PublishSettings, 1).active_attempt_id is None
         assert db.get(PublishAttempt, 42).outcome == pub.OUTCOME_UNKNOWN
         assert db.query(PublishBatch).one().status == pub.NEEDS_CHECK
+    gate.close()
+    assert client.get("/api/publishing/state").status_code == 503
+    assert client.get("/api/publishing/attempts?limit=100").status_code == 503
 
 
 def test_live_selection_isolates_producers_and_rechecks_before_the_next_series_admission(policy, monkeypatch):
