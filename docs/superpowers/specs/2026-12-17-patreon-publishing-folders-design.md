@@ -14,32 +14,55 @@ history across Gallery, the publishing page, Discord and MCP.
 - Create independent editable copies at approval or draft creation. Put all
   approved images without a batch together. Backfill every existing batch and
   unbatched approval, regardless of how it was created.
-- Marking a batch ready authorizes automatic upload and publication. Read the
-  folder when uploading, including when preparing a Patreon draft in advance.
-  Missing Gallery members do not veto the upload. Never fetch replacements
-  from Gallery at upload time.
-- After confirmed publication, archive the uploaded version and automatically
-  withdraw approval for batch members omitted from it. Keep their originals
-  available for reselection. A failed or uncertain outcome cannot withdraw them.
+- Allow edits to working images and batches at any time, including while
+  publishing, awaiting confirmation and after success. Keep the published
+  record and archive independent of later edits.
+- Marking ready authorizes the daily run. Capture the folder immediately
+  before upload. Missing Gallery members do not veto the upload. Never
+  fetch replacements from Gallery at upload time.
+- Only after confirmed publication, archive the uploaded version and
+  automatically withdraw omitted members' original approvals. Preserve
+  subsequent changes. Keep Gallery originals available for reselection.
 - Filter the Gallery by one publishing status at a time. Within assigned or
   published images, optionally select a particular batch.
 
 **Example.** The owner selects 30 images. At upload, two are missing and five
 have been retouched. Patreon receives 28 images including the five edits.
-While the remote draft waits, all 30 approvals remain. Success marks 28 as
-published and returns the other two to ordinary, unapproved Gallery results.
-Neither goes to the approved pool. If the two files reappear after upload,
-they cannot change this post or its history.
+Without intervening edits, all 30 approvals remain until success. Then 28
+images appear as published and two return to ordinary, unapproved Gallery
+results. Neither enters the approved pool.
 
 ## Approaches
 
 1. Reading Gallery originals directly keeps storage simple but misses retouches.
-2. **Chosen.** Write editable copies immediately. Treat ready as final approval
-   and capture the folder at the first actual upload. This supports early
-   draft preparation and gives the owner a clear editing deadline.
-3. Waiting until the scheduled publication minute permits later edits but
-   leaves upload and recovery for the posting window. A separate finalization
-   button would add an owner action without improving the chosen workflow.
+2. Blocking edits through upload and verification prevents some conflicts
+   but stops the owner from organizing the batch when needed.
+3. **Chosen.** Keep an editable working copy and save a separate version for
+   each upload. This needs temporary storage and explicit handling of later
+   changes. It lets the owner edit throughout the process.
+
+## When changes take effect
+
+The current Backend permits edits to draft, ready and failed batches and
+blocks them during publishing, pending confirmation and after publication.
+The proposal removes these status restrictions for working copies across all
+clients. Windows files stay editable. The daily job queues work without
+preparing future drafts, so there is no advance upload lock.
+
+| When | What the owner can change | Effect on publication |
+| --- | --- | --- |
+| Before the upload version is saved | Edit files, add, remove, move, reorder, withdraw, rename or change tier. | Completed edits enter this run if still ready and authorized. Returning to draft before capture takes it out of the queue. |
+| During upload or verification | Continue editing the same working batch. | The active attempt uses its saved images, order, title and tier. Edits stay local to the working version. |
+| Outcome unknown | Continue editing. | Reconcile the original attempt before any further publication. |
+| After success | Continue editing the batch. If only the archive remains, create an independent working copy on first edit. | Preserve the post, its ID, original title, tier, image list and archive. A local edit never changes Patreon or queues another post. |
+
+**Important.** Withdrawing image 7 after capture can succeed in the working
+copy while image 7 still goes live in this post. Each editing interface
+must show when capture occurred and whether the change affects this post.
+Show the working list and the submitted list separately. Editing grants
+no permission to republish, change the remote post or rewrite its archive.
+Explicit pause, daily limits, duplicate checks and the exclusive claim
+continue to govern publication.
 
 ## Proposed folder behavior
 
@@ -65,8 +88,8 @@ E:\AI-Drawing-Publishing\
 | Create a draft | Make its own folder even when empty or unnamed. An unnamed batch has an ID. The pool has none and can never be posted. |
 | Assign, move or reorder | Move the existing working copy and update its numeric prefix. Preserve its bytes. The first image is the cover. |
 | Remove from a batch | Move the copy to the pool and retain approval. |
-| Rename a batch | Rename its folder. Keep the batch ID. Use the new display name on Patreon without the filesystem suffix. |
-| Withdraw approval | Remove the copy from all uploadable locations. Keep any retouch in private recovery storage. Leave Gallery untouched. |
+| Rename a batch | Rename its working folder and keep the batch ID. A title captured for upload omits the filesystem suffix. |
+| Withdraw approval | Remove the working copy from future selections. Keep any retouch in private recovery storage. Leave Gallery, saved uploads and archives untouched. |
 | Reapprove after withdrawal | Start a fresh copy from Gallery. Never silently restore a withdrawn edit. |
 
 Use a safe Windows directory name with the batch ID suffix, including after
@@ -74,12 +97,12 @@ truncation or replacement of reserved characters. Keep a mapping from managed
 filenames to Gallery IDs. A retouch overwrites the same filename. Use real
 copies so in-place edits cannot change originals. Never overwrite an existing
 edit when replaying an operation. Record pending filesystem changes durably
-and finish or recover them before reading a folder for upload. A pending
-withdrawal must never leak a stale file into a post.
+and complete those accepted before capture. If an edit races with the
+folder scan, check the working revision again before committing the
+snapshot. Refresh the affected selection if necessary without blocking edits.
 
-Show the path, folder previews, actual count and any pending changes on the
-owner's publishing page. Once prepared, show the captured version and any
-later local differences separately. Keep local paths out of publishing tool
+Show the path, folder previews, actual count and pending changes on the
+owner's publishing page. Keep local paths out of publishing tool
 responses and Discord. Keep Gallery previews tied to the originals.
 
 ## Gallery filters
@@ -104,21 +127,27 @@ batch #5 narrows the grid to 30. The example counts are illustrative.
 | Status | Gallery originals shown |
 | --- | --- |
 | 全部 | All results matching the other search fields. Default on first visit. |
-| 未核准 | Never approved or approval withdrawn. |
+| 未核准 | Never approved or withdrawn, including withdrawals made after upload. |
 | 已核准 | Approved and unassigned, corresponding to the shared pool. |
-| 已有批次 | Assigned with publication still unconfirmed. Includes unnamed drafts, ready, publishing, failed and needs-check batches. |
-| 已發布 | Confirmed published members, including those awaiting local archival. |
+| 已有批次 | Assigned to an active working batch, including unnamed drafts, ready, publishing, failed and needs-check batches. |
+| 已發布 | Confirmed publication with no newer approval or assignment change, including pending local archival. |
 
 Each image belongs to exactly one of the four groups. An approval flag
 alone does not distinguish them. Match the card badge and show a count
 on each control. Use the group label alongside gray, green, amber or blue
 respectively. Filtering alone never changes approvals or files.
 
+A later approval or assignment change takes precedence for the single
+filter. Keep a separate "Previously published in #…" link on the card and
+preserve the full list in post history. Retouching a file or renaming a
+batch alone never clears its publication status.
+
 ### Choosing a batch
 
 For 已有批次 and 已發布, show a dropdown starting at 全部批次. List
 batches for that status by stable ID, name (未命名 if blank), matching
-Gallery count and batch state. Include read-only batches and empty drafts.
+Gallery count and batch state. Include empty drafts. Use current assignments
+for 已有批次 and recorded post identities for 已發布.
 Browsing a batch never makes it a destination for approval.
 Clear the batch when switching status. If an existing selection stops
 matching after a refresh, show an empty result with a way to reset it.
@@ -137,9 +166,9 @@ Never silently widen a selected batch to all batches.
   Do not apply bulk actions to selections left over from another filter.
 - Refresh badges, counts and results after approval, withdrawal, assignment
   or a conflict. Fill gaps and return to the last valid page if necessary.
-  Keep published or locked images viewable with their parameters. Disable
-  selection for disallowed changes and explain why.
-- In the 30-image example, all 30 stay in 已有批次 while the post is pending.
+  Keep editing available in every view. An edit applies to the working
+  version. Opening post history always shows the saved publication details.
+- Without later edits, all 30 stay in 已有批次 while the post is pending.
   After confirmed success, 28 move to 已發布 and two return to 未核准.
   A retouch retains its Gallery original. One extra file without a Gallery ID
   would raise the post count to 29 while Gallery would still show 28.
@@ -148,81 +177,59 @@ Never silently widen a selected batch to all batches.
 
 ## Upload and publication
 
-1. **Ready.** Keep the current tier, schedule and batch selection controls.
-   Explain that the next scheduler tick may upload a future post. An edit
-   intended for a post must finish before marking ready.
-2. **Select.** Both advance preparation and a first upload under a daily claim
-   use the same folder reader. Take only regular, supported image files from
-   the top level in natural filename order. Start with still PNG, JPEG and
-   WebP files. Exclude links, hidden files, subdirectories and non-images.
-   Additional valid images participate even
-   without a Gallery ID. An unrelated file saved here could be published.
-   Keep ComfyUI intermediate output elsewhere.
-3. **Capture.** Copy readable complete images to private, durable storage
-   for this upload. Skip and report incomplete or changing files individually
-   without waiting for ComfyUI. Take the first included image as cover. Save
-   filenames, per-file hashes, order, optional Gallery IDs, original batch
-   membership and exclusions with the batch version. Record this in the
-   Backend before sending any bytes, even during advance preparation without
-   a daily claim. Use those exact bytes for upload. Do not enforce equality
-   with Gallery count, paths or hashes.
-4. **Verify.** Bind the upload record to the existing or newly created Patreon
-   post ID and verified media order. Once uploaded, use that record for the
-   daily claim, retry and final checks. Never rescan the working folder to
-   infer what already reached Patreon. Preserve tier, locked preview, deadline,
-   exclusive claim, daily limit and duplicate-post protections. A discrepancy
-   between the sent list and Patreon requires reconciliation. A local omission
-   before sending does not.
-5. **Settle once.** Automatic success and owner confirmation of an uncertain
-   publication share one Backend transaction. Match the attempt and upload
-   version. Keep only included IDs as published members, remove omitted
-   original members and their approvals, and record the actual item count
-   including files without Gallery IDs. Never infer identity from position
-   or identical pixels. Preserve the selected and sent lists for auditing.
-6. **Archive.** Move the batch to `已發佈` after confirmed success, using
-   Taipei publication date when verified and the batch ID in all cases.
-   Archive exactly the uploaded bytes. If the folder diverged, use the saved
-   upload and preserve later changes separately. A move failure means
-   published with archive pending. Retry only the local operation.
+1. **Queue.** Marking ready places a batch in the queue. The daily Codex
+   job starts at 09:00 Taipei time. It takes one exclusive claim and checks
+   for an existing post. No advance draft is created. Before capture,
+   recheck eligibility and any changed title or tier against authorization.
+   Repeat the duplicate check if the title changed.
+2. **Select.** At the start of upload, read the batch folder in natural
+   filename order. Use regular top-level still PNG, JPEG and WebP files.
+   Exclude links, hidden files, subdirectories and non-images. Extra valid
+   images participate even without Gallery IDs. Keep unrelated files and
+   ComfyUI intermediate output elsewhere.
+3. **Capture.** Before sending any bytes, the Backend saves the attempt ID,
+   batch revision, title, paid tier, original assignments and approval
+   revisions, ordered filenames, hashes, optional Gallery IDs and exclusions.
+   Save independent, durable copies of the exact files to send. Skip and
+   report unfinished or changing files individually without waiting for
+   ComfyUI. Do not require a match with Gallery count, paths or hashes.
+4. **Upload and verify.** Use the first included image as the cover and
+   the rest in order as inline images in the paid body. Bind the upload
+   record to the Patreon post ID. Verify the saved layout, order, access
+   and locked preview against this attempt's version. Immediately before
+   clicking, recheck the live claim, deadline, pause state, creator and
+   exact paid tier. Changes to the working copy alone cannot invalidate
+   the saved version. Any mismatch with Patreon requires reconciliation.
+5. **Settle once.** For automatic success or confirmed manual resolution,
+   record the post and the actual sent list in one Backend transaction
+   keyed by attempt and upload version. Count files without Gallery IDs.
+   Never infer identity from position or pixels. Apply the rules below.
+6. **Archive.** Move the matching version to `已發佈`, with batch ID and
+   verified Taipei publication date when available. If the working folder
+   changed, archive from the saved upload and leave the working files in
+   place. An archive failure retries only the local operation.
 
-### What a batch lock means today
+### Protecting edits made during publication
 
-The Backend checks the status of one batch when a client requests a change.
-This controls edits through the publishing page, Gallery, Discord and MCP.
-It does not lock the Windows directory, stop ComfyUI from writing files or
-prevent browsing. Other editable batches remain available.
+Compare each original member's approval and assignment revisions with the
+versions saved at capture. Record publication history independently. A
+rename or reorder alone does not count as a new approval or assignment.
 
-| Current batch status | Can the owner change membership, order, name, tier or withdraw approval? |
+| Situation at success | Result |
 | --- | --- |
-| Draft, ready or failed | Yes, via the applicable editing controls. Gallery's add-to-draft picker accepts drafts only. |
-| Publishing | No. The publisher has claimed this batch for the daily run. |
-| Needs check | No. Verify the outcome on Patreon first. A confirmed non-publication returns the batch to ready. |
-| Published | No. Preserve the published history. |
+| Original member unchanged and sent | Show as published. |
+| Original member unchanged and omitted | Remove its working assignment and withdraw the original approval. Keep the Gallery original. |
+| An omitted image moved from A to B, or was withdrawn and approved again | Preserve the newer assignment and approval even if it returned to A. |
+| A sent image was later withdrawn | Record its inclusion in the post and keep the later withdrawal. |
+| An image was added after capture | Keep it in the working copy. Exclude it from this post and from automatic withdrawal. |
+| The same filename was retouched later | Keep the new file. Archive the bytes actually sent. Preserve any replacement in working or recovery storage even if the original approval is withdrawn. |
 
-Today, marking ready authorizes the publisher. The batch stays ready and
-editable during advance draft preparation. A daily claim changes it to
-publishing and permits only one active attempt. A failure before posting
-returns it to an editable failed state. An unknown result or expiry of the
-30-minute claim leads to needs check, with edits still blocked.
-
-### Proposed protection during advance upload
-
-The folder design adds a short edit restriction when preparing a future
-draft. For example, if a user withdraws image 7 while the publisher is
-already sending it, the UI could otherwise report a withdrawal even though
-Patreon received it. This extra restriction is a proposal. It takes no
-daily claim and does not run for the entire wait until publication.
-
-Before capture, apply earlier withdrawals, verify the batch version and
-finish pending file operations. From capture until upload verification,
-reject competing edits and withdrawals with a visible reason. Release the
-restriction once the outcome is verified. After interruption, check the
-upload marker and linked post before resuming. If no send started, discard
-the unused selection and read the folder again.
-
-After preparation the owner can return the batch to draft to stop scheduling
-and edit it. Keep the Patreon draft link. Before reauthorizing, reconcile
-changes against that same post. Never silently replace remote media.
+Later edits stay unqueued. No completion or retry can overwrite a newer
+working title, tier, order or approval. A possible publish click or a
+30-minute claim expiry with no result requires checking the same post.
+Reconcile the exact attempted version before a retry. Bind retries to the
+same remote draft when one exists. Never treat the latest folder contents
+as proof of an earlier send.
 
 ### Failure handling and proposed limits
 
@@ -235,25 +242,25 @@ changes against that same post. Never silently replace remote media.
   and flag excess images without truncating or splitting. The [60-image
   trial](../../tasks/p10-00-first-check/evidence.md) succeeded. The platform
   limit remains unknown.
-- Extend verification for ComfyUI upscales using a memory-bounded preview.
-  The current 16-million-pixel threshold alone must never cause a complete
-  edit to be discarded, downsized for delivery or automatically withdrawn.
-  Test with a larger image before rollout. Surface a genuine format, decoder
-  or platform rejection for correction and retain approvals. Distinguish
-  this from an unfinished file at selection time.
-- A failed attempt, expired claim, unknown outcome or negative resolution
-  retains approvals and copies. Reconcile the same remote draft before
-  retrying. Never create a second post to fix an uncertain first one.
+- Verify large ComfyUI edits with memory-bounded previews. Test above
+  the former publisher's 16-million-pixel threshold. Do not discard,
+  downsize for delivery or withdraw a complete edit solely for exceeding
+  that threshold. Report a format, decoder or platform rejection for
+  correction and retain approvals. Distinguish this from an unfinished file.
+- Failure, expiry, uncertainty or confirmed non-publication causes no
+  automatic withdrawal or archival. Preserve working edits. Returning to
+  an eligible state never authorizes a second post or an automatic retry.
 - If publication is verified but the upload record is missing, record the
   post to prevent another click. Defer withdrawal and exact archival until
   the uploaded set can be verified.
 
 ## Backfill and first verification
 
-Coordinate the Backend release and separately installed Windows publisher.
-Suspend automated uploads for the cutover and reconcile open attempts.
-Inventory current approvals, batches, existing draft bindings and available
-space. Retain the installed publisher's draft IDs and upload markers.
+Coordinate the Backend change with the daily Codex automation and its
+Gallery instructions. Update claim and final checks together to use the
+saved upload version. Suspend automated uploads for the cutover and
+reconcile open attempts. Inventory approvals, batches, remote draft IDs,
+available upload evidence and free space. Keep earlier records intact.
 
 Build the initial tree in a separate staging directory. Include empty drafts, the pool,
 failed and ready batches, and published history. Resolve sources through
@@ -269,12 +276,10 @@ tree. If a copy failed or a destination conflicts, leave the prior workflow
 intact and report the discrepancy. A partial migration must never trigger
 automatic withdrawals. Once activated, only the live folder decides inclusion.
 
-For a legacy prepared draft, retain the verified local record and pinned
-Patreon ID. Resume automatically only if the creator, batch, title, tier,
-ordered IDs and fresh remote media checks all agree. Mark reconstructed
-archives as such. If evidence is incomplete or the owner changed a remote
-draft, require reconciliation of that post and its image mapping before
-resuming it. Never upload a replacement based on backfill alone.
+For an earlier draft, retain the original Patreon ID and evidence. Before
+resuming, require explicit recovery authorization and verify creator, batch,
+title, tier, order and media against that draft. Mark reconstructed archives
+as such. Never create a replacement post based on backfill alone.
 
 Follow [Phase 10 verification](../../roadmap/PHASE-10.md#verification).
 Exercise a retouch, a move, an omission below the selection minimum, a late
@@ -282,8 +287,10 @@ file change, positive and negative resolutions, and an archive retry. Check
 that the actual published count is correct and withdrawn originals remain
 selectable. Check counts across pages, an unnamed batch, a status change
 that empties the last page, and switching filters with checked images.
-Verify that an earlier withdrawal wins and a later competing edit is
-rejected during upload while the rest of Gallery stays usable.
+Verify that withdrawal before capture changes the upload. During a
+send, move an omitted image to B, withdraw a sent one and add a new one.
+Confirm all edits survive success, failure and delayed reconciliation.
+Check that an edit after success changes neither history nor queue.
 Report offline tests, Windows service checks, file readback and
 real publication separately. Design review and backfill grant no permission
 to create or publish a test post.
