@@ -1,9 +1,6 @@
 """Managed entry points exercise real HTTP adapters against offline transports."""
 import hashlib
 import json
-from pathlib import Path
-import runpy
-import shutil
 import time
 from unittest.mock import Mock
 
@@ -37,18 +34,17 @@ def managed(monkeypatch, tmp_path):
     monkeypatch.setenv("MCP_DISCORD_OPERATOR_TOKEN", "fixture")
     get_mcp_settings.cache_clear()
     monkeypatch.setattr(release, "session", release.Session.from_environment())
-    monkeypatch.setattr(release, "_start_heartbeat", Mock())
     yield state
     get_mcp_settings.cache_clear()
 
 
-@pytest.mark.parametrize("fault", ["stale", "expired", "unreadable", "held", "missing_dependency", "excluded"])
+@pytest.mark.parametrize("fault", ["stale", "failed", "unreadable", "held", "missing_dependency", "excluded"])
 async def test_direct_effects_require_current_open_capabilities(managed, monkeypatch, fault):
     state = snapshot("comfy", "comfy_admin", "discord", "delivery")
     if fault == "stale":
         state["epoch"] = "other"
-    elif fault == "expired":
-        state["checks"][2]["checked_at"] -= 301
+    elif fault == "failed":
+        state["checks"][2]["status"] = "failed"
     elif fault == "held":
         state["stage"] = "draining"
     elif fault == "missing_dependency":
@@ -72,7 +68,10 @@ async def test_direct_effects_require_current_open_capabilities(managed, monkeyp
 async def test_delivery_registers_before_recheck_and_preserves_authentication(managed, monkeypatch):
     from mcp_server import release
 
-    managed.write_text(json.dumps(snapshot("discord", "delivery")))
+    state = snapshot("discord", "delivery")
+    for check in state["checks"]:
+        check["checked_at"] -= 86400
+    managed.write_text(json.dumps(state))
     read = release.Session.snapshot
 
     def registered(self):
@@ -95,7 +94,6 @@ async def test_delivery_registers_before_recheck_and_preserves_authentication(ma
 
 
 async def test_held_health_proves_only_matching_activation_without_retagging(managed, monkeypatch):
-    from mcp_server import release
     from mcp_server.client import get_backend_client
 
     state = dict(snapshot(), stage="loaded", opened=[])
@@ -130,11 +128,12 @@ async def test_held_health_proves_only_matching_activation_without_retagging(man
     observed = json.loads(proof.read_bytes())
     assert 0 <= time.time() - observed.pop("checked_at") <= 10
     assert observed == dict(PIN, verified=True, client="offline-stdio")
-    release._start_heartbeat.assert_called_once()
-    assert release._start_heartbeat.call_args.args[-1] == "offline-stdio"
     context.session.client_params.clientInfo.name = "cli"
     await mcp.call_tool("health", {})
     assert json.loads(proof.read_bytes())["client"] == "offline-stdio"
+    other = managed.parent / ("mcp-" + hashlib.sha256(b"cli").hexdigest() + ".json")
+    assert json.loads(other.read_bytes())["client"] == "cli"
+    context.session.client_params.clientInfo.name = "offline-stdio"
     state["epoch"] = "activation2"
     managed.write_text(json.dumps(state))
     monkeypatch.setenv("AI_DRAWING_RELEASE_EPOCH", "activation2")
@@ -149,6 +148,39 @@ async def test_held_health_proves_only_matching_activation_without_retagging(man
     assert all(req.headers["X-AI-Drawing-Client"] == "mcp"
                and req.headers["X-AI-Drawing-Commit"] == COMMIT
                and req.headers["X-AI-Drawing-Epoch"] == PIN["epoch"] for req in requests)
+
+
+async def test_explicit_failed_health_replaces_only_this_clients_observation(managed, monkeypatch):
+    from mcp_server.tools import health
+
+    state = dict(snapshot(), stage="loaded", opened=[])
+    managed.write_text(json.dumps(state))
+    context = Mock()
+    monkeypatch.setattr(mcp, "get_context", lambda: context)
+    client = Mock()
+    monkeypatch.setattr(health, "_client", lambda: client)
+
+    def check(name, *, epoch=PIN["epoch"], offline=None):
+        def respond(path):
+            if path == offline:
+                raise httpx.ConnectError("offline")
+            if path == "/health":
+                return {"status": "healthy"}
+            return dict(state, loaded_commit=COMMIT, loaded_epoch=epoch)
+
+        context.session.client_params.clientInfo.name = name
+        client.get.side_effect = respond
+        return health.health()["release"]["verified"]
+
+    def verified(name):
+        proof = managed.parent / ("mcp-" + hashlib.sha256(name.encode()).hexdigest() + ".json")
+        return json.loads(proof.read_bytes())["verified"]
+
+    assert check("other")
+    for fault in ({"epoch": "different"}, {"offline": "/api/system/release"}, {"offline": "/health"}):
+        assert check("registered") and verified("registered")
+        assert not check("registered", **fault)
+        assert not verified("registered") and verified("other")
 
 
 @pytest.mark.parametrize("outcome", ["busy", "start_failed", "lost", "incomplete", "poll_error"])
@@ -204,112 +236,3 @@ async def test_lost_discord_send_holds_drain_even_on_force_resend(managed, monke
     _, refused = await mcp.call_tool("deliver_to_discord", dict(args, force_resend=True))
     assert not refused["ok"] and send.call_count == 1
     assert len(list(managed.parent.glob("effect-*.busy"))) == 1
-
-
-@pytest.fixture
-def production(tmp_path, monkeypatch):
-    source = Path(__file__).resolve().parents[2] / ".agents/skills"
-    project = tmp_path / "clients/project"
-    export = tmp_path / "clients" / COMMIT
-    for root in (project, export):
-        shutil.copytree(source, root / ".agents/skills")
-    monkeypatch.chdir(project)
-    status = tmp_path / "status/unified.json"
-    status.parent.mkdir()
-    evidence = tmp_path / "observations"
-    evidence.mkdir()
-    marker = project / ".agents/release.json"
-    marker.write_text(json.dumps(dict(PIN, state=str(status), observations=str(evidence))))
-    helper = runpy.run_path(str(project / ".agents/skills/production.py"))
-    return helper, status, evidence
-
-
-@pytest.mark.parametrize("skill,key", [("ai-drawing-patreon", "patreon"), ("civitai-to-template", "civitai")])
-def test_project_probe_never_claims_or_certifies_a_different_skill(production, monkeypatch, skill, key):
-    helper, status, evidence = production
-    state = dict(snapshot(), stage="loaded", opened=[])
-    status.write_text(json.dumps(state))
-    probe = Mock(return_value=dict(state, loaded_commit=COMMIT, loaded_epoch=PIN["epoch"], admitted=[]))
-    invoke = helper["invoke"]
-    monkeypatch.setitem(invoke.__globals__, "request", probe)
-    source = Path.cwd() / ".agents/skills" / skill / "SKILL.md"
-    result = invoke(source, "verify")
-    assert result["verified"] and result["pin"]
-    probe.assert_called_once()
-    assert probe.call_args.args[1:] == ("GET", "/api/system/release")
-    assert probe.call_args.args[0]["X-AI-Drawing-Client"] == key
-    proof = evidence / (key + ".json")
-    assert json.loads(proof.read_bytes())["epoch"] == PIN["epoch"]
-    proof.unlink()
-    with pytest.raises(helper["Stopped"]):
-        invoke(status.parents[1] / "clients" / COMMIT / ".agents/skills" / skill / "SKILL.md", "verify")
-    probe.return_value["loaded_epoch"] = "other"
-    with pytest.raises(helper["Stopped"]):
-        invoke(source, "verify")
-    assert not proof.exists()
-
-
-def test_patreon_pins_each_head_and_keeps_only_attempt_settlement_during_drain(production, monkeypatch):
-    helper, status, _ = production
-    state = snapshot("patreon", "automation")
-    status.write_text(json.dumps(state))
-    calls = []
-
-    def send(headers, method, path, body=None):
-        assert headers["X-AI-Drawing-Client"] == "patreon"
-        assert headers["X-AI-Drawing-Epoch"] == PIN["epoch"]
-        if path == "/api/system/release":
-            return dict(state, loaded_commit=COMMIT, loaded_epoch=PIN["epoch"], admitted=state["opened"])
-        calls.append((method, path))
-        if path.endswith("/state"):
-            return {"folders_enabled": True, "settings": {"paused": False},
-                    "next_run": {"batch_id": 27}}
-        return {}
-
-    invoke = helper["invoke"]
-    monkeypatch.setitem(invoke.__globals__, "request", send)
-    path = Path.cwd() / ".agents/skills/ai-drawing-patreon/SKILL.md"
-    pin = invoke(path, "verify")["pin"]
-    with pytest.raises(helper["Stopped"]):
-        invoke(path, "claim", pin="wrong", number=27)
-    invoke(path, "claim", pin=pin, number=27)
-    state.update(stage="draining", opened=[])
-    status.write_text(json.dumps(state))
-    with pytest.raises(helper["Stopped"]):
-        invoke(path, "claim", pin=pin, number=28)
-    invoke(path, "report", pin=pin, number=54, payload={"outcome": "unknown_after_publish"})
-    assert [path for method, path in calls if method == "POST"] == [
-        "/api/publishing/claims?codex_head=27", "/api/publishing/attempts/54/report",
-    ]
-
-
-def test_project_skill_cannot_borrow_mcp_or_another_activation(production, monkeypatch):
-    helper, status, _ = production
-    state = snapshot("resources", "civitai")
-    status.write_text(json.dumps(state))
-    invoke = helper["invoke"]
-    probe = Mock(return_value=dict(state, loaded_commit=COMMIT, loaded_epoch=PIN["epoch"],
-                                   admitted=state["opened"]))
-    monkeypatch.setitem(invoke.__globals__, "request", probe)
-    path = Path.cwd() / ".agents/skills/civitai-to-template/SKILL.md"
-    pin = invoke(path, "verify")["pin"]
-    assert invoke(path, "permit", pin=pin, operation="resources")["permitted"] == "resources"
-    state["opened"] = ["backend", "data", "mcp", "resources"]
-    status.write_text(json.dumps(state))
-    with pytest.raises(helper["Stopped"], match="release_closed"):
-        invoke(path, "permit", pin=pin, operation="resources")
-    marker = Path(".agents/release.json")
-    marker.write_text(json.dumps(dict(json.loads(marker.read_bytes()), epoch="replacement")))
-    with pytest.raises(helper["Stopped"], match="release_stale"):
-        invoke(path, "permit", pin=pin, operation="resources")
-
-
-def test_incomplete_project_skill_cannot_refresh_its_proof(production, monkeypatch):
-    helper, _, evidence = production
-    path = Path.cwd() / ".agents/skills/civitai-to-template/SKILL.md"
-    path.with_name("reference.md").unlink()
-    invoke = helper["invoke"]
-    monkeypatch.setitem(invoke.__globals__, "request", lambda *args: pytest.fail("unverified request"))
-    with pytest.raises(helper["Stopped"], match="skill_build_mismatch"):
-        invoke(path, "verify")
-    assert not (evidence / "civitai.json").exists()

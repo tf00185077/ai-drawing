@@ -3,8 +3,8 @@ import { releaseId, releasePath, staleEvent, type Snapshot } from "../api/releas
 
 const names: Record<string, string> = {
   backend: "Backend", data: "資料庫", comfy: "ComfyUI", workbench: "Workbench",
-  mcp: "MCP", discord: "Discord Bot", direct: "本機操作工具", patreon: "Patreon Skill",
-  civitai: "Civitai Skill", automation: "自動發布", generation: "生圖與影片", series: "系列分派",
+  mcp: "MCP", discord: "Discord Bot", direct: "本機操作工具", patreon: "Patreon Skill 檔案",
+  civitai: "Civitai Skill 檔案", automation: "自動發布", generation: "生圖與影片", series: "系列分派",
   library: "圖庫與配方編輯", training: "模型訓練", caption: "標註", history: "歷史匯入",
   resources: "下載與註冊", delivery: "Discord 傳送", publishing: "發布管理", comfy_admin: "ComfyUI 管理",
 };
@@ -21,6 +21,7 @@ const actions: Record<string, string> = {
   open: "開放", ack: "簽收結果", repair: "修復本版", rollback: "回退", cancel: "取消切換",
 };
 const short = (value?: string | null) => value?.slice(0, 8) || "—";
+const fileChecks = new Set(["patreon", "civitai"]);
 
 export function StaleNotice() {
   const [stale, setStale] = useState(false);
@@ -61,7 +62,7 @@ export default function ReleasePanel() {
 
   if (!releaseId) return null;
   const visible = state && !error ? state : null;
-  const admitted = visible?.admitted ?? visible?.opened ?? [];
+  const admitted = (visible?.admitted ?? visible?.opened ?? []).filter(key => !fileChecks.has(key));
   return <section className="mt-6 rounded-xl border border-slate-700 bg-slate-900/60 p-5" aria-label="部署版本">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-semibold text-white">部署版本
@@ -79,7 +80,7 @@ export default function ReleasePanel() {
         <span title={visible.loaded_commit}>Backend　{short(visible.loaded_commit)}</span>
         <span title={releaseId}>此分頁　{short(releaseId)}</span>
         <span title={visible.previous}>前一版　{short(visible.previous)}</span>
-        <span>開放　{admitted.length} / {visible.enabled.length}</span>
+        <span>開放　{admitted.length} / {visible.enabled.filter(key => !fileChecks.has(key)).length}</span>
       </p>
       {visible.target && visible.target !== visible.commit &&
         <p className="mb-3 text-sm text-amber-200">候選版本{stages[visible.decision_stage ?? ""]}。下方顯示目前服務的檢查結果。</p>}
@@ -99,7 +100,7 @@ export default function ReleasePanel() {
               <td className={status === "passed" ? "text-emerald-300" : status === "failed" ? "text-rose-300" : "text-amber-200"}>
                 <span className="whitespace-nowrap pr-4">{findings[status] ?? status}</span>
               </td>
-              <td className="whitespace-nowrap pr-4">{admitted.includes(key) ? "已開放" :
+              <td className="whitespace-nowrap pr-4">{fileChecks.has(key) ? "僅檢查檔案" : admitted.includes(key) ? "已開放" :
                 visible.authorized?.includes(key) ? "已核可，暫停中" : "未開放"}</td>
               <td className="pr-4 font-mono" title={check?.observed ?? ""}>{short(check?.observed)}</td>
               <td className="pr-4 text-xs text-slate-400">{check?.source} {check?.checked_at

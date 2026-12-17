@@ -39,9 +39,9 @@ def managed(tmp_path):
     })
     DeliveryLedger.provision(config.delivery_ledger_path, binding=ledger_binding(config))
 
-    def publish(*opened, epoch="one", stage="partial", expired=""):
+    def publish(*opened, epoch="one", stage="partial", failed=""):
         caps = ["backend", "data", "comfy", *opened]
-        checks = [dict(id=key, status="passed", observed=COMMIT, checked_at=time.time() - (301 if key == expired else 0))
+        checks = [dict(id=key, status="failed" if key == failed else "passed", observed=COMMIT, checked_at=time.time() - 86400)
                   for key in caps]
         state.write_text(json.dumps(dict(commit=COMMIT, epoch=epoch, stage=stage, opened=caps,
                                          enabled=caps, selected=caps, checks=checks)))
@@ -152,7 +152,23 @@ async def test_managed_owner_logs_in_while_held_and_backs_up_only_after_drain(ma
     assert ledger.with_name(f"{ledger.name}.{digest}.bak.checkpoint").read_bytes() == ledger.with_suffix(".json.checkpoint").read_bytes()
 
 
-async def test_stale_mcp_or_wrong_subset_cannot_send_and_drain_during_lookup_fences_send(managed, gateway):
+async def test_disconnected_gateway_requires_command_check_on_resume(managed, gateway):
+    client, tree, _ = gateway
+    managed.publish("discord", "delivery")
+    assert client.admission.status()["state"] == "open"
+    await client.on_disconnect()
+    assert client.admission.status()["state"] == "closed"
+    client.ws = SimpleNamespace(open=True)
+    tree.fetch_commands.side_effect = OSError("offline")
+    await client.on_resumed()
+    assert client.admission.status()["state"] == "closed"
+    tree.fetch_commands.side_effect = None
+    await client.on_resumed()
+    assert client.admission.status()["state"] == "open"
+
+
+@pytest.mark.parametrize("identity", [{}, TAGS], ids=["legacy", "managed"])
+async def test_operator_delivery_respects_authentication_activation_and_drain(managed, gateway, identity):
     client, tree, api = gateway
     server = client.operator_delivery_server
     channel = SimpleNamespace(guild=SimpleNamespace(id=1), send=AsyncMock(return_value=SimpleNamespace(id=123)))
@@ -165,28 +181,32 @@ async def test_stale_mcp_or_wrong_subset_cannot_send_and_drain_during_lookup_fen
             json=AsyncMock(return_value={"job_id": "00000000-0000-0000-0000-000000000123", "destination_alias": "room"}),
         ))
 
-    managed.publish("discord", "delivery", "mcp")
-    assert (await request({})).status >= 400
-    assert (await request({**TAGS, "X-AI-Drawing-Epoch": "old"})).status >= 400
+    opened = ("discord", "delivery", "mcp") if identity else ("discord", "delivery")
+    managed.publish(*opened)
+    assert (await request({**identity, "Authorization": "Bearer wrong"})).status == 401
+    assert (await request({"X-AI-Drawing-Epoch": "one"})).status == 409
+    assert (await request({**TAGS, "X-AI-Drawing-Epoch": "old"})).status == 409
     managed.publish("discord", "delivery")
-    assert (await request(TAGS)).status >= 400
-    managed.publish("discord", "delivery", "mcp", stage="draining")
-    assert (await request(TAGS)).status >= 400
-    managed.publish("discord", "delivery", "mcp", expired="discord")
-    assert (await request(TAGS)).status >= 400
+    assert (await request(TAGS)).status == 503
+    managed.publish("discord", "mcp")
+    assert (await request(identity)).status == 503
+    managed.publish(*opened, stage="draining")
+    assert (await request(identity)).status == 503
+    managed.publish(*opened, failed="discord")
+    assert (await request(identity)).status == 503
     api.collect_job_result.assert_not_called()
-    managed.publish("discord", "delivery", "mcp")
+    managed.publish(*opened)
 
     def fence(_):
-        managed.publish("discord", "delivery", "mcp", epoch="two")
+        managed.publish(*opened, epoch="two")
         return api.collect_job_result.return_value
     api.collect_job_result.side_effect = fence
-    assert (await request(TAGS)).status >= 400
+    assert (await request(identity)).status >= 400
     channel.send.assert_not_called()
     assert client.ledger.uncertain_count == 0
     api.collect_job_result.side_effect = None
-    managed.publish("discord", "delivery", "mcp")
-    assert (await request(TAGS)).status == 200
+    managed.publish(*opened)
+    assert (await request(identity)).status == 200
     channel.send.assert_awaited_once()
 
 

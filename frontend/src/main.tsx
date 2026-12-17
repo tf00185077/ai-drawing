@@ -12,14 +12,10 @@ if (releaseId) {
         headers: { "X-AI-Drawing-Commit": build, "X-AI-Drawing-Epoch": epoch },
       }).catch(() => undefined);
     });
-  // Other screens also need a fresh browser/API handshake during a long review.
+  // Check for a switch when returning to an existing draft.
   const refresh = () => { void window.fetch(releasePath).catch(() => undefined); };
-  const timer = window.setInterval(refresh, 60_000);
   window.addEventListener("focus", refresh);
-  window.addEventListener(staleEvent, () => {
-    window.clearInterval(timer);
-    window.removeEventListener("focus", refresh);
-  }, { once: true });
+  window.addEventListener(staleEvent, () => window.removeEventListener("focus", refresh), { once: true });
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

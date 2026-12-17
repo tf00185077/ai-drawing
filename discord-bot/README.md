@@ -76,12 +76,15 @@ privately and obtain separate approval for any registration change.
 `local_closed` reports a local stop or hold independently of release admission.
 A competing owner cannot log in or certify a drain.
 
-Callbacks, notification polling, acknowledgments and replies require fresh
-passed checks for the pinned commit and an explicitly opened Discord entry and delivery operation.
+Callbacks, notification polling, acknowledgments and replies require passed checks
+for the pinned commit and an explicitly opened Discord entry and delivery operation.
 Generation, series and publishing actions additionally need the corresponding
-operation. Operator delivery requires MCP admission and its matching startup
-headers as well as bearer authentication. Missing state, a changed epoch,
-expired checks or a lost gateway suspend effects. To stop a managed Bot, use
+operation. Every operator delivery requires bearer authentication and an allowed
+destination. Legacy callers can omit all release headers. A caller supplying
+any release header also needs MCP admission and all matching startup headers.
+Checks remain valid for the activation. Missing state, a changed epoch, a
+failed check or a lost gateway suspend effects. Reconnecting triggers another
+command check. To stop a managed Bot, use
 Ctrl+C or the authenticated `POST /operator/v1/maintenance/close` with
 `{"timeout":30,"stop":true}`. On HTTP 202, wait for active work to finish and
 request the stop again. Verify process exit and the matching positive receipt

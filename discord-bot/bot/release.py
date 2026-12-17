@@ -7,7 +7,6 @@ import inspect
 import json
 from pathlib import Path
 import re
-import time
 
 
 @dataclass(frozen=True)
@@ -58,10 +57,9 @@ class Release:
                 required.add("generation")
             if "generation" in required:
                 required.add("comfy")
-            now = time.time()
             return (len(checks) == len(data["checks"]) and required.issubset(data["opened"])
                     and all(checks[key]["status"] == "passed" and checks[key]["observed"] == self.commit
-                            and 0 <= now - checks[key]["checked_at"] <= 300 for key in required))
+                            for key in required))
         except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
             return False
 
@@ -123,14 +121,12 @@ class Readiness:
         self._lock = asyncio.Lock()
         self.changes = []
         self._checked_socket = None
-        self._checked_at = 0.0
 
     def ready(self):
         return bool(self.client.is_ready() and self.client.ws and self.client.ws.open)
 
     def verified(self):
-        return (self.ready() and self.client.ws is self._checked_socket
-                and not self.changes and time.monotonic() - self._checked_at < 120)
+        return self.ready() and self.client.ws is self._checked_socket and not self.changes
 
     def invalidate(self):
         self._checked_socket = None
@@ -141,12 +137,11 @@ class Readiness:
             if not self.ready():
                 self.invalidate()
                 self.changes = []
-            elif force or socket is not self._checked_socket or time.monotonic() - self._checked_at >= 60:
+            elif force or socket is not self._checked_socket:
                 try:
                     registered = await asyncio.wait_for(self.tree.fetch_commands(guild=self.guild), timeout=2)
                     self.changes = _changes(self.tree, self.guild, registered)
                 except Exception:
                     self.changes = ["guild command check unavailable"]
-                self._checked_at = time.monotonic()
                 self._checked_socket = socket
             return {"ready": self.ready(), "commands": self.verified(), "command_changes": self.changes}

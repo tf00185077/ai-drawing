@@ -110,10 +110,14 @@ class OperatorDeliveryServer:
 
     async def _handle_delivery(self, request: web.Request) -> web.Response:
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
-        if self.admission.release and not self.admission.release.matches_operator(request.headers):
-            return self._error("release_stale", "MCP identity missing or stale", 409)
+        release = self.admission.release
+        operations = ("delivery",)
+        if release and any(key in request.headers for key in release.headers()):
+            if not release.matches_operator(request.headers):
+                return self._error("release_stale", "MCP identity incomplete or stale", 409)
+            operations = ("mcp", "delivery")
         try:
-            with self.admission.enter("operator", "mcp", "delivery"):
+            with self.admission.enter("operator", *operations):
                 return await self._admitted_delivery(request)
         except MaintenanceClosed:
             return self._error('maintenance_closed','maintenance admission is closed',503)

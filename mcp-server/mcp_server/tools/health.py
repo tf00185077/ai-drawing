@@ -105,8 +105,8 @@ def _not_observed(component: str, error: dict[str, Any]) -> dict[str, Any]:
 def health() -> dict[str, Any]:
     """Read Backend, ComfyUI and worker reachability. Managed sessions also show the pinned MCP and answering Backend versions, including during maintenance."""
     client = _client()
-    data = release.health(client)
     _, error = _read(client, "/health", _BackendStatus)
+    data = release.health(client, backend_reachable=error is None)
     if error:
         return {**data, "backend": {"reachable": False, "reason_code": error["code"], "reason": error["message"], "read_error": error},
                 "comfyui": _not_observed("Backend-local ComfyUI", error),

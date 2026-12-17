@@ -43,10 +43,7 @@ export function releaseFetch(build: string, send: typeof fetch, onStale: () => v
     if (!epoch) stop();
     if (url.pathname === releasePath && method === "GET") {
       const response = await send(input, { ...init, cache: "no-store" });
-      if (response.ok) {
-        if ((await identity(response.clone(), build)) !== epoch) stop();
-        else if (!stale && epoch) reportBuild?.(build, epoch);
-      }
+      if (response.ok && (await identity(response.clone(), build)) !== epoch) stop();
       return response;
     }
     if (stale || !epoch) {

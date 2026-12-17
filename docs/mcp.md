@@ -40,19 +40,20 @@ cannot check that registration. Managed `data.release` shows the MCP
 `commit` and `epoch`, the answering Backend's `loaded_commit` and
 `loaded_epoch` when available, and `verified`. During attended setup compare
 `data.release.client` from the actual stdio initialization with the protected
-`mcp_client` setting. A matching read-only `/api/system/release` round trip
-with a valid client name starts observation refresh every minute, keeping
-that name. The launcher checks the name independently. A test harness
-reports its own name. An absent or malformed name cannot produce evidence.
+`mcp_client` setting. Each explicit `health` call records the result of
+the read-only `/health` and `/api/system/release` checks for that client and activation.
+The result has no time limit. A failed recheck replaces the previous result
+for that client. Other clients keep separate files. The launcher checks the
+name independently. An absent or malformed name cannot produce evidence.
 During maintenance, dependency reads are withheld. Verification gives no
 permission to submit work. A stale conversation keeps its original tags.
 Use a fresh Codex session to verify the new release.
 
 Managed Backend requests carry the startup identity. Direct administration
-also needs fresh admission for MCP, ComfyUI and `comfy_admin`. Discord sends
+also needs open admission for MCP, ComfyUI and `comfy_admin`. Discord sends
 need MCP, Discord and `delivery`, the operator token and an allowed destination.
 Both paths register a busy marker before rechecking the release. Missing,
-mismatched or expired evidence closes the operation. A lost response,
+mismatched or failed checks close the operation. A lost response,
 unverified send or Manager installation still busy at the polling deadline
 returns `direct_effect_unconfirmed` with the marker name. The marker holds
 drain and further calls to that direct service, including forced resends.

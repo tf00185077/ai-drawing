@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import threading
 import time
 from uuid import uuid4
 
@@ -55,22 +54,14 @@ class Session:
         if any(not isinstance(state[key], list) or not required <= set(state[key])
                for key in ("enabled", "selected", "opened")):
             return False
-        now = time.time()
         checks = {row["id"]: row for row in state["checks"]}
         if len(checks) != len(state["checks"]):
             return False
-        for key in required:
-            check = checks[key]
-            if (check["status"] != "passed"
-                    or check["observed"] != self.commit or type(check["checked_at"]) not in (int, float)
-                    or not 0 <= now - check["checked_at"] <= 300):
-                return False
-        return True
+        return all(checks[key]["status"] == "passed" and checks[key]["observed"] == self.commit
+                   for key in required)
 
 
 session = Session.from_environment()
-_heartbeat_lock = threading.Lock()
-_heartbeat = None
 _pending = ContextVar("direct_request_pending", default=False)
 _READ_ERRORS = (OSError, KeyError, ValueError, TypeError, AttributeError, RecursionError, OverflowError)
 
@@ -165,37 +156,44 @@ def direct_effect(*capabilities):
     return decorate
 
 
-def observe(client, name):
+def observe(client, name, backend_reachable):
     """Report the pinned and answering builds separately even for a stale process."""
     result = {"commit": session.commit, "epoch": session.epoch, "client": name, "verified": False}
     try:
         report = client.get("/api/system/release")
         if re.fullmatch("[a-f0-9]{40}", report["loaded_commit"]) and _token(report["loaded_epoch"]):
             result.update(loaded_commit=report["loaded_commit"], loaded_epoch=report["loaded_epoch"])
+    except _READ_ERRORS + (httpx.HTTPError,):
+        report = {}
+    if not name:
+        return result
+    try:
+        # Only a client pinned to this activation may replace its last check.
         state = session.snapshot()
-        if (not name or result.get("loaded_commit") != session.commit or result.get("loaded_epoch") != session.epoch
-                or any(report.get(key) != state[key] for key in ("request_id", "commit", "epoch"))
-                or state["stage"] not in {"staged", "draining", "drained", "loaded", "checked",
-                                          "selected", "opening", "open", "partial", "blocked"}):
-            return result
+        verified = (backend_reachable and result.get("loaded_commit") == session.commit
+                    and result.get("loaded_epoch") == session.epoch
+                    and all(report.get(key) == state[key] for key in ("request_id", "commit", "epoch"))
+                    and state["stage"] in {"staged", "draining", "drained", "loaded", "checked",
+                                           "selected", "opening", "open", "partial", "blocked"})
         proof = dict(commit=session.commit, epoch=session.epoch, request_id=state["request_id"],
-                     checked_at=time.time(), verified=True, client=name)
+                     checked_at=time.time(), verified=verified, client=name)
         temporary = session.observations / f"mcp-{uuid4()}.tmp"
         try:
             with temporary.open("x", encoding="utf-8") as stream:
                 json.dump(proof, stream)
-            # Independent stdio clients must not race the registered host's heartbeat.
+            # Keep independent stdio clients from replacing the registered host's observation.
             client_id = hashlib.sha256(name.encode()).hexdigest()
             temporary.replace(session.observations / f"mcp-{client_id}.json")
         finally:
             temporary.unlink(missing_ok=True)
-        result.update(verified=True, stage=state["stage"])
-    except _READ_ERRORS + (httpx.HTTPError,):
+        if verified:
+            result.update(verified=True, stage=state["stage"])
+    except _READ_ERRORS:
         pass
     return result
 
 
-def health(client):
+def health(client, *, backend_reachable):
     if session is None:
         return {}
     from mcp_server.server import mcp
@@ -206,22 +204,7 @@ def health(client):
         name = None
     if not isinstance(name, str) or not re.fullmatch("[a-zA-Z0-9_.:-]{1,128}", name):
         name = None
-    result = observe(client, name)
-    if result["verified"]:
-        _start_heartbeat(client, name)
-    else:
+    result = observe(client, name, backend_reachable)
+    if not result["verified"]:
         result["hint"] = "Verify the registered MCP launcher and Backend from a fresh session."
     return {"release": result}
-
-
-def _start_heartbeat(client, name):
-    def refresh():
-        while True:
-            time.sleep(60)
-            observe(client, name)
-
-    global _heartbeat
-    with _heartbeat_lock:
-        if _heartbeat is None or not _heartbeat.is_alive():
-            _heartbeat = threading.Thread(target=refresh, daemon=True, name="mcp-release")
-            _heartbeat.start()
