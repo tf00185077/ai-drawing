@@ -1,5 +1,6 @@
 """A stdio process keeps the launcher's identity for its entire lifetime."""
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
 import json
@@ -69,6 +70,7 @@ class Session:
 session = Session.from_environment()
 _heartbeat_lock = threading.Lock()
 _heartbeat = None
+_pending = ContextVar("direct_request_pending", default=False)
 _READ_ERRORS = (OSError, KeyError, ValueError, TypeError, AttributeError, RecursionError, OverflowError)
 
 
@@ -83,6 +85,26 @@ def transport_options():
     return {"headers": headers(), "trust_env": False} if session else {}
 
 
+def sending():
+    """From the first POST until a definitive answer, an interrupted call holds drain."""
+    if session:
+        _pending.set(True)
+
+
+def settled():
+    _pending.set(False)
+
+
+def first_post_failed(exc):
+    # A connection failure before sending or an explicit rejection is definitive.
+    # Never use this exception after the Manager has already queued the install.
+    if isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)) or (
+        isinstance(exc, httpx.HTTPStatusError) and 400 <= exc.response.status_code < 500
+        and exc.response.status_code != 408
+    ):
+        settled()
+
+
 def direct_effect(*capabilities):
     """Register first. Drain can then either see the marker or deny the recheck."""
     required = {"backend", "data", "mcp", *capabilities}
@@ -94,13 +116,21 @@ def direct_effect(*capabilities):
                 return func(*args, **kwargs)
             marker = session.observations / f"effect-{uuid4()}.busy"
             created = False
+            token = _pending.set(False)
             try:
                 try:
                     if not marker.is_absolute():
                         raise ValueError
-                    marker.touch(exist_ok=False)
-                    created = True
-                    permitted = session.allows(required)
+                    with marker.open("x", encoding="ascii") as stream:
+                        created = True
+                        stream.write(capabilities[0])
+                    # Concurrent and unresolved actions on the same direct service
+                    # cannot safely be replayed, even from a new stdio session.
+                    others = (file for file in marker.parent.iterdir()
+                              if file != marker and file.match("effect-*.busy"))
+                    permitted = session.allows(required) and all(
+                        file.read_text(encoding="ascii") in {"comfy_admin", "delivery"} - {capabilities[0]}
+                        for file in others)
                 except _READ_ERRORS:
                     permitted = False
                 if not permitted:
@@ -108,9 +138,23 @@ def direct_effect(*capabilities):
                         "code": "release_closed", "message": "Direct action is held for this release.",
                         "hint": "Check release status and use a current, admitted MCP session.",
                     }}
-                return func(*args, **kwargs)
+                try:
+                    result = func(*args, **kwargs)
+                except Exception:
+                    if not _pending.get():
+                        raise
+                if _pending.get():
+                    return {"ok": False, "error": {
+                        "code": "direct_effect_unconfirmed",
+                        "message": "The direct request may still be active. Maintenance drain is held.",
+                        "hint": "Do not repeat the action. Reconcile the original result and busy marker.",
+                        "details": {"marker": marker.name},
+                    }}
+                return result
             finally:
-                if created:
+                retain = _pending.get()
+                _pending.reset(token)
+                if created and not retain:
                     # A stranded marker keeps drain closed. Never obscure a send receipt.
                     try:
                         marker.unlink()
@@ -120,21 +164,21 @@ def direct_effect(*capabilities):
     return decorate
 
 
-def observe(client):
+def observe(client, name):
     """Report the pinned and answering builds separately even for a stale process."""
-    result = {"commit": session.commit, "epoch": session.epoch, "verified": False}
+    result = {"commit": session.commit, "epoch": session.epoch, "client": name, "verified": False}
     try:
         report = client.get("/api/system/release")
         if re.fullmatch("[a-f0-9]{40}", report["loaded_commit"]) and _token(report["loaded_epoch"]):
             result.update(loaded_commit=report["loaded_commit"], loaded_epoch=report["loaded_epoch"])
         state = session.snapshot()
-        if (result.get("loaded_commit") != session.commit or result.get("loaded_epoch") != session.epoch
+        if (not name or result.get("loaded_commit") != session.commit or result.get("loaded_epoch") != session.epoch
                 or any(report.get(key) != state[key] for key in ("request_id", "commit", "epoch"))
                 or state["stage"] not in {"staged", "draining", "drained", "loaded", "checked",
                                           "selected", "opening", "open", "partial", "blocked"}):
             return result
         proof = dict(commit=session.commit, epoch=session.epoch, request_id=state["request_id"],
-                     checked_at=time.time(), verified=True)
+                     checked_at=time.time(), verified=True, client=name)
         temporary = session.observations / f"mcp-{uuid4()}.tmp"
         try:
             with temporary.open("x", encoding="utf-8") as stream:
@@ -151,19 +195,27 @@ def observe(client):
 def health(client):
     if session is None:
         return {}
-    result = observe(client)
+    from mcp_server.server import mcp
+
+    try:
+        name = mcp.get_context().session.client_params.clientInfo.name
+    except (LookupError, ValueError, RuntimeError, AttributeError, TypeError):
+        name = None
+    if not isinstance(name, str) or not re.fullmatch("[a-zA-Z0-9_.:-]{1,128}", name):
+        name = None
+    result = observe(client, name)
     if result["verified"]:
-        _start_heartbeat(client)
+        _start_heartbeat(client, name)
     else:
         result["hint"] = "Verify the registered MCP launcher and Backend from a fresh session."
     return {"release": result}
 
 
-def _start_heartbeat(client):
+def _start_heartbeat(client, name):
     def refresh():
         while True:
             time.sleep(60)
-            observe(client)
+            observe(client, name)
 
     global _heartbeat
     with _heartbeat_lock:

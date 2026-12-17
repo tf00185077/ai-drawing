@@ -114,13 +114,23 @@ async def test_held_health_proves_only_matching_activation_without_retagging(man
     monkeypatch.setattr(httpx, "Client", lambda **kw: sync(transport=transport, **kw))
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: aio(transport=transport, **kw))
     proof = managed.parent / "mcp.json"
+    _, unknown = await mcp.call_tool("health", {})
+    assert not unknown["data"]["release"]["verified"] and not proof.exists()
+    context = Mock()
+    monkeypatch.setattr(mcp, "get_context", lambda: context)
+    context.session.client_params.clientInfo.name = "bad\nname"
+    _, malformed = await mcp.call_tool("health", {})
+    assert not malformed["data"]["release"]["verified"] and not proof.exists()
+    context.session.client_params.clientInfo.name = "offline-stdio"
     _, first = await mcp.call_tool("health", {})
     assert first["data"]["release"]["verified"]
+    assert first["data"]["release"]["client"] == "offline-stdio"
     assert all(req.url.path in ("/health", "/api/system/release") for req in requests)
     observed = json.loads(proof.read_bytes())
     assert 0 <= time.time() - observed.pop("checked_at") <= 10
-    assert observed == dict(PIN, verified=True)
+    assert observed == dict(PIN, verified=True, client="offline-stdio")
     release._start_heartbeat.assert_called_once()
+    assert release._start_heartbeat.call_args.args[-1] == "offline-stdio"
     state["epoch"] = "activation2"
     managed.write_text(json.dumps(state))
     monkeypatch.setenv("AI_DRAWING_RELEASE_EPOCH", "activation2")
@@ -135,6 +145,61 @@ async def test_held_health_proves_only_matching_activation_without_retagging(man
     assert all(req.headers["X-AI-Drawing-Client"] == "mcp"
                and req.headers["X-AI-Drawing-Commit"] == COMMIT
                and req.headers["X-AI-Drawing-Epoch"] == PIN["epoch"] for req in requests)
+
+
+@pytest.mark.parametrize("outcome", ["busy", "start_failed", "lost", "incomplete", "poll_error"])
+async def test_uncertain_install_holds_drain_and_never_requeues(managed, monkeypatch, outcome):
+    from mcp_server.tools import comfyui_nodes
+
+    managed.write_text(json.dumps(snapshot("comfy", "comfy_admin")))
+    manager = Mock()
+    manager.get.side_effect = [
+        {"pack": [["Example"]]},
+        httpx.ReadError("poll failed") if outcome == "poll_error" else
+        {} if outcome == "incomplete" else {"is_processing": True, "in_progress_count": 1},
+    ]
+    if outcome == "start_failed":
+        manager.post.side_effect = [{}, httpx.ConnectError("stopped after queueing")]
+    if outcome == "lost":
+        manager.post.side_effect = httpx.ReadTimeout("installation response lost")
+    monkeypatch.setattr(comfyui_nodes, "_get_comfyui_client", lambda: manager)
+    monkeypatch.setattr(comfyui_nodes, "_INSTALL_POLL_TIMEOUT_SECONDS", 0.01)
+    monkeypatch.setattr(comfyui_nodes, "_INSTALL_POLL_INTERVAL_SECONDS", 0.02)
+    args = {"action": "install_node", "node_class_names": ["Example"]}
+    _, result = await mcp.call_tool("comfyui_admin", args)
+    assert result["error"]["code"] == "direct_effect_unconfirmed"
+    assert len(list(managed.parent.glob("effect-*.busy"))) == 1
+    _, refused = await mcp.call_tool("comfyui_admin", args)
+    assert not refused["ok"]
+    assert manager.post.call_count == (1 if outcome == "lost" else 2)
+
+
+@pytest.mark.parametrize("accepted", [True, False])
+async def test_confirmed_install_or_definite_rejection_releases_drain(managed, monkeypatch, accepted):
+    from mcp_server.tools import comfyui_nodes
+
+    managed.write_text(json.dumps(snapshot("comfy", "comfy_admin")))
+    manager = Mock()
+    manager.get.side_effect = [{"pack": [["Example"]]}, {"is_processing": False, "in_progress_count": 0}]
+    if not accepted:
+        manager.post.side_effect = httpx.HTTPStatusError(
+            "refused", request=httpx.Request("POST", "http://fixture/"), response=httpx.Response(403))
+    monkeypatch.setattr(comfyui_nodes, "_get_comfyui_client", lambda: manager)
+    _, result = await mcp.call_tool("comfyui_admin", {"action": "install_node", "node_class_names": ["Example"]})
+    assert result["ok"] is accepted
+    assert not list(managed.parent.glob("effect-*.busy"))
+
+
+async def test_lost_discord_send_holds_drain_even_on_force_resend(managed, monkeypatch):
+    managed.write_text(json.dumps(snapshot("discord", "delivery")))
+    send = Mock(side_effect=httpx.ReadTimeout("receipt lost"))
+    monkeypatch.setattr(httpx, "post", send)
+    args = {"job_id": "job", "destination_alias": "fixture"}
+    _, result = await mcp.call_tool("deliver_to_discord", args)
+    assert result["error"]["code"] == "direct_effect_unconfirmed"
+    _, refused = await mcp.call_tool("deliver_to_discord", dict(args, force_resend=True))
+    assert not refused["ok"] and send.call_count == 1
+    assert len(list(managed.parent.glob("effect-*.busy"))) == 1
 
 
 @pytest.fixture

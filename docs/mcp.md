@@ -38,8 +38,12 @@ stdio launcher. Each process pins its commit and activation at startup.
 Run `health` through the actual Codex registration. A separate CLI launch
 cannot check that registration. Managed `data.release` shows the MCP
 `commit` and `epoch`, the answering Backend's `loaded_commit` and
-`loaded_epoch` when available, and `verified`. Matching the read-only
-`/api/system/release` round trip starts observation refresh every minute.
+`loaded_epoch` when available, and `verified`. During attended setup compare
+`data.release.client` from the actual stdio initialization with the protected
+`mcp_client` setting. A matching read-only `/api/system/release` round trip
+with a valid client name starts observation refresh every minute, keeping
+that name. The launcher checks the name independently. A test harness
+reports its own name. An absent or malformed name cannot produce evidence.
 During maintenance, dependency reads are withheld. Verification gives no
 permission to submit work. A stale conversation keeps its original tags.
 Use a fresh Codex session to verify the new release.
@@ -48,9 +52,15 @@ Managed Backend requests carry the startup identity. Direct administration
 also needs fresh admission for MCP, ComfyUI and `comfy_admin`. Discord sends
 need MCP, Discord and `delivery`, the operator token and an allowed destination.
 Both paths register a busy marker before rechecking the release. Missing,
-mismatched or expired evidence closes the operation. Inspect the original
-result before any retry after a timeout. A stranded marker holds drain
-until an operator verifies whether its action completed.
+mismatched or expired evidence closes the operation. A lost response,
+unverified send or Manager installation still busy at the polling deadline
+returns `direct_effect_unconfirmed` with the marker name. The marker holds
+drain and further calls to that direct service, including forced resends.
+Never replay the action. Inspect Manager queue state and installation
+history or the Bot ledger and destination receipts. Only after explicit
+reconciliation and confirmation that work has ended may the operator clear
+the identified `observations/effect-<uuid>.busy` file. Preserve the marker
+on any uncertainty. A definitive pre-send rejection needs no reconciliation.
 
 ## Response envelope
 

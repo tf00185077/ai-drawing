@@ -10,6 +10,7 @@ to), bypassing the ai-drawing backend, same as comfyui_admin(action=free_memory)
 import json
 import time
 
+from mcp_server import release
 from mcp_server.client import HttpBackendClient
 from mcp_server.config import get_mcp_settings
 from mcp_server.tools.responses import exception_error_json
@@ -76,7 +77,9 @@ def comfyui_node_provision(node_class_names: list[str]) -> str:
             ensure_ascii=False,
         )
 
+    queued = False
     try:
+        release.sending()
         client.post(
             "/manager/queue/install",
             json={
@@ -88,8 +91,11 @@ def comfyui_node_provision(node_class_names: list[str]) -> str:
                 "ui_id": resolved_key,
             },
         )
+        queued = True
         client.post("/manager/queue/start", json={})
     except Exception as e:
+        if not queued:
+            release.first_post_failed(e)
         return exception_error_json(
             "comfyui_node_provision",
             e,
@@ -101,9 +107,19 @@ def comfyui_node_provision(node_class_names: list[str]) -> str:
     deadline = time.monotonic() + _INSTALL_POLL_TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         status = client.get("/manager/queue/status")
-        if not status.get("is_processing") and status.get("in_progress_count", 0) == 0:
+        if release.session:
+            if (status.get("is_processing") is False and type(status.get("in_progress_count")) is int
+                    and status["in_progress_count"] == 0 and status.get("pending_count", 0) == 0):
+                release.settled()
+                break
+            if type(status.get("is_processing")) is not bool or type(status.get("in_progress_count")) is not int:
+                raise ValueError("Manager queue state is unknown")
+        elif not status.get("is_processing") and status.get("in_progress_count", 0) == 0:
             break
         time.sleep(_INSTALL_POLL_INTERVAL_SECONDS)
+    else:
+        if release.session:
+            raise TimeoutError("Manager queue is still active")
 
     return json.dumps(
         {
@@ -130,8 +146,11 @@ def comfyui_restart() -> str:
     """
     client = _get_comfyui_client()
     try:
+        release.sending()
         client.post("/manager/reboot", json={})
+        release.settled()
     except Exception as e:
+        release.first_post_failed(e)
         return exception_error_json(
             "comfyui_restart", e, where="comfyui_manager_reboot"
         )
