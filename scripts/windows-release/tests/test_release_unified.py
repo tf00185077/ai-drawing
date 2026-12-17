@@ -3,6 +3,7 @@
 import json
 import sqlite3
 import sys
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -389,6 +390,15 @@ def test_failed_rollback_trial_never_edits_the_recovery_checkout(service, monkey
     assert (original.checkout / recipe).read_bytes() == b"previous"
     assert service.current()["decision"]["commit"] == original.commit
     assert not service.live()["opened"]
+    current = service.live()
+    service.restart()
+    assert "repair" in service.current()["choices"]
+    service.decide("repair")
+    assert service.current()["decision"]["commit"] == current["commit"]
+    service.decide("load")
+    assert service.live()["epoch"] != current["epoch"]
+    assert not service.live()["opened"]
+    open_generation(service)
 
 
 def test_rollback_keeps_its_target_if_interrupted_during_drain(service):
@@ -501,3 +511,61 @@ def test_failed_final_journal_write_withdraws_the_provisional_grant(service, mon
     assert not service.live()["opened"]
     service.restart()
     assert service.monitor.child.held
+
+
+def test_incumbent_keeps_fresh_permits_during_a_long_build_and_copied_trial(service, monkeypatch):
+    open_generation(service)
+    monitor = service.monitor
+    release = monitor.unified
+    incumbent = service.live()
+    supervisor = threading.get_ident()
+    clock = [time.time()]
+    monkeypatch.setattr("release_unified.time", SimpleNamespace(
+        time=lambda: clock[0], monotonic=lambda: clock[0], sleep=time.sleep, time_ns=time.time_ns,
+    ))
+    probe = release.bundle.probe
+    phases = []
+    published = threading.Condition()
+    snapshots = []
+    publish = release._publish
+
+    def capture():
+        assert threading.get_ident() == supervisor
+        publish()
+        with published:
+            snapshots.append(service.live())
+            published.notify_all()
+
+    def observe(*args):
+        assert threading.get_ident() == supervisor
+        return [dict(row, checked_at=clock[0]) for row in probe(*args)]
+
+    def slow_step(name):
+        phases.append(name)
+        # Each operation straddles the five-minute proof lifetime.
+        for _ in range(2):
+            with published:
+                clock[0] += 165
+                assert published.wait_for(
+                    lambda: snapshots and all(row["checked_at"] >= clock[0] for row in snapshots[-1]["checks"]),
+                    timeout=4,
+                ), "The active release did not refresh while staging"
+
+    def build(*args):
+        slow_step("build")
+        return {"backend_python": sys.executable}
+
+    def trial(*args, **kwargs):
+        assert kwargs["baseline"] == service.database
+        slow_step("trial")
+        return service.database
+
+    monkeypatch.setattr(release.bundle, "prepare", build)
+    monkeypatch.setattr(release.bundle, "probe", observe)
+    monkeypatch.setattr(release, "_publish", capture)
+    monkeypatch.setattr(monitor, "_trial", trial)
+    service.stage()
+    assert phases == ["build", "trial"]
+    assert all(row["opened"] == incumbent["opened"] and row["epoch"] == incumbent["epoch"] for row in snapshots)
+    assert service.current()["decision"]["stage"] == "staged"
+    assert service.live()["opened"] == incumbent["opened"]

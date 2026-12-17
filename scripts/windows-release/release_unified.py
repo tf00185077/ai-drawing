@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import closing
 import hashlib
 import http.client
@@ -11,6 +12,7 @@ import sqlite3
 import time
 from uuid import uuid4
 
+from release_child import ServiceStopping
 from release_handoff import _apply, _LIVE_SCOPES, _working_files, carry_forward
 from release_journal import Binding
 from release_store import _ID, _matches, _TOKEN, ReleaseError, ReleaseRequest, atomic_json
@@ -103,6 +105,8 @@ class UnifiedRelease:
         if stage == "draining":
             return ["recheck", "rollback"]
         if stage == "drained":
+            if self.document["kind"] == "rollback":
+                return ["load", "repair"]
             return ["load", "rollback"]
         actions = ["repair"]
         if self.document["fallback"]:
@@ -125,7 +129,9 @@ class UnifiedRelease:
             state = dict(state, selected=self.document["authorized"], stage="partial")
         if state["stage"] == "partial" and state["opened"] == self.enabled:
             state = dict(state, stage="open")
-        return state
+        return dict(state, target=self.decision["commit"], decision_stage=self.decision["stage"],
+                    task_binding_sha256=self.settings.get("task_binding_sha256"),
+                    choices=self._choices(), authorized=self.document["authorized"])
 
     @staticmethod
     def _write_status(path, document):
@@ -148,6 +154,7 @@ class UnifiedRelease:
             "schema_version": 1, "active": self.live["commit"], "tree": self.live["tree"],
             "managed_admission": True, "admission_open": bool(self.live["opened"]),
             "request_id": self.live["request_id"], "decision": self.decision,
+            "build": self.document["builds"].get(self.decision["commit"]),
             "authorized": self.document["authorized"], "choices": self._choices(),
             "opened": self.live["opened"], "error": self.document["error"],
             "kind": self.document["kind"],
@@ -170,7 +177,9 @@ class UnifiedRelease:
 
     def _verify(self, binding):
         self.store.verify_checkout(binding.checkout, binding.commit, binding.tree)
-        manifest = self.bundle.prepare(self.store, binding, self.settings)
+        self._pin_build(binding, self.bundle.prepare(self.store, binding, self.settings))
+
+    def _pin_build(self, binding, manifest):
         digest = _fingerprint(manifest)
         records = self.document["builds"]
         if binding.commit in records and records[binding.commit] != digest:
@@ -340,21 +349,48 @@ class UnifiedRelease:
         before = self.monitor._trial(binding, request, migration, baseline=baseline)
         if migration:
             # Rehearse both readers on copied data before permitting live DDL.
-            self.monitor._trial(self.monitor.journal.confirmed, request, None,
-                                baseline=before.parent / "expected.db")
+            reader = self.monitor.journal.confirmed
+            if initial:
+                # Do not run a second Backend against the live checkout while
+                # the incumbent can be editing its recipes and workflows.
+                reader = self._rollback_copy(reader)
+            self.monitor._trial(reader, request, None, baseline=before.parent / "expected.db")
         return before, migration
 
-    def stage(self, request):
-        if not self.can_export():
-            raise ReleaseError("release_already_pending")
+    def _build_candidate(self, request):
         checkout = self.store.stage(request)
         self.store._git(checkout, "merge-base", "--is-ancestor", request.expected, request.commit,
                         failure="release_not_descendant")
         for directory in ("prompt_library/recipes", "backend/workflows"):
             (checkout / directory).mkdir(parents=True, exist_ok=True)
         candidate = Binding(request.commit, request.tree, checkout, True)
-        self._verify(candidate)
-        self._trial(candidate, request, initial=True)
+        self.store.verify_checkout(checkout, candidate.commit, candidate.tree)
+        return candidate, self.bundle.prepare(self.store, candidate, self.settings)
+
+    def _await_preparation(self, future):
+        # Keep the supervisor as the only journal writer. No other request
+        # can be claimed or dispatched until this operation has returned.
+        while not future.done():
+            if self.monitor._stopping():
+                self.shutdown()
+                raise ServiceStopping
+            self.tick()
+            wait([future], timeout=0.25)
+        if self.monitor._stopping():
+            raise ServiceStopping
+        return future.result()
+
+    def stage(self, request):
+        if not self.can_export():
+            raise ReleaseError("release_already_pending")
+        # Join the bounded Git, build and held-child operations on every exit.
+        # All decisions, pinning and incumbent observations stay on this thread.
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="release-stage") as worker:
+            candidate, manifest = self._await_preparation(worker.submit(self._build_candidate, request))
+            self._pin_build(candidate, manifest)
+            self._await_preparation(worker.submit(self._trial, candidate, request, initial=True))
+        if not self._owned():
+            raise ReleaseError("backend_owner_unverified")
         self.document.update(
             next=self._snapshot(candidate, request.request_id, request.expected, "staged"),
             target=candidate._document(), kind="release", error=None, command=request.request_id,
@@ -418,7 +454,7 @@ class UnifiedRelease:
     def _recover(self, request, action):
         # A failed drain still owns its old binding. A failed candidate load
         # already has its predecessor recorded in the same private journal.
-        if self.document["next"] and self.document["kind"] == "rollback":
+        if action == "rollback" and self.document["next"] and self.document["kind"] == "rollback":
             # Resume the already identified predecessor after an interrupted
             # drain. A new decision must never retarget an existing rollback.
             self._drain()
