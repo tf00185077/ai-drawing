@@ -63,10 +63,10 @@ def service(tmp_path, monkeypatch):
     settings.write_text(json.dumps({
         "schema_version": 1, "incumbent_commit": initial.commit, "incumbent_tree": initial.tree,
         "root": str(tmp_path), "git": str(tmp_path / "git.exe"),
-        "unified": {"legacy_isolated": True, "enabled": enabled},
+        "unified": {"enabled": enabled},
     }))
     rig = SimpleNamespace(
-        bad={"discord"}, stale=set(), busy=False, evidence={}, on_admission=lambda action: None,
+        bad={"discord"}, checked_at={}, busy=False, evidence={}, on_admission=lambda action: None,
         database=tmp_path / "live.db", missing_ack=set(), unprepared=set(), observed=[],
         current=lambda: json.loads((tmp_path / "status/active.json").read_text()),
         live=lambda: json.loads((tmp_path / "status/unified.json").read_text()),
@@ -76,8 +76,8 @@ def service(tmp_path, monkeypatch):
         return [
             {"id": key, "status": "failed" if key in rig.bad else "passed",
              "observed": rig.evidence.get(key, binding.commit), "reason": "", "hint": "",
-             "checked_at": time.time() - (3600 if key in rig.stale else 0), "source": "local"}
-            for key in enabled
+             "checked_at": rig.checked_at.get(key, time.time()), "source": "local"}
+            for key in state["enabled"]
         ]
 
     def drain(*args):
@@ -98,7 +98,11 @@ def service(tmp_path, monkeypatch):
                 "loaded_epoch": state["epoch"], "request_id": state["request_id"], "challenge": state["challenge"],
                 "loaded_commit": state["commit"]}
 
-    def restart():
+    def restart(**changes):
+        if changes:
+            options = json.loads(settings.read_text())
+            options["unified"].update(changes)
+            settings.write_text(json.dumps(options))
         mon = rig.monitor = ReleaseMonitor(settings, lambda **kwargs: None)
         mon.journal = journal()
         mon.deployed = {"port": 8001}
@@ -188,6 +192,55 @@ def test_partial_open_reboot_and_later_expansion_require_evidence_and_consent(se
     assert service.live()["opened"] == expected
 
 
+def test_boot_applies_current_settings_without_granting_new_or_reenabled_capabilities(service):
+    open_generation(service)
+    previous = service.live()
+    service.restart(mcp_client="registered")
+    assert service.live()["opened"] == previous["opened"]
+    service.stage()
+    decision = service.current()["decision"]
+    changed = ["backend", "data", "mcp", "generation", "automation"]
+    service.restart(enabled=changed)
+    assert service.current()["decision"]["stage"] == "staged"
+    assert service.current()["decision"]["enabled"] == service.live()["enabled"] == sorted(changed)
+    assert service.live()["opened"] == service.current()["authorized"] == ["backend", "data", "mcp"]
+    assert [row["id"] for row in service.live()["checks"]] == sorted(changed)
+    with pytest.raises(ReleaseError, match="stale_release_decision"):
+        service.decide("drain", challenge=decision["challenge"])
+    service.decide("cancel")
+    with pytest.raises(ReleaseError, match="selection_unverified"):
+        service.decide("select", ["generation"])
+    service.restart(enabled=previous["enabled"])
+    assert service.live()["opened"] == ["backend", "data", "mcp"]
+
+
+def test_disabled_selection_on_reboot_stays_held_until_a_new_decision(service):
+    service.decide("check")
+    service.decide("select", ["mcp", "generation"])
+    service.restart(enabled=["backend", "data", "mcp", "direct"])
+    assert service.monitor.child.held
+    assert not service.live()["opened"] and not service.live()["selected"]
+    assert "open" not in service.current()["choices"]
+    assert {row["id"] for row in service.live()["checks"]} == {"backend", "data", "mcp", "direct"}
+
+
+def test_automation_requires_only_its_own_check_and_common_services(service):
+    enabled = ["automation", "backend", "data"]
+    service.restart(enabled=enabled)
+    service.decide("check")
+    service.decide("select", ["automation"])
+    service.decide("open")
+    assert service.live()["opened"] == enabled
+    service.bad.add("patreon")
+    service.restart(enabled=[*enabled, "patreon", "civitai"])
+    assert service.live()["stage"] == "open"
+    assert service.live()["opened"] == enabled
+    assert next(row for row in service.live()["checks"] if row["id"] == "patreon")["status"] == "failed"
+    service.bad.add("data")
+    service.restart()
+    assert not service.live()["opened"]
+
+
 def test_staged_incumbent_drains_before_load_and_pending_restart_stays_held(service):
     open_generation(service)
     current = service.live()
@@ -234,16 +287,30 @@ def test_same_release_repair_fences_old_clients_without_resubmitting_git(service
     assert not service.live()["opened"]
 
 
-def test_dependency_failure_and_expired_evidence_block_selection_and_open(service):
+def test_dependency_failure_blocks_selection_and_open(service):
     service.decide("check")
     with pytest.raises(ReleaseError):
         service.decide("select", ["delivery"])
     service.decide("select", ["mcp", "generation"])
-    service.stale.add("comfy")
-    with pytest.raises(ReleaseError):
+    service.bad.add("comfy")
+    with pytest.raises(ReleaseError, match="release_proof_changed"):
         service.decide("open")
     assert not service.live()["opened"]
     assert service.monitor.child.held
+
+
+def test_elapsed_time_does_not_invalidate_a_matching_observation(service):
+    stamp = service.checked_at["mcp"] = time.time() - 86400
+    open_generation(service)
+    service.restart()
+    service.decide("recheck", ["discord"])
+    assert "mcp" in service.live()["opened"]
+    row = next(row for row in service.live()["checks"] if row["id"] == "mcp")
+    assert row["checked_at"] == stamp
+    service.evidence["mcp"] = "a" * 40
+    service.decide("recheck", ["discord"])
+    assert "mcp" not in service.live()["opened"]
+    assert "generation" in service.live()["opened"]
 
 
 def test_interruption_before_open_acknowledgement_never_authorizes_on_boot(service):
@@ -579,7 +646,7 @@ def test_failed_final_journal_write_withdraws_the_provisional_grant(service, mon
     assert service.monitor.child.held
 
 
-def test_incumbent_keeps_fresh_permits_during_a_long_build_and_copied_trial(service, monkeypatch):
+def test_incumbent_continues_probing_during_a_long_build_and_copied_trial(service, monkeypatch):
     open_generation(service)
     monitor = service.monitor
     release = monitor.unified
@@ -608,7 +675,7 @@ def test_incumbent_keeps_fresh_permits_during_a_long_build_and_copied_trial(serv
 
     def slow_step(name):
         phases.append(name)
-        # Each operation straddles the five-minute proof lifetime.
+        # Advance past multiple supervisor polls in each operation.
         for _ in range(2):
             with published:
                 clock[0] += 165

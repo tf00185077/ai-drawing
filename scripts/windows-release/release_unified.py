@@ -26,11 +26,11 @@ CAPABILITIES = {
 }
 REQUIRES = {
     "generation": {"comfy"}, "history": {"comfy"}, "series": {"generation"},
-    "automation": {"patreon"}, "delivery": {"discord"}, "comfy_admin": {"comfy", "mcp"},
+    "delivery": {"discord"}, "comfy_admin": {"comfy", "mcp"},
 }
+_SKILL_CHECKS = {"patreon", "civitai"}
 _COMMON = {"backend", "data"}
 _ACTIVE = {"open", "partial"}
-_TTL = 300
 _ACK_TIMEOUT = 5
 
 
@@ -48,11 +48,11 @@ def _eligible(choices, passing) -> list[str]:
 
 
 def validated_enabled(settings) -> list[str]:
-    """Validate the same capability closure at installation and startup."""
+    """A disabled prerequisite holds its dependents without preventing startup."""
     enabled = settings.get("enabled") if isinstance(settings, dict) else None
     if (not isinstance(enabled, list) or not all(isinstance(key, str) for key in enabled)
             or len(enabled) != len(set(enabled)) or not set(enabled) <= CAPABILITIES
-            or _dependencies(enabled) != set(enabled)):
+            or not _COMMON <= set(enabled)):
         raise ReleaseError("invalid_unified_configuration")
     return sorted(enabled)
 
@@ -81,6 +81,7 @@ class UnifiedRelease:
         self.path = self.store.status / "unified.json"
         self.settings = settings
         self.enabled = validated_enabled(settings)
+        self.permits = sorted(set(self.enabled) - _SKILL_CHECKS)
         self._verified_activation = None
         self.resumed_drain = False
         self.python = {}
@@ -144,11 +145,10 @@ class UnifiedRelease:
             # On an in-place expansion only the still-requested, previously
             # acknowledged workers can keep running through preparation.
             state = dict(state, stage="partial")
-        if state["stage"] == "partial" and state["opened"] == self.enabled:
+        if state["stage"] == "partial" and state["opened"] == self.permits:
             state = dict(state, stage="open")
         return dict(state, target=self.decision["commit"], decision_stage=self.decision["stage"],
                     bundle_verified=self.bundle_verified,
-                    task_binding_sha256=self.settings.get("task_binding_sha256"),
                     choices=self._choices(), authorized=self.document["authorized"])
 
     @staticmethod
@@ -270,16 +270,15 @@ class UnifiedRelease:
             raise ReleaseError("managed_incumbent_required")
         self.document = journal.unified
         if self.document is None:
-            if self.settings.get("legacy_isolated") is not True:
-                raise ReleaseError("legacy_isolation_required")
             self.document = {
                 "live": self._snapshot(binding, binding.checkout.name, None, "loaded"),
                 "next": None, "target": None, "fallback": None, "builds": {},
                 "authorized": [], "drain_opened": [], "ack_pending": False,
                 "kind": "adoption", "error": None, "command": None,
-                "configuration": _fingerprint(self.settings),
             }
         self._validate_boot(binding)
+        enabled_changed = self.live["enabled"] != self.enabled
+        self._apply_enabled()
         self.resumed_drain = self.live["stage"] == "draining"
         self.live["opened"] = []
         self.decision["challenge"] = _id()
@@ -303,6 +302,8 @@ class UnifiedRelease:
             self.monitor.child = self.monitor._start(binding, held=True)
             if self.document["authorized"]:
                 self._admit(reboot=True)
+            elif enabled_changed and self.live["stage"] in {"checked", "selected"}:
+                self._refresh()
         except (ReleaseError, OSError) as exc:
             self.live["opened"] = []
             if self.live["stage"] == "loaded":
@@ -314,8 +315,6 @@ class UnifiedRelease:
     def _validate_boot(self, binding):
         try:
             doc = self.document
-            if doc["configuration"] != _fingerprint(self.settings):
-                raise ReleaseError("release_configuration_changed")
             for key in ("fallback", "target"):
                 if doc[key] is not None:
                     self.monitor.journal.managed_binding(doc[key])
@@ -326,18 +325,39 @@ class UnifiedRelease:
                 pairs.append((doc["next"], target, {"staged", "draining", "drained"}))
             for state, expected, stages in pairs:
                 if ((state["commit"], state["tree"]) != (expected.commit, expected.tree)
-                        or state["stage"] not in stages or state["enabled"] != self.enabled
+                        or state["stage"] not in stages or not set(state["enabled"]) <= CAPABILITIES
                         or not all(_matches(_ID, state[key]) for key in ("epoch", "request_id", "challenge"))
-                        or not set(state["selected"]) <= set(self.enabled)):
+                        or not set(state["selected"]) <= set(state["enabled"])):
                     raise ValueError
             allowed = set(doc["authorized"])
-            if allowed and (not allowed <= set(self.enabled) or _dependencies(allowed) != allowed
+            if allowed and (not allowed <= set(self.live["enabled"]) or _dependencies(allowed) != allowed
                             or self.live["stage"] in _ACTIVE and not allowed <= set(self.live["selected"])
                             or self.live["stage"] not in _ACTIVE | {"selected"}
                             or self.decision["stage"] in {"draining", "drained"}):
                 raise ValueError
         except (KeyError, TypeError, ValueError):
             raise ReleaseError("invalid_release_journal") from None
+
+    def _apply_enabled(self):
+        # The saved grant is a ceiling. Disabling a prerequisite also retires
+        # its dependent grants, even if the prerequisite is re-enabled later.
+        doc = self.document
+        doc.pop("configuration", None)
+        permitted = set(self.permits)
+        doc["authorized"] = _eligible(doc["authorized"], permitted)
+        for state in (self.live, doc["next"]):
+            if state is None:
+                continue
+            state["enabled"] = self.enabled
+            state["checks"] = [row for row in state["checks"] if row["id"] in self.enabled]
+            selected = _eligible(state["selected"], permitted)
+            if state["stage"] == "selected" and state["selected"] != selected:
+                # Never turn a pending choice into a different opening request.
+                state.update(stage="partial" if doc["authorized"] else "checked", selected=doc["authorized"])
+            else:
+                state["selected"] = selected
+        # drain_opened records outstanding work from before the fence and
+        # must survive even if the corresponding writer is now disabled.
 
     def shutdown(self):
         self._verified_activation = None
@@ -464,7 +484,10 @@ class UnifiedRelease:
                     allowed = self.document["authorized"]
                     state.update(stage="partial" if allowed else "checked", selected=allowed)
             elif action == "select":
-                required = _dependencies(choices)
+                requested = set(choices) - _SKILL_CHECKS
+                if not requested:
+                    raise ReleaseError("invalid_selection")
+                required = _dependencies(requested)
                 if not required <= self._refresh():
                     raise ReleaseError("selection_unverified")
                 state.update(selected=sorted(required), stage="selected")
@@ -604,11 +627,6 @@ class UnifiedRelease:
         return {row["id"]: (row["status"], row.get("observed"), row.get("source"))
                 for row in rows if row["id"] in choices}
 
-    @staticmethod
-    def _fresh(row, now):
-        stamp = row.get("checked_at")
-        return type(stamp) in (int, float) and 0 <= now - stamp <= _TTL
-
     def _refresh(self, choices=()):
         self._serve()
         try:
@@ -632,20 +650,20 @@ class UnifiedRelease:
             affected = _dependencies(choices)
             affected.update(key for key in self.enabled if _dependencies([key]) & set(choices))
             for row in old:
-                # Never hide a negative, stale, missing or mismatched result
+                # Never hide a negative, missing or mismatched result
                 # merely because the owner asked about a different capability.
                 latest = rows.get(row["id"])
                 if (row["id"] not in affected and latest and latest["status"] == "passed"
-                        and latest.get("observed") == state["commit"] and self._fresh(latest, now)):
+                        and latest.get("observed") == state["commit"]):
                     rows[row["id"]] = row
         owned = self.bundle_verified and self._owned()
         for key in set(rows) | set(self.enabled):
             row = rows.get(key)
-            if (not row or not self._fresh(row, now) or (key == "backend" and not owned)
+            if (not row or (key == "backend" and not owned)
                     or (key in self.enabled and row["status"] == "passed" and row.get("observed") != state["commit"])):
                 rows[key] = {
                     "id": key, "status": "unverified", "observed": None, "source": "launcher",
-                    "reason": "missing_or_expired_evidence", "hint": "Recheck this capability.",
+                    "reason": "missing_or_mismatched_evidence", "hint": "Recheck this capability.",
                     "checked_at": now,
                 }
         state["checks"] = [rows[key] for key in sorted(rows)]
@@ -660,7 +678,7 @@ class UnifiedRelease:
         # one, including when a previously acknowledged worker comes back.
         state["opened"] = _eligible(state["opened"], passed)
         if state["stage"] in _ACTIVE:
-            state["stage"] = "open" if state["opened"] == self.enabled else "partial"
+            state["stage"] = "open" if state["opened"] == self.permits else "partial"
         return passed
 
     def _recheck(self, choices=()):
@@ -669,7 +687,7 @@ class UnifiedRelease:
             proposed = _eligible(self.document["authorized"], passed)
             self.live["opened"] = self._open_prepared(proposed, new_grant=False)
             if self.live["stage"] in _ACTIVE:
-                self.live["stage"] = "open" if self.live["opened"] == self.enabled else "partial"
+                self.live["stage"] = "open" if self.live["opened"] == self.permits else "partial"
 
     def _acknowledged(self, proposed, field):
         # Check the live child and the exact snapshot it read. In particular
@@ -719,8 +737,6 @@ class UnifiedRelease:
         state = self.live
         requested = self.document["authorized"] if reboot else state["selected"]
         if not reboot:
-            if any(not self._fresh(row, time.time()) for row in state["checks"] if row["id"] in requested):
-                raise ReleaseError("release_proof_expired")
             self._verify_live()
         passed = self._refresh()
         if not reboot and (state["stage"] != "selected" or not set(requested) <= passed):
@@ -742,6 +758,6 @@ class UnifiedRelease:
         if not reboot:
             self.document.update(authorized=acknowledged, ack_pending=True)
         if not reboot or state["stage"] in _ACTIVE:
-            state["stage"] = "open" if acknowledged == self.enabled else "partial"
+            state["stage"] = "open" if acknowledged == self.permits else "partial"
         if proposed != acknowledged:
             self.document["error"] = "admission_incomplete"
