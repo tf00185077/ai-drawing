@@ -420,6 +420,31 @@ def test_failed_rollback_trial_never_edits_the_recovery_checkout(service, monkey
     open_generation(service)
 
 
+def test_rebooted_drain_waits_for_gpu_idle_before_interrupted_job_settlement(service, monkeypatch):
+    open_generation(service)
+    service.stage()
+    service.busy = True
+    with pytest.raises(ReleaseError, match="direct_effect"):
+        service.decide("drain")
+    commands = []
+    service.on_admission = commands.append
+    service.restart()
+    assert commands == []
+    service.busy = False
+
+    def busy_gpu():
+        raise ReleaseError("active_work")
+
+    monkeypatch.setattr(service.monitor, "_comfy_idle", busy_gpu)
+    with pytest.raises(ReleaseError, match="active_work"):
+        service.decide("recheck")
+    assert commands == []
+    monkeypatch.setattr(service.monitor, "_comfy_idle", lambda: None)
+    service.decide("recheck")
+    assert commands == ["close"]
+    assert service.current()["decision"]["stage"] == "drained"
+
+
 def test_rollback_keeps_its_target_if_interrupted_during_drain(service):
     open_generation(service)
     old = service.live()["commit"]

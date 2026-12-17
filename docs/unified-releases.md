@@ -81,6 +81,11 @@ conversation can read the same status. Waiting has no overall deadline.
 Use only the offered `choices`. A failed or interrupted change stays held
 after maintenance begins. A committed subset can resume after ordinary
 reboot as its dependencies return. An outage suspends only affected work.
+When a reboot interrupts a drain, first verify the old owner is gone and
+the GPU queue is idle. A confirmed drain recheck lets the held incumbent
+settle known interrupted local records without issuing generation or download
+requests. Keep unresolved outcomes held. Review the original IDs and do
+not resubmit a job or publication to clear a drain.
 A new binding or an entry that never acknowledged needs fresh evidence
 and owner consent. Keep the journal, activation records, snapshots, pending
 bundles, fallback, live recipe changes and Discord history. Never restore

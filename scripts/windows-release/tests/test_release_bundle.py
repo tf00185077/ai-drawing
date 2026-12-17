@@ -58,7 +58,9 @@ def test_offline_bot_and_stale_observation_do_not_block_verified_generation(bund
         raise OSError
     monkeypatch.setattr(mod, "get_json", read)
     (store.root / "observations" / "mcp.json").write_text(json.dumps(dict(state, epoch="old")))
-    checks = {r["id"]: r["status"] for r in mod.probe(store, binding, {}, state)}
+    rows = mod.probe(store, binding, {}, state)
+    assert next(r for r in rows if r["id"] == "discord")["reason"] == "bot_owner_unverified"
+    checks = {r["id"]: r["status"] for r in rows}
     assert checks["generation"] == checks["backend"] == "passed"
     assert checks["discord"] != "passed"
     assert checks["delivery"] == "unverified"

@@ -144,7 +144,10 @@ def _observed(store, key, state):
 def _discord(store, settings, state):
     # The file is provisioned outside the client export. Never return raw
     # headers, endpoint payloads, account names or a private source path.
-    owner = _read_request(store.root / "observations/bot-running.json")
+    try:
+        owner = _read_request(store.root / "observations/bot-running.json")
+    except ReleaseError:
+        raise ReleaseError("bot_owner_unverified") from None
     if owner != _identity(state):
         raise ReleaseError("bot_owner_mismatch")
     token = Path(settings["discord_token_file"]).read_text(encoding="utf-8-sig").strip()

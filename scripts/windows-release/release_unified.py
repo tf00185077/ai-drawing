@@ -82,6 +82,7 @@ class UnifiedRelease:
         self.settings = settings
         self.enabled = validated_enabled(settings)
         self._verified_activation = None
+        self.resumed_drain = False
         self.python = {}
         self.backend_sites = {}
         self.document = None
@@ -279,6 +280,7 @@ class UnifiedRelease:
                 "configuration": _fingerprint(self.settings),
             }
         self._validate_boot(binding)
+        self.resumed_drain = self.live["stage"] == "draining"
         self.live["opened"] = []
         self.decision["challenge"] = _id()
         if self.live["stage"] == "opening":
@@ -502,7 +504,14 @@ class UnifiedRelease:
 
     def _settled(self):
         if self.monitor.child and self.monitor.child.running:
+            if self.resumed_drain:
+                # The first new close can reconcile abandoned durable jobs.
+                # Require both the same held process and an idle GPU first.
+                if not self._owned():
+                    raise ReleaseError("backend_owner_unverified")
+                self.monitor._comfy_idle()
             self.monitor.child.admission("close", stopping=self.monitor._stopping, timeout=120)
+            self.resumed_drain = False
         self.bundle.drain(self.store, self.monitor.journal.confirmed, self.settings,
                           dict(self.live, opened=self.document["drain_opened"]))
         self.monitor._comfy_idle()
