@@ -1,0 +1,1 @@
+Run $ai-drawing-patreon for one eligible Gallery batch and report the result in Traditional Chinese.

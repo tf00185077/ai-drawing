@@ -1,6 +1,6 @@
 ---
 name: patreon-publish
-description: "Create, resume, verify or publish a Patreon post in Ego Lite with one cover above the title and the other images in order in the body. Use for Patreon 發文, 圖片草稿, 會員限定貼文 and AI Drawing Gallery daily publishing."
+description: "Offline standalone Patreon post template for Ego Lite. Gallery publication belongs to the separate ai-drawing-patreon project Skill."
 ---
 
 # Patreon image posts in Ego Lite
@@ -9,7 +9,7 @@ Read the installed `ego-browser` skill and run `ego-browser skill` before browsi
 
 ## Choose the assignment
 
-- For a scheduled AI Drawing run, read [Gallery claims and results](references/gallery.md) first. Acquire exactly one eligible claim in that run. Only the current claim authorizes uploading and publishing that batch. Never prepare another batch in advance or publish a standalone copy.
+- For an AI Drawing Gallery job stop here. Follow the [project Skill handoff](references/gallery.md). This template cannot claim, resume or publish a Gallery batch.
 - For a standalone request establish the creator, source, title, order, audience, any requested text and whether publication is authorized. Default to a saved draft if publication was not requested. A review alone makes no edits or new drafts.
 - Freeze a single ordered list of regular, readable, nonempty image files. Preserve explicit order including the cover. For a whole folder use top-level files in natural filename order unless directed otherwise. Resolve paths against the supplied base and serialize them as data. Confirm compatibility with the editor. Never infer another folder, follow links, silently omit a file or change the order. Check for duplicates and changed content with local file hashes. Keep paths, hashes and image contents local. Compare media inside the local round. Return counts, positions and match results only. Keep screenshots containing originals, thumbnails and image bytes out of model input and logs. For Gallery runs, use the ordered files from this run’s claim or saved upload. Never require their count to match the Gallery working batch.
 - For N actual upload files the only valid layout is **one cover above the title from file 1 and N−1 separate inline images in the body below the title, from files 2 through N in that order**. For one standalone file the body contains zero images.
@@ -34,7 +34,7 @@ Read the installed `ego-browser` skill and run `ego-browser skill` before browsi
 ## Verify the saved draft
 
 - Wait for upload completion and `已儲存` with no failed or pending saves. Reopen the same editor by creator and ID. Verify title, paid tier checkboxes, switches and empty attachments. Check that no other post was substituted.
-- Do not inspect or compare what the images show. Image content needs no visual confirmation.
+- Match one cover and each ordered body image locally against the actual sources. Recheck the unlocked preview, then verify the intended lock and no exposed paid media in the locked preview. Stop if content safety, same-post identity, order or access is uncertain.
 
 ## Publish once
 

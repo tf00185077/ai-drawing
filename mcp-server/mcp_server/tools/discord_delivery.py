@@ -6,8 +6,10 @@ from typing import Any
 import httpx
 
 from mcp_server.config import get_mcp_settings
+from mcp_server import release
 
 
+@release.direct_effect("delivery", "discord")
 def deliver_generation_result_to_discord(
     job_id: str,
     destination_alias: str,
@@ -36,11 +38,13 @@ def deliver_generation_result_to_discord(
             f"{settings.discord_operator_url.rstrip('/')}/operator/v1/deliver-result",
             json=payload,
             headers={
+                **release.headers(),
                 "Authorization": (
                     f"Bearer {settings.discord_operator_token.get_secret_value()}"
                 )
             },
             timeout=30.0,
+            trust_env=release.session is None,
         )
     except httpx.HTTPError:
         return _error(

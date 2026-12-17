@@ -9,23 +9,19 @@ Gallery filters, versioned upload contract and recovery.
 
 ## Daily Gallery run on Windows
 
-The [daily folder prompt](../publisher/codex/daily-folder-prompt.txt) and
-[Gallery instructions](../publisher/gallery-folders.md) go together. The daily
-job uses the installed `patreon-publish` and `ego-browser` skills. This job
-enforces its own start window and same-day attempt checks. Keep the
-automation paused until the Backend and the local instructions agree on folder
-mode. Never switch to Gallery originals if folder capture is unavailable.
+The [production project Skill](../.agents/skills/ai-drawing-patreon/SKILL.md)
+uses Ego Lite and the [Gallery helper](../.agents/skills/production.py).
+Keep automation paused through [adoption](../publisher/README.md#production-gallery-workflow).
+Never switch to Gallery originals if folder capture is unavailable.
 
 1. Review the title, cover, order and paid tier in Gallery. **標為就緒** authorizes a batch
    for a future daily run. This action only queues the batch. No Patreon draft or upload
    is made in advance. **重試** returns a failed batch to `ready`.
-2. Codex starts the job at 09:00 Asia/Taipei. A delayed start is allowed through
-   09:04. Check `GET /state` and `GET /attempts?limit=100`. Require folder mode,
-   `settings.publish_time` of `09:00` and `next_run.time` of 09:00 today. Stop on a
-   pause, an open attempt, an unresolved check, a real attempt started today
-   (including failure) or a `skipped_blocked` record today.
+2. Codex sets the trigger. During an authorized run check `GET /state` and
+   `GET /attempts?limit=100`. Require folder mode. Stop on a paused task or
+   queue, an open attempt or an unresolved check.
 3. Select only the first ready batch in `next_run.batch_id`. After the eligibility
-   and safety checks, send **one** `POST /claims` without parameters. Require the
+   and safety checks, send **one** `POST /claims?codex_head=<id>`. Require the
    observed batch, `capture_required=true` and an empty initial file list. If the
    claim is lost or differs from the observed batch, inspect the existing attempt.
    Never claim again or move on to a second batch.
@@ -65,9 +61,10 @@ leaves it in `draft` and does not create a post on Patreon.
 
 ## Local Codex schedule
 
-The optional [per-invocation templates](../publisher/README.md#offline-codex-templates)
-use a separate scheduling policy. Only use them on a deployment explicitly
-configured for that policy. Keep them separate from the daily folder job above.
+When enabled the default is one daily invocation. Extra invocations can
+publish further eligible batches on the same day. No Codex execution ID
+is required. A release probe uses only `GET /api/system/release`. It cannot
+read the queue, claim a batch, prepare a draft or publish.
 
 Read `next_run.batch_id` from the state and request `POST /claims?codex_head=<id>`
 once. This local request requires the same first ready batch under the database lock.
@@ -75,11 +72,11 @@ A changed head, a paused queue, another open claim or a pending owner check stop
 the run. A previous success, failure or skip on the same date does not block it.
 Do not retry a lost claim or move to a second batch in the same job.
 
-Both modes retain batch eligibility, the exclusive claim, expiry and reporting.
-The optional templates verify the reopened editor, paid tier and live claim.
-They omit the daily job's duplicate and preview checks. For either mode, use the
-capture response when `capture_required=true`. The working Gallery count may
-differ from the number of captured files.
+Managed claims require the production helper's pinned identity, current
+Skill and active task evidence, and admitted automation. The original
+attempt can settle under its existing authorization during drain. Retain
+all duplicate, preview, exclusive lease and capture checks. Use only the
+saved capture, even if the working Gallery count differs.
 
 ## Concepts
 
@@ -90,7 +87,7 @@ differ from the number of captured files.
 - **Settings**: `publish_time` (local `HH:MM`), `default_tier`, `min_images`, `max_images`, `paused`.
   A batch can override the tier with `tier_override`. Image counts must satisfy
   `10 <= min_images <= max_images <= 60`. Partial updates validate the resulting pair.
-- **Claim**: the daily Codex job asks for the next ready batch at the configured time. At most one
+- **Claim**: an authorized invocation asks for its observed first ready batch. At most one
   claim is open at a time; it expires 30 minutes after it started.
 - **Attempt**: one publish run (with a batch) or one recorded skipped day (without a final post).
   Finished attempts are announced to the owner through notifications until acknowledged.
@@ -100,10 +97,9 @@ SQLite writer for a claim. `publish_before` is an exclusive offset-aware timesta
 of Taipei midnight or the end of the 30-minute lease. The publisher must check it immediately
 before clicking. The full lease remains available to report a click made before the deadline.
 Attempt history timestamps include the Taipei offset. `next_run.time` gives today's
-earliest time for a parameterless claim. It can be in the past. The automation
-controls when it actually runs. Only the optional `codex_head` request
-pins the first ready ID under the database lock. Older servers may ignore extra
-query parameters. Verify support in the live API schema before using this mode.
+earliest time for a legacy parameterless claim. Codex ignores that time.
+The managed `codex_head` request pins the first ready ID under the database lock.
+Older servers may ignore extra query parameters. Never use a fallback claim.
 
 ## Batch statuses
 
@@ -205,8 +201,8 @@ All routes are under `/api/publishing` and use JSON.
 | `POST /batches/{id}/resolve` `{published, post_url?, published_at?, expected_attempt_id}` | settle a `needs_check` batch |
 | `PUT /queue` `{batch_ids}` | move the listed queued batches to the front, in order |
 | `PATCH /settings` | change any of the settings |
-| `POST /claims` | Daily claim. Returns `attempt_id`, `batch_id`, `title`, `tier`, `files`, `capture_required`, `draft_url` and `publish_before`. Folder claims require a separate [capture](publishing-folders.md#http-additions). |
-| `POST /claims?codex_head=<id>` | Optional per-invocation claim for the observed first ready batch. Uses the same response format. |
+| `POST /claims` | Legacy unmanaged claim. Returns `attempt_id`, `batch_id`, `title`, `tier`, `files`, `capture_required`, `draft_url` and `publish_before`. Folder claims require a separate [capture](publishing-folders.md#http-additions). |
+| `POST /claims?codex_head=<id>` | Required managed claim for the observed first ready batch. Uses the same response format. |
 | `POST /attempts/{id}/report` `{outcome, post_url?, published_at?, error_code?, draft_url?}` | finish a claim |
 | `GET /job-images/{job_id}` | Gallery image ids, paths and publish state of one job |
 | `GET /attempts?limit=50` | Read 1 through 100 recent attempts, newest first, including acknowledged or open attempts. |

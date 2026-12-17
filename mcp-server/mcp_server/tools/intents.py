@@ -12,6 +12,7 @@ from pydantic import StrictBool, StrictInt
 from mcp_server.tools import generate as generation, gallery, prompt_library, comfyui, comfyui_nodes
 from mcp_server.tools.responses import error_payload
 from mcp_server.resource_selection import ResourceSelection
+from mcp_server.release import direct_effect
 
 
 def _invalid(message: str) -> dict[str, Any]:
@@ -138,6 +139,7 @@ def prompt_write(
     return fn(resource_type, resource_id, expected_revision, expected_etag, polarity, category_id)
 
 
+@direct_effect("comfy_admin", "comfy")
 def comfyui_admin(
     action: Literal["restart", "free_memory", "install_node"],
     unload_models: bool = True,

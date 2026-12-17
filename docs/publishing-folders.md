@@ -113,10 +113,8 @@ explicit retry action.
    from the database. A conflicting environment path stops folder access.
    For any other location use the normal commands without this flag and
    configure the same `PUBLISHING_DIR` in the managed service environment.
-   Install the [folder claim instructions](../publisher/gallery-folders.md)
-   as the local Patreon skill's `references/gallery.md`. Pair it with the
-   [daily folder prompt](../publisher/codex/daily-folder-prompt.txt) and
-   set the creator locally. Preserve existing content checks, creator,
+   For unified adoption follow the [production Skill and task procedure](../publisher/README.md#production-gallery-workflow).
+   Keep the creator mapping private. Preserve existing content checks, creator,
    audience, browser and recovery rules. Verify settings, folder previews,
    counts, history and pending operations locally. No claim or real post
    is needed to check deployment. Resume only after agreement.

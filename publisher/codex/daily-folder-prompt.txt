@@ -1,3 +1,1 @@
-在這台 Windows 主機使用 $patreon-publish 和 $ego-browser，先讀取兩份 SKILL.md、patreon-publish 的 references/gallery.md 並執行 ego-browser skill。每日台北時間 09:00 在 {{creator}} 的 Patreon 最多發佈一個已就緒批次，最晚 09:04 啟動。只用本機 Gallery API 和 Ego Lite。測試或驗證時只讀取狀態，不領取、不建草稿、不發文。
-依 Gallery 指引核對排程、暫停、待確認、進行中和當日嘗試紀錄。確認資料夾模式、隊首就緒批次及內容安全，有疑慮或不符條件就停止。只用不帶參數的 POST /claims 領取一次。核對創作者、重複貼文、草稿、標題和付費等級後，於上傳前執行 POST /attempts/{id}/capture。只依本次 capture 的 files 原順序上傳，檢查實際檔案安全及雜湊，不比對 Gallery 張數、不補原圖、不改用其他批次。
-最多建立一份草稿，確認編輯器 ID 後立即綁定。第一張放在標題上方做封面，其餘逐張插入付費內文。限定指定付費等級，關閉單篇銷售、會員通知及 Patreon 定時發佈。儲存並重開同一份草稿，核對標題、圖片順序與數量、權限及鎖定和解鎖預覽。上傳前與發佈前均須用 GET /attempts/{id}/capture 核對已保存的檔案及草稿，確認領取有效且未逾時，全部通過才按一次發佈。領取後依實際結果向 Gallery 回報一次，狀態不明就留待人工確認，絕不重按或補發。以繁體中文回報結果、張數、權限及已核實的連結或停止原因。
+Run $ai-drawing-patreon for one eligible Gallery batch and report the result in Traditional Chinese.

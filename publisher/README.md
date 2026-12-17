@@ -1,57 +1,45 @@
 # Patreon publisher
 
-## Daily folder workflow
+## Production Gallery workflow
 
-The Windows owner runs **Patreon 每日發文** as a local Codex automation for the
-`ai-drawing` project every day at 09:00 Asia/Taipei. Keep the computer awake, the
-owner signed in, Codex running and authenticated, the Backend available at
-`http://127.0.0.1:8001` and the authorized creator session usable in Ego Lite.
-Keep account details and credentials out of the project.
+Codex schedules the Windows job once a day by default when enabled. Each
+authorized invocation can claim one eligible batch. Another invocation on
+the same day can publish the next eligible batch. No daily cutoff, calendar
+quota or Codex execution ID is used. Leave the task paused during adoption.
+Keep the retired Windows tasks disabled.
 
-Follow [Windows adoption](../docs/publishing-folders.md#windows-adoption) before
-enabling this workflow. Pair the [daily folder prompt](codex/daily-folder-prompt.txt)
-with the [folder instructions](gallery-folders.md) in the installed
-`patreon-publish` skill's `references/gallery.md`. The main skill and
-`ego-browser` cover account access, editor actions, verification and recovery.
-Keep both Windows tasks `ai-drawing-patreon-codex` and
-`ai-drawing-patreon-publisher` disabled.
-
-The [daily job](../docs/publishing.md#daily-gallery-run-on-windows) checks the
-09:00–09:04 Taipei start window, Gallery schedule and attempt history. A failed
-attempt also consumes the daily slot. Marking a batch ready only queues it.
-After the checks pass, the job calls `POST /claims` once without parameters.
-It expects an empty initial file list and `capture_required=true`. Only the
-ordered files saved by `POST /attempts/{id}/capture` may be uploaded. Never
-fill gaps from Gallery or prepare a second batch. Pause the Gallery queue or
-the Codex automation to stop future publishing.
+1. Follow [folder adoption](../docs/publishing-folders.md#windows-adoption)
+   and the [managed release procedure](../docs/setup.md). Keep the creator
+   mapping, sign-in integration, flagged sets and Ego Lite profile private.
+   Use the production project under `clients/project` on the Windows host.
+   Require the actual resolved [project Skill](../.agents/skills/ai-drawing-patreon/SKILL.md)
+   and its [helper](../.agents/skills/production.py). During verification use
+   only `verify`. Never probe with a state read, login, claim, draft or post.
+2. In a separately confirmed one-time migration, preserve the existing task
+   ID, recurrence, model, local permissions and pause. Bind to that production
+   project and the [short prompt](../.agents/skills/ai-drawing-patreon/task-prompt.txt).
+   Compare the supported readback privately with the installed
+   `release_clients.py verify-task --expected-id <existing-id>` using JSON on
+   stdin. A paused, stale, unknown or changed task cannot authorize claims.
+   Never rewrite task drift automatically. The offline prompts in `codex/`
+   point to the same Skill. The standalone template and private installed
+   Skill provide no managed Gallery entry.
+3. For an authorized run use the [Gallery procedure](../.agents/skills/ai-drawing-patreon/references/gallery.md)
+   and [editor checks](../.agents/skills/ai-drawing-patreon/references/editor.md).
+   Read queue and attempts, then request the first ready ID once with
+   `codex_head`. Preserve pause, exclusive claim and deadline. Check the
+   creator, same-post history, saved file hashes, safety, exact paid tier,
+   one cover and ordered paid body in the editor and both previews. Turn
+   off individual sale, member notification and scheduling. Recheck the
+   live saved capture immediately before the sole publish click.
 
 ## Verification and recovery
 
-- Require an exact match between the first captured file and the single image above the
-  title. Every following file must appear once, in order, in the paid body. Check
-  the saved editor and unlocked preview. Reject a gallery of all the files above
-  the title, a repeated cover, missing or reordered images, or exposed paid content.
-- Check the paid tier, disabled sale, notifications and scheduling, and the active
-  claim and its deadline before publishing. A definite pre-click failure is
-  `failed_before_publish`. Inspect any partially completed draft before retrying.
-- A possible click without verified success is `unknown_after_publish`. Check
-  the exact creator and post ID on Patreon, then reconcile the attempt in Gallery.
-  Never click a second time. Verify the Backend attempt after a lost report.
-- Never use a live run to test configuration. A normal run can publish to members.
-
-## Offline Codex templates
-
-The [prompt](codex/automation-prompt.txt), [Patreon skill](codex/patreon-publish/SKILL.md)
-and [Gallery instructions](codex/patreon-publish/references/gallery.md) are templates.
-Committing these files does not install a skill, update an automation, publish a post
-or deploy the Backend. The creator placeholder belongs in the operator's local copy.
-Keep credentials, private sign-in integrations and session data out of Git.
-
-These templates use the optional [per-invocation claim](../docs/publishing.md#local-codex-schedule)
-with `codex_head`. Each invocation can claim one ready batch even after an earlier
-attempt on the same day. This mode also omits the daily job's duplicate and
-preview checks. Keep the daily folder prompt and instructions together when
-updating that job. Never run both policies against the same queue.
+After a lost claim or report inspect its existing record and stop. A confirmed
+pre-click failure requires correction and an explicit retry action. Keep
+uncertain outcomes in `needs_check` for owner verification by creator and
+numeric post ID. Never repeat a possible click. A confirmed post leaves the
+queue. Retry only the archive if the saved version failed to reach `已發佈`.
 
 ## Legacy Chrome publisher
 

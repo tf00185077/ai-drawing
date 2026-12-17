@@ -10,6 +10,7 @@ import json
 import httpx
 
 from mcp_server.config import get_mcp_settings
+from mcp_server.release import transport_options
 from mcp_server.tools.responses import exception_error_json
 
 
@@ -21,7 +22,7 @@ def free_comfyui_memory(
     settings = get_mcp_settings()
     comfyui_url = settings.comfyui_api_url.rstrip("/")
     try:
-        with httpx.Client(timeout=10.0) as client:
+        with httpx.Client(timeout=10.0, **transport_options()) as client:
             resp = client.post(
                 f"{comfyui_url}/free",
                 json={"unload_models": unload_models, "free_memory": free_memory},

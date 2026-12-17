@@ -17,6 +17,24 @@ Long reference (error explanations, draft JSON example, template choice):
 
 ## Check the running capabilities
 
+- In the managed production project, resolve this Skill in the current
+  session. Stop on missing or ambiguous discovery. Run the following from
+  the project root with the **actual absolute path selected** by the host.
+
+  ```powershell
+  python -I -B -X utf8 .agents/skills/production.py "<resolved SKILL.md>" verify
+  ```
+
+  Compare the returned commit and epoch to the registered MCP `health`
+  result's verified `data.release.commit` and `data.release.epoch`. A release
+  check stops here. Allow the supervisor to check refreshed evidence.
+  Before each effect use the same command with
+  `permit <original-pin> <operation>` in place of `verify`. Use `resources`
+  for acquisition, `generation` for draws, `library` for saves and
+  `comfy_admin` for node installs or restarts. Use only the verified MCP
+  session. A failed check, missing marker or stale pin stops production
+  work. Never re-pin an existing run or use a different client to bypass
+  admission. The editable development checkout provides no production proof.
 - Inspect the connected tool schemas for image-page acquisition,
   `generate_from_recipe(draft=...)`, and `recipe_save` with `shared_style`.
   Checkout documentation can be newer than the registered Windows service.
