@@ -24,7 +24,8 @@ working Gallery count as a second check.
 
 The polling client still uses `POST /claims` without parameters. Its start time,
 daily slot and `next_run.time` rules below apply to that client. Both modes retain
-batch eligibility, the exclusive claim, expiry, reporting and duplicate checks.
+batch eligibility, the exclusive claim, expiry and reporting. The Codex skill does
+not search Patreon for duplicate posts.
 
 ## Concepts
 
