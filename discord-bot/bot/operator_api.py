@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hmac
+import json
+import re
 from dataclasses import dataclass
 from typing import Mapping, cast
 
@@ -61,12 +63,30 @@ class OperatorDeliveryServer:
     def _authorized(self, request):
         return hmac.compare_digest(request.headers.get('Authorization',''),f'Bearer {self._config.token}')
 
+    def _probe_authorized(self, request, nonce):
+        if self.admission.release is None or not re.fullmatch(r"[0-9a-f]{32}", nonce):
+            return False
+        supplied = request.headers.get("X-AI-Drawing-Proof", "")
+        expected = hmac.new(self._config.token.encode(), b"probe:" + nonce.encode(), "sha256").hexdigest()
+        return supplied.isascii() and hmac.compare_digest(supplied, expected)
+
     async def _handle_status(self, request):
-        if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
+        # A proof authenticates this read only. Never treat it as an operator
+        # bearer credential or fall back to bearer auth for an invalid probe.
+        nonce = request.headers.get("X-AI-Drawing-Probe")
+        authorized = self._authorized(request) if nonce is None else self._probe_authorized(request, nonce)
+        if not authorized:
+            return self._error("unauthorized", "operator authentication failed", 401)
         readiness = getattr(self._client, "readiness", None)
         observation = await readiness.refresh() if readiness else {}
         status = self._delivery.status() if callable(getattr(self._delivery, "status", None)) else self.admission.status()
-        return web.json_response({**status, **observation}, headers={"Cache-Control": "no-store"})
+        report = {**status, **observation}
+        if nonce is not None:
+            canonical = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+            message = b"report:" + nonce.encode() + b":" + canonical
+            proof = hmac.new(self._config.token.encode(), message, "sha256").hexdigest()
+            report = {"report": report, "proof": proof}
+        return web.json_response(report, headers={"Cache-Control": "no-store"})
 
     async def _handle_close(self, request):
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)

@@ -63,7 +63,12 @@ A managed candidate with exclusive ledger ownership logs in while held. It
 compares the configured guild's actual slash commands with local handlers and
 options using read-only Discord requests. No automatic registration, test
 interaction or test message is performed. Check
-`GET /operator/v1/maintenance/status` with the existing bearer token. Compare
+`GET /operator/v1/maintenance/status` with the existing bearer token only
+after confirming the listener. The managed launcher uses a fresh random
+32-character lowercase hexadecimal nonce in `X-AI-Drawing-Probe` and sends
+an HMAC-SHA256 in `X-AI-Drawing-Proof`. It verifies the signed report against
+that nonce without sending the token. This proof grants no delivery or
+shutdown privileges. Compare
 `commit`, `epoch` and the startup source digest `version` to the verified export.
 `ready` covers the live gateway, `commands` covers registration and local dispatch,
 and `ledger` requires valid history without holds. Review `command_changes`

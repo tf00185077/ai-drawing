@@ -1,6 +1,7 @@
 """Offline managed Discord ownership, verification and admission."""
 from dataclasses import replace
 import hashlib
+import hmac
 import json
 import time
 from types import SimpleNamespace
@@ -71,6 +72,38 @@ async def gateway(managed, monkeypatch):
     finally:
         client.ws = None
         await client.shutdown()
+
+
+async def test_signed_status_proves_held_bot_identity_without_granting_operator_actions(gateway):
+    client, tree, _ = gateway
+    server = client.operator_delivery_server
+
+    def signed(nonce):
+        return {"X-AI-Drawing-Probe": nonce, "X-AI-Drawing-Proof": hmac.new(
+            b"fixture", b"probe:" + nonce.encode(), "sha256").hexdigest()}
+
+    nonce = "ab" * 16
+    proof = signed(nonce)
+    tree.fetch_commands.reset_mock()
+    for headers in [signed(nonce.upper()), signed("ab"), {**proof, "X-AI-Drawing-Probe": "cd" * 16},
+                    {**AUTH, "X-AI-Drawing-Probe": nonce}, {**proof, "X-AI-Drawing-Proof": "錯誤"}]:
+        assert (await server._handle_status(SimpleNamespace(headers=headers))).status == 401
+    tree.fetch_commands.assert_not_awaited()
+    request = SimpleNamespace(headers=proof)
+    assert (await server._handle_delivery(request)).status == 401
+    assert (await server._handle_close(request)).status == 401
+    assert not client.admission.status()["local_closed"]
+
+    response = await server._handle_status(request)
+    assert response.status == 200
+    status = json.loads((await server._handle_status(SimpleNamespace(headers=AUTH))).text)
+    canonical = json.dumps(status, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    expected = hmac.new(b"fixture", b"report:" + nonce.encode() + b":" + canonical, "sha256").hexdigest()
+    assert json.loads(response.text) == {"report": status, "proof": expected}
+    assert "fixture" not in response.text
+
+    legacy = OperatorDeliveryServer(client, SimpleNamespace(), server._config, 1)
+    assert (await legacy._handle_status(request)).status == 401
 
 
 async def test_held_login_checks_real_registration_without_sync_or_callbacks(managed, gateway):
