@@ -3,7 +3,7 @@ from urllib.parse import quote
 
 import httpx
 
-from .maintenance import Admission
+from .maintenance import Admission, MaintenanceClosed
 
 
 class PublishingRequestError(Exception):
@@ -23,10 +23,17 @@ class PublishingApi:
         await self._client.aclose()
 
     async def _request(self, method: str, path: str, body: dict | None = None):
+        self.admission.require("delivery" if path.startswith("/notifications") else "publishing")
         # Notification acknowledgment is deliberately retryable even if its reply is lost.
         mutation = method != "GET" and not path.startswith("/notifications/")
         try:
-            response = await self._client.request(method, f"/api/publishing{path}", json=body)
+            response = await self._client.request(method, f"/api/publishing{path}", json=body,
+                                                  headers=self.admission.headers())
+            if self.admission.release and response.status_code in (409, 503):
+                payload = response.json()
+                detail = payload.get("detail") if isinstance(payload, dict) else None
+                if isinstance(detail, dict) and detail.get("code") in ("release_closed", "release_stale"):
+                    raise MaintenanceClosed("Discord publishing is held")
             if response.is_success:
                 return None if response.status_code == 204 else response.json()
         except (httpx.HTTPError, ValueError) as exc:

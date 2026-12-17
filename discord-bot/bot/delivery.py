@@ -141,6 +141,16 @@ class ResultDeliveryService:
                 if count:self.admission.set_hold('delivery_attempt',count)
             except StoreError:self.admission.hold('ledger')
 
+    def ledger_valid(self):
+        try:
+            if self._ledger is None:
+                return False
+            self._ledger._check()
+            return True
+        except StoreError:
+            self.admission.set_hold("ledger", 1)
+            return False
+
     def status(self):
         # Integrity failures become visible without waiting for another send.
         try:
@@ -152,7 +162,10 @@ class ResultDeliveryService:
             # An unavailable inspection is unknown, including unexpected I/O errors.
             # Keep the safe projection free of exception text and private paths.
             self.admission.set_hold('ledger',1)
-        return self.admission.status()
+        status = self.admission.status()
+        if self.admission.release:
+            status["ledger"] = not status["uncertain"] and self.ledger_valid()
+        return status
 
     async def deliver(
         self,
@@ -183,6 +196,16 @@ class ResultDeliveryService:
             self.admission.hold('ledger')
             raise DeliveryError('delivery_uncertain','交付回執不完整；需由 owner 核對，勿重送',status_code=409) from exc
 
+    async def _send_intent(self, send, *args, **kwargs):
+        # A cutover can begin while the intent is being flushed. Preserve the
+        # intent as a hold even if the final authorization check rejects it.
+        try:
+            self.admission.require("delivery")
+            return await send(*args, **kwargs)
+        except (MaintenanceClosed, DeliveryError):
+            self.admission.set_hold("delivery_attempt", 1)
+            raise
+
     def _receipt(self, attempt: str, message) -> str:
         mid = getattr(message, "id", None)
         if not isinstance(mid, (str, int)) or isinstance(mid, bool):
@@ -203,20 +226,28 @@ class ResultDeliveryService:
         self, operation: str, destination: str, send: SendMessage, *,
         permitted: Callable[[], bool], artifact_count: int,
     ) -> DeliveryReceipt:
-        """Serialize one series message with all other users of the same ledger."""
+        return await self.notification("series", operation, destination, send, permitted=permitted,
+                                       artifact_count=artifact_count)
+
+    async def notification(
+        self, kind: str, operation: str, destination: str, send: SendMessage, *,
+        permitted: Callable[[], bool], artifact_count: int,
+    ) -> DeliveryReceipt:
+        """Serialize notifications with all other users of the same ledger."""
         async def once():
             if self._ledger is None:
                 raise StoreError("ledger unavailable")
             if not permitted():
                 raise DeliveryError("series_channel", "系列頻道已變更，請檢查權限。", status_code=403)
-            key = f"{destination}:series:{operation}"
+            key = f"{destination}:{kind}:{operation}"
             prior = self._ledger.get(key)
             if prior is not None:
                 return DeliveryReceipt(operation, destination, prior[0], prior[1], True)
+            self.admission.require("delivery")
             attempt = self._ledger.begin(
                 key, job_id=operation, destination=destination, epoch=self.admission.epoch,
             )
-            mid = self._receipt(attempt, await send())
+            mid = self._receipt(attempt, await self._send_intent(send))
             self._ledger.complete(attempt, artifact_count)
             return DeliveryReceipt(operation, destination, (mid,), artifact_count, False)
 
@@ -261,10 +292,11 @@ class ResultDeliveryService:
             if require_nsfw:
                 require_age_restriction()
             if attempt is None:
+                self.admission.require("delivery")
                 attempt = self._ledger.begin(key,job_id=job_id,destination=destination,
                                              epoch=self.admission.epoch,force=force_resend)
             # Durable intent exists BEFORE the external await, including no-return.
-            message = await send(*args, **kwargs)
+            message = await self._send_intent(send, *args, **kwargs)
             self._receipt(attempt, message)
             return message
         messages, artifact_count = await self._deliver_outcome(
@@ -384,7 +416,7 @@ class ResultDeliveryService:
             if not matches:
                 return {}, None
             return matches, await self._publishing_api.state()
-        except PublishingRequestError:
+        except (PublishingRequestError, MaintenanceClosed):
             # Delivery remains available if optional publishing metadata cannot be retrieved.
             return {}, None
 

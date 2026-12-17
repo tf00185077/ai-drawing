@@ -169,7 +169,7 @@ class PublishingView(discord.ui.View):
         self.lock = asyncio.Lock()
 
     def add_action(self, item, handler):
-        @guarded("callback", resolve=lambda *_: self.admission)
+        @guarded("callback", operations=("publishing", "delivery"), resolve=lambda *_: self.admission)
         async def callback(interaction):
             await self.run_action(interaction, handler)
 
@@ -206,7 +206,7 @@ class PublishingInputModal(discord.ui.Modal):
         self.submit_value = submit
         self.add_item(self.value)
 
-    @guarded("callback")
+    @guarded("callback", operations=("publishing", "delivery"))
     async def on_submit(self, interaction: discord.Interaction):
         await self.view.run_action(interaction, self._submit)
 

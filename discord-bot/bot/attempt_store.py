@@ -79,9 +79,16 @@ def _read_file(path):
         return stream.read(), os.fstat(stream.fileno())
 
 
+def _encode(data):
+    return json.dumps(data, sort_keys=True, separators=(',', ':')).encode('utf-8')
+
+
 def _atomic(path, data):
+    return _atomic_bytes(path, _encode(data))
+
+
+def _atomic_bytes(path, raw):
     temporary = path.parent / ('.'+path.name+'.'+uuid.uuid4().hex+'.tmp')
-    raw = json.dumps(data, sort_keys=True, separators=(',', ':')).encode('utf-8')
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
     fd = os.open(temporary, flags, 0o600)
     try:
@@ -152,11 +159,22 @@ class AttemptStore:
         try:
             raw, identity = _read_file(self._path)
             checkpoint, _ = _read_file(self._anchor)
+        except OSError as exc:
+            raise StoreError("state files unavailable") from exc
+        return self.decode_pair(raw, checkpoint, self._binding), identity
+
+    @staticmethod
+    def decode_pair(raw, checkpoint, expected_binding=None):
+        """Share strict validation between startup and offline ownership transfer."""
+        try:
             anchor = json.loads(checkpoint)
             if anchor != {'sha256':hashlib.sha256(raw).hexdigest()}:raise ValueError()
             data=json.loads(raw)
             binding = data['binding'].copy()
-            expected = self._binding.copy()
+            if (set(binding) != {"cwd", "root", "config", "source"}
+                    or not all(isinstance(v, str) and v for v in binding.values())):
+                raise ValueError()
+            expected = (expected_binding if expected_binding is not None else binding).copy()
             for name in ('cwd', 'root'):
                 binding[name] = path_key(binding[name])
                 expected[name] = path_key(expected[name])
@@ -173,8 +191,8 @@ class AttemptStore:
                     or not all(isinstance(m,str) and m for m in a['message_ids'])
                     or (a['status']=='complete' and (type(a.get('artifact_count')) is not int or a['artifact_count']<0 or not a['message_ids']))):
                     raise ValueError()
-            return data, identity
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            return data
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
             raise StoreError('state missing, corrupt, legacy or incorrectly bound') from exc
 
     def _check(self):

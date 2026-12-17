@@ -155,6 +155,7 @@ class SeriesRuntime:
             # Edits target the existing message ID even after a bot restart.
             message = channel.get_partial_message(int(receipt.message_ids[0]))
             try:
+                self.admission.require("delivery")
                 await message.edit(content=content, view=result_view(self, run), allowed_mentions=NO_MENTIONS)
             except discord.NotFound:
                 # Do not replace a deleted progress card. Results remain available.

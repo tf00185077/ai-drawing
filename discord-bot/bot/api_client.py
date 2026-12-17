@@ -35,9 +35,10 @@ class SharedStyleDefaults:
 def _confirmed_backend_rejection(error: Exception) -> bool:
     # Explicit validation/auth/routing refusals happen before job admission.
     # Timeouts, conflict/unknown outcomes and server failures remain uncertain.
-    return isinstance(error, BackendError) and error.status_code in {
-        400, 401, 403, 404, 405, 413, 415, 422,
-    }
+    return isinstance(error, BackendError) and (
+        error.status_code in {400, 401, 403, 404, 405, 413, 415, 422}
+        or error.code in {"release_closed", "release_stale"}
+    )
 
 
 _DRAW_REFUSALS = {
@@ -84,6 +85,10 @@ class ApiClient:
         self.admission: Admission | None = None
         self._base_url = base_url.rstrip("/")
         self._client = client or httpx.AsyncClient(base_url=self._base_url, timeout=30.0)
+
+    def bind(self, admission: Admission):
+        self.admission = admission
+        self._client.headers.update(admission.headers())
 
     async def close(self):
         await self._client.aclose()

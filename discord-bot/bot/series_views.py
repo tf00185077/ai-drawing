@@ -72,7 +72,7 @@ class _View(discord.ui.View):
         self.admission = runtime.admission
         self.lock = asyncio.Lock()
 
-    @guarded("callback")
+    @guarded("callback", operations=("series", "delivery"))
     async def handle(self, interaction, handler):
         if not self.runtime.allowed(interaction):
             await _notice(interaction, CHANNEL_ERROR)

@@ -63,7 +63,10 @@ class OperatorDeliveryServer:
 
     async def _handle_status(self, request):
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
-        return web.json_response(self._delivery.status() if callable(getattr(self._delivery,'status',None)) else self.admission.status())
+        readiness = getattr(self._client, "readiness", None)
+        observation = await readiness.refresh() if readiness else {}
+        status = self._delivery.status() if callable(getattr(self._delivery, "status", None)) else self.admission.status()
+        return web.json_response({**status, **observation}, headers={"Cache-Control": "no-store"})
 
     async def _handle_close(self, request):
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
@@ -71,17 +74,26 @@ class OperatorDeliveryServer:
         try:
             payload=await request.json()
             timeout=payload.get('timeout',0)
-            if set(payload)-{'timeout'} or type(timeout) not in (int,float) or not 0<=timeout<=30:raise ValueError()
-        except Exception:return self._error('invalid_request','timeout must be 0..30 seconds',400)
+            stop = payload.get("stop", False)
+            allowed = {"timeout", "stop"} if self.admission.release else {"timeout"}
+            if (set(payload) - allowed or type(stop) is not bool or type(timeout) not in (int, float)
+                    or not 0 <= timeout <= 30):
+                raise ValueError()
+        except Exception:
+            return self._error("invalid_request", "invalid drain request", 400)
         await self.admission.drain(timeout)
         # Drain tracks process-local work; the receipt must also validate history.
         status = self._delivery.status()
-        return web.json_response(status,status=202 if status['active'] else 200)
+        if stop and not status["active"]:
+            self._client.request_stop()
+        return web.json_response(status, status=202 if status["active"] else 200)
 
     async def _handle_delivery(self, request: web.Request) -> web.Response:
         if not self._authorized(request):return self._error('unauthorized','operator authentication failed',401)
+        if self.admission.release and not self.admission.release.matches_operator(request.headers):
+            return self._error("release_stale", "MCP identity missing or stale", 409)
         try:
-            with self.admission.enter('operator'):
+            with self.admission.enter("operator", "mcp", "delivery"):
                 return await self._admitted_delivery(request)
         except MaintenanceClosed:
             return self._error('maintenance_closed','maintenance admission is closed',503)

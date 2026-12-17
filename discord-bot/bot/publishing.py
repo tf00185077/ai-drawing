@@ -5,7 +5,8 @@ import logging
 import discord
 
 from .config import Config
-from .maintenance import guarded
+from .delivery import DeliveryError
+from .maintenance import MaintenanceClosed, guarded
 from .publishing_api import PublishingApi, PublishingRequestError
 from .publishing_views import (
     NO_MENTIONS,
@@ -30,8 +31,10 @@ class NotificationPoller:
     def __init__(
         self, api: PublishingApi, channel, interval_s: float = 60, *,
         owner_user_id: int | None = None, guild_id: int | None = None, resolve_channel=None,
+        delivery=None,
     ):
         self.api = api
+        self.delivery = delivery
         self.admission = getattr(api, "admission", None)
         self.channel = channel
         self.resolve_channel = resolve_channel
@@ -86,7 +89,7 @@ class NotificationPoller:
                     try:
                         state = await self.api.state()
                         batches = {batch["id"]: batch for batch in state["batches"]}
-                    except (OSError, PublishingRequestError):
+                    except (OSError, PublishingRequestError, MaintenanceClosed):
                         batches = {}
                 destination = self._destination()
                 if not is_age_restricted(destination, self.guild_id):
@@ -162,8 +165,18 @@ class NotificationPoller:
             if view.children:
                 options["view"] = view
         try:
-            await destination.send(text, **options)
-        except (discord.DiscordException, OSError):
+            if self.admission and self.admission.release:
+                if self.delivery is None:
+                    return False
+                await self.delivery.notification(
+                    "publishing", str(attempt_id), f"channel:{self.guild_id}:{destination.id}",
+                    lambda: destination.send(text, **options), artifact_count=0,
+                    permitted=lambda: self._destination() is destination
+                    and is_age_restricted(destination, self.guild_id),
+                )
+            else:
+                await destination.send(text, **options)
+        except (discord.DiscordException, OSError, DeliveryError):
             logger.warning("Could not send publishing notification for attempt %s", attempt_id)
             return False
         return True
@@ -199,6 +212,7 @@ class PublishingRuntime:
         self.poller = NotificationPoller(
             self.api, channel, owner_user_id=self.config.owner_user_id,
             guild_id=self.config.guild_id, resolve_channel=self._notification_channel,
+            delivery=getattr(self.client, "delivery", None),
         )
         self.poller.start()
 
@@ -220,7 +234,7 @@ def register_publishing(tree, guild, client, config: Config) -> None:
     runtime = client.publishing_runtime = PublishingRuntime(client, config)
 
     @tree.command(name="publish", description="查看 Patreon 發布狀態與佇列", guild=guild)
-    @guarded("callback", resolve=lambda *_: runtime.admission)
+    @guarded("callback", resolve=lambda *_: runtime.admission, operations=("publishing", "delivery"))
     async def publish(interaction: discord.Interaction):
         if not await check_publishing_permission(interaction, owner_user_id, config.guild_id):
             return
