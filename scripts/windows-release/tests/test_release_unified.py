@@ -420,6 +420,28 @@ def test_failed_rollback_trial_never_edits_the_recovery_checkout(service, monkey
     open_generation(service)
 
 
+def test_interrupted_registration_is_terminal_only_for_unified_registration_drain(tmp_path):
+    from service_runtime import check_idle_database
+
+    path = tmp_path / "recovered.db"
+    db = sqlite3.connect(path)
+    try:
+        for table in ("download_jobs", "download_components", "generation_batches",
+                      "generation_batch_members", "resource_registration_jobs"):
+            db.execute(f"CREATE TABLE {table}(status TEXT)")
+        db.execute("INSERT INTO resource_registration_jobs VALUES ('interrupted')")
+        db.commit()
+        with pytest.raises(RuntimeError):
+            check_idle_database(path)
+        check_idle_database(path, unified=True)
+        db.execute("INSERT INTO download_components VALUES ('interrupted')")
+        db.commit()
+        with pytest.raises(RuntimeError, match="download_components"):
+            check_idle_database(path, unified=True)
+    finally:
+        db.close()
+
+
 def test_rebooted_drain_waits_for_gpu_idle_before_interrupted_job_settlement(service, monkeypatch):
     open_generation(service)
     service.stage()

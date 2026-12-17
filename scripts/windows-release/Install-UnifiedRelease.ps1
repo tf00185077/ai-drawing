@@ -57,7 +57,7 @@ if (-not (Get-CimInstance Win32_UserAccount -Filter "SID='$($operator.Value)'"))
 if ((Get-Service -Name $service).Status -ne 'Stopped') { throw 'Stop after a verified drain first.' }
 $optionsFile = Join-Path $installed 'windows-release.json'
 $configFile = Join-Path $source 'unified.json'
-$modules = @('release_store.py', 'release_child.py', 'release_handoff.py', 'release_journal.py',
+$modules = @('service_runtime.py', 'release_store.py', 'release_child.py', 'release_handoff.py', 'release_journal.py',
              'release_trial.py', 'release_monitor.py', 'release_unified.py', 'release_build.py',
              'release_bundle.py', 'release_web.py', 'release_clients.py')
 foreach ($path in @($installed, $source, $PSCommandPath, $configFile, $optionsFile, $root)) { Assert-ProtectedInput $path }

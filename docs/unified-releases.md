@@ -182,7 +182,7 @@ alone. Preserve `needs_check` until the owner resolves an uncertain result.
    and back up data. Isolate the specific old Vite instance, direct writers,
    old MCP sessions, Bot and duplicate launchers. Verify ports and process
    ownership. Stop the registered Backend after drain. Preserve its identity.
-4. Place the reviewed installation script and all `release_*.py` modules in
+4. Place the reviewed installer, `service_runtime.py` and all `release_*.py` modules in
    the protected `release-bootstrap` directory. Use exact approved Git bytes.
    Prepare private `unified.json` there. Use absolute protected paths for
    `python`, `uv`, `node`, `npm_cli`, `wheelhouse` and `discord_token_file`

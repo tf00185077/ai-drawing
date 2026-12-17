@@ -298,9 +298,12 @@ def load_release_monitor():
         from release_child import RuntimeHooks
         from release_monitor import ReleaseMonitor
 
+        monitor = ReleaseMonitor(options, emit, process_job=child_job)
         hooks = RuntimeHooks(startup_lock, child_job, listeners, check_storage,
-                             get_json, check_http, check_idle_database, emit)
-        return ReleaseMonitor(options, emit, process_job=child_job), hooks
+                             get_json, check_http,
+                             lambda path: check_idle_database(path, unified=monitor.unified is not None),
+                             emit)
+        return monitor, hooks
     except Exception as error:
         emit(event="release_management_disabled", error_type=type(error).__name__)
         # Once installed, the protected journal, not the bootstrap manifest,
@@ -322,15 +325,18 @@ def database(path):
         yield db
 
 
-def require_idle_jobs(db, database_role):
-    # Both batch levels, download jobs/components and registration jobs persist
-    # completed or failed on every terminal path (including cancelled batches).
+def require_idle_jobs(db, database_role, *, unified=False):
+    # Only registration reconciliation records an explicit interrupted outcome.
     # Historical LoRA queue entries have a separate live trainer dispatch check.
     for table in ("resource_registration_jobs", "download_jobs", "download_components",
                   "generation_batches", "generation_batch_members"):
+        terminal = ("completed", "failed")
+        if unified and table == "resource_registration_jobs":
+            terminal += ("interrupted",)
+        placeholders = ",".join("?" for _ in terminal)
         active = db.execute(
-            f"SELECT 1 FROM {table} "
-            "WHERE status IS NULL OR status COLLATE BINARY NOT IN ('completed', 'failed') LIMIT 1"
+            f"SELECT 1 FROM {table} WHERE status IS NULL OR "
+            f"status COLLATE BINARY NOT IN ({placeholders}) LIMIT 1", terminal
         ).fetchone()
         if active:
             raise RuntimeError(f"{database_role} has unfinished or unknown job status in {table}")
@@ -341,9 +347,9 @@ def require_idle_jobs(db, database_role):
             raise RuntimeError(f"{database_role} has an active series attempt")
 
 
-def check_idle_database(path):
+def check_idle_database(path, *, unified=False):
     with database(path) as current:
-        require_idle_jobs(current, "Incumbent")
+        require_idle_jobs(current, "Incumbent", unified=unified)
 
 
 def compare_databases(old, backup, candidate):
