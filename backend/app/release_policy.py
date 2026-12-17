@@ -2,16 +2,13 @@
 from dataclasses import dataclass
 import json
 import math
-import os
 from pathlib import Path
 import re
-import stat
-import time
 
 from fastapi import HTTPException, Request
 
 
-ENTRIES = {"workbench", "mcp", "discord", "patreon", "direct", "civitai"}
+ENTRIES = {"workbench", "mcp", "discord", "direct", "civitai"}
 OPERATIONS = {
     "library", "generation", "series", "resources", "training", "caption", "history",
     "publishing", "automation", "delivery", "comfy_admin",
@@ -19,7 +16,7 @@ OPERATIONS = {
 COMMON = {"backend", "data"}
 DEPENDENCIES = {
     "generation": {"comfy"}, "series": {"generation", "comfy"}, "history": {"comfy"},
-    "automation": {"patreon"}, "delivery": {"discord"}, "comfy_admin": {"mcp", "comfy"},
+    "delivery": {"discord"}, "comfy_admin": {"mcp", "comfy"},
 }
 _STAGES = {"staged", "draining", "drained", "loaded", "checked", "selected",
            "opening", "open", "partial", "blocked"}
@@ -37,57 +34,7 @@ def _unique(pairs):
     return fields
 
 
-def publishing_available() -> bool:
-    """Inspect the activated private tree without scanning a batch or repairing files."""
-    from app.config import get_settings
-    from app.services.lora_observation import _reader
-    from app.services.publishing_inventory import Inventory, POSTED, WORK, configured_root
-
-    try:
-        with _reader() as db:
-            flags = db.execute(
-                "SELECT folders_activated, folders_on_gallery_volume FROM publish_settings WHERE id = 1"
-            ).fetchone()
-        if not flags or flags[0] != 1:
-            return False
-        root = get_settings().validate_publishing_root(configured_root(bool(flags[1])))
-        inventory = Inventory(root)
-        for directory in (root, inventory.private, inventory.path(WORK), inventory.path(POSTED)):
-            if not directory.is_dir() or not os.access(directory, os.R_OK | os.W_OK):
-                return False
-            with os.scandir(directory):
-                pass
-        return True
-    except Exception:
-        return False
-
-
-def _claim_verified(path: Path, state: dict) -> bool:
-    """Check the current task observation at claim time, between launcher polls."""
-    expected = state.get("task_binding_sha256")
-    if not isinstance(expected, str) or not re.fullmatch("[0-9a-f]{64}", expected):
-        return False
-    evidence = path.parent.parent / "observations" / "automation.json"
-    for item in (evidence.parent, evidence):
-        info = item.lstat()
-        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-            return False
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        return False
-    with evidence.open("rb") as stream:
-        data = stream.read(16_385)
-    if len(data) > 16_384:
-        return False
-    proof = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique)
-    return (
-        isinstance(proof, dict) and proof.get("verified") is True and proof.get("paused") is False
-        and proof.get("binding") == expected
-        and all(proof.get(k) == state[k] for k in ("commit", "epoch", "request_id"))
-        and type(proof.get("checked_at")) in (float, int) and 0 <= time.time() - proof["checked_at"] <= 300
-    )
-
-
-def _snapshot(path: Path, *, claim: bool) -> dict:
+def _snapshot(path: Path) -> dict:
     with path.open("rb") as source:
         payload = source.read(_MAX_BYTES + 1)
     if len(payload) > _MAX_BYTES:
@@ -133,12 +80,10 @@ def _snapshot(path: Path, *, claim: bool) -> dict:
         if stamp is not None and (type(stamp) not in (float, int) or not math.isfinite(stamp)):
             raise ValueError
         result["checks"].append(clean)
-    if claim and (not _claim_verified(path, raw) or not publishing_available()):
-        raise ValueError
     return result
 
 
-def _operation(method: str, path: str, client: str) -> str | None:
+def _operation(method: str, path: str, allowed: frozenset[str]) -> str | None:
     # GETs which reconcile records, initialize settings, or expire claims are writers.
     if path == "/api/publishing/claims" or (
         path.startswith("/api/publishing/attempts/") and not path.endswith("/archive")
@@ -147,7 +92,8 @@ def _operation(method: str, path: str, client: str) -> str | None:
     if path.startswith(("/api/publishing/notifications", "/api/series/discord/notifications")):
         return "delivery"
     if path == "/api/publishing/state":
-        return "automation" if client == "patreon" else "publishing"
+        # Both the editor and the publisher need to inspect the queue.
+        return "automation" if "automation" in allowed else "publishing"
     if path.startswith("/api/publishing/batches/") and path.endswith("/folder"):
         return "publishing"
     if path.startswith("/api/lora-train/jobs/"):
@@ -186,7 +132,7 @@ def _operation(method: str, path: str, client: str) -> str | None:
 def denied(*, stale=False):
     if stale:
         return HTTPException(409, detail={
-            "code": "release_stale", "message": "Client identity missing or out of date.",
+            "code": "release_stale", "message": "Client release tags are incomplete or out of date.",
             "hint": "Save your input and reopen the current client before trying again.",
         })
     return HTTPException(503, detail={
@@ -201,9 +147,9 @@ class ReleasePolicy:
     commit: str
     epoch: str
 
-    def snapshot(self, *, claim=False) -> dict:
+    def snapshot(self) -> dict:
         try:
-            return _snapshot(self.path, claim=claim)
+            return _snapshot(self.path)
         except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError, RecursionError):
             # Never return stale permissions or file/parse diagnostics.
             return {"stage": "blocked", "enabled": [], "selected": [], "opened": [], "checks": []}
@@ -221,76 +167,52 @@ class ReleasePolicy:
         """Evaluate an intended subset for the launcher's read-only preflight."""
         if not self.matches(state) or state["stage"] not in {"opening", "open", "partial"}:
             return frozenset()
-        now = time.time()
-        fresh = {
+        passed = {
             row["id"] for row in state["checks"]
-            if row["status"] == "passed" and row["observed"] == self.commit and row["checked_at"] is not None
-            and 0 <= now - row["checked_at"] <= 300
+            if row["status"] == "passed" and row["observed"] == self.commit
         }
-        return self.supported(frozenset(state["selected"]).intersection(fresh))
+        return self.supported(frozenset(state["selected"]).intersection(passed))
 
     def permits(self, state: dict) -> frozenset[str]:
         if state["stage"] not in {"open", "partial"}:
             return frozenset()
         return self.supported(self.prepared(state).intersection(state["opened"]))
 
-    def _continuation(self, state: dict, allowed: frozenset[str]) -> bool:
-        if state["stage"] == "draining":
-            return True
-        # A proof lasts five minutes. Its expiry must not shorten a claim's
-        # original lease. Explicit withdrawal, a mismatched build or loss of
-        # shared admission still fences the publisher.
-        if not COMMON <= allowed or not {"patreon", "automation"} <= set(state["selected"]):
-            return False
-        rows = {row["id"]: row for row in state["checks"]}
-        expired = False
-        for key in ("patreon", "automation"):
-            if key in allowed:
-                continue
-            row = rows.get(key)
-            if not row:
-                return False
-            if row["status"] == "unverified" and row["reason"] in {
-                "missing_or_expired_evidence", "proof_missing_or_stale",
-            }:
-                expired = True
-                continue
-            if (row["status"] != "passed" or row["observed"] != self.commit
-                    or row["checked_at"] is None or row["checked_at"] > time.time()):
-                return False
-            expired |= time.time() - row["checked_at"] > 300
-        return expired
+    def _client(self, request: Request) -> str | None:
+        """Legacy requests have no release tags. A tagged request must match in full."""
+        clients = request.headers.getlist("X-AI-Drawing-Client")
+        commits = request.headers.getlist("X-AI-Drawing-Commit")
+        epochs = request.headers.getlist("X-AI-Drawing-Epoch")
+        if not (clients or commits or epochs):
+            return None
+        if (len(clients) != 1 or clients[0] not in ENTRIES
+                or commits != [self.commit] or epochs != [self.epoch]):
+            raise denied(stale=True)
+        return clients[0]
 
     def authorize(self, request: Request, ready: frozenset[str]) -> bool:
         """Return true only for the narrow existing-attempt settlement exception."""
         method = request.method
         path = request.scope["path"].rstrip("/")
-        state = self.snapshot(claim=method == "POST" and path == "/api/publishing/claims")
+        state = self.snapshot()
         if not self.matches(state):
             raise denied()
-        client = request.headers.get("X-AI-Drawing-Client", "")
-        operation = _operation(method, path, client)
+        client = self._client(request)
         allowed = self.permits(state) & ready
+        operation = _operation(method, path, allowed)
         if operation is None:
             if not COMMON <= allowed:
                 raise denied()
             return False
-        for header, expected in (("Client", client), ("Commit", self.commit), ("Epoch", self.epoch)):
-            if client not in ENTRIES or request.headers.getlist("X-AI-Drawing-" + header) != [expected]:
-                raise denied(stale=True)
-        if operation == "automation":
-            if client != "patreon":
-                raise denied()
-            if path == "/api/publishing/claims" and len(request.query_params.getlist("codex_head")) != 1:
-                raise denied()
-            # The underlying local publisher route verifies the exact durable
-            # active ID, permissions, deadline and capture. No archive, retry,
-            # state read, or new claim can use this exception.
-            if _ATTEMPT.fullmatch(path) and self._continuation(state, allowed) and (
-                method == "POST" or (method == "GET" and path.endswith("/capture"))
-            ):
-                return True
-        if client not in allowed or operation not in OPERATIONS or operation not in allowed:
+        # A draining incumbent can still settle a claim. The local route checks
+        # the active attempt ID, deadline and capture before allowing any change.
+        if state["stage"] == "draining" and _ATTEMPT.fullmatch(path) and (
+            method == "POST" or (method == "GET" and path.endswith("/capture"))
+        ):
+            return True
+        if client is not None and client not in allowed:
+            raise denied()
+        if operation not in OPERATIONS or operation not in allowed:
             raise denied()
         if path.startswith("/api/lora-train/jobs/") and path.endswith("/smoke-test") and "generation" not in allowed:
             raise denied()

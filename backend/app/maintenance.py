@@ -14,7 +14,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from starlette.responses import JSONResponse
 
-from app.release_policy import OPERATIONS, ReleasePolicy, denied, publishing_available
+from app.release_policy import OPERATIONS, ReleasePolicy, denied
 
 
 _CONTROL_ENV = (
@@ -107,13 +107,10 @@ class ReleaseAdmission:
             # creates WAL sidecars or triggers the ORM's lazy initialization.
             with _reader() as db:
                 db.execute("SELECT id FROM generated_images LIMIT 1").fetchone()
-                db.execute("SELECT active_attempt_id FROM publish_settings LIMIT 1").fetchone()
             available.update({"data", *OPERATIONS})
         except Exception:
             pass
         failures = self.selection.unavailable(state["enabled"], self.ready) if self.selection else frozenset()
-        if "automation" not in state["enabled"] or not publishing_available():
-            available.discard("automation")
         available.difference_update(failures)
         if "generation" not in available:
             available.discard("series")
@@ -121,9 +118,6 @@ class ReleaseAdmission:
         if not self.closed and "data" in available:
             prepared = self.policy.supported(self.policy.prepared(state) - failures)
             admitted = self.policy.supported(self.policy.permits(state) & (self.ready - failures))
-            if "automation" not in available:
-                prepared = prepared - {"automation"}
-                admitted = admitted - {"automation"}
         return JSONResponse({
             **state, "loaded_commit": self.policy.commit, "loaded_epoch": self.policy.epoch,
             "available": sorted(available), "prepared": sorted(prepared), "admitted": sorted(admitted),

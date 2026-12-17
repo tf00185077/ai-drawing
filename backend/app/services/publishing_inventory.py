@@ -80,14 +80,10 @@ def checked(root: Path, path: Path) -> Path:
 
 
 def publishing_root(db: Session) -> Path:
-    binding = db.get(PublishSettings, 1)
-    return configured_root(bool(binding and binding.folders_activated and binding.folders_on_gallery_volume))
-
-
-def configured_root(on_gallery_volume: bool) -> Path:
     settings = get_settings()
     root = Path(settings.publishing_dir)
-    if on_gallery_volume:
+    binding = db.get(PublishSettings, 1)
+    if binding and binding.folders_activated and binding.folders_on_gallery_volume:
         # Only an explicit CLI activation can bind a volume. Never accept a path from SQLite.
         try:
             expected = settings.volume_publishing_root()

@@ -57,7 +57,7 @@ def web(gate):
     return app
 
 
-def test_selected_generation_ignores_bot_failure_but_needs_matching_tags_and_fresh_permission(policy):
+def test_tagged_generation_requires_matching_client_and_open_operation(policy):
     gate = maintenance.ReleaseAdmission(policy=policy)
     app = web(gate)
     admitted = []
@@ -72,13 +72,14 @@ def test_selected_generation_ignores_bot_failure_but_needs_matching_tags_and_fre
     path = "/api/recipes/generate"
     state = publish(policy, "mcp", "generation", "comfy")
     gate.ready = frozenset(state["opened"])
-    for tags in ({}, headers(epoch="prior"), headers(commit="a" * 40)):
+    for tags in ({"X-AI-Drawing-Client": "mcp"}, {"X-AI-Drawing-Epoch": EPOCH},
+                 headers(epoch="prior"), headers(commit="a" * 40)):
         assert client.post(path, headers=tags).json()["detail"]["code"] == "release_stale"
     assert client.post(path, headers=headers("discord")).status_code == 503
     assert client.post(path, headers=headers()).is_success
     assert client.post("/api/generate/", headers=headers()).is_success
     assert client.post("/api/recipes", headers=headers()).status_code == 503
-    state["checks"][0]["checked_at"] -= 301
+    state["checks"][0]["status"] = "failed"
     policy.path.write_text(json.dumps(state))
     assert client.post(path, headers=headers()).status_code == 503
     publish(policy, "mcp", "generation", "comfy", epoch="new-activation")
@@ -86,6 +87,39 @@ def test_selected_generation_ignores_bot_failure_but_needs_matching_tags_and_fre
     policy.path.write_text("{")
     assert client.post(path, headers=headers()).status_code == 503
     assert admitted == ["queued", "queued"]
+
+
+def test_untagged_writes_need_only_the_open_operation_and_still_obey_maintenance(policy):
+    gate = maintenance.ReleaseAdmission(policy=policy)
+    app = web(gate)
+
+    @app.post("/api/recipes")
+    def save():
+        return {"saved": True}
+
+    client = TestClient(app)
+    gate.ready = frozenset(publish(policy, "library")["opened"])
+    assert client.post("/api/recipes").json() == {"saved": True}
+    assert client.post("/api/recipes", headers=headers()).status_code == 503
+    assert client.post("/api/generate").status_code == 503
+    gate.close()
+    assert client.post("/api/recipes").status_code == 503
+
+
+def test_passed_checks_last_until_replaced_or_withdrawn(policy):
+    gate = maintenance.ReleaseAdmission(policy=policy)
+    client = TestClient(web(gate))
+    state = publish(policy, "workbench", "publishing")
+    gate.ready = frozenset(state["opened"])
+    for row in state["checks"]:
+        row["checked_at"] -= 86400
+    policy.path.write_text(json.dumps(state))
+    path = "/api/publishing/state"
+    assert client.get(path, headers=headers("workbench")).is_success
+    check = next(row for row in state["checks"] if row["id"] == "publishing")
+    check.update(status="failed", reason="offline")
+    policy.path.write_text(json.dumps(state))
+    assert client.get(path).status_code == 503
 
 
 def test_opening_prepares_selected_workers_without_starting_them_or_admitting_any_writes(policy, monkeypatch):
@@ -184,54 +218,32 @@ def test_held_probe_exposes_only_public_evidence_and_cannot_expire_a_claim(polic
     assert "data" in response.json()["available"]
     assert client.get("/api/publishing/state", headers=headers()).status_code == 503
     gate.open()
-    state = publish(policy, "mcp", "publishing")
+    state = publish(policy, "mcp")
     gate.ready = frozenset(state["opened"])
-    assert client.get("/api/publishing/state").status_code == 409
+    assert client.get("/api/publishing/state").status_code == 503
     with database.SessionLocal() as db:
         assert db.get(PublishSettings, 1).active_attempt_id == 42
 
 
-def test_claim_requires_verified_patreon_and_observed_head_and_preserves_local_check(policy, tmp_path, monkeypatch):
-    from app.config import get_settings
-    from app.services.publishing_inventory import Inventory
-
+def test_open_automation_preserves_legacy_local_claims_and_optional_queue_head(policy, monkeypatch):
+    monkeypatch.setattr(pub, "_clock", lambda: datetime(2026, 12, 17, 21))
+    with database.SessionLocal() as db:
+        pub.update_settings(db, publish_time="20:00")
     gate = maintenance.ReleaseAdmission(policy=policy)
     app = web(gate)
     client = TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
     path = "/api/publishing/claims"
-    binding = "d" * 64
-    state = publish(policy, "mcp", "publishing", "patreon", "automation", task_binding_sha256=binding)
-    evidence = policy.path.parent.parent / "observations" / "automation.json"
-    evidence.parent.mkdir()
-    proof = dict(verified=True, paused=False, commit=COMMIT, epoch=EPOCH, request_id=state["request_id"],
-                 checked_at=time.time(), binding=binding)
-    evidence.write_text(json.dumps(proof))
-    gate.ready = frozenset(state["opened"])
-    root = tmp_path / "publishing"
-    monkeypatch.setattr(get_settings(), "publishing_dir", str(root))
-    with database.SessionLocal() as db:
-        db.add(PublishSettings(id=1, folders_activated=True))
-        db.commit()
-    tags = headers("patreon")
-    assert "automation" not in client.get("/api/system/release").json()["available"]
-    assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
-    assert not root.exists()
-    Inventory(root, create=True)
-    assert "automation" in client.get("/api/system/release").json()["available"]
-    assert client.post(path + "?codex_head=1", headers=headers()).status_code == 503
-    assert client.post(path, headers=headers("patreon")).status_code == 503
-    assert TestClient(app).post(path + "?codex_head=1", headers=tags).status_code == 403
-    assert client.post(path + "?codex_head=1", headers=tags).json()["error"]["code"] == "nothing_ready"
-    assert binding not in client.get("/api/system/release").text
-    # The supervisor still advertises the previous successful check.
-    for change in (dict(paused=True), dict(binding="e" * 64), dict(verified=False), dict(epoch="old"),
-                   dict(checked_at=time.time() - 301), dict(request_id="previous")):
-        evidence.write_text(json.dumps(proof | change))
-        assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
-    evidence.write_text("{")
-    assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
-    evidence.unlink()
-    assert client.post(path + "?codex_head=1", headers=tags).status_code == 503
+    gate.ready = frozenset(publish(policy, "publishing")["opened"])
+    assert client.post(path).status_code == 503
+    gate.ready = frozenset(publish(policy, "mcp", "automation")["opened"])
+    assert "automation" in client.get("/api/system/release").json()["admitted"]
+    assert client.get("/api/publishing/state").is_success
+    assert client.patch("/api/publishing/settings", json={"paused": True}).status_code == 503
+    assert TestClient(app).post(path).status_code == 403
+    assert client.post(path, headers={"Origin": "https://example.com"}).status_code == 403
+    assert client.post(path).json()["error"]["code"] == "nothing_ready"
+    assert client.post(path + "?codex_head=1").json()["error"]["code"] == "nothing_ready"
+    assert client.post(path, headers=headers()).json()["error"]["code"] == "nothing_ready"
 
 
 def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_needs_check(policy, monkeypatch):
@@ -242,14 +254,13 @@ def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_
     client = TestClient(web(gate), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
     publish(policy, stage="draining")
     gate.close(settle_existing=True)
-    tags = headers("patreon")
     path = "/api/publishing/attempts/42"
-    assert client.post("/api/publishing/claims?codex_head=1", headers=tags).status_code == 503
-    assert client.post(path + "/archive", headers=tags).status_code == 503
-    assert client.post(path + "/report", headers=headers()).status_code == 503
+    assert client.post("/api/publishing/claims").status_code == 503
+    assert client.post(path + "/archive").status_code == 503
+    assert client.get("/api/publishing/state").status_code == 503
     assert client.get(path + "/capture", headers=headers(epoch="old")).status_code == 409
-    assert client.get("/api/publishing/attempts/41/capture", headers=tags).status_code == 409
-    assert client.get(path + "/capture", headers=tags).json()["error"]["code"] == "attempt_not_open"
+    assert client.get("/api/publishing/attempts/41/capture").status_code == 409
+    assert client.get(path + "/capture").json()["error"]["code"] == "attempt_not_open"
     gate.settle_expired()
     with database.SessionLocal() as db:
         assert db.get(PublishSettings, 1).active_attempt_id == 42
@@ -259,27 +270,6 @@ def test_unified_drain_is_limited_to_existing_authorized_attempt_and_expires_to_
         assert db.get(PublishSettings, 1).active_attempt_id is None
         assert db.get(PublishAttempt, 42).outcome == pub.OUTCOME_UNKNOWN
         assert db.query(PublishBatch).one().status == pub.NEEDS_CHECK
-
-
-def test_existing_attempt_can_report_after_automation_proof_expiry_but_no_new_claim(policy, monkeypatch):
-    started = datetime(2026, 12, 17, 9)
-    monkeypatch.setattr(pub, "_clock", lambda: started + timedelta(minutes=12))
-    _attempt(started)
-    gate = maintenance.ReleaseAdmission(policy=policy)
-    client = TestClient(web(gate), base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
-    state = publish(policy, "patreon", "automation")
-    state["opened"] = COMMON
-    for row in state["checks"]:
-        if row["id"] in {"patreon", "automation"}:
-            row.update(status="unverified", observed=None, reason="proof_missing_or_stale")
-    policy.path.write_text(json.dumps(state))
-    gate.ready = frozenset(COMMON)
-    tags = headers("patreon")
-    assert client.post("/api/publishing/claims?codex_head=1", headers=tags).status_code == 503
-    path = "/api/publishing/attempts/42/report"
-    assert client.post(path, headers=headers("patreon", epoch="new")).status_code == 409
-    assert client.post(path, headers=tags, json={"outcome": pub.OUTCOME_FAILED}).status_code == 200
-    assert client.post(path, headers=tags, json={"outcome": pub.OUTCOME_FAILED}).status_code == 409
 
 
 def test_live_selection_isolates_producers_and_rechecks_before_the_next_series_admission(policy, monkeypatch):
@@ -366,7 +356,6 @@ def test_restarted_draining_incumbent_can_finish_its_existing_report_without_ope
         try:
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=web(control.gate)), base_url="http://127.0.0.1",
-                headers=headers("patreon"),
             ) as client:
                 assert (await client.post("/api/publishing/claims?codex_head=1")).status_code == 503
                 response = await client.post(
@@ -416,7 +405,6 @@ def test_temporary_drain_failure_keeps_settlement_until_sealed(policy, monkeypat
             assert attempts >= 2 and control.gate.closed and control.gate.settling
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=web(control.gate)), base_url="http://127.0.0.1",
-                headers=headers("patreon"),
             ) as client:
                 path = "/api/publishing/attempts/42/report"
                 assert (await client.post(path, json={"outcome": pub.OUTCOME_FAILED})).status_code == 200
