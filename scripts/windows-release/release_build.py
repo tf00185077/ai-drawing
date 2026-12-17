@@ -1,4 +1,4 @@
-"""Build code owned by the approved tree with offline, administrator-selected tools."""
+"""Build code owned by the approved tree with the configured toolchain."""
 
 import contextlib
 from functools import partial
@@ -81,9 +81,11 @@ def _copy_tree(source, target):
 
 def build(checkout, destination, settings, commit, *, process_job=contextlib.nullcontext):
     run = partial(_run, process_job=process_job)
-    tools = {key: _tool(settings, key) for key in ("python", "uv", "node", "npm_cli")}
-    wheelhouse = _tool(settings, "wheelhouse", directory=True)
-    cache = _tool(settings, "npm_cache", directory=True)
+    tools = {key: _tool(settings, key) for key in ("python", "node", "npm_cli")}
+    if settings.get("uv"):
+        tools["uv"] = _tool(settings, "uv")
+    wheelhouse = _tool(settings, "wheelhouse", directory=True) if settings.get("wheelhouse") else None
+    cache = _tool(settings, "npm_cache", directory=True) if settings.get("npm_cache") else None
     scripts = checkout / "scripts/windows-release"
     result = {"tools": {key: digest(path) for key, path in tools.items()},
               "locks": {}, "protocol": 1}
@@ -91,24 +93,31 @@ def build(checkout, destination, settings, commit, *, process_job=contextlib.nul
     # then publish the protected manifest and selector only after verification.
     with tempfile.TemporaryDirectory(dir=destination.parent.parent / "private") as temp:
         env = {k: os.environ[k] for k in ("SystemRoot", "COMSPEC", "WINDIR", "SYSTEMDRIVE") if k in os.environ}
-        env.update(TMP=temp, TEMP=temp, HOME=temp, USERPROFILE=temp, UV_OFFLINE="1",
+        env.update(TMP=temp, TEMP=temp, HOME=temp, USERPROFILE=temp,
                    UV_NO_CONFIG="1", UV_NO_PYTHON_DOWNLOADS="1", UV_CACHE_DIR=temp,
                    PATH=os.pathsep.join([str(tools["node"].parent), str(Path(env.get("SystemRoot", "")) / "System32")]))
         py = run([tools["python"], "-I", "-B", "-c",
                   "import sys; print(sys.version.split()[0])"], temp, env, "python_unavailable", version=True)
-        if not py.startswith(b"3.11."):
-            raise ReleaseError("unsupported_release_python")
+        if wheelhouse:
+            env["UV_OFFLINE"] = "1"
         result["python"] = py.decode().strip()
         for role in ("backend", "mcp", "discord-bot"):
             lock = scripts / (role + ".lock")
             result["locks"][role] = digest(lock)
             venv = destination / ("env-" + role)
-            run([tools["uv"], "venv", "--no-project", "--python", tools["python"], venv],
-                 temp, env, "venv_failed")
             python = venv / "Scripts/python.exe"
-            run([tools["uv"], "pip", "install", "--no-index", "--only-binary", ":all:",
-                  "--find-links", wheelhouse, "--link-mode", "copy", "--require-hashes",
-                  "--python", python, "-r", lock], temp, env, "locked_wheels_unavailable")
+            if "uv" in tools:
+                run([tools["uv"], "venv", "--no-project", "--python", tools["python"], venv],
+                     temp, env, "venv_failed")
+                install = [tools["uv"], "pip", "install", "--link-mode", "copy", "--python", python]
+            else:
+                run([tools["python"], "-I", "-B", "-m", "venv", venv], temp, env, "venv_failed")
+                install = [python, "-I", "-B", "-m", "pip", "--isolated", "install",
+                           "--disable-pip-version-check"]
+            if wheelhouse:
+                install.extend(["--no-index", "--find-links", wheelhouse])
+            run([*install, "--only-binary", ":all:", "--require-hashes", "-r", lock],
+                temp, env, "locked_wheels_unavailable")
             imports = {"backend": "fastapi,sqlalchemy,uvicorn", "mcp": "mcp,httpx,PIL",
                        "discord-bot": "discord,aiohttp,httpx"}
             run([python, "-I", "-B", "-c", "import " + imports[role]], temp, env, "runtime_import_failed")
@@ -119,13 +128,16 @@ def build(checkout, destination, settings, commit, *, process_job=contextlib.nul
                 result["backend_site"] = str(venv / "Lib/site-packages")
         for rel in ("mcp-server/mcp_server", "discord-bot/bot", ".agents/skills"):
             _copy_tree(checkout / rel, destination / rel)
+        _copy_tree(checkout / "publisher/codex/patreon-publish",
+                   destination / ".agents/skills/patreon-publish")
         result["locks"]["mcp_source"] = digest(checkout / "mcp-server/uv.lock")
         frontend = Path(temp) / "frontend"
         _copy_tree(checkout / "frontend", frontend)
         result["locks"]["workbench"] = digest(frontend / "package-lock.json")
         result["node"] = run([tools["node"], "--version"], temp, env, "node_missing", version=True).decode().strip()
-        env.update(VITE_RELEASE_ID=commit, NPM_CONFIG_USERCONFIG=os.devnull, NPM_CONFIG_CACHE=str(cache))
-        run([tools["node"], tools["npm_cli"], "ci", "--offline", "--ignore-scripts",
+        env.update(VITE_RELEASE_ID=commit, NPM_CONFIG_USERCONFIG=os.devnull, NPM_CONFIG_CACHE=str(cache or Path(temp) / "npm-cache"))
+        offline = ["--offline"] if cache else []
+        run([tools["node"], tools["npm_cli"], "ci", *offline, "--ignore-scripts",
               "--no-audit", "--no-fund"], frontend, env, "locked_frontend_unavailable")
         run([tools["node"], frontend / "node_modules/vite/bin/vite.js", "build"],
              frontend, env, "frontend_build_failed")

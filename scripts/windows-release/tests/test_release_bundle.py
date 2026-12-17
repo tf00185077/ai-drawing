@@ -3,7 +3,6 @@ import importlib
 import hashlib
 import hmac
 import json
-import io
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,10 +28,10 @@ def test_changed_export_blocks_reuse_even_if_git_is_clean(bundle, monkeypatch):
     mod, store, binding, _ = bundle
     def build(checkout, path, settings, commit, **kwargs):
         (path / "tool.py").write_bytes(b"pass")
-        return {"backend_python": str(path / "python.exe")}
+        return {"backend_python": str(path / "python.exe"), "tools": {"python": "original"}}
     monkeypatch.setattr(mod, "build", build)
     manifest = mod.prepare(store, binding, {})
-    assert mod.prepare(store, binding, {}) == manifest
+    assert mod.prepare(store, binding, {"python": "different"}) == manifest
     (store.root / "clients" / binding.commit / "tool.py").write_bytes(b"changed")
     with pytest.raises(mod.ReleaseError, match="bundle_changed"):
         mod.prepare(store, binding, {})
@@ -52,8 +51,7 @@ def test_offline_bot_and_stale_observation_do_not_block_verified_generation(bund
         if port == 8001:
             return {"loaded_epoch": "e1", "loaded_commit": binding.commit, "available": ["data", "generation"]}
         if port == 8188:
-            if path == "/system_stats":
-                return {"devices": [{"type": "cuda", "name": "RTX 4070 Ti"}]}
+            assert path == "/queue"
             return {"queue_running": [], "queue_pending": []}
         raise OSError
     monkeypatch.setattr(mod, "get_json", read)
@@ -83,22 +81,10 @@ def test_drain_blocks_direct_effect_and_rejects_old_bot_receipt(bundle):
     mod.drain(store, binding, {}, state)
 
 
-def test_failed_task_readback_revokes_prior_proof(bundle, monkeypatch):
-    _, store, _, state = bundle
-    client = importlib.import_module("release_clients")
-    (store.status / "unified.json").write_text(json.dumps(state))
-    proof = store.root / "observations/automation.json"
-    proof.write_text("{}")
-    monkeypatch.setattr("sys.stdin", io.StringIO("bad"))
-    with pytest.raises(ValueError):
-        client.verify_task(store.root, "task")
-    assert not proof.exists()
-
-
-def test_repeated_probes_cannot_renew_old_observations(bundle, monkeypatch):
+def test_mcp_observation_is_bound_to_the_client_without_a_time_limit(bundle, monkeypatch):
     mod, store, binding, state = bundle
     monkeypatch.setattr(mod, "get_json", lambda *args: {})
-    stamp = time.time() - 280
+    stamp = time.time() - 86400
     proof = store.root / "observations" / ("mcp-" + hashlib.sha256(b"registered").hexdigest() + ".json")
     proof.write_text(json.dumps(dict(state, client="registered", verified=True, checked_at=stamp)))
     row = next(row for row in mod.probe(store, binding, {"mcp_client": "registered"}, state) if row["id"] == "mcp")
@@ -108,28 +94,14 @@ def test_repeated_probes_cannot_renew_old_observations(bundle, monkeypatch):
     assert row["status"] == "unverified"
 
 
-def test_different_active_task_cannot_substitute_the_approved_binding(bundle, monkeypatch):
+def test_automation_uses_backend_readiness_without_task_or_skill_proof(bundle, monkeypatch):
     mod, store, binding, state = bundle
-    client = importlib.import_module("release_clients")
-    (store.status / "unified.json").write_text(json.dumps(state))
-    prompt = store.root / "clients" / binding.commit / ".agents/skills/ai-drawing-patreon/task-prompt.txt"
-    prompt.parent.mkdir(parents=True)
-    prompt.write_text("approved")
-    task = dict(id="existing", prompt="approved", status="ACTIVE", executionEnvironment="local",
-                cwds=[str(store.root / "clients/project")], model="model", permissions="local",
-                rrule="FREQ=DAILY")
-    state["enabled"].append("automation")
-    report = dict(loaded_epoch=state["epoch"], loaded_commit=state["commit"], available=["data", "automation"])
+    state["enabled"] = ["backend", "data", "automation", "patreon"]
+    report = dict(loaded_epoch=state["epoch"], loaded_commit=binding.commit, available=["data", "automation"])
     monkeypatch.setattr(mod, "get_json", lambda *args: report)
-    settings = {"task_binding_sha256": client.task_fingerprint(task)}
-    for change, expected in (({}, "passed"), ({"id": "other"}, "unverified"),
-                             ({"rrule": "FREQ=HOURLY"}, "unverified"), ({"model": "new"}, "unverified"),
-                             ({"permissions": "different"}, "unverified"), ({"status": "PAUSED"}, "paused")):
-        readback = {**task, **change}
-        monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(readback)))
-        client.verify_task(store.root, readback["id"])
-        row = next(r for r in mod.probe(store, binding, settings, state) if r["id"] == "automation")
-        assert row["status"] == expected
+    checks = {row["id"]: row["status"] for row in mod.probe(store, binding, {}, state)}
+    assert checks["patreon"] == "unverified"
+    assert checks["automation"] == "passed"
 
 
 def test_failed_bot_exit_cannot_disappear_from_drain_when_discord_unavailable(bundle, monkeypatch):

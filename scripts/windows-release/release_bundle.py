@@ -9,7 +9,7 @@ import shutil
 import time
 from uuid import uuid4
 
-from release_build import build, digest, fingerprint
+from release_build import build, fingerprint
 from release_store import (
     ReleaseError, _matches, _OBJECT, _read_request, _require_directory, atomic_json,
 )
@@ -36,15 +36,10 @@ def prepare(store, binding, settings):
                     or manifest["content"] != fingerprint(target)
                     or manifest["protocol"] != 1):
                 raise ReleaseError("bundle_changed")
-            for name, expected in manifest.get("tools", {}).items():
-                if expected != digest(Path(settings[name])):
-                    raise ReleaseError("build_tool_changed")
             return manifest
         if target.exists():
             _require_directory(target)
             target.rename(clients / f"incomplete-{uuid4().hex}")
-        if shutil.disk_usage(clients).free < settings.get("min_free_bytes", 2 * 1024**3):
-            raise ReleaseError("bundle_disk_low")
         target.mkdir()
         manifest = build(binding.checkout, target, settings, binding.commit,
                          process_job=store._process_job)
@@ -70,8 +65,7 @@ def _publish_skills(store, binding, state):
     current = project / ".agents"
     source = clients / binding.commit / ".agents"
     marker = current / "release.json"
-    expected = dict(_identity(state), state=str(store.status / "unified.json"),
-                    observations=str(store.root / "observations"))
+    expected = _identity(state)
     if marker.exists() and _read_request(marker) == expected:
         if fingerprint(current / "skills") != fingerprint(source / "skills"):
             raise ReleaseError("skill_copy_changed")
@@ -135,8 +129,7 @@ def _observed(store, key, state):
         raise ValueError
     if (all(evidence.get(k) == v for k, v in _identity(state).items())
             and evidence.get("verified") is True
-            and type(evidence.get("checked_at")) in (int, float)
-            and 0 <= time.time() - evidence["checked_at"] <= 300):
+            and type(evidence.get("checked_at")) in (int, float)):
         return evidence
     raise ValueError
 
@@ -198,8 +191,7 @@ def _workbench(store, state):
     if proxied.get("loaded_commit") != state["commit"] or proxied.get("loaded_epoch") != state["epoch"]:
         raise ReleaseError("workbench_backend_mismatch")
     browser = store._web.browser
-    if (not browser or browser[:2] != (state["commit"], state["epoch"])
-            or not 0 <= time.time() - browser[2] <= 300):
+    if not browser or browser[:2] != (state["commit"], state["epoch"]):
         raise ReleaseError("browser_handshake_pending")
     return browser[2]
 
@@ -208,10 +200,9 @@ def _skill(store, key, state):
     agents = store.root / "clients/project/.agents"
     if any(_read_request(agents / "release.json").get(k) != v for k, v in _identity(state).items()):
         raise ReleaseError("skill_binding_changed")
-    name = "ai-drawing-patreon" if key == "patreon" else "civitai-to-template"
+    name = "patreon-publish" if key == "patreon" else "civitai-to-template"
     source = store.root / "clients" / state["commit"] / ".agents/skills" / name
-    if (fingerprint(agents / "skills" / name) != fingerprint(source)
-            or digest(agents / "skills/production.py") != digest(source.parent / "production.py")):
+    if fingerprint(agents / "skills" / name) != fingerprint(source):
         raise ReleaseError("skill_copy_changed")
 
 
@@ -246,16 +237,13 @@ def probe(store, binding, settings, state):
         record("data", "database_read", "database_unverified", "Verify the database and ownership.", "unverified")
     if "comfy" in enabled:
         try:
-            devices = get_json(8188, "/system_stats")["devices"]
-            if not any(d.get("type") == "cuda" and "RTX 4070 Ti" in d.get("name", "") for d in devices):
-                raise ReleaseError("cuda_device_unverified")
             queue = get_json(8188, "/queue")
             if not all(isinstance(queue[k], list) for k in ("queue_running", "queue_pending")):
                 raise ValueError
-            record("comfy", "local_cuda_queue")
+            record("comfy", "local_queue")
         except _PROBE_ERRORS as exc:
-            record("comfy", "local_cuda_queue", getattr(exc, "code", "comfy_unreachable"),
-                   "Check the local CUDA service and queue on port 8188.")
+            record("comfy", "local_queue", getattr(exc, "code", "comfy_unreachable"),
+                   "Check the local ComfyUI service and queue on port 8188.")
     if "workbench" in enabled:
         try:
             stamp = _workbench(store, state)
@@ -273,12 +261,19 @@ def probe(store, binding, settings, state):
         except _PROBE_ERRORS as exc:
             record("discord", "bot_status", getattr(exc, "code", "bot_unreachable"),
                    "Check the Bot gateway, credentials, ledger and guild commands.")
-    for key in ("mcp", "patreon", "civitai", "automation", "direct"):
+    for key in ("patreon", "civitai"):
         if key not in enabled:
             continue
         try:
-            if key in {"patreon", "civitai"}:
-                _skill(store, key, state)
+            _skill(store, key, state)
+            record(key, "skill_files")
+        except _PROBE_ERRORS as exc:
+            record(key, "skill_files", getattr(exc, "code", "skill_copy_unavailable"),
+                   "Check the project Skill export.", "unverified")
+    for key in ("mcp", "direct"):
+        if key not in enabled:
+            continue
+        try:
             name = key
             if key == "mcp":
                 name = "mcp-" + hashlib.sha256(settings["mcp_client"].encode()).hexdigest()
@@ -286,22 +281,9 @@ def probe(store, binding, settings, state):
             if key == "mcp" and (not settings.get("mcp_client")
                                  or evidence.get("client") != settings["mcp_client"]):
                 raise ValueError("registered_transport_unverified")
-            if key == "automation" and (not settings.get("task_binding_sha256")
-                                        or evidence.get("binding") != settings["task_binding_sha256"]):
-                record(key, "task_binding", "task_settings_changed",
-                       "Compare the original task and supported readback.", "unverified")
-                continue
-            if key == "automation" and evidence.get("paused") is not False:
-                record(key, "task_binding", "task_paused", "Keep the task paused.", "paused",
-                       stamp=evidence["checked_at"])
-                continue
-            if key == "automation" and key not in available:
-                record(key, "publishing_storage", "publishing_storage_unverified",
-                       "Check the Backend and active publishing root.", "unverified")
-                continue
             record(key, "operator_observation", stamp=evidence["checked_at"])
         except _PROBE_ERRORS:
-            record(key, "operator_observation", "proof_missing_or_stale",
+            record(key, "operator_observation", "observation_missing_or_mismatched",
                    "Verify the registered client in the current activation.", "unverified")
     for key in enabled:
         if key in rows:

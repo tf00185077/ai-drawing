@@ -113,9 +113,8 @@ explicit retry action.
    from the database. A conflicting environment path stops folder access.
    For any other location use the normal commands without this flag and
    configure the same `PUBLISHING_DIR` in the managed service environment.
-   For unified adoption follow the [production Skill and task procedure](../publisher/README.md#production-gallery-workflow).
-   Keep the creator mapping private. Preserve existing content checks, creator,
-   audience, browser and recovery rules. Verify settings, folder previews,
+   Use the [per-invocation instructions](../publisher/README.md#production-gallery-workflow).
+   Keep the creator mapping private. Verify settings, folder previews,
    counts, history and pending operations locally. No claim or real post
    is needed to check deployment. Resume only after agreement.
 6. With the setting blank before adoption, legacy Gallery delivery is

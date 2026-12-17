@@ -2,44 +2,22 @@
 
 ## Production Gallery workflow
 
-Codex schedules the Windows job once a day by default when enabled. Each
-authorized invocation can claim one eligible batch. Another invocation on
-the same day can publish the next eligible batch. No daily cutoff, calendar
-quota or Codex execution ID is used. Leave the task paused during adoption.
-Keep the retired Windows tasks disabled.
+Codex sets the trigger. Keep the existing task paused during adoption.
+The [prompt](codex/automation-prompt.txt), [Patreon Skill](codex/patreon-publish/SKILL.md)
+and [Gallery instructions](codex/patreon-publish/references/gallery.md)
+use the [per-invocation claim](../docs/publishing.md#local-codex-schedule).
+A run may take the next ready batch even after a previous run on the same day.
+Keep private account details and the signed-in browser outside Git.
 
-1. Follow [folder adoption](../docs/publishing-folders.md#windows-adoption)
-   and the [managed release procedure](../docs/setup.md). Keep the creator
-   mapping, sign-in integration, flagged sets and Ego Lite profile private.
-   Use the production project under `clients/project` on the Windows host.
-   Require the actual resolved [project Skill](../.agents/skills/ai-drawing-patreon/SKILL.md)
-   and its [helper](../.agents/skills/production.py). During verification use
-   only `verify`. Never probe with a state read, login, claim, draft or post.
-2. In a separately confirmed one-time migration, preserve the existing task
-   ID, recurrence, model, local permissions and pause. Bind to that production
-   project and the [short prompt](../.agents/skills/ai-drawing-patreon/task-prompt.txt).
-   Compare the supported readback privately with the installed
-   `release_clients.py verify-task --expected-id <existing-id>` using JSON on
-   stdin. A paused, stale, unknown or changed task cannot authorize claims.
-   Never rewrite task drift automatically. The offline prompts in `codex/`
-   point to the same Skill. The standalone template and private installed
-   Skill provide no managed Gallery entry.
-3. For an authorized run use the [Gallery procedure](../.agents/skills/ai-drawing-patreon/references/gallery.md)
-   and [editor checks](../.agents/skills/ai-drawing-patreon/references/editor.md).
-   Read queue and attempts, then request the first ready ID once with
-   `codex_head`. Preserve pause, exclusive claim and deadline. Check the
-   creator, same-post history, saved file hashes, safety, exact paid tier,
-   one cover and ordered paid body in the editor and both previews. Turn
-   off individual sale, member notification and scheduling. Recheck the
-   live saved capture immediately before the sole publish click.
+Complete [Windows folder adoption](../docs/publishing-folders.md#windows-adoption)
+before enabling the workflow. Upload from the saved folder capture. Keep the
+original Skill's editor, claim and outcome rules. Check actual outcomes before
+resolving uncertain attempts. Do not replay a publish click.
 
-## Verification and recovery
-
-After a lost claim or report inspect its existing record and stop. A confirmed
-pre-click failure requires correction and an explicit retry action. Keep
-uncertain outcomes in `needs_check` for owner verification by creator and
-numeric post ID. Never repeat a possible click. A confirmed post leaves the
-queue. Retry only the archive if the saved version failed to reach `已發佈`.
+The release copies the existing Skill files unchanged. It leaves installed
+user Skills and the Codex task alone. The earlier [fixed-time prompt](codex/daily-folder-prompt.txt)
+and [daily guidance](gallery-folders.md) are retained for reference only.
+Leave the legacy Windows tasks disabled. A release check never posts to Patreon.
 
 ## Legacy Chrome publisher
 
