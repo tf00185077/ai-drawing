@@ -168,6 +168,8 @@ class ReleaseMonitor:
         child = BackendChild(config, self.hooks, control=control, commit=binding.commit)
         try:
             child.wait_ready(held=held, stopping=self._stopping)
+            if self.unified:
+                self.unified.verify_child(config)
         except BaseException:
             child.close()
             raise

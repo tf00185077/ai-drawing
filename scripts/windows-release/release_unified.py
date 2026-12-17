@@ -75,6 +75,7 @@ class UnifiedRelease:
             raise ReleaseError("invalid_unified_configuration")
         self.enabled = sorted(enabled)
         self.python = {}
+        self.backend_sites = {}
         self.document = None
         self.next_probe = 0.0
 
@@ -122,8 +123,6 @@ class UnifiedRelease:
         state = self.live
         if state["stage"] == "selected" and self.document["authorized"]:
             state = dict(state, selected=self.document["authorized"], stage="partial")
-        if state["stage"] == "opening" and state["opened"]:
-            state = dict(state, stage="partial")
         if state["stage"] == "partial" and state["opened"] == self.enabled:
             state = dict(state, stage="open")
         return state
@@ -160,6 +159,10 @@ class UnifiedRelease:
         except ReleaseError:
             # Never continue operating on a transition absent from the journal.
             self.document = self.monitor.journal.unified
+            if self.document and self.live["stage"] == "opening":
+                # Revoke any provisional grant whose final acknowledgement
+                # could not be committed. Boot recovery will request consent.
+                self._write_status(self.path, dict(self.live, opened=[]))
             raise
         self._publish()
         if history:
@@ -174,15 +177,42 @@ class UnifiedRelease:
             raise ReleaseError("release_build_changed")
         records[binding.commit] = digest
         self.python[binding.commit] = manifest["backend_python"]
+        self.backend_sites[binding.commit] = manifest.get("backend_site")
 
     def configure(self, config, binding, *, trial):
         # A trial uses a unique epoch which can never match a live permit.
         config["args"][0] = self.python[binding.commit]
+        site = self.backend_sites[binding.commit]
+        if site:
+            # Execute the base interpreter directly so its PID owns the
+            # listener. -I -S excludes user, global and inherited packages.
+            config["args"] = [
+                self.python[binding.commit], "-I", "-S", "-B", "-c",
+                "import os,runpy,sys;sys.path[:0]=[os.getcwd(),sys.argv.pop(1)];"
+                "runpy.run_module('uvicorn',run_name='__main__',alter_sys=True)",
+                site, *config["args"][5:],
+            ]
         config["env"].update({
             "AI_DRAWING_RELEASE_STATE": str(self.path),
             "AI_DRAWING_RELEASE_ID": binding.commit,
             "AI_DRAWING_RELEASE_EPOCH": _id() if trial else self.live["epoch"],
         })
+
+    def verify_child(self, config):
+        env = config["env"]
+        try:
+            status = self.monitor.hooks.get_json(config["port"], "/api/system/release")
+            if (status.get("loaded_commit") != env["AI_DRAWING_RELEASE_ID"] or
+                    status.get("loaded_epoch") != env["AI_DRAWING_RELEASE_EPOCH"]):
+                raise ReleaseError("backend_identity_mismatch")
+            # The preparatory trial can overlap ongoing work. The final copy,
+            # with admission fenced, must prove this exact reader understands
+            # all current mutable formats, including on rollback.
+            if (env["AI_DRAWING_RELEASE_TRIAL_DATABASE"] == "1" and self.live["stage"] == "draining"
+                    and status.get("trial_compatible") is not True):
+                raise ReleaseError("incompatible_release_reader")
+        except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
+            raise ReleaseError("backend_identity_unknown") from None
 
     def _serve(self):
         if self.live["commit"] not in self.python:
@@ -214,6 +244,7 @@ class UnifiedRelease:
         if self.live["stage"] == "opening":
             # The child may have admitted work. No subset was acknowledged.
             self.live.update(stage="checked", selected=[])
+            self.document.pop("opening_grant", None)
             self.document.update(authorized=[], ack_pending=False, error="opening_interrupted")
         self._save()
         # Recover a completed step even if its process died before mirroring
@@ -294,13 +325,7 @@ class UnifiedRelease:
             self.next_probe = time.monotonic() + 30
             old = self.live["opened"]
             previous = self._proofs(self.live["checks"], self.enabled)
-            self._refresh()
-            if self.live["opened"]:
-                if old != self.live["opened"]:
-                    self._publish()
-                self.live["opened"] = self._acknowledged(self.live["opened"])
-                if self.live["stage"] in _ACTIVE:
-                    self.live["stage"] = "open" if self.live["opened"] == self.enabled else "partial"
+            self._recheck()
             changed = previous != self._proofs(self.live["checks"], self.enabled)
             self._save(history=old != self.live["opened"] or changed)
 
@@ -364,7 +389,7 @@ class UnifiedRelease:
                 self.document.update(next=None, target=None)
                 self.live["challenge"] = _id()
             elif action in ("check", "recheck"):
-                self._refresh(choices)
+                self._recheck(choices)
                 if state["stage"] not in _ACTIVE:
                     allowed = self.document["authorized"]
                     state.update(stage="partial" if allowed else "checked", selected=allowed)
@@ -382,6 +407,7 @@ class UnifiedRelease:
             self.document["error"] = getattr(exc, "code", "release_io_failed")
             if self.live["stage"] == "opening":
                 self.live.update(stage="checked", selected=[], opened=[])
+                self.document.pop("opening_grant", None)
                 self.document["authorized"] = []
             self._save(history=True)
             raise
@@ -392,6 +418,11 @@ class UnifiedRelease:
     def _recover(self, request, action):
         # A failed drain still owns its old binding. A failed candidate load
         # already has its predecessor recorded in the same private journal.
+        if self.document["next"] and self.document["kind"] == "rollback":
+            # Resume the already identified predecessor after an interrupted
+            # drain. A new decision must never retarget an existing rollback.
+            self._drain()
+            return
         binding = self.monitor.journal.confirmed
         if action == "rollback" and not self.document["next"]:
             binding = self.monitor.journal.managed_binding(self.document["fallback"])
@@ -415,8 +446,13 @@ class UnifiedRelease:
                 db.execute("PRAGMA trusted_schema=OFF")
                 if db.execute("SELECT 1 FROM publish_settings WHERE active_attempt_id IS NOT NULL LIMIT 1").fetchone():
                     raise ReleaseError("active_publication")
+                if db.execute(
+                    "SELECT 1 FROM lora_training_jobs WHERE status IS NULL OR "
+                    "status COLLATE BINARY NOT IN ('completed','failed','cancelled') LIMIT 1"
+                ).fetchone():
+                    raise ReleaseError("active_training")
         except sqlite3.Error:
-            raise ReleaseError("publication_state_unknown") from None
+            raise ReleaseError("durable_work_unknown") from None
         return path
 
     def _drain(self):
@@ -445,7 +481,9 @@ class UnifiedRelease:
         if self.document["kind"] == "release":
             carry_forward(self.store, request.export_id, old.checkout, old.commit, target.checkout)
         elif target != old:
-            # Rolling code back must never rewind current recipes or workflows.
+            # Never modify the retained recovery checkout. Stage its exact Git
+            # bytes in a fresh protected directory, including on a failed retry.
+            target = self._rollback_copy(target)
             _apply(target.checkout, _working_files(target.checkout, _LIVE_SCOPES), live_files, _LIVE_SCOPES)
         before, migration = self._trial(target, request)
         database = self._settled()
@@ -465,6 +503,19 @@ class UnifiedRelease:
         except (ReleaseError, OSError):
             self.live["stage"] = "blocked"
             raise
+
+    def _rollback_copy(self, binding):
+        checkout = self.store.releases / _id()
+        checkout.mkdir()
+        self.store._git(checkout, "init", "--quiet", "--object-format=sha1", "--template=")
+        self.store._git(checkout, "fetch", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
+                        "--", binding.checkout.as_posix(), "HEAD:refs/staged/release", failure="git_fetch_failed")
+        self.store._git(checkout, "checkout", "--quiet", "--detach", binding.commit,
+                        failure="git_checkout_failed")
+        self.store.verify_checkout(checkout, binding.commit, binding.tree)
+        for directory in _LIVE_SCOPES:
+            (checkout / directory).mkdir(parents=True, exist_ok=True)
+        return Binding(binding.commit, binding.tree, checkout, True)
 
     @staticmethod
     def _proofs(rows, choices):
@@ -499,7 +550,11 @@ class UnifiedRelease:
             affected = _dependencies(choices)
             affected.update(key for key in self.enabled if _dependencies([key]) & set(choices))
             for row in old:
-                if row["id"] not in affected:
+                # Never hide a negative, stale, missing or mismatched result
+                # merely because the owner asked about a different capability.
+                latest = rows.get(row["id"])
+                if (row["id"] not in affected and latest and latest["status"] == "passed"
+                        and latest.get("observed") == state["commit"] and self._fresh(latest, now)):
                     rows[row["id"]] = row
         owned = self._owned()
         for key in set(rows) | set(self.enabled):
@@ -519,22 +574,33 @@ class UnifiedRelease:
                 state.update(stage="partial" if self.document["authorized"] else "checked",
                              selected=self.document["authorized"], challenge=_id())
                 self.document["error"] = "release_proof_changed"
-        if state["stage"] != "opening":
-            state["opened"] = _eligible(self.document["authorized"], passed)
-            if state["stage"] in _ACTIVE:
-                state["stage"] = "open" if state["opened"] == self.enabled else "partial"
+        # A probe may revoke a permit. A positive probe alone can never grant
+        # one, including when a previously acknowledged worker comes back.
+        state["opened"] = _eligible(state["opened"], passed)
+        if state["stage"] in _ACTIVE:
+            state["stage"] = "open" if state["opened"] == self.enabled else "partial"
         return passed
 
-    def _acknowledged(self, proposed):
-        # Backend reports only ready worker groups. Check the loaded process,
-        # not the intended binding echoed by the public status file.
+    def _recheck(self, choices=()):
+        passed = self._refresh(choices)
+        if self.document["authorized"]:
+            proposed = _eligible(self.document["authorized"], passed)
+            self.live["opened"] = self._open_prepared(proposed, new_grant=False)
+            if self.live["stage"] in _ACTIVE:
+                self.live["stage"] = "open" if self.live["opened"] == self.enabled else "partial"
+
+    def _acknowledged(self, proposed, field):
+        # Check the live child and the exact snapshot it read. In particular
+        # a preflight cannot stand in for actual worker startup.
         deadline = time.monotonic() + _ACK_TIMEOUT
         while self._owned() and not self.monitor._stopping():
             try:
                 status = self.monitor.hooks.get_json(self.monitor.deployed["port"], "/api/system/release")
-                ready = status.get("admitted")
+                ready = status.get(field)
                 if (status.get("loaded_commit") != self.live["commit"] or
-                        status.get("loaded_epoch") != self.live["epoch"] or not isinstance(ready, list)):
+                        status.get("loaded_epoch") != self.live["epoch"] or
+                        status.get("request_id") != self.live["request_id"] or
+                        status.get("challenge") != self.live["challenge"] or not isinstance(ready, list)):
                     return []
                 admitted = _eligible(proposed, set(ready))
             except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException):
@@ -543,6 +609,29 @@ class UnifiedRelease:
                 return admitted
             time.sleep(0.25)
         return []
+
+    def _open_prepared(self, proposed, *, new_grant):
+        # Refresh the public proofs with the existing permissions only. During
+        # owner confirmation this is explicitly opening with opened=[].
+        self._publish()
+        prepared = self._acknowledged(proposed, "prepared") if proposed else []
+        if not prepared:
+            return []
+        if new_grant:
+            # An interruption before final acknowledgement still boots held.
+            # The private grant must precede every newly permitted effect.
+            self.document["opening_grant"] = prepared
+            self._save(history=True)
+        elif not set(prepared) <= set(self.document["authorized"]):
+            raise ReleaseError("unapproved_capability")
+        provisional = dict(self._mirror(), stage="partial", opened=prepared)
+        if prepared != self.live["opened"]:
+            self._write_status(self.path, provisional)
+        acknowledged = self._acknowledged(prepared, "admitted")
+        if acknowledged != prepared:
+            self._write_status(self.path, dict(provisional, opened=acknowledged))
+        self.document.pop("opening_grant", None)
+        return acknowledged
 
     def _admit(self, *, reboot):
         state = self.live
@@ -565,9 +654,7 @@ class UnifiedRelease:
         self.monitor.child.admission("open", stopping=self.monitor._stopping, timeout=45)
         passed = self._refresh()
         proposed = _eligible(requested, passed)
-        state["opened"] = proposed
-        self._publish()
-        acknowledged = self._acknowledged(proposed)
+        acknowledged = self._open_prepared(proposed, new_grant=not reboot)
         state["opened"] = acknowledged
         if not reboot:
             self.document.update(authorized=acknowledged, ack_pending=True)

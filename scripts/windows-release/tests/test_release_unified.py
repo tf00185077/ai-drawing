@@ -47,6 +47,7 @@ def service(tmp_path, monkeypatch):
     current = Binding("c" * 40, "d" * 40, release, True)
     db = sqlite3.connect(tmp_path / "live.db")
     db.execute("CREATE TABLE publish_settings(active_attempt_id INTEGER)")
+    db.execute("CREATE TABLE lora_training_jobs(status TEXT)")
     db.close()
 
     def journal():
@@ -65,7 +66,7 @@ def service(tmp_path, monkeypatch):
     }))
     rig = SimpleNamespace(
         bad={"discord"}, stale=set(), busy=False, evidence={}, on_admission=lambda action: None,
-        database=tmp_path / "live.db", missing_ack=set(),
+        database=tmp_path / "live.db", missing_ack=set(), unprepared=set(), observed=[],
         current=lambda: json.loads((tmp_path / "status/active.json").read_text()),
         live=lambda: json.loads((tmp_path / "status/unified.json").read_text()),
     )
@@ -89,8 +90,11 @@ def service(tmp_path, monkeypatch):
 
     def readiness(port, path):
         state = rig.live()
+        rig.observed.append(state)
         admitted = set(state["opened"]) if state["stage"] in {"open", "partial"} else set()
-        return {"admitted": sorted(admitted - rig.missing_ack), "loaded_epoch": state["epoch"],
+        return {"admitted": sorted(admitted - rig.missing_ack),
+                "prepared": sorted(set(state["selected"]) - rig.unprepared),
+                "loaded_epoch": state["epoch"], "request_id": state["request_id"], "challenge": state["challenge"],
                 "loaded_commit": state["commit"]}
 
     def restart():
@@ -348,3 +352,152 @@ def test_failed_candidate_waits_for_owner_and_independent_checks_still_run(servi
     assert checks["mcp"] == "passed"
     assert "rollback" in service.current()["choices"]
     assert service.live()["opened"] == []
+
+
+def test_dead_backend_cannot_hide_durable_training(service):
+    open_generation(service)
+    service.stage()
+    service.monitor.child = None
+    db = sqlite3.connect(service.database)
+    db.execute("INSERT INTO lora_training_jobs VALUES ('running')")
+    db.commit()
+    db.close()
+    with pytest.raises(ReleaseError, match="training"):
+        service.decide("drain")
+    assert service.live()["stage"] == "draining"
+
+
+def test_failed_rollback_trial_never_edits_the_recovery_checkout(service, monkeypatch):
+    open_generation(service)
+    original = service.monitor.journal.confirmed
+    recipe = Path("prompt_library/recipes/recipe.json")
+    (original.checkout / recipe).parent.mkdir(parents=True)
+    (original.checkout / recipe).write_bytes(b"previous")
+    service.stage()
+    service.decide("drain")
+    service.decide("load")
+    (service.monitor.journal.confirmed.checkout / recipe).write_bytes(b"new format")
+    service.decide("rollback")
+
+    def incompatible(binding, *args, **kwargs):
+        assert (binding.checkout / recipe).read_bytes() == b"new format"
+        raise ReleaseError("incompatible_reader")
+
+    monkeypatch.setattr(service.monitor, "_trial", incompatible)
+    with pytest.raises(ReleaseError, match="incompatible_reader"):
+        service.decide("load")
+    assert (original.checkout / recipe).read_bytes() == b"previous"
+    assert service.current()["decision"]["commit"] == original.commit
+    assert not service.live()["opened"]
+
+
+def test_rollback_keeps_its_target_if_interrupted_during_drain(service):
+    open_generation(service)
+    old = service.live()["commit"]
+    service.stage()
+    service.decide("drain")
+    service.decide("load")
+    service.busy = True
+    with pytest.raises(ReleaseError, match="direct_effect"):
+        service.decide("rollback")
+    service.restart()
+    service.busy = False
+    service.decide("rollback")
+    assert service.current()["decision"]["commit"] == old
+    service.decide("load")
+    assert service.live()["commit"] == old
+
+
+def test_unrelated_failed_probe_revokes_admission_during_targeted_recheck(service):
+    open_generation(service)
+    service.bad.add("comfy")
+    service.decide("recheck", ["discord"])
+    assert "generation" not in service.live()["opened"]
+    assert "mcp" in service.live()["opened"]
+
+
+def test_unprepared_operation_never_receives_a_transient_permit(service, monkeypatch):
+    monkeypatch.setattr("release_unified._ACK_TIMEOUT", 0)
+    service.unprepared.add("generation")
+    open_generation(service)
+    assert any(row["stage"] == "opening" for row in service.observed)
+    assert all("generation" not in row["opened"] for row in [*service.observed, service.live()])
+    assert "mcp" in service.live()["opened"]
+
+
+def test_outage_recovery_requires_fresh_preparation_and_respects_the_confirmed_ceiling(service, monkeypatch):
+    monkeypatch.setattr("release_unified._ACK_TIMEOUT", 0)
+    open_generation(service)
+    service.bad.add("comfy")
+    service.decide("recheck")
+    assert "generation" not in service.live()["opened"]
+    service.observed.clear()
+    service.bad.clear()
+    service.unprepared.add("generation")
+    service.monitor.unified.next_probe = 0
+    service.monitor.unified.tick()
+    assert all("generation" not in row["opened"] for row in [*service.observed, service.live()])
+    assert "mcp" in service.live()["opened"]
+    service.unprepared.clear()
+    service.monitor.unified.next_probe = 0
+    service.monitor.unified.tick()
+    assert "generation" in service.live()["opened"]
+    assert "discord" not in service.live()["opened"]
+
+
+def test_crash_after_preparation_never_boots_an_unacknowledged_grant(service):
+    service.decide("check")
+    service.decide("select", ["generation", "mcp"])
+    original = service.monitor.hooks.get_json
+
+    def interrupt_start(port, path):
+        if service.live()["opened"]:
+            journal = json.loads(service.monitor.journal.path.read_text())["unified"]
+            assert journal["opening_grant"] == service.live()["opened"]
+            assert not journal["authorized"]
+            assert journal["live"]["stage"] == "opening"
+            raise SystemExit
+        return original(port, path)
+
+    service.monitor.hooks.get_json = interrupt_start
+    with pytest.raises(SystemExit):
+        service.decide("open")
+    service.restart()
+    assert not service.live()["opened"]
+    assert service.monitor.child.held
+
+
+def test_final_reader_must_prove_compatibility_before_the_live_switch(service):
+    open_generation(service)
+    service.stage()
+    service.decide("drain")
+    trial = {"port": 8123, "env": {
+        "AI_DRAWING_RELEASE_ID": service.current()["decision"]["commit"],
+        "AI_DRAWING_RELEASE_EPOCH": uid(), "AI_DRAWING_RELEASE_TRIAL_DATABASE": "1",
+    }}
+    response = {"loaded_commit": trial["env"]["AI_DRAWING_RELEASE_ID"],
+                "loaded_epoch": trial["env"]["AI_DRAWING_RELEASE_EPOCH"]}
+    service.monitor.hooks.get_json = lambda *args: response
+    with pytest.raises(ReleaseError, match="incompatible_release_reader"):
+        service.monitor.unified.verify_child(trial)
+    response["trial_compatible"] = True
+    service.monitor.unified.verify_child(trial)
+
+
+def test_failed_final_journal_write_withdraws_the_provisional_grant(service, monkeypatch):
+    service.decide("check")
+    service.decide("select", ["mcp", "generation"])
+    journal = service.monitor.journal
+    save = journal.save_activation
+
+    def fail_completion(state, **options):
+        if state["authorized"]:
+            raise ReleaseError("release_journal_write_failed")
+        save(state, **options)
+
+    monkeypatch.setattr(journal, "save_activation", fail_completion)
+    with pytest.raises(ReleaseError, match="journal_write_failed"):
+        service.decide("open")
+    assert not service.live()["opened"]
+    service.restart()
+    assert service.monitor.child.held
