@@ -1,0 +1,700 @@
+{
+  "positive": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "safe",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " solo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " 1woman",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " mature female",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " 34-year-old female runner",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " short auburn hair",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " green eyes",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " (wearing a navy sleeveless turtleneck:1.25)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " fully clothed",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " portrait",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " three-quarter view",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " closed mouth",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 120
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " shoulders",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 130
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " arms down",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 140
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " (shiny skin:1.35)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 150
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " (dripping wet:1.25)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 160
+    }
+  ],
+  "negative": [
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": "(nsfw:1.4)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 10
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " (nude:1.4)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 20
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " (nipples:1.4)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 30
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " (topless:1.3)",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 40
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " shirt lift",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 50
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " undressing",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 60
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " naked",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 70
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " bare chest",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 80
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " cleavage",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 90
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " wet clothes",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 100
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " multiple people",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 110
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " child",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 120
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " teen",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 130
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " open mouth",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 140
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " grin",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 150
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " raised arms",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 160
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " hands",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 170
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " lowres",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 180
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " bad anatomy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 190
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " extra limbs",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 200
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " text",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 210
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " watermark",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 220
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " logo",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 230
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " signature",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 240
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " low quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 250
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " worst quality",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 260
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " blurry",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 270
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " out of frame",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 280
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " cropped head",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 290
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " bikini",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 300
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " underwear",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 310
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " see-through",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 320
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " underboob",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 330
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " large breasts",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 340
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " from below",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 350
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " male",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 360
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " bloom",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 370
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " lens flare",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 380
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " backlighting",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 390
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " hazy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 400
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " matte skin",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 410
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " flat lighting",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 420
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " washed out",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 430
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " overexposed",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 440
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " shiny clothes",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 450
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " shiny fabric",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 460
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " latex",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 470
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " lying down",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 480
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " objects",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 490
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " holding",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 500
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " exposed back",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 510
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " bare back",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 520
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " from above",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 530
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " muscular",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 540
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " 1boy",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 550
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " man",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 560
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " couple",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 570
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " sex",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 580
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " saliva",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 590
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " tongue",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 600
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " school uniform",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 610
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " chibi",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 620
+    },
+    {
+      "kind": "literal",
+      "ref": null,
+      "snapshot": " necktie",
+      "source_revision": null,
+      "weight": 1.0,
+      "order": 630
+    }
+  ],
+  "positive_prompt": "safe, solo, 1woman, mature female, 34-year-old female runner, short auburn hair, green eyes, (wearing a navy sleeveless turtleneck:1.25), fully clothed, portrait, three-quarter view, closed mouth, shoulders, arms down, (shiny skin:1.35), (dripping wet:1.25)",
+  "negative_prompt": "(nsfw:1.4), (nude:1.4), (nipples:1.4), (topless:1.3), shirt lift, undressing, naked, bare chest, cleavage, wet clothes, multiple people, child, teen, open mouth, grin, raised arms, hands, lowres, bad anatomy, extra limbs, text, watermark, logo, signature, low quality, worst quality, blurry, out of frame, cropped head, bikini, underwear, see-through, underboob, large breasts, from below, male, bloom, lens flare, backlighting, hazy, matte skin, flat lighting, washed out, overexposed, shiny clothes, shiny fabric, latex, lying down, objects, holding, exposed back, bare back, from above, muscular, 1boy, man, couple, sex, saliva, tongue, school uniform, chibi, necktie",
+  "template": "default_lora",
+  "resource_selection": {
+    "checkpoint_id": 83,
+    "loras": [
+      {
+        "resource_id": 132,
+        "strength_model": 0.76,
+        "strength_clip": 0.76
+      }
+    ],
+    "apply_trigger_words": false,
+    "apply_recommended_parameters": false
+  },
+  "resource_hashes": [
+    {
+      "resource_id": 83,
+      "sha256": "3e15ba00387db678ab4a099f75771c4f5ac67fda9e7100a01d263eaf30145aa9"
+    },
+    {
+      "resource_id": 132,
+      "sha256": "f82712ba6d6542712993c2e746e31180f0fd4c1ceaa743e763b04d13a1e2d061"
+    }
+  ],
+  "sampling": {
+    "seed_policy": "fixed",
+    "seed": "42",
+    "sampler_name": "euler_ancestral",
+    "scheduler": "normal",
+    "steps": 30,
+    "cfg": 7.0,
+    "denoise": 1.0,
+    "width": 1024,
+    "height": 1024
+  },
+  "replaceable_snapshots": null,
+  "replaceable_positions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "schema_version": 1,
+  "id": "civitai-3073119-skin-shine-sweat",
+  "revision": 2,
+  "title": "肌膚反光+汗水",
+  "archived": false,
+  "kind": "image",
+  "shared_style": true,
+  "legacy_source": null,
+  "source_artifact_id": null
+}
