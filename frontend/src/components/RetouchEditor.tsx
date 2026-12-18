@@ -87,6 +87,18 @@ function Editor({ imageId, approved, onClose, state, profile, reload }: Props & 
     draft.change({ ...edit, settings: next }, slider);
   }
 
+  function applyVersion(job: Job) {
+    const matches = source === "original" || source === "working"
+      ? !!job.source_hash && job.source_hash === sourceHash(source)
+      : job.source === source;
+    if (matches || !job.settings.mask_id) return adjust(job.settings);
+    const next = { ...job.settings };
+    delete next.mask_id;
+    delete next.mask_as_subject;
+    adjust(next);
+    setNote("來源不同或檔案已變更，已移除舊遮罩。請在目前來源重新建立遮罩。");
+  }
+
   async function close() {
     if (pending || uploading || closing) return;
     setClosing(true);
@@ -226,7 +238,7 @@ function Editor({ imageId, approved, onClose, state, profile, reload }: Props & 
                   <p className={hint}>{String(job.settings.format).toUpperCase()} · {job.source === "original" ? "原圖" :
                     job.source === "working" ? "工作副本" : "來源 " + job.source.slice(0, 6)}</p>
                   <div className={row + " text-xs"}>
-                    <button className="text-sky-300 underline" disabled={panelDisabled} onClick={() => adjust(job.settings)}>套用參數</button>
+                    <button className="text-sky-300 underline" disabled={panelDisabled} onClick={() => applyVersion(job)}>套用參數</button>
                     <JobLink job={job} />
                     {pinned === job.id ? <span className="text-emerald-300">已鎖定</span>
                       : <button className="text-amber-200 underline" disabled={pending} onClick={() => choosePin(job.id)}>

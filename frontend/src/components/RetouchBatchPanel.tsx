@@ -32,6 +32,7 @@ function Manual({ mode, selected, filters, expectedScope, state, profile }: Prop
 }) {
   const [preset, setPreset] = useState(() => state.presets.find((p) => p.id === "publishing") || state.presets[0]);
   const [source, setSource] = useState("original");
+  const [selection, setSelection] = useState<api.SelectedImage[]>();
   const [edges, setEdges] = useState<number[]>([]);
   const [pin, setPin] = useState(false);
   const [history, setHistory] = useState(() => Array.from(new Set(state.jobs.map((j) => j.run_id))));
@@ -44,7 +45,17 @@ function Manual({ mode, selected, filters, expectedScope, state, profile }: Prop
   const submitRun = useSubmitRun();
   const settings = preset?.settings || {};
   const blockers = missingTools(profile, state.capabilities, settings);
-  const disabled = busy || !preset || blockers.length > 0 || selected.length > 500 || !selected.length;
+  const disabled = busy || !preset || blockers.length > 0 || !selection;
+
+  useEffect(() => {
+    setSelection(undefined);
+    if (mode !== "selection" || !selected.length || selected.length > 500) return;
+    let valid = true;
+    setError("");
+    api.getSelection(selected, source).then((items) => { if (valid) setSelection(items); })
+      .catch((e) => { if (valid) setError(api.errorMessage(e)); });
+    return () => { valid = false; };
+  }, [mode, selected, source]);
 
   useEffect(() => {
     if (!run || busy || error || jobs && !jobs.some(active)) return;
@@ -64,12 +75,14 @@ function Manual({ mode, selected, filters, expectedScope, state, profile }: Prop
   }
 
   async function submit(preview: boolean) {
+    if (!selection) return;
     setBusy(true);
     setError("");
     try {
       await checkSelection(selected, filters);
       const values: Omit<RunRequest, "request_id"> = {
         image_ids: preview ? selected.slice(0, 1) : selected,
+        selection: preview ? selection.slice(0, 1) : selection,
         source, settings, preview, pin: !preview && pin, expected_scope: expectedScope,
         preset_id: preset.id, preset_revision: preset.revision, extra_edges: preview ? [] : edges,
       };
@@ -120,6 +133,7 @@ function Manual({ mode, selected, filters, expectedScope, state, profile }: Prop
         <button className={btn} disabled={disabled} onClick={() => submit(true)}>試算首張</button>
         <button className={primary} disabled={disabled} onClick={() => submit(false)}>開始批次修圖</button>
         {busy && <span role="status">處理中…</span>}
+        {!selection && !error && selected.length <= 500 && <span role="status">核對來源與發佈選擇中…</span>}
       </div>
     </fieldset>}
     {error && <p role="alert" className={warning}>{error} {run && <button className={btn} onClick={() => {

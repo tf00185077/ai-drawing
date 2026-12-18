@@ -52,7 +52,7 @@ def run_info(db, run_id):
 def accept(db, data):
     """Must run inside the same SQLite reservation as the Gallery scope check."""
     receipt_key = f"request:{data.request_id}"
-    digest = service.fingerprint(data.model_dump())
+    digest = service.fingerprint(data.model_dump(exclude={"selection"} if data.selection is None else None))
     receipt = db.get(State, receipt_key)
     if receipt:
         if receipt.value["digest"] != digest:
@@ -61,6 +61,13 @@ def accept(db, data):
 
     from app.api.publishing import _selection
     _selection(db, data.image_ids, data.expected_scope)
+    if data.pin and not data.selection:
+        raise ValueError("Review the selected images before choosing publishing versions.")
+    if data.selection:
+        if [item.image_id for item in data.selection] != data.image_ids or data.expected_hash:
+            raise ValueError("Selection changed. Reopen the batch.")
+        if data.pin and any(item.pin_token != service.pin_token(db, item.image_id) for item in data.selection):
+            raise ValueError("Approval or pinned version changed. Reopen the batch before publishing.")
     run_id, multiple = uuid4().hex, len(data.image_ids) > 1
     settings = renderer.normalize(data.settings)
     preset = None
@@ -76,7 +83,7 @@ def accept(db, data):
         db.execute(update(Job).where(Job.preview.is_(True), Job.status == "queued",
                                      Job.image_id == data.image_ids[0]).values(status="superseded"))
     service.space_for(0)
-    for image_id in data.image_ids:
+    for position, image_id in enumerate(data.image_ids):
         source = data.source
         approved = db.get(PublishApproval, image_id)
         if source == "working" and not approved:
@@ -89,7 +96,7 @@ def accept(db, data):
                 source=source, priority=0 if data.preview else (20 if multiple else 10),
                 preview=data.preview, root_hash=prior.root_hash if prior else None,
                 crop=data.crop.model_dump() if data.crop else None, preset=preset,
-                expected_hash=data.expected_hash,
+                expected_hash=data.selection[position].expected_hash if data.selection else data.expected_hash,
             )
             if data.pin and index == 0 and (not multiple or approved):
                 service.set_pin(db, image_id, job.id, allow_pending=True)

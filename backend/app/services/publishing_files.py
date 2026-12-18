@@ -15,6 +15,7 @@ from PIL import Image, ImageOps
 from sqlalchemy.orm import Session
 
 from app.db.models import PublishApproval, PublishBatch, PublishSettings
+from app.db.retouch import RetouchState
 from app.services.publishing_inventory import (
     EXTENSIONS, POOL, POSTED, PRIVATE, WORK, FolderError, Inventory, batch_name, checked,
     conflict, copy_bytes, digest, is_link, publishing_root, reserve, safe_component,
@@ -205,12 +206,12 @@ def _scan(inventory: Inventory, batch: PublishBatch):
     return versions, excluded
 
 
-def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, maximum: int):
+def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, maximum: int, *, enhanced: bool):
     # Re-read the directory after the last copy. An edit to the cover can
     # finish while a much larger image further down the list is being read.
     copies = {}
     versions, excluded = _scan(inventory, batch)
-    for _ in range(3):
+    for attempt in range(3):
         valid = set()
         for name, (source, _, version) in versions.items():
             if name not in copies or copies[name][0] != version:
@@ -236,6 +237,9 @@ def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, max
                 if len(valid) > maximum:
                     raise FolderError("folder_too_large", f"Keep at most {maximum} usable files and retry.")
         current, excluded = _scan(inventory, batch)
+        if enhanced and attempt == 2 and current != versions:
+            # The new signatures have no matching frozen copies to resolve for delivery.
+            raise FolderError("file_changed", "Refresh the working folder and verify the selection before uploading.")
         if current == versions and all(
             name in copies and copies[name][0] == version
             for name, (_, _, version) in current.items()
@@ -293,8 +297,11 @@ def capture(db: Session, batch: PublishBatch, attempt_id: int) -> dict:
     maximum = settings.max_images if settings else 60
     target = inventory.path(PRIVATE, "uploads", str(attempt_id), uuid4().hex)
     with TemporaryDirectory(dir=inventory.private) as scratch:
-        included, excluded, signatures = _stable_copies(inventory, batch, Path(scratch), maximum)
         from app.services import retouch_folders
+        requires_delivery = retouch_folders.policy(db, batch.id)["enabled"] or db.query(RetouchState.key).filter(
+            RetouchState.key.in_([f"pin:{m.image_id}" for m in batch.members])).first() is not None
+        included, excluded, signatures = _stable_copies(
+            inventory, batch, Path(scratch), maximum, enhanced=requires_delivery)
         deliveries = retouch_folders.deliveries(db, inventory, batch, included)
         enhanced = any(d.status != "off" for d in deliveries)
         if enhanced and shutil.disk_usage(inventory.private).free < sum(

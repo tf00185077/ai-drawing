@@ -378,3 +378,27 @@ def test_cover_is_rechecked_after_verifying_the_last_working_digest(selection, m
     with pytest.raises(pub.PublishingError, match="file_changed"):
         _capture(db, claim)
     assert not db.query(PublishUpload).count()
+
+
+def test_enhanced_capture_cannot_skip_a_cover_replaced_through_the_last_scan(selection, monkeypatch):
+    from app.services import retouch_folders as folders
+    db, batch, work = selection
+    _policy(db, batch.id)
+    folders.tick()
+    _finish(db)
+    pub.mark_ready(db, batch.id)
+    claim = pub.claim_next(db)
+    copy = files.copy_bytes
+    cover = work / "001_1.png"
+    colors = iter((122, 150, 194))
+
+    def replace_cover(source, target):
+        sha = copy(source, target)
+        if source == cover:
+            _write(cover, next(colors))
+        return sha
+
+    monkeypatch.setattr(files, "copy_bytes", replace_cover)
+    with pytest.raises(pub.PublishingError, match="file_changed"):
+        _capture(db, claim)
+    assert not db.query(PublishUpload).count()

@@ -5,6 +5,7 @@ import { FolderRetouch } from "./RetouchBatchPanel";
 
 const settings = { ai: 85, long_edge: 4096, format: "png" };
 const preset = { id: "publishing", name: "發佈版", settings, revision: 2, builtin: true };
+const frozen = (source: string, image_id: number) => ({ image_id, expected_hash: source + image_id, pin_token: "pin" + image_id });
 
 function backend() {
   const writes: { path: string; body: any }[] = [];
@@ -17,6 +18,7 @@ function backend() {
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.replace("/api/retouch", "");
     const body = init?.body && JSON.parse(String(init.body));
+    if (path === "/selection") return Response.json(body.image_ids.map((id: number) => frozen(body.source, id)));
     if (init?.method === "POST") writes.push({ path, body });
     if (path.startsWith("/api/gallery/?")) {
       const query = new URL(url, location.origin).searchParams;
@@ -47,7 +49,9 @@ async function selectAcrossPages() {
   fireEvent.click(screen.getByRole("button", { name: "下一頁" }));
   fireEvent.click(await screen.findByLabelText("選取 #1"));
   fireEvent.click(screen.getByRole("button", { name: "修圖選取" }));
-  return screen.findByRole("button", { name: "開始批次修圖" });
+  const submit = await screen.findByRole("button", { name: "開始批次修圖" });
+  await waitFor(() => expect(submit).toBeEnabled());
+  return submit;
 }
 
 it("keeps cross-page order and defaults to save-only with no approval or publishing mutation", async () => {
@@ -56,8 +60,26 @@ it("keeps cross-page order and defaults to save-only with no approval or publish
   await waitFor(() => expect(writes).toEqual([{
     path: "/runs", body: expect.objectContaining({
       image_ids: [42, 1], settings, pin: false, preview: false, source: "original", request_id: expect.any(String),
+      selection: [frozen("original", 42), frozen("original", 1)],
     }),
   }]));
+});
+
+it("keeps the inspected working files and pin choices frozen from sample through batch submission", async () => {
+  const { writes } = backend();
+  const submit = await selectAcrossPages();
+  fireEvent.change(screen.getByLabelText("批次來源"), { target: { value: "working" } });
+  await waitFor(() => expect(submit).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "試算首張" }));
+  await screen.findByText(/首張試算 ·/);
+  fireEvent.click(screen.getByLabelText("指定主檔為發佈版本"));
+  fireEvent.click(submit);
+  await waitFor(() => expect(writes).toHaveLength(2));
+  expect(writes[0].body).toMatchObject({ preview: true, pin: false, selection: [frozen("working", 42)] });
+  expect(writes[1].body).toMatchObject({
+    preview: false, pin: true, selection: [frozen("working", 42), frozen("working", 1)],
+  });
+  expect(vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/retouch/selection")).toHaveLength(2);
 });
 
 it("stops manual runs when the selection changed before submission", async () => {

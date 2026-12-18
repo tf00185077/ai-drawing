@@ -171,6 +171,23 @@ it("resumes an immutable prior version without comparing its hash to the current
   expect(writes.mock.calls[0][1]).not.toHaveProperty("expected_hash");
 });
 
+it.each([
+  ["working", "working", "replaced", false],
+  ["working", "original", "other", false],
+  ["working", "working", "current", true],
+  [version.id, version.id, "immutable", true],
+] as const)("applies painted settings to %s from %s only with matching source %s", async (source, prior, hash, matches) => {
+  const writes = vi.fn((_url, body) => Response.json({ ...body, revision: 8 }));
+  const settings = { ...defaults, mask_id: "paint", mask_as_subject: true };
+  const previous = { ...version, id: "previous", source: prior, source_hash: hash, settings };
+  editor(writes, { ...state, draft: { ...draft, source }, working_hash: "current", jobs: [previous, version] });
+  fireEvent.click((await screen.findAllByRole("button", { name: "套用參數" }))[0]);
+  fireEvent.click(screen.getByRole("button", { name: "儲存草稿" }));
+  await screen.findByText("已儲存草稿 v8");
+  expect(writes.mock.calls[0][1].settings).toEqual(matches ? settings : defaults);
+  if (!matches) expect(screen.getByText(/已移除.*遮罩/)).toBeVisible();
+});
+
 it("uses an editable automatic mask as the subject until removed", async () => {
   const writes = vi.fn((path, body) => path.endsWith("/mask") ? Response.json({ id: "subject" })
     : Response.json({ run_id: "test", jobs: [{ ...version, preview: true }] }));

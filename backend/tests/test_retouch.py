@@ -138,6 +138,39 @@ def test_preapproval_selection_needs_folders_and_an_unchanged_pin(owner, tmp_pat
     assert owner.post(url, json=dict(job_id=None, pin_token=updated["pin_token"])).is_success
 
 
+@pytest.mark.parametrize("changed", ["working", "approval", "pin"])
+def test_combined_selection_rejects_replaced_bytes_and_stale_choices_atomically(owner, tmp_path, monkeypatch, changed):
+    from app.services import publishing as pub
+    monkeypatch.setattr(get_settings(), "publishing_dir", str(tmp_path / "publish"))
+    with database.SessionLocal() as db:
+        pub.update_settings(db, default_tier="gold")
+        pub.approve_images(db, [1, 2], "gallery")
+        path = retouch.source_path(db, 2, "working")
+    ids = [2] if changed == "pin" else [1, 2]
+    scope = dict(image_ids=ids, source="working")
+    selection = owner.post(API + "/selection", json=scope)
+    assert selection.is_success, selection.text
+    body = dict(**scope, pin=True, selection=selection.json(), settings={"ai": 0, "long_edge": 0})
+    if changed == "working":
+        Image.new("RGB", (88, 64), "green").save(path)
+    elif changed == "approval":
+        with database.SessionLocal() as db:
+            pub.withdraw_approval(db, 2)
+            pub.approve_images(db, [2], "gallery")
+    else:
+        accepted = run(owner, **body)
+        assert run(owner, **body) == accepted
+    response = owner.post(API + "/runs", json=dict(body, request_id="stale"))
+    assert response.status_code == 409, response.text
+    assert not owner.get(API + "/state?image_id=1").json()["jobs"]
+    second = owner.get(API + "/state?image_id=2").json()
+    if changed == "pin":
+        assert second["pinned_id"] == accepted["jobs"][0]["id"]
+        assert len(second["jobs"]) == 1
+    else:
+        assert not second["jobs"] and not second["pinned_id"]
+
+
 def test_failed_download_recovers_the_same_prompt_without_another_submission(owner, monkeypatch):
     import hashlib
     job, = run(owner)["jobs"]

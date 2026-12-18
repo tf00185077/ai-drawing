@@ -71,7 +71,9 @@ features can still run independently if selected.
 Check the image set, source and intended sizes. Preview a representative
 sample and choose save-only or an explicit publishing selection. Multi-image
 pinning skips unapproved images. A working-source run uses the original
-for an unapproved image. Pause and cancel operate on waiting jobs. An
+for an unapproved image. If another tab changes a pin, approval or selected
+source while you review a batch, refresh before submitting the selection.
+Pause and cancel operate on waiting jobs. An
 accepted GPU request is allowed to settle. Retry acts on confirmed failures
 and keeps completed versions.
 
@@ -89,6 +91,26 @@ See [publishing folders](publishing-folders.md) for reconciliation, capture
 and archive recovery and [publishing](publishing.md) for lease and failure
 rules. Capture preserves the ordered source and delivered identities. A
 later working edit cannot change the captured files.
+
+## Local editor API
+
+Use the following routes under `/api/retouch`. Read `/controls` for the
+current keys, labels, defaults, bounds and required capabilities. Keep a
+stable request ID until an accepted run is recovered. Use only host-issued
+asset IDs, version IDs and source URLs.
+
+| Request | Owner operation |
+| --- | --- |
+| `GET /state?image_id=…` | Read a draft, presets, source and working digests, available models, versions and the pin token. Omit the ID for recent manual jobs. |
+| `POST /drafts/{image_id}` | Save the selected source, digest and settings at an expected draft revision. |
+| `POST /presets` | Create a portable preset or revise an existing ID at its latest revision. |
+| `POST /assets?kind=…` | Store raw bytes for a mask, reference, background or LUT. |
+| `POST /images/{image_id}/mask` | Estimate a foreground mask for the selected source. |
+| `POST /selection` | Freeze the per-image source and publishing choices for a batch. |
+| `POST /runs` | Admit an idempotent render, preview or manual batch. Combined save and pin requires the frozen selection. |
+| `GET /runs/{run_id}` | Inspect job status, dimensions, errors and verified output links. |
+| `POST /runs/{run_id}/{action}` | Pause, resume, cancel outstanding items or retry confirmed failures. |
+| `POST /images/{image_id}/pin` | Select a completed version with the current pin token. A null job ID clears the choice. |
 
 ## Installation and recovery
 
@@ -128,7 +150,13 @@ fixtures completed 2K, 4K and 8K graph checks. Three consecutive isolated
 Backend runs used a real crop and full GPU pass, a color-only edit reusing
 the base, a pinned cover, two manually prepared versions and seven automatic
 versions. Each run retrieved and checked all ten captured deliveries.
-A separate 25-file rehearsal verified the pinned cover, eight cache hits,
+One multiscale request produced three PNGs at 2048, 4096 and 8192 pixels
+from a single CUDA pass on a square source. It took about 24 seconds
+through completion of all three versions on this host. A separate offline
+restart rehearsal interrupted a 60-image batch after ComfyUI's simulated
+acceptance of item 24. It recovered the same prompt, completed the 60 items,
+a single edit, a crop preview and six competing Series items with no duplicate
+submissions. A separate 25-file rehearsal verified the pinned cover, eight cache hits,
 sixteen new jobs, a failed item holding the head, one retry and archive
 recovery after a late cover edit. These checks exercised private capture.
 External upload limits, live Patreon publication and owner visual approval

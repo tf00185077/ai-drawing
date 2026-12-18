@@ -9,6 +9,8 @@ Token = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,80}$")]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 AssetKind = Literal["mask", "background", "reference", "lut"]
 Settings = Annotated[dict[str, str | int | float | bool | None], Field(max_length=180)]
+ImageId = Annotated[int, Field(gt=0, lt=2**63)]
+ImageIds = Annotated[list[ImageId], Field(min_length=1, max_length=500)]
 
 
 class Input(BaseModel):
@@ -50,9 +52,21 @@ class Crop(Input):
         return self
 
 
+class Selection(Input):
+    image_ids: ImageIds
+    source: Literal["original", "working"] = "original"
+
+
+class SelectedImage(Input):
+    image_id: ImageId
+    expected_hash: Digest
+    pin_token: Digest
+
+
 class Run(Source):
     request_id: Token
-    image_ids: list[Annotated[int, Field(gt=0, lt=2**63)]] = Field(min_length=1, max_length=500)
+    image_ids: ImageIds
+    selection: list[SelectedImage] | None = Field(None, min_length=1, max_length=500)
     settings: Settings
     preview: bool = False
     crop: Crop | None = None

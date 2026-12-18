@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from app.api.publishing import PublishingRoute, require_local_publisher, tx_db
 from app.db.models import PublishApproval
 from app.db.retouch import RetouchJob as Job, RetouchState as State
-from app.schemas.retouch import AssetKind, Digest, Draft, Pin, Preset, Run, Source, Token
+from app.schemas.retouch import AssetKind, Digest, Draft, Pin, Preset, Run, Selection, Source, Token
 from app.services import publishing_inventory as fs
 from app.services import retouch as service, retouch_render as renderer, retouch_runs as runs
 
@@ -80,6 +80,13 @@ def state(image_id: int | None = Query(None, gt=0), db=Depends(tx_db)):
 @router.get("/badges")
 def badges(ids: str = Query(pattern=r"^[1-9][0-9]{0,17}(,[1-9][0-9]{0,17}){0,499}$"), db=Depends(tx_db)):
     return runs.badges(db, [int(value) for value in ids.split(",")])
+
+
+@router.post("/selection")
+def selection(body: Selection, db=Depends(tx_db)):
+    return [dict(image_id=image_id, pin_token=service.pin_token(db, image_id),
+                 expected_hash=fs.digest(service.source_path(db, image_id, body.source)))
+            for image_id in body.image_ids]
 
 
 def image_response(path, name=None):

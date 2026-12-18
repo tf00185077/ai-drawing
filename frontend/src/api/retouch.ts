@@ -39,6 +39,7 @@ export interface Job {
   created_at: string;
   pinned: boolean;
   source: string;
+  source_hash: string;
 }
 export type Run = { run_id?: string; jobs: Job[] };
 export type Edit = { settings: Settings; source: string; expected_hash?: string };
@@ -140,8 +141,12 @@ export const generateMask = (imageId: number, { source, expected_hash }: Edit) =
 export const maskUrl = (token: string) => "/api/retouch/assets/" + id(token) + "?kind=mask";
 export const pin = (imageId: number, job_id: string | null, pin_token?: string) =>
   request<{ pinned_id: string | null; pin_token?: string }>("/images/" + imageId + "/pin", { job_id, pin_token });
+export type SelectedImage = { image_id: number; expected_hash: string; pin_token: string };
+export const getSelection = (image_ids: number[], source: string) =>
+  request<SelectedImage[]>("/selection", { image_ids, source });
 export type RunRequest = Edit & {
   image_ids: number[];
+  selection?: SelectedImage[];
   preview: boolean;
   pin: boolean;
   request_id: string;
