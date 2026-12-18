@@ -30,6 +30,7 @@ from typing import Any, Callable
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.core.resources import _split_dirs
 from app.db.database import SessionLocal
 from app.db.models import DownloadedResource
 from app.services.civitai_acquisition import AcquisitionError, parse_civitai_locator, redact_secrets
@@ -400,19 +401,23 @@ def license_snapshot(model_payload: dict[str, Any] | None) -> tuple[dict[str, An
     return safe_evidence(snapshot), warnings
 
 
-def _storage_roots(settings: Any) -> dict[str, Path]:
-    # All roots come from the configured COMFYUI_*_DIR settings, which point at
-    # the external model disk; the tool only picks the right subdirectory.
-    return {
-        "checkpoints": Path(settings.comfyui_checkpoints_dir.split(",")[0]),
-        "loras": Path(settings.comfyui_loras_dir.split(",")[0]),
-        "vae": Path(settings.comfyui_vae_dir.split(",")[0]),
-        "embeddings": Path(settings.comfyui_embeddings_dir.split(",")[0]),
-        "controlnet": Path(settings.comfyui_controlnet_dir.split(",")[0]),
-        "upscale_models": Path(settings.comfyui_upscale_models_dir.split(",")[0]),
-        "diffusion_models": Path(settings.comfyui_diffusion_models_dir.split(",")[0]),
-        "text_encoders": Path(settings.comfyui_text_encoders_dir.split(",")[0]),
-    }
+def _component_paths(settings: Any, role: str, name: str,
+                     matched: DownloadedResource | None) -> tuple[Path, Path]:
+    """Return the configured publication path and the file to verify or download."""
+    roots = _split_dirs(getattr(settings, f"comfyui_{role}_dir"))
+    if not roots or not roots[0].is_absolute():
+        raise download_error("civitai_download_policy_unavailable", f"Missing absolute model directory for {role}")
+    destination = roots[0] / name
+    # A retained path may identify an existing installation, never a new
+    # write destination. On Windows a Mac /Volumes path uses the current drive.
+    if matched is not None and matched.local_path:
+        stored = Path(matched.local_path)
+        if stored.is_absolute() and ".." not in stored.parts:
+            for root in roots:
+                if (stored.parent.is_relative_to(root) and stored.is_file()
+                        and stored.resolve().is_relative_to(root)):
+                    return destination, stored
+    return destination, destination
 
 
 def _resource_summary(row: DownloadedResource) -> dict[str, Any]:
@@ -585,7 +590,7 @@ def start_acquisition(
             .all()
         )
 
-        roots = _storage_roots(settings)
+        planned = []
         selected = []
         keys = []
         for chosen, comp_root, comp_type in components:
@@ -595,11 +600,10 @@ def start_acquisition(
                 "civitai_file_id": str(chosen["civitai_file_id"]) if chosen["civitai_file_id"] is not None else None,
                 "sha256": chosen["sha256"], "size": chosen["size_bytes"],
                 "air": chosen["provider_file"].get("air") or version.get("air")}
-            # Bind the effective configured destination as well as the retained
-            # authority path; changing either must not silently rebind a key.
-            selected.append({**identity, "destination": str(roots[comp_root] / chosen["name"])})
             matched = match_component(existing, chosen)
-            target = Path(matched.local_path) if matched is not None and matched.local_path else roots[comp_root] / chosen["name"]
+            destination, target = _component_paths(settings, comp_root, chosen["name"], matched)
+            selected.append({**identity, "destination": str(destination)})
+            planned.append((chosen, comp_root, comp_type, destination, target))
             keys.extend(durable.claim_keys(identity, target))
         selection = durable.selection_digest(selected)
         known = durable.replay(db, selection, key)
@@ -613,15 +617,16 @@ def start_acquisition(
             raise durable.error("download_package_limit", "Selected package exceeds the bounded component limit")
         adoptions = {}
         # Destination-space/partial/identity admission is package-wide and read-only.
-        for chosen, comp_root, _ in components:
+        for chosen, _, _, destination, target in planned:
             matched = match_component(existing, chosen)
             reject_untracked(existing, chosen, matched)
-            target = Path(matched.local_path) if matched is not None and matched.local_path else roots[comp_root] / chosen["name"]
             metadata = CivitaiFileMetadata(chosen["download_url"], chosen["sha256"], chosen["size_bytes"], scan_status=chosen["scan_status"])
             if os.path.lexists(target):
                 trusted = _trusted_installed_identity(matched, target, metadata)
                 adoptions[str(target)] = trusted if trusted is not None else verified_existing(target, metadata, admission)[2]
             else:
+                if target != destination:
+                    raise download_error("civitai_file_changed", "Existing installation disappeared before verification")
                 association, resume = download_context(matched, metadata.size, metadata.sha256) if matched else (None, None)
                 preflight_download(metadata, target, policy, association=association, resume=resume, operation=admission)
 
@@ -647,7 +652,7 @@ def start_acquisition(
             jobs: list[dict[str, Any]] = []
             operation_rows = []
 
-            for chosen, comp_root, comp_type in components:
+            for chosen, comp_root, comp_type, _, target in planned:
                 if krea_diffusion:
                     reject_untracked(existing, chosen)
                 matched = match_component(existing, chosen)
@@ -667,40 +672,42 @@ def start_acquisition(
                         db.rollback()
                         raise AcquireError("resource_identity_conflict", "Recorded resource identity conflicts with the selected provider file",
                                            hint="Inspect the existing resource ID; choose a distinct provider file without rebinding it.") from None
-                if matched is not None and matched.status in _INSTALLED_STATUSES and matched.local_path and Path(matched.local_path).is_file():
-                    proof = adoptions.get(str(Path(matched.local_path)))
-                    if proof is None or not _matches(Path(matched.local_path), proof):
+                proof = adoptions.get(str(target))
+                if matched is not None and matched.status in _INSTALLED_STATUSES and proof is not None:
+                    if not _matches(target, proof):
                         raise download_error("civitai_file_changed", "Verified existing file changed before admission")
                     # Preflight verified the actual file against this selection.
                     # Legacy rows can have no size or a stale declared size;
                     # the new operation must report the verified measurement.
                     matched.file_size = chosen["size_bytes"]
+                    if matched.local_path != str(target):
+                        matched.local_path = str(target)
+                        matched.storage_root = comp_root
+                        _publish_acquisition_outcome(matched, "installed", measured=measured_evidence(
+                            target, matched.file_size, chosen["sha256"], identity=proof))
                     done_rows.append(matched)
-                    operation_rows.append((matched, identity, Path(matched.local_path), True))
+                    operation_rows.append((matched, identity, target, True))
                     continue
                 if matched is not None and matched.status in _ACTIVE_STATUSES:
                     active_rows.append(matched)
                     continue
                 notes = {**common_notes, "expected_size_bytes": chosen["size_bytes"]}
-                target = Path(matched.local_path) if matched is not None and matched.local_path else roots[comp_root] / chosen["name"]
                 row = matched or DownloadedResource(
                     resource_name=chosen["name"],
                     resource_type=comp_type,
                     provider="civitai",
                     source_url=f"https://civitai.com/models/{model_id}?modelVersionId={version_id}" if model_id else str(locator),
                     resolved_download_url=safe_evidence(chosen["download_url"]),
-                    local_path=str(target),
-                    storage_root=comp_root,
-                    file_size=chosen["size_bytes"],
                     sha256=chosen["sha256"],
                     model_id=str(model_id) if model_id is not None else None,
                     version_id=str(version_id) if version_id is not None else None,
                     civitai_file_id=str(chosen["civitai_file_id"]) if chosen["civitai_file_id"] is not None else None,
-                    status="downloading",
                     notes=_new_notes_json(notes),
                 )
-                if matched is not None:
-                    row.status = "downloading"
+                row.status = "downloading"
+                row.local_path = str(target)
+                row.storage_root = comp_root
+                row.file_size = chosen["size_bytes"]
                 publish_metadata(row, snapshot, identity=identity)
                 db.add(row)
                 _publish_acquisition_outcome(row, "downloading")

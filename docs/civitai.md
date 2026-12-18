@@ -71,6 +71,14 @@ Code: `backend/app/services/civitai_discovery.py`.
   again explicitly. A matching filename never proves an interrupted job finished.
 - Acquiring an already installed, verified file reuses the same resource ID without
   downloading it again.
+- New downloads and retries write to the first configured `COMFYUI_*_DIR`
+  directory for the component's role. On the Windows service these directories
+  are under `E:\AI-Drawing-Service\ModelPublication`. A stored path can identify
+  an existing file inside any current directory for that role. Missing or
+  out-of-scope paths, including old macOS `/Volumes/...` paths on Windows,
+  cannot select a download destination. The queued job reports the new path
+  under the same resource ID. The file becomes installed only after its size
+  and SHA-256 are verified.
 - Page links from `civitai.red` (Civitai's mature-content site) are accepted and
   canonicalized to `civitai.com`; requests never go to `civitai.red`.
 - An image page (`/images/<id>`) acquires every resource the image lists: one

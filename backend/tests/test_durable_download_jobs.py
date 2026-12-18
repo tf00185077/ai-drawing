@@ -359,6 +359,49 @@ def test_registered_status_unknown_and_malformed_ids_are_stable(boundary, identi
     assert not b.seen and not b.pending
 
 
+@pytest.mark.parametrize('existing', ['missing', 'outside', 'primary', 'secondary'])
+def test_reacquire_publishes_only_to_current_model_root_and_reuses_configured_files(
+        boundary, monkeypatch, existing):
+    from app.config import get_settings
+    from tests.civitai_support import seed
+
+    b = boundary
+    rid, _ = seed(b)
+    b.model['type'] = 'Checkpoint'
+    primary = b.tmp / 'publication' / 'checkpoints'
+    secondary = b.tmp / 'library' / 'checkpoints'
+    legacy = b.tmp / 'Volumes' / 'AI-Drawing-16T' / 'checkpoints' / b.file['name']
+    monkeypatch.setenv('COMFYUI_CHECKPOINTS_DIR', f'{primary},{secondary}')
+    get_settings.cache_clear()
+    stored = secondary / 'renamed.safetensors' if existing == 'secondary' else legacy
+    target = stored if existing == 'secondary' else primary / b.file['name']
+    if existing != 'missing':
+        present = legacy if existing == 'outside' else target
+        present.parent.mkdir(parents=True)
+        present.write_bytes(b.body)
+    with database.SessionLocal() as db:
+        row = db.get(DownloadedResource, rid)
+        row.resource_type, row.storage_root = 'checkpoint', 'checkpoints'
+        row.local_path, row.status = str(stored), 'installed'
+        db.commit()
+
+    response = submit(b)
+    assert response.status_code == 202, response.text
+    assert response.json()['resource']['local_path'] == str(target)
+    if b.pending:
+        b.pending.pop()()
+    state = job(b, response.json()['job_id'])
+    assert state['status'] == 'completed' and state['resource_ids'] == [rid]
+    assert target.read_bytes() == b.body
+    assert legacy.exists() == (existing == 'outside')
+    if existing == 'outside':
+        assert legacy.read_bytes() == b.body
+    assert sum('/api/download/' in path for path, _ in b.seen) == int(existing in {'missing', 'outside'})
+    with database.SessionLocal() as db:
+        row = db.get(DownloadedResource, rid)
+        assert row.local_path == str(target) and row.sha256 == b.sha
+
+
 @pytest.mark.parametrize('old_size', [None, 123])
 def test_verified_legacy_installed_resource_records_measured_job_size(boundary, old_size):
     from tests.civitai_support import seed
