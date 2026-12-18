@@ -9,7 +9,13 @@ const statuses: { key: GalleryStatus; label: string; color: string }[] = [
   { key: "published", label: "已發布", color: "bg-sky-700 text-white" },
 ];
 
+const retouchOptions = [
+  ["", "所有修圖狀態"], ["none", "尚未修圖"], ["pending", "修圖中"], ["completed", "修圖完成"],
+  ["failed", "修圖待處理"], ["pinned", "已鎖定發佈版本"],
+];
+
 export const initialFilters = {
+  retouch_status: "",
   checkpoint: "", lora: "", from_date: "", to_date: "", publish_status: "all" as GalleryStatus, batch_id: "",
 };
 export type GalleryFilters = typeof initialFilters;
@@ -26,6 +32,7 @@ export function restoreView() {
       filters[field] = params.get(field) || "";
     }
     filters.publish_status = statuses.find(({ key }) => key === params.get("publish_status"))?.key || "all";
+    filters.retouch_status = retouchOptions.find(([id]) => id === params.get("retouch_status"))?.[0] || "";
     const batch = params.get("batch_id");
     if (["batched", "published"].includes(filters.publish_status) && batch && /^[1-9]\d*$/.test(batch)) {
       filters.batch_id = batch;
@@ -101,6 +108,11 @@ export default function GalleryPublishFilters({ filters, counts, batches, onChan
           );
         })}
       </div>
+      <select aria-label="修圖狀態" value={filters.retouch_status}
+        className="rounded-lg border border-slate-600 bg-slate-800 px-2 py-1.5 text-white"
+        onChange={(e) => onChange({ ...filters, retouch_status: e.target.value })}>
+        {retouchOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+      </select>
       {(filters.publish_status === "batched" || filters.publish_status === "published") && (
         <label className="flex min-w-0 items-center gap-2 text-slate-300">
           <span className="shrink-0">批次</span>

@@ -68,6 +68,7 @@ export interface QueueStatusResponse {
 // ---- 圖庫 ----
 
 export interface GalleryItem {
+  retouch?: { status: "none" | "pending" | "completed" | "failed"; pinned: boolean } | null;
   publish_state?: PublishState | null;
   id: number;
   image_path: string;
