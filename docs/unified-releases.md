@@ -115,6 +115,13 @@ Before draining, `cancel` discards the staged change. For exceptional recovery,
 predecessor against current data. Obtain the owner's recovery decision before
 changing the target. Never roll back automatically.
 
+Before selecting a predecessor without Gallery retouch support, pause scheduled
+publishing and keep both `automation` and `publishing` closed. Verify that no
+upload attempt is active. Older consumers cannot enforce outstanding derivative
+requirements or recover enhanced captures. Preserve the private files and
+database. Reopen publishing only after restoring a compatible reader and
+verifying the effective delivery choices with the owner.
+
 A failed or interrupted change stays held after maintenance begins.
 A committed subset can resume after ordinary
 reboot as its dependencies return. An outage suspends only affected work.

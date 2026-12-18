@@ -19,6 +19,13 @@ batch without creating a Patreon draft. **重試** returns a failed batch to
 the ready queue. A confirmed publication leaves the queue and the captured
 version moves to the published archive.
 
+With [automatic retouch](publishing-folders.md#automatic-retouch), the owner
+can mark a batch ready while required versions are still rendering. The first
+ready batch holds its queue position until every selected delivery is usable.
+A blocked check records a skip without taking a publishing lease. Once clear,
+the next ordinary run can claim the batch. Preparing images never authorizes
+a post. Rendering runs independently of the publishing schedule.
+
 ## Approving a Gallery selection
 
 Select images in the desired order and open the bulk approval dialog. Choose one action.
@@ -129,6 +136,11 @@ Every business-rule failure returns `{"error": {"code", "message", "hint"}}`. Th
 | `image_file_missing` | An image has no file inside the Gallery folder; restore it or remove the image from the batch. |
 | `not_due` | An open claim or unresolved check blocks publishing. |
 | `queue_changed` | The observed first ready batch changed. Stop the current run. |
+| `retouch_pending` | Wait for required deliveries on the ready head. |
+| `retouch_failed` | Review the failed version and retry the affected file in Automatic retouch. |
+| `retouch_blocked` | Check external edits, pinned sources, preset resources and delivery names. |
+| `file_changed` | A file changed during capture. Stop before uploading and review the working folder. |
+| `capture_mismatch` | The private upload failed verification. Resolve its saved bytes before continuing. |
 | `paused` | Publishing is paused; resume it in publishing settings. The publisher exits quietly. |
 | `nothing_ready` | Mark a batch ready to queue it. The publisher exits quietly. |
 | `attempt_not_open` | Refresh the batch and review the existing attempt. Expired claims require an owner check on Patreon. |

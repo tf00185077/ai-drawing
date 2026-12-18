@@ -38,6 +38,57 @@ selection at readiness. At capture, one usable file suffices. Zero files,
 inaccessible storage or more than the configured maximum stop the upload.
 The saved upload is a private copy, including any high resolution retouches.
 
+### Automatic retouch
+
+After folder activation, open Automatic retouch in Gallery. It starts disabled.
+The inventory includes the entire approved pool and editable unpublished
+folders, independent of Gallery search filters. Preview a saved preset
+revision, check the projected render count, edited files and exclusions, then
+confirm the change. The extra-space estimate uses four bytes per new output
+pixel before compression. Allow additional space for frozen sources, AI
+intermediates, captures and archives.
+
+- A shared rule covers the pool and drafts, including future approvals.
+  An individual folder can opt out or use its own revision. Marking a batch
+  ready freezes its effective revision. Explicitly include already-ready
+  batches to update those following the shared rule. This preserves queue
+  positions. Changing a saved preset alone leaves every folder unchanged.
+- The Backend scans while the Gallery is closed. It reuses matching results
+  across moves and reorders. A file approved directly into a draft uses its
+  destination rule. The pool prepares files and has no publication authority.
+- An owner-selected version takes precedence, including when automatic
+  retouch is off. It follows the approval and matching working bytes across
+  moves. A changed source requires a new decision. Withdrawal ends the pin.
+  To remove it, choose Follow automatic settings. Reapproval starts fresh.
+- For each externally edited managed file, choose the edit as-is or opt that
+  edit into the preset. Each decision follows that exact content. Visible
+  unmanaged images receive the folder preset unless explicitly excepted.
+  Work stays in the existing folders. Private results never appear there as
+  extra uploads.
+- Review the ordered proposed delivery in Publishing. The first eligible
+  file stays the cover even when extensions change. Resolve duplicate output
+  names before claiming. A selected missing, damaged, incomplete or failed
+  retouch holds the entire ready head. Retry a failed render from the folder
+  panel. For a damaged owner pin, choose another version or release the pin.
+  No render retry retries a Patreon post.
+
+Preview deactivation before confirming. Affected unpinned files return to
+working-file delivery. A frozen ready folder retains its selected revision
+until explicitly included or individually changed. Resolve open or uncertain
+attempts before changing defaults. Automatic settings cannot reopen a post.
+
+At capture, the Backend copies exactly one verified delivery per usable
+working file. Its private manifest preserves ordered source names and hashes,
+output names and hashes, selected jobs and preset revisions. Edited copies in
+an enhanced upload are re-encoded when needed to remove private metadata and
+normalize orientation. JPEG re-encoding can change compressed bytes. Legacy
+uploads with no active rule or pin retain byte-for-byte copies. The Backend
+rechecks the folder, working revision and private delivery hashes before saving.
+Later edits cannot change the captured upload. A confirmed archive contains
+the delivered bytes. Retirement verifies working hashes against the source
+list. Reopening an enhanced archive starts from the retained working inputs,
+so moving a member later avoids applying the enhancement twice.
+
 Confirmed membership follows the original approval and assignment revisions.
 When 28 out of 30 files are sent, only the two unchanged omitted members
 lose approval. A newer assignment or reapproval survives. If a late file
@@ -123,6 +174,11 @@ explicit retry action.
    automation paused during recovery. Reverting only the executable can
    bypass this check on an older release.
 
+Before a rollback to software that cannot read retouch selections, hold
+publishing and keep the automation paused. Preserve the database, the entire
+publishing tree and private `.retouch` storage beside the Gallery together.
+Verify the actual delivery choices and open attempts before resuming.
+
 ## HTTP additions
 
 All publishing paths below are relative to `/api/publishing`. Folder previews,
@@ -145,6 +201,17 @@ sync problems even when the selection change succeeded.
 | `GET /attempts/{id}/capture` | Check saved files, hashes, active lease, pause state and deadline. |
 | `POST /attempts/{id}/draft` | Bind the saved attempt to one verified editor URL. |
 | `POST /attempts/{id}/archive` | Retry a confirmed archive only. Check the returned upload status. |
+
+The following additional routes require a loopback caller. For folder
+requests omit `batch_id` for shared defaults and the full editable inventory,
+pass `0` for the pool or supply a positive batch ID for its own rule.
+
+| Request | Result |
+|---|---|
+| `GET /api/retouch/folders` | Current policy and revision, file decisions, ordered preview, progress, exclusions and estimates. |
+| `POST /api/retouch/folders/preview` | Project a policy without writing decisions or submitting jobs. |
+| `POST /api/retouch/folders` | Apply the reviewed policy with its expected revision. Refresh after a conflicting save. |
+| `POST /api/retouch/folders/action` | Supply the current opaque item key and `use_working`, `retouch`, `reset` or `retry`. A stale file choice requires refresh. |
 
 `GET /api/gallery/` accepts `publish_status` (all, unapproved, approved,
 batched, published), optional `batch_id` and comma-separated `checked_ids`.
