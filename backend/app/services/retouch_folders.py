@@ -22,6 +22,7 @@ from app.services.retouch_controls import output_size
 
 _OFF = dict(enabled=False, preset_id=None, preset_revision=None, include_ready=False)
 _EXT = {"png": ".png", "jpeg": ".jpg", "webp": ".webp"}
+_REPAIR = "auto-repair-"
 
 
 def _owner_errors(operation):
@@ -221,6 +222,7 @@ class Delivery:
     selection: dict
     reason: str | None = None
     job: RetouchJob | None = None
+    repair_of: RetouchJob | None = None
     path: Path | None = None
     sha: str | None = None
     settings: dict | None = None
@@ -241,13 +243,16 @@ def _match(db, entry, identity):
     # Manual versions are eligible for reuse only when complete. Never start,
     # retry or cancel an unrelated interactive run from the publishing page.
     for job in jobs.order_by(RetouchJob.created_at.desc()):
-        if job.status == "completed" or (job.run_id.startswith("auto-") and
-                                         job.status not in ("superseded", "canceled")):
+        if job.status == "completed":
+            return job
+        # A failed repair belongs only to the exact delivery that lost its bytes.
+        if (job.run_id.startswith("auto-") and not job.run_id.startswith(_REPAIR)
+                and job.status not in ("superseded", "canceled")):
             return job
     return None
 
 
-def _resolve(db, entry, rule, *, verify=True):
+def _resolve(db, entry, rule, *, background_scan=False):
     choice = db.get(RetouchState, entry.choice)
     action = choice.value["action"] if choice else None
     revision = choice.revision if choice else 0
@@ -303,17 +308,37 @@ def _resolve(db, entry, rule, *, verify=True):
         except (OSError, ValueError, Image.DecompressionBombError):
             return delivery.block("輸入或輸出尺寸過大，請選擇較小的尺寸。")
         return delivery
-    selection.update(job_id=job.id, render_key=job.render_key)
-    if job.status == "completed":
+    return _resolve_job(db, delivery, background_scan)
+
+
+def _resolve_job(db, delivery, background_scan):
+    # Follow a damaged version's own repair, including when the owner pinned
+    # a manual edit. Reads never queue work. A confirmed failure persists
+    # across scans and restarts until the owner explicitly retries it.
+    job = delivery.job
+    while job.status == "completed":
         try:
-            delivery.path = retouch.job_path(job) if verify else None
+            delivery.path = retouch.job_path(job, background_scan=background_scan)
             delivery.sha, delivery.status = job.output_hash, "ready"
+            delivery.reason = None
+            break
+        except retouch.DamagedOutput:
+            delivery.repair_of = job
+            delivery.reason = "修圖檔遺失或損壞，等待自動重修。"
+            job = db.query(RetouchJob).filter_by(run_id=_REPAIR + job.id).filter(
+                RetouchJob.status != "superseded").one_or_none()
+            delivery.job = job
+            if job is None:
+                return delivery
         except (ValueError, OSError, FolderError):
-            if selection["kind"] == "pin":
-                return delivery.block("鎖定的修圖檔遺失或內容已變更，請重新選擇版本。")
-            delivery.status, delivery.reason = "failed", "修圖檔遺失或內容已變更，請重試。"
-    elif job.status == "failed":
-        delivery.status, delivery.reason = "failed", job.error or "修圖失敗，請檢查後重試。"
+            return delivery.block("無法安全讀取修圖檔，請檢查儲存位置和權限。")
+    delivery.selection.update(job_id=job.id, render_key=job.render_key)
+    if job.status == "failed":
+        if delivery.repair_of:
+            delivery.status = "skipped"
+            delivery.reason = "自動重修失敗，本次上傳將略過這張圖。" + (job.error or "")
+        else:
+            delivery.status, delivery.reason = "failed", job.error or "修圖失敗，請檢查後重試。"
     elif job.status in ("canceled", "superseded", "uncertain", "paused"):
         return delivery.block("工作已暫停、取消或狀態不明，請至修圖工作確認。")
     return delivery
@@ -321,15 +346,17 @@ def _resolve(db, entry, rule, *, verify=True):
 
 def _resolve_all(db, entries, rule):
     choices = [_resolve(db, entry, rule) for entry in entries]
-    counts = Counter(d.name.casefold() for d in choices)
+    counts = Counter(d.name.casefold() for d in choices if d.status != "skipped")
     for d in choices:
-        if counts[d.name.casefold()] > 1 or not files.safe_component(d.name):
+        if d.status != "skipped" and (counts[d.name.casefold()] > 1 or not files.safe_component(d.name)):
             d.block("交付檔名重複或無效，請修改工作檔名。")
     return choices
 
 
 def _require_ready(choices):
     statuses = {d.status for d in choices}
+    if statuses == {"skipped"}:
+        raise FolderError("retouch_failed", "All repairs failed. Retry at least one image before publishing.")
     for status in ("blocked", "failed", "pending"):
         if status in statuses:
             code = "retouch_" + status
@@ -398,7 +425,7 @@ def view(db: Session, batch_id: int | None = None, proposed: dict | None = None)
         items.extend(_item(d, i) for i, d in enumerate(group))
         choices.extend(group)
     counts = Counter(item["status"] for item in items)
-    summary = {key: counts[key] for key in ("ready", "pending", "failed", "blocked")}
+    summary = {key: counts[key] for key in ("ready", "pending", "failed", "blocked", "skipped")}
     summary.update(total=len(items), excluded=len(excluded), ready_batches=ready_batches,
                    rerender=sum(d.status == "pending" and not d.job for d in choices),
                    estimated_bytes=sum(d.estimate for d in choices))
@@ -408,6 +435,18 @@ def view(db: Session, batch_id: int | None = None, proposed: dict | None = None)
 def _enqueue(db, delivery, run_id):
     entry = delivery.entry
     checked(publishing_root(db), entry.path)
+    if delivery.repair_of:
+        # Use the original frozen input, including intermediate versions,
+        # masks and settings. Keep the old completion receipt and pin intact.
+        original = delivery.repair_of
+        db.add(RetouchJob(
+            id=uuid4().hex, run_id=_REPAIR + original.id, image_id=original.image_id,
+            source=original.source, source_hash=original.source_hash, root_hash=entry.sha,
+            render_key=original.render_key, settings=original.settings, priority=30,
+            status="queued", provenance={**original.provenance, "repair_of": original.id},
+        ))
+        db.flush()
+        return
     retouch.space_for(signature(entry.path)[2])
     preset = dict(id=delivery.selection["preset_id"], revision=delivery.selection["preset_revision"])
     job = retouch.enqueue(db, path=entry.path, image_id=entry.image_id, settings=delivery.settings,
@@ -423,20 +462,16 @@ def apply_action(db: Session, key: str, action: str):
     for batch in _batches(db, None):
         rule = policy(db, batch.id if batch else 0)
         for entry in _entries(inventory, batch, []):
-            delivery = _resolve(db, entry, rule, verify=False)
+            delivery = _resolve(db, entry, rule)
             if delivery.key != key:
                 continue
             if action == "retry":
-                delivery = _resolve(db, entry, rule)
-                if delivery.status != "failed":
+                if delivery.status not in ("failed", "skipped"):
                     raise pub.PublishingError("retouch_blocked", "Only failed retouches can be retried.")
                 if delivery.job is None:
                     db.delete(db.get(RetouchState, delivery.admission_key))
-                elif delivery.job.status == "failed":
-                    retouch.retry_job(db, delivery.job)
                 else:
-                    # Keep the original completion receipt when replacing damaged bytes.
-                    _enqueue(db, delivery, "auto-" + uuid4().hex)
+                    retouch.retry_job(db, delivery.job)
                 return
             if action not in ("reset", "use_working", "retouch"):
                 raise ValueError("Unknown choice")
@@ -449,17 +484,18 @@ def apply_action(db: Session, key: str, action: str):
     raise pub.PublishingError("selection_changed", "Refresh the folder before changing this delivery.")
 
 
-def _pending(db, inventory):
+def _pending(db, inventory, pinned):
+    pin_scopes = {record["batch"] for image_id, record in inventory.images.items() if image_id in pinned}
     for batch in _batches(db, None):
         rule = policy(db, batch.id if batch else 0)
-        if not rule["enabled"]:
+        if not rule["enabled"] and (str(batch.id) if batch else None) not in pin_scopes:
             continue
         try:
             entries = _entries(inventory, batch, [])
         except FolderError:
             continue
         for entry in entries:
-            delivery = _resolve(db, entry, rule, verify=False)
+            delivery = _resolve(db, entry, rule, background_scan=True)
             if delivery.status == "pending" and not delivery.job:
                 yield delivery
 
@@ -490,7 +526,7 @@ def required(db: Session, job: RetouchJob) -> bool:
             for entry in _entries(inventory, batch, [], only_job=job):
                 if entry.sha != job.root_hash:
                     continue
-                delivery = _resolve(db, entry, rule, verify=False)
+                delivery = _resolve(db, entry, rule)
                 if (delivery.status == "pending" and delivery.job and delivery.job.id == job.id
                         and files.digest(checked(inventory.root, entry.path)) == entry.sha):
                     return True
@@ -506,15 +542,18 @@ def tick():
     with database.SessionLocal() as db:
         if not (retouch_worker.permit("generation") and retouch_worker.permit("publishing")):
             return
-        if not pub.folders_enabled(db) or not any(
-            row.value["enabled"] for row in db.query(RetouchState).filter(RetouchState.key.startswith("folder:"))
-        ):
+        if not pub.folders_enabled(db):
+            return
+        policies = db.query(RetouchState).filter(RetouchState.key.startswith("folder:"))
+        pins = db.query(RetouchState.key).filter(RetouchState.key.startswith("pin:"))
+        pinned = {key.removeprefix("pin:") for key, in pins}
+        if not pinned and not any(row.value["enabled"] for row in policies):
             return
         # Resume committed approvals after a stop between the DB commit and inventory sync.
         pub.sync_folders(db)
         inventory = _inventory(db)
         run_id = "auto-" + uuid4().hex
-        for candidate in islice(_pending(db, inventory), 16):
+        for candidate in islice(_pending(db, inventory, pinned), 16):
             if not retouch_worker.permit("generation") or not retouch_worker.permit("publishing"):
                 break
             try:
@@ -522,7 +561,7 @@ def tick():
                 entry = candidate.entry
                 if entry.batch and entry.batch.status not in pub.EDITABLE:
                     continue
-                current = _resolve(db, entry, policy(db, entry.scope), verify=False)
+                current = _resolve(db, entry, policy(db, entry.scope))
                 if current.key != candidate.key or current.job or current.status != "pending":
                     continue
                 try:
@@ -531,7 +570,7 @@ def tick():
                 except (ValueError, FolderError, OSError, Image.DecompressionBombError):
                     # Stable admission failures stay visible and require owner
                     # retry. A replacement or move will be scanned independently.
-                    if files.digest(checked(inventory.root, entry.path)) == entry.sha:
+                    if not current.repair_of and files.digest(checked(inventory.root, entry.path)) == entry.sha:
                         retouch.put_state(db, current.admission_key, {"failed": True})
                 db.commit()
             except (FolderError, FileNotFoundError, PermissionError):

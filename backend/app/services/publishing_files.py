@@ -305,12 +305,18 @@ def capture(db: Session, batch: PublishBatch, attempt_id: int) -> dict:
         deliveries = retouch_folders.deliveries(db, inventory, batch, included)
         enhanced = any(d.status != "off" for d in deliveries)
         if enhanced and shutil.disk_usage(inventory.private).free < sum(
-                signature(d.path)[2] for d in deliveries if d.path):
+                signature(d.path)[2] for d in deliveries if d.status != "skipped" and d.path):
             raise FolderError("folder_unavailable", "Free space for the private delivery copies before retrying.")
         target.mkdir(parents=True, mode=0o700)
+        # Verify even skipped inputs after the unlocked scan. Only delivered
+        # sources belong in the ordered manifest used for history and archive.
         result = dict(files=[], names=[], image_ids=[], hashes=[], excluded=excluded,
-                      source_names=[], source_hashes=[], selections=[], source_signatures=signatures)
+                      source_names=[], source_hashes=[], selections=[], source_signatures=signatures,
+                      scan_hashes={name: sha for _, name, _, sha in included})
         for (copy, source_name, image_id, source_sha), delivery in zip(included, deliveries, strict=True):
+            if delivery.status == "skipped":
+                excluded.append(f"{source_name} (retouch repair failed)")
+                continue
             name = delivery.name
             output = inventory.path(target, name)
             if delivery.path:
@@ -371,13 +377,12 @@ def verify_current_capture(db: Session, batch: PublishBatch, attempt_id: int, ma
     inventory = Inventory(publishing_root(db))
     versions, _ = _scan(inventory, batch)
     if (inventory.data["pending"] or {k: v[2] for k, v in versions.items()} != manifest["source_signatures"]
-            or any(digest(versions[name][0]) != sha for name, sha in zip(
-                manifest["source_names"], manifest["source_hashes"], strict=True))
+            or any(digest(versions[name][0]) != sha for name, sha in manifest["scan_hashes"].items())
             or _scan(inventory, batch)[0] != versions):
         raise FolderError("file_changed", "Refresh the working folder and verify the selection before uploading.")
     if uploaded != [signature(Path(p)) for p in manifest["files"]]:
         raise _mismatch()
-    del manifest["source_signatures"]
+    del manifest["source_signatures"], manifest["scan_hashes"]
 
 
 def _matches(directory: Path, manifest: dict) -> bool:

@@ -77,7 +77,7 @@ export interface FolderItem {
   name: string;
   delivery_name: string;
   image_id: number | null;
-  status: "ready" | "pending" | "failed" | "blocked" | "off";
+  status: "ready" | "pending" | "failed" | "blocked" | "skipped" | "off";
   reason: string | null;
   pinned: boolean;
   use_working: boolean;
@@ -90,7 +90,7 @@ export interface FolderItem {
 export interface Inventory {
   policy: Policy;
   summary: {
-    total: number; ready: number; pending: number; failed: number; blocked: number;
+    total: number; ready: number; pending: number; failed: number; blocked: number; skipped: number;
     estimated_bytes: number; rerender: number; ready_batches: number; excluded: number;
   };
   items: FolderItem[];

@@ -82,7 +82,10 @@ folders, review the proposed preset revision, existing work, extra files,
 estimated additional bytes and ready batches. Existing ready batches need
 explicit adoption. A per-batch override or opt-out takes precedence over
 the shared policy. Resolve hand-edited copies explicitly. A valid manual
-pin wins. Changed or missing required deliveries block the ready head.
+pin wins. A missing or corrupt completed delivery gets one automatic
+repair. If that repair fails, Publishing shows the skipped image and
+keeps the remaining images in order. A pending repair holds the ready
+head. A batch with no remaining images cannot publish.
 Saving a version, choosing a pin or enabling preparation never marks a
 batch ready. The ordinary publisher still needs the owner's **Mark ready**
 and the existing scheduled or authorized claim.

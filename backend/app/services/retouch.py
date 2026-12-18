@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
@@ -137,12 +138,29 @@ def output_path(job) -> Path:
     return storage("versions", job.output_hash + "." + ext)
 
 
-def job_path(job) -> Path:
+class DamagedOutput(ValueError):
+    """A completed version has lost its bytes. Other storage errors stay blocking."""
+
+
+@lru_cache(maxsize=1024)
+def _scan_digest(path: Path, signature: tuple) -> str:
+    # Only the periodic inventory scan may reuse a check for unchanged bytes.
+    return fs.digest(path)
+
+
+def job_path(job, *, background_scan=False) -> Path:
     if job.status != "completed" or not job.output_hash:
         raise ValueError("Wait for a completed version.")
     path = output_path(job)
-    if not path.is_file() or fs.digest(path) != job.output_hash:
-        raise ValueError("Retouch delivery unavailable. Verify or rerender this version.")
+    try:
+        sig = fs.signature(path)
+        digest = _scan_digest(path, sig) if background_scan else fs.digest(path)
+        if digest != job.output_hash:
+            if not background_scan:
+                _scan_digest.cache_clear()
+            raise DamagedOutput("Retouch delivery has changed.")
+    except FileNotFoundError as exc:
+        raise DamagedOutput("Retouch delivery is missing.") from exc
     return path
 
 

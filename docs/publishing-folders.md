@@ -65,20 +65,27 @@ intermediates, captures and archives.
   unmanaged images receive the folder preset unless explicitly excepted.
   Work stays in the existing folders. Private results never appear there as
   extra uploads.
-- Review the ordered proposed delivery in Publishing. The first eligible
-  file stays the cover even when extensions change. Resolve duplicate output
-  names before claiming. A selected missing, damaged, incomplete or failed
-  retouch holds the entire ready head. Retry a failed render from the folder
-  panel. For a damaged owner pin, choose another version or release the pin.
-  No render retry retries a Patreon post.
+- Review the ordered proposed delivery in Publishing. Resolve duplicate
+  output names before claiming. The first remaining delivery is the cover.
+- If a completed delivery goes missing or fails its SHA-256 check, the
+  background worker automatically rerenders it once using the same frozen
+  input and settings. This includes a pinned version with an unchanged
+  source even when automatic presets are off. A pending or uncertain
+  repair holds the ready head. No accepted GPU attempt is replayed on timeout.
+- A confirmed repair failure is marked **已略過**. The next authorized run
+  can send the remaining files in order. The Backend records the exclusion
+  and never substitutes the original. If all files are skipped, no claim
+  is granted. Use **重試修圖** before capture to try a skipped image again.
+  Initial render failures, conflicting edits and unavailable storage still
+  require review. No render retry retries a Patreon post.
 
 Preview deactivation before confirming. Affected unpinned files return to
 working-file delivery. A frozen ready folder retains its selected revision
 until explicitly included or individually changed. Resolve open or uncertain
 attempts before changing defaults. Automatic settings cannot reopen a post.
 
-At capture, the Backend copies exactly one verified delivery per usable
-working file. Its private manifest preserves ordered source names and hashes,
+At capture, the Backend copies one verified delivery per included working
+file. Its private manifest preserves ordered source names and hashes,
 output names and hashes, selected jobs and preset revisions. Edited copies in
 an enhanced upload are re-encoded when needed to remove private metadata and
 normalize orientation. JPEG re-encoding can change compressed bytes. Legacy
@@ -90,6 +97,7 @@ list. Reopening an enhanced archive starts from the retained working inputs,
 so moving a member later avoids applying the enhancement twice.
 
 Confirmed membership follows the original approval and assignment revisions.
+Files skipped after a failed repair follow the same rules as other omissions.
 When 28 out of 30 files are sent, only the two unchanged omitted members
 lose approval. A newer assignment or reapproval survives. If a late file
 was added or replaced, keep it in the working tree or recovery storage.

@@ -21,7 +21,11 @@ version moves to the published archive.
 
 With [automatic retouch](publishing-folders.md#automatic-retouch), the owner
 can mark a batch ready while required versions are still rendering. The first
-ready batch holds its queue position until every selected delivery is usable.
+ready batch holds its queue position while selected deliveries render.
+Missing or corrupt completed versions receive one automatic repair.
+Confirmed repair failures appear as `skipped` in the folder view and
+are listed in the capture exclusions. The first remaining image becomes
+the cover. At least one usable image must remain.
 A blocked check records a skip without taking a publishing lease. Once clear,
 the next ordinary run can claim the batch. Preparing images never authorizes
 a post. Rendering runs independently of the publishing schedule.
@@ -137,7 +141,7 @@ Every business-rule failure returns `{"error": {"code", "message", "hint"}}`. Th
 | `not_due` | An open claim or unresolved check blocks publishing. |
 | `queue_changed` | The observed first ready batch changed. Stop the current run. |
 | `retouch_pending` | Wait for required deliveries on the ready head. |
-| `retouch_failed` | Review the failed version and retry the affected file in Automatic retouch. |
+| `retouch_failed` | Retry an initial render failure or at least one image if all repairs failed. |
 | `retouch_blocked` | Check external edits, pinned sources, preset resources and delivery names. |
 | `file_changed` | A file changed during capture. Stop before uploading and review the working folder. |
 | `capture_mismatch` | The private upload failed verification. Resolve its saved bytes before continuing. |

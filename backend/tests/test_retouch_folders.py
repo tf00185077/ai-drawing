@@ -8,7 +8,7 @@ from PIL.PngImagePlugin import PngInfo
 
 from app.config import get_settings
 from app.db import database
-from app.db.models import GeneratedImage, PublishApproval, PublishUpload
+from app.db.models import GeneratedImage, PublishApproval, PublishSentImage, PublishUpload
 from app.db.retouch import RetouchJob, RetouchState
 from app.schemas.retouch import Preset
 from app.services import publishing as pub, publishing_files as files
@@ -216,9 +216,9 @@ def test_manual_pin_wins_while_automatic_is_off_and_conflicts_block_capture(sele
     assert db.get(PublishUpload, claim.attempt_id) is None
 
 
-def test_damage_or_duplicate_delivery_names_block_the_whole_batch(selection):
+def test_duplicate_delivery_names_block_the_whole_batch(selection):
     db, batch, work = selection
-    from app.services import retouch, retouch_folders as folders
+    from app.services import retouch_folders as folders
     _policy(db, batch.id)
     _write(work / "002_2.webp", 18)
     pub.mark_ready(db, batch.id)
@@ -226,17 +226,128 @@ def test_damage_or_duplicate_delivery_names_block_the_whole_batch(selection):
     _finish(db)
     with pytest.raises(pub.PublishingError, match="retouch_blocked"):
         pub.claim_next(db)
-    (work / "002_2.webp").rename(work.parent / "unused.webp")
-    job = db.query(RetouchJob).filter_by(image_id=2).one()
-    retouch.job_path(job).write_bytes(b"damaged")
-    with pytest.raises(pub.PublishingError, match="retouch_blocked|retouch_failed"):
+
+
+def test_missing_pin_reuses_the_exact_edit_source_with_automatic_preset_off(selection):
+    db, batch, work = selection
+    from app.services import retouch, retouch_folders as folders
+    settings = {"ai": 0, "long_edge": 0, "brightness": 126}
+    first = retouch.enqueue(db, path=work / "001_1.png", image_id=1, source="working",
+                            settings=settings, run_id="initial")
+    db.commit()
+    _finish(db)
+    job = retouch.enqueue(db, path=retouch.job_path(first), image_id=1, source=first.id,
+                          root_hash=first.root_hash, settings=settings, run_id="second-pass")
+    db.commit()
+    _finish(db)
+    retouch.set_pin(db, 1, job.id)
+    db.commit()
+    pub.mark_ready(db, batch.id)
+    expected = job.output_hash
+    output = retouch.job_path(job)
+    output.rename(output.with_suffix(".missing"))
+    assert folders.view(db, batch.id)["items"][0]["status"] == "pending"
+    folders.tick()
+    folders.tick()
+    repair = db.query(RetouchJob).filter_by(status="queued").one()
+    assert repair.image_id == 1 and repair.source_hash == first.output_hash
+    with pytest.raises(pub.PublishingError, match="retouch_pending"):
         pub.claim_next(db)
     assert batch.status == "ready" and not pub.get_settings(db).active_attempt_id
-    damaged = folders.view(db, batch.id)["items"][1]
-    folders.apply_action(db, damaged["key"], "retry")
-    assert db.query(RetouchJob).filter_by(status="queued").one().image_id == 2
     _finish(db)
-    assert pub.claim_next(db).batch_id == batch.id
+    cover = folders.view(db, batch.id)["items"][0]
+    assert cover["pinned"] and cover["status"] == "ready"
+    upload = _capture(db, pub.claim_next(db))
+    assert upload.hashes[0] == expected != files.digest(work / "001_1.png")
+
+
+def test_periodic_scan_repairs_a_damaged_automatic_version_before_the_next_claim(selection):
+    db, batch, _ = selection
+    from app.services import retouch, retouch_folders as folders
+    _policy(db, batch.id)
+    pub.mark_ready(db, batch.id)
+    folders.tick()
+    _finish(db)
+    folders.tick()  # The background scan has already seen the intact version.
+    original = db.query(RetouchJob).filter_by(image_id=2).one()
+    expected = original.output_hash
+    retouch.job_path(original).write_bytes(b"broken")
+    folders.tick()
+    folders.tick()
+    repair = db.query(RetouchJob).filter_by(status="queued").one()
+    assert repair.image_id == 2 and repair.render_key == original.render_key
+    _finish(db)
+    folders.tick()
+    assert db.query(RetouchJob).count() == 11
+    upload = _capture(db, pub.claim_next(db))
+    assert upload.image_ids == list(range(1, 11))
+    assert upload.hashes[1] == expected and not upload.excluded
+
+
+def _fail_repairs(db, monkeypatch):
+    from app.services import retouch_folders as folders, retouch_render
+
+    def unavailable(*args, **kwargs):
+        raise ValueError("repair failed")
+
+    folders.tick()
+    with monkeypatch.context() as patch:
+        patch.setattr(retouch_render, "render", unavailable)
+        _finish(db)
+    folders.tick()
+    db.expire_all()
+    assert not db.query(RetouchJob).filter_by(status="queued").count()
+
+
+def test_failed_repairs_skip_only_damaged_versions_and_promote_next_cover(selection, monkeypatch):
+    db, batch, _ = selection
+    from app.services import retouch, retouch_folders as folders
+    _policy(db, batch.id)
+    pub.mark_ready(db, batch.id)
+    folders.tick()
+    _finish(db)
+    rendered = {j.image_id: j.output_hash for j in db.query(RetouchJob)}
+    for job in db.query(RetouchJob).filter(RetouchJob.image_id.in_([1, 3])):
+        retouch.job_path(job).write_bytes(b"damaged")
+    assert folders.view(db, batch.id)["summary"]["pending"] == 2
+    _fail_repairs(db, monkeypatch)
+    view = folders.view(db, batch.id)
+    assert view["summary"]["skipped"] == 2 and view["summary"]["ready"] == 8
+    assert [i["image_id"] for i in view["items"] if i["status"] == "skipped"] == [1, 3]
+    assert db.query(RetouchJob).count() == 12
+    claim = pub.claim_next(db)
+    upload = _capture(db, claim)
+    expected = [2, *range(4, 11)]
+    assert upload.image_ids == expected and upload.names[0] == "002_2.png"
+    assert upload.hashes == [rendered[i] for i in expected]
+    assert len(upload.excluded) == 2
+    pub.report_attempt(db, claim.attempt_id, "published", post_url="https://patreon.com/posts/1234")
+    history = db.query(PublishSentImage).order_by(PublishSentImage.position)
+    assert [(row.position, row.image_id) for row in history] == list(enumerate(expected, 1))
+    archive = Path(files.inspect_folder(db, batch)["archive_path"])
+    assert {p.name: files.digest(p) for p in archive.iterdir()} == dict(zip(upload.names, upload.hashes))
+
+
+def test_all_skipped_cannot_claim_until_one_explicit_retry_succeeds(selection, monkeypatch):
+    db, batch, work = selection
+    from app.services import retouch, retouch_folders as folders
+    for path in work.iterdir():
+        if path.name != "001_1.png":
+            path.rename(work.parent / path.name)
+    _policy(db, batch.id)
+    pub.mark_ready(db, batch.id)
+    folders.tick()
+    _finish(db)
+    retouch.job_path(db.query(RetouchJob).one()).write_bytes(b"damaged")
+    _fail_repairs(db, monkeypatch)
+    with pytest.raises(pub.PublishingError, match="retouch_failed"):
+        pub.claim_next(db)
+    assert batch.status == "ready" and not pub.get_settings(db).active_attempt_id
+    item, = folders.view(db, batch.id)["items"]
+    assert item["status"] == "skipped" and not item["url"]
+    folders.apply_action(db, item["key"], "retry")
+    _finish(db)
+    assert _capture(db, pub.claim_next(db)).image_ids == [1]
 
 
 def test_working_exception_keeps_pixels_without_private_metadata(selection):

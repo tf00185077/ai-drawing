@@ -3,7 +3,7 @@ import * as api from "../../api/retouch";
 import type { FileAction, FolderItem, Inventory, Policy, Preset } from "../../api/retouch";
 import { PresetSelect, box, btn, hint, presetKey, primary, row, warning } from "./Shared";
 
-const labels = { ready: "已備妥", pending: "待完成", blocked: "待處理", failed: "失敗", off: "使用工作檔" };
+const labels = { ready: "已備妥", pending: "待完成", blocked: "待處理", failed: "失敗", skipped: "已略過", off: "使用工作檔" };
 const actionLabels = { use_working: "直接使用此編輯", retouch: "修圖此編輯", reset: "跟隨自動設定", retry: "重試修圖" };
 
 function bytes(n?: number | null) {
@@ -24,10 +24,10 @@ function policyLabel(presets: Preset[], policy: Policy) {
 }
 
 function Delivery({ item, index, preset, onAction }: {
-  item: FolderItem; index: number; preset?: Preset; onAction?: (action: FileAction) => void;
+  item: FolderItem; index?: number; preset?: Preset; onAction?: (action: FileAction) => void;
 }) {
   const actions: FileAction[] = [];
-  if (item.status === "failed") actions.push("retry");
+  if (item.status === "failed" || item.status === "skipped") actions.push("retry");
   if (item.pinned || item.use_working) actions.push("reset");
   if (!item.pinned && item.status !== "off") {
     if (!item.use_working) actions.push("use_working");
@@ -43,7 +43,7 @@ function Delivery({ item, index, preset, onAction }: {
       </span>}
       <div className="min-w-0 space-y-1">
         <p className="break-all text-xs">
-          <span className="text-slate-400">{index + 1}. </span>
+          {index != null && <span className="text-slate-400">{index + 1}. </span>}
           {index === 0 && item.batch_id != null && <span className="text-emerald-300">封面 · </span>}
           {item.delivery_name || item.name}
         </p>
@@ -72,31 +72,41 @@ function Contents({ report, presets, onAction, preview }: {
   const { summary: s, items, excluded } = report;
   const groups = Array.from(new Set(items.map((item) => item.batch_id)));
   const available = items.filter((item) => item.bytes != null);
+  const renderItem = (item: FolderItem, index?: number) => (
+    <Delivery key={item.key} item={item} index={index} preset={findPreset(presets, item)}
+      onAction={onAction && ((action) => onAction(item, action))} />
+  );
   return <>
     <div className="space-y-1 rounded-lg bg-slate-950/70 p-3">
-      <h4 className="font-medium text-white">{preview ? "變更預覽" : "目前交付清單"} · {s.total} 張</h4>
+      <h4 className="font-medium text-white">{preview ? "變更預覽" : "工作檔案"} · {s.total} 張</h4>
       <p className="text-xs leading-relaxed text-slate-300">
-        已備妥 {s.ready} · 待完成 {s.pending} · 失敗 {s.failed} · 待處理 {s.blocked} ·
+        已備妥 {s.ready} · 待完成 {s.pending} · 失敗 {s.failed} · 待處理 {s.blocked} · 已略過 {s.skipped ?? 0} ·
         手動鎖定 {items.filter((i) => i.pinned).length} · 外部修改 {items.filter((i) => i.modified).length} ·
         額外檔案 {items.filter((i) => i.image_id == null).length} · 排除 {s.excluded || 0}
       </p>
       <p className={hint}>已有檔案 {bytes(available.reduce((n, i) => n + i.bytes!, 0))} · 預估新增空間 {bytes(s.estimated_bytes)}</p>
+      <p className={hint}>修圖成品遺失或損壞時，系統會自動重修一次。重修失敗的圖片會略過，其餘圖片依原順序上傳，第一張作為封面。</p>
       {preview && <p className="text-emerald-300">需重新處理 {s.rerender} 張 · 影響 {s.ready_batches} 個就緒批次</p>}
       {!!(s.pending || s.failed || s.blocked) && <p className={warning}>
-        仍可標為就緒。佇列首批若有未完成的必要修圖，發佈會等待，不會跳過該批。
+        仍可標為就緒。發佈前須等候修圖完成，並解決清單中標示「失敗」或「待處理」的項目。
       </p>}
       {!!excluded?.length && <p className={warning + " break-all"}>已排除 · {excluded.join("、")}</p>}
     </div>
     {groups.map((group) => {
       const list = items.filter((i) => i.batch_id === group);
+      const included = list.filter((i) => i.status !== "skipped");
+      const skipped = list.filter((i) => i.status === "skipped");
       return <section key={group || "pool"}>
         <h4 className="mb-2 font-medium text-white">{group == null ? "未分批 · 只準備圖片" : "批次 #" + group + " · 預計上傳順序"}
-          {list[0].batch_status === "ready" && <span className="ml-2 text-emerald-300">已就緒</span>}
+          {" · "}{included.length} 張
+          {list[0].batch_status === "ready" && <span className="ml-2 text-emerald-300">已標為就緒</span>}
         </h4>
-        <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{list.map((item, index) => (
-          <Delivery key={item.key} item={item} index={index} preset={findPreset(presets, item)}
-            onAction={onAction && ((action) => onAction(item, action))} />
-        ))}</ol>
+        {included.length > 0 && <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{included.map(renderItem)}</ol>}
+        {skipped.length > 0 && <>
+          <h5 className="my-2 font-medium text-amber-300">略過 · {skipped.length} 張</h5>
+          {group != null && !included.length && <p className={warning}>本批圖片已全部略過，無法發佈。請重試修圖或調整選擇。</p>}
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{skipped.map((item) => renderItem(item))}</ul>
+        </>}
       </section>;
     })}
   </>;

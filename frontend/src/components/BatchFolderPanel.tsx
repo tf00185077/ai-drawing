@@ -16,7 +16,7 @@ export function patreonPostLink(value: string | null): string | null {
   }
 }
 
-function PreviewList({ files, version }: { files: PublishMedia[]; version: string }) {
+function PreviewList({ files, version, showCover = true }: { files: PublishMedia[]; version: string; showCover?: boolean }) {
   return (
     <ol className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2 text-xs text-slate-400">
       {files.map((file, index) => (
@@ -27,7 +27,7 @@ function PreviewList({ files, version }: { files: PublishMedia[]; version: strin
           />
           <div className="break-all text-slate-200">{file.name}</div>
           <div>
-            {index === 0 && <span className="mr-1 text-emerald-300">封面</span>}
+            {index === 0 && showCover && <span className="mr-1 text-emerald-300">封面</span>}
             {file.image_id == null ? "額外檔案" : `#${file.image_id}`}
             {file.modified && <span className="ml-1 text-amber-300">已修改</span>}
           </div>
@@ -87,13 +87,13 @@ function FolderContents({ folder, maxImages }: { folder: BatchFolder; maxImages:
           <p className="mt-1">請保留封存檔案。編輯批次後，系統會建立獨立的工作副本。</p>
         ) : path && (
           <p className="mt-1 text-xs text-slate-400">
-            修圖請保留檔名。上傳前依檔名排序，額外圖片也會納入。成功發佈後，略過且未再異動的原圖會撤回核准。
+            修圖請保留檔名。工作檔依檔名排序，包含額外圖片。請在「批次修圖與預計上傳」核對封面與順序。成功發佈後，略過且未再異動的原圖會撤回核准。
           </p>
         )}
         {path && !folder.archived && files.length === 0 && <p className="mt-1 text-amber-300">沒有可上傳的圖片。</p>}
         {!folder.archived && files.length > maxImages && <p className="mt-1 text-amber-300">超過 {maxImages} 張上限，請先調整資料夾。</p>}
         {pending.length > 0 && <p className="mt-1 break-all text-amber-300">待同步或檢查的檔案 · {pending.join("、")}</p>}
-        <PreviewList files={files} version={folder.archived ? "封存版本" : "工作版本"} />
+        <PreviewList files={files} version={folder.archived ? "封存版本" : "工作版本"} showCover={!!folder.archived} />
       </section>
       {versions.map((version) => <SavedVersion key={version.attempt_id} snapshot={version} />)}
       {!versions.length && <p className="text-slate-400">尚無可核對的上傳紀錄。</p>}

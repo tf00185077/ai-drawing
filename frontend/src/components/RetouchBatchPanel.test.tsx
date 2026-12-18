@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import Gallery from "../pages/Gallery";
 import { FolderRetouch } from "./RetouchBatchPanel";
@@ -129,6 +129,37 @@ it("retains the order and lock on a ready cover while retrying only a failed edi
   fireEvent.click(screen.getByRole("button", { name: "重試修圖" }));
   await screen.findByText(/已更新檔案選擇/);
   expect(writes).toEqual([["/api/retouch/folders/action", { key: "edit", action: "retry" }]]);
+});
+
+it("promotes the next cover after a failed repair, flags empty batches and retries only the selected skip", async () => {
+  const writes: unknown[] = [];
+  const skipped = { batch_id: 4, key: "missing", name: "first.png", status: "skipped", reason: "重修失敗" };
+  const folder = {
+    policy: { enabled: true, preset_id: preset.id, preset_revision: 2, revision: 5, inherit: false, include_ready: false },
+    summary: { total: 4, ready: 2, pending: 0, failed: 0, blocked: 0, skipped: 2 },
+    items: [
+      skipped,
+      { batch_id: 4, key: "next", name: "second.png", status: "ready", url: "/delivery/2" },
+      { batch_id: 4, key: "last", name: "third.png", status: "ready", url: "/delivery/3" },
+      { ...skipped, batch_id: 7, key: "only", name: "only.png" },
+    ],
+  };
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === "/api/retouch/folders") return Response.json(folder);
+    if (url === "/api/retouch/state") return Response.json({ presets: [preset] });
+    writes.push([url, JSON.parse(String(init?.body))]);
+    return Response.json({ ok: true });
+  }));
+  render(<FolderRetouch />);
+  expect((await screen.findByText("封面 ·")).closest("li")).toHaveTextContent("1. 封面 · second.png");
+  expect(screen.getByText("third.png").closest("li")).toHaveTextContent("2. third.png");
+  expect(screen.getByText(/批次 #4 · 預計上傳順序/)).toHaveTextContent("2 張");
+  expect(screen.getByText(/全部略過，無法發佈/)).toBeVisible();
+  const first = screen.getByText("first.png").closest("li")!;
+  expect(first).toHaveTextContent("重修失敗");
+  fireEvent.click(within(first).getByRole("button", { name: "重試修圖" }));
+  await screen.findByText(/已更新檔案選擇/);
+  expect(writes).toEqual([["/api/retouch/folders/action", { key: "missing", action: "retry" }]]);
 });
 
 it("recovers a partially completed run and retries failures without resubmitting the selection", async () => {
