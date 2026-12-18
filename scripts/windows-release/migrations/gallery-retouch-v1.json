@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": "gallery-retouch-v1",
+  "tables": {
+    "retouch_state": {
+      "columns": {
+        "state_id": "VARCHAR(256)",
+        "value": "JSON",
+        "revision": "INTEGER"
+      },
+      "required": [
+        "state_id",
+        "value",
+        "revision"
+      ],
+      "constraints": [
+        {
+          "primary_key": [
+            "state_id"
+          ]
+        }
+      ]
+    },
+    "retouch_jobs": {
+      "columns": {
+        "id": "VARCHAR(32)",
+        "run_id": "VARCHAR(64)",
+        "image_id": "INTEGER",
+        "source": "VARCHAR(128)",
+        "source_hash": "VARCHAR(64)",
+        "root_hash": "VARCHAR(64)",
+        "provenance": "JSON",
+        "tile_index": "INTEGER",
+        "tile_results": "JSON",
+        "render_key": "VARCHAR(64)",
+        "settings": "JSON",
+        "preview": "BOOLEAN",
+        "priority": "INTEGER",
+        "status": "VARCHAR(20)",
+        "attempt": "VARCHAR(36)",
+        "prompt_id": "VARCHAR(128)",
+        "output_hash": "VARCHAR(64)",
+        "width": "INTEGER",
+        "height": "INTEGER",
+        "error": "TEXT",
+        "created_at": "DATETIME"
+      },
+      "required": [
+        "id",
+        "run_id",
+        "source",
+        "source_hash",
+        "root_hash",
+        "provenance",
+        "tile_index",
+        "tile_results",
+        "render_key",
+        "settings",
+        "preview",
+        "priority",
+        "status",
+        "created_at"
+      ],
+      "constraints": [
+        {
+          "primary_key": [
+            "id"
+          ]
+        }
+      ]
+    }
+  },
+  "indexes": {
+    "ix_retouch_jobs_image_id": {
+      "table": "retouch_jobs",
+      "columns": [
+        "image_id"
+      ]
+    },
+    "ix_retouch_jobs_render_key": {
+      "table": "retouch_jobs",
+      "columns": [
+        "render_key"
+      ]
+    },
+    "ix_retouch_jobs_run_id": {
+      "table": "retouch_jobs",
+      "columns": [
+        "run_id"
+      ]
+    },
+    "ix_retouch_jobs_status": {
+      "table": "retouch_jobs",
+      "columns": [
+        "status"
+      ]
+    }
+  }
+}

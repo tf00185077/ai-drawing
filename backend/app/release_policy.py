@@ -96,6 +96,15 @@ def _operation(method: str, path: str, allowed: frozenset[str]) -> str | None:
         return "automation" if "automation" in allowed else "publishing"
     if path.startswith("/api/publishing/batches/") and path.endswith("/folder"):
         return "publishing"
+    if path.startswith("/api/retouch/folders") or (
+        path.startswith("/api/retouch/images/") and path.endswith("/pin")
+    ):
+        return "publishing"
+    if path.startswith("/api/retouch/") and method == "POST":
+        return "generation"
+    if path.startswith("/api/retouch/images/") and path.endswith("/source"):
+        # Serving a versioned source may freeze a private source snapshot.
+        return "generation"
     if path.startswith("/api/lora-train/jobs/"):
         return "training"
     if path.startswith("/api/series/discord/") and path.endswith("/picker"):

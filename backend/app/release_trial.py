@@ -9,6 +9,8 @@ from app.api.series_discord import DiscordInput
 from app.core import workflow, workflow_manifest
 from app.db import database
 from app.db.models import PublishAttempt, PublishBatch, PublishSettings, PublishUpload
+from app.db.retouch import RetouchJob, RetouchState
+from app.services.retouch_controls import normalize
 from app.db.series import DiscordSeries, SeriesAttempt, SeriesItem, SeriesRun
 from app.schemas.prompt_recipes import ImageRecipe, RecipeJobSource
 from app.services import publishing as pub
@@ -55,6 +57,18 @@ def readable() -> bool:
             DiscordInput.model_validate(dict(origin.settings, subject=subject))
 
         settings = db.get(PublishSettings, 1)
+        for document in db.scalars(select(RetouchState).execution_options(yield_per=100)):
+            if not isinstance(document.value, dict) or document.revision < 1:
+                return False
+            if document.key.startswith(("draft:", "preset:", "preset-v:")):
+                normalize(document.value["settings"])
+        for job in db.scalars(select(RetouchJob).execution_options(yield_per=100)):
+            if job.status not in {"queued", "completed", "failed", "paused", "uncertain",
+                                  "superseded", "canceled", "running", "submitted", "sending", "recording"}:
+                return False
+            normalize(job.settings)
+            if job.status == "completed" and not (job.output_hash and job.width and job.height):
+                return False
         for batch in db.scalars(select(PublishBatch)):
             if not settings or batch.status not in {pub.DRAFT, pub.READY, pub.FAILED, pub.NEEDS_CHECK, pub.PUBLISHED}:
                 return False
@@ -67,5 +81,9 @@ def readable() -> bool:
             manifest = upload.manifest
             count = len(manifest["files"])
             if not count or any(len(manifest[key]) != count for key in ("names", "hashes", "image_ids")):
+                return False
+            delivery = ("source_names", "source_hashes", "selections")
+            if any(key in manifest for key in delivery) and any(
+                    len(manifest.get(key, [])) != count for key in delivery):
                 return False
     return True

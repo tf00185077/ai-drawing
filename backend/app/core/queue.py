@@ -1877,22 +1877,47 @@ def _record_terminal_result(
 
 def _worker_loop() -> None:
     """背景 worker 迴圈"""
-    from app.services import series_worker
-    while not _stop_event.is_set() or _running is not None:
-        if not _stop_event.is_set():
+    from app.services import retouch_folders, retouch_worker, series_worker
+    next_scan = 0
+    retouch_turn = True
+    active = False
+    while not _stop_event.is_set() or _running is not None or active:
+        took_slot = False
+        try:
+            admit = not _stop_event.is_set() and retouch_worker.permit("generation")
+            automatic = admit and retouch_worker.permit("publishing")
+            if automatic and time.monotonic() >= next_scan:
+                next_scan = time.monotonic() + 10
+                try:
+                    retouch_folders.tick()
+                except Exception as exc:
+                    logger.warning("Folder scan deferred (%s)", type(exc).__name__)
+            # Alternate at item boundaries. A durable in-flight prompt wins
+            # over new reservations, including after a process restart.
+            if _running is None and (active or not retouch_worker.idle()
+                                     or (admit and retouch_turn and series_worker.idle())):
+                took_slot = retouch_worker.tick(admit=admit, automatic=automatic)
+                active = not retouch_worker.idle()
+                if took_slot:
+                    retouch_turn = False
+        except Exception as exc:
+            logger.warning("Retouch dispatch deferred (%s)", type(exc).__name__)
+        if not took_slot and not active and not _stop_event.is_set():
             try:
                 series_worker.tick()
             except Exception as exc:
                 logger.warning("Series dispatch deferred (%s)", type(exc).__name__)
+            retouch_turn = True
         try:
-            _process_pending()
+            if not took_slot and not active:
+                _process_pending()
             _check_running_complete()
         except Exception as e:
             logger.exception("Queue worker error: %s", e)
         if _stop_event.is_set():
             time.sleep(0.05)
         else:
-            _stop_event.wait(2.0)
+            _stop_event.wait(0.35 if took_slot or active or not _running else 2.0)
 
 
 def start_worker() -> None:

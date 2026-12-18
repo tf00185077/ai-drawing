@@ -103,6 +103,7 @@ def _process_external_prompt(comfy, prompt_id: str, prompt_data: dict) -> None:
 def _poll_once(comfy, *, permit=None) -> None:
     """執行一次輪詢"""
     from app.services.series_worker import history_marker
+    from app.services.retouch_worker import history_marker as retouch_marker
     try:
         full_history = comfy.get_full_history()
     except Exception as e:
@@ -115,7 +116,7 @@ def _poll_once(comfy, *, permit=None) -> None:
     for prompt_id, prompt_data in full_history.items():
         if not isinstance(prompt_data, dict):
             continue
-        if history_marker(prompt_data) or _should_skip_prompt_id(prompt_id):
+        if history_marker(prompt_data) or retouch_marker(prompt_data) or _should_skip_prompt_id(prompt_id):
             continue
         with _lock:
             if prompt_id in _recorded_prompt_ids:

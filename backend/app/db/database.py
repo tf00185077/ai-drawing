@@ -84,7 +84,7 @@ def get_db():
 
 def init_db() -> None:
     """建立缺少的資料表，並對既有表補上新增的 nullable 欄位（idempotent）。"""
-    from app.db import models  # noqa: F401 確保 model 已註冊到 Base.metadata
+    from app.db import models, retouch  # noqa: F401 確保 model 已註冊到 Base.metadata
 
     Base.metadata.create_all(bind=engine)
 

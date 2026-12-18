@@ -1,5 +1,4 @@
 """Loopback-only owner views. No directory serving or client-supplied filenames."""
-import hashlib
 import io
 from pathlib import Path
 from threading import BoundedSemaphore
@@ -25,15 +24,10 @@ router = APIRouter(prefix="/api/publishing", tags=["publishing"], route_class=Pu
 _preview_slots = BoundedSemaphore(2)
 
 
-def _version(name: str, sha: str) -> str:
-    return hashlib.sha256((name + sha).encode()).hexdigest()[:24]
-
-
 def _media(batch_id: int, variant: str, entries: list[dict]) -> list[dict]:
-    prefix = f"/api/publishing/batches/{batch_id}/folder/preview/{variant}"
     return [
         dict(name=item["name"], image_id=item["image_id"], modified=item.get("modified", False),
-             url=f"{prefix}/{i}?v={_version(item['name'], item['hash'])}")
+             url=files.preview_url(batch_id, variant, i, item["name"], item["hash"]))
         for i, item in enumerate(entries)
     ]
 
@@ -124,7 +118,7 @@ def preview(batch_id: int, variant: str, index: int, v: str, db: Session = Depen
         with _preview_slots:
             path = _preview_source(db, batch, variant, index)
             before = signature(path)
-            if _version(path.name, digest(path)) != v:
+            if files.preview_version(path.name, digest(path)) != v:
                 raise HTTPException(404)
             with Image.open(path, formats=["PNG", "JPEG", "WEBP"]) as image:
                 image.draft("RGB", (480, 480))
