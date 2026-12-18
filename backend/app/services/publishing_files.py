@@ -2,17 +2,20 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import hashlib
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from PIL import Image
+from PIL import Image, ImageOps
 from sqlalchemy.orm import Session
 
 from app.db.models import PublishApproval, PublishBatch, PublishSettings
+from app.db.retouch import RetouchState
 from app.services.publishing_inventory import (
     EXTENSIONS, POOL, POSTED, PRIVATE, WORK, FolderError, Inventory, batch_name, checked,
     conflict, copy_bytes, digest, is_link, publishing_root, reserve, safe_component,
@@ -54,10 +57,11 @@ def _order(path: Path):
              for part in re.split(r"(\d+)", path.name.casefold())], path.name)
 
 
-def _candidates(inventory: Inventory, batch: PublishBatch, excluded: list[str]):
-    key = str(batch.id)
+def _candidates(inventory: Inventory, batch: PublishBatch | None, excluded: list[str]):
+    key = str(batch.id) if batch is not None else None
     folder = inventory.directory(key)
-    managed = {file["name"].casefold(): (int(image_id), file)
+    aliases = inventory.batches[key].get("delivery_names", {}) if key else {}
+    managed = {aliases.get(file["name"].casefold(), file["name"]).casefold(): (int(image_id), file)
                for image_id, file in inventory.images.items() if file["batch"] == key}
     entries = sorted(folder.iterdir(), key=_order)
     present = {entry.name.casefold() for entry in entries}
@@ -172,6 +176,15 @@ def inspect_archive(db: Session, batch: PublishBatch) -> dict:
                 files=files, pending=pending, archived=True, reconstructed=True)
 
 
+def preview_version(name: str, sha: str) -> str:
+    return hashlib.sha256((name + sha).encode()).hexdigest()[:24]
+
+
+def preview_url(batch_id: int, variant: str, index: int, name: str, sha: str) -> str:
+    prefix = f"/api/publishing/batches/{batch_id}/folder/preview/{variant}"
+    return f"{prefix}/{index}?v={preview_version(name, sha)}"
+
+
 @safe_errors
 def preview_path(db: Session, batch: PublishBatch, index: int) -> Path:
     if index < 0:
@@ -193,12 +206,12 @@ def _scan(inventory: Inventory, batch: PublishBatch):
     return versions, excluded
 
 
-def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, maximum: int):
+def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, maximum: int, *, enhanced: bool):
     # Re-read the directory after the last copy. An edit to the cover can
     # finish while a much larger image further down the list is being read.
     copies = {}
     versions, excluded = _scan(inventory, batch)
-    for _ in range(3):
+    for attempt in range(3):
         valid = set()
         for name, (source, _, version) in versions.items():
             if name not in copies or copies[name][0] != version:
@@ -224,6 +237,9 @@ def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, max
                 if len(valid) > maximum:
                     raise FolderError("folder_too_large", f"Keep at most {maximum} usable files and retry.")
         current, excluded = _scan(inventory, batch)
+        if enhanced and attempt == 2 and current != versions:
+            # The new signatures have no matching frozen copies to resolve for delivery.
+            raise FolderError("file_changed", "Refresh the working folder and verify the selection before uploading.")
         if current == versions and all(
             name in copies and copies[name][0] == version
             for name, (_, _, version) in current.items()
@@ -247,7 +263,28 @@ def _stable_copies(inventory: Inventory, batch: PublishBatch, scratch: Path, max
         raise FolderError("folder_empty", "Provide at least one complete still image before uploading.")
     if len(included) > maximum:
         raise FolderError("folder_too_large", f"Keep at most {maximum} usable files and retry.")
-    return included, excluded
+    return included, excluded, {name: v[2] for name, v in versions.items()}
+
+
+def _working_delivery(copy: Path, output: Path, sha: str) -> str:
+    """Preserve clean edits byte-for-byte. Remove embedded metadata on the private copy only."""
+    with Image.open(copy, formats=("PNG", "JPEG", "WEBP")) as image:
+        image.load()
+        standard = {"jfif", "jfif_version", "jfif_unit", "jfif_density", "dpi", "transparency",
+                    "background", "loop", "timestamp", "duration"}
+        if image.info.keys() - standard:
+            ImageOps.exif_transpose(image, in_place=True)
+            alpha = "A" in image.getbands() or "transparency" in image.info
+            clean = image.convert("RGBA" if alpha else "RGB")
+            clean.info.clear()
+            options = {"quality": 98, "subsampling": 0} if image.format == "JPEG" else {"lossless": True}
+            with output.open("xb") as stream:
+                clean.save(stream, format=image.format, **options)
+                stream.flush()
+                os.fsync(stream.fileno())
+            return digest(output)
+    copy.rename(output)
+    return sha
 
 
 @safe_errors
@@ -260,12 +297,35 @@ def capture(db: Session, batch: PublishBatch, attempt_id: int) -> dict:
     maximum = settings.max_images if settings else 60
     target = inventory.path(PRIVATE, "uploads", str(attempt_id), uuid4().hex)
     with TemporaryDirectory(dir=inventory.private) as scratch:
-        included, excluded = _stable_copies(inventory, batch, Path(scratch), maximum)
+        from app.services import retouch_folders
+        requires_delivery = retouch_folders.policy(db, batch.id)["enabled"] or db.query(RetouchState.key).filter(
+            RetouchState.key.in_([f"pin:{m.image_id}" for m in batch.members])).first() is not None
+        included, excluded, signatures = _stable_copies(
+            inventory, batch, Path(scratch), maximum, enhanced=requires_delivery)
+        deliveries = retouch_folders.deliveries(db, inventory, batch, included)
+        enhanced = any(d.status != "off" for d in deliveries)
+        if enhanced and shutil.disk_usage(inventory.private).free < sum(
+                signature(d.path)[2] for d in deliveries if d.path):
+            raise FolderError("folder_unavailable", "Free space for the private delivery copies before retrying.")
         target.mkdir(parents=True, mode=0o700)
-        result = dict(files=[], names=[], image_ids=[], hashes=[], excluded=excluded)
-        for copy, name, image_id, sha in included:
-            copy.rename(target / name)
-            result["files"].append(str(target / name))
+        result = dict(files=[], names=[], image_ids=[], hashes=[], excluded=excluded,
+                      source_names=[], source_hashes=[], selections=[], source_signatures=signatures)
+        for (copy, source_name, image_id, source_sha), delivery in zip(included, deliveries, strict=True):
+            name = delivery.name
+            output = inventory.path(target, name)
+            if delivery.path:
+                sha = copy_bytes(delivery.path, output)
+                if sha != delivery.sha:
+                    raise _mismatch()
+            elif enhanced:
+                sha = _working_delivery(copy, output, source_sha)
+            else:
+                sha = source_sha
+                copy.rename(output)
+            result["source_names"].append(source_name)
+            result["source_hashes"].append(source_sha)
+            result["selections"].append(delivery.selection)
+            result["files"].append(str(output))
             result["names"].append(name)
             result["image_ids"].append(image_id)
             result["hashes"].append(sha)
@@ -301,6 +361,23 @@ def verify_capture(db: Session, attempt_id: int, manifest: dict) -> None:
             captured_path(db, attempt_id, manifest, index)
     except (KeyError, TypeError) as exc:
         raise _mismatch() from exc
+
+
+@safe_errors
+def verify_current_capture(db: Session, batch: PublishBatch, attempt_id: int, manifest: dict) -> None:
+    """Close the unlocked copy window before committing this attempt's only upload."""
+    uploaded = [signature(Path(p)) for p in manifest["files"]]
+    verify_capture(db, attempt_id, manifest)
+    inventory = Inventory(publishing_root(db))
+    versions, _ = _scan(inventory, batch)
+    if (inventory.data["pending"] or {k: v[2] for k, v in versions.items()} != manifest["source_signatures"]
+            or any(digest(versions[name][0]) != sha for name, sha in zip(
+                manifest["source_names"], manifest["source_hashes"], strict=True))
+            or _scan(inventory, batch)[0] != versions):
+        raise FolderError("file_changed", "Refresh the working folder and verify the selection before uploading.")
+    if uploaded != [signature(Path(p)) for p in manifest["files"]]:
+        raise _mismatch()
+    del manifest["source_signatures"]
 
 
 def _matches(directory: Path, manifest: dict) -> bool:
@@ -345,11 +422,17 @@ def archive(db: Session, batch: PublishBatch, attempt_id: int, manifest: dict) -
         return
     current = inventory.batches[batch_key]
     working = inventory.directory(batch_key)
+    sources = dict(names=manifest.get("source_names", manifest["names"]),
+                   hashes=manifest.get("source_hashes", manifest["hashes"]))
     if (not current["archived"] and batch.name == manifest["batch_name"]
             and (batch.working_revision or 0) == (manifest.get("working_revision") or 0)
-            and _matches(working, manifest)):
+            and _matches(working, sources)):
         # Retain an independent recovery copy, even for a racing edit during retirement.
-        inventory.move(working, inventory.temporary("recovery"), "batches", batch_key,
-                       dict(current, name=name, archived=True))
+        recovery = inventory.temporary("recovery")
+        retired = dict(current, name=name, archived=True)
+        if sources["names"] != manifest["names"] or sources["hashes"] != manifest["hashes"]:
+            aliases = {k.casefold(): v for k, v in zip(sources["names"], manifest["names"], strict=True)}
+            retired.update(recovery=recovery.name, delivery_names=aliases)
+        inventory.move(working, recovery, "batches", batch_key, retired)
     archives[key]["settled"] = True
     inventory.save()

@@ -5,6 +5,9 @@
 import { useEffect, useState } from "react";
 import ExecutionTargetSelect from "../components/ExecutionTargetSelect";
 import GalleryApprovalDialog from "../components/GalleryApprovalDialog";
+import RetouchEditor from "../components/RetouchEditor";
+import RetouchBatchPanel from "../components/RetouchBatchPanel";
+import { btn } from "../components/retouch/Shared";
 import GalleryPublishFilters, {
   ImageHistory, PublishBadge, initialFilters, rememberView, restoreView, type GalleryFilters,
 } from "../components/GalleryPublishFilters";
@@ -15,6 +18,7 @@ import { approveImages, withdrawApprovals, PublishingApiError, type ApprovalScop
 
 const API = "/api";
 const limit = 20;
+const retouchLabel = { none: "", pending: "修圖中", completed: "修圖完成", failed: "修圖待處理" };
 
 function approvalWarnings({ captured_batches, folder_error }: ApprovalResult) {
   const messages = Object.entries(captured_batches ?? {}).map(([id, time]) =>
@@ -35,6 +39,8 @@ export default function Gallery() {
   const [foldersEnabled, setFoldersEnabled] = useState(false);
   const [checked, setChecked] = useState<number[]>([]);
   const [approvalOpen, setApprovalOpen] = useState(false);
+  const [panel, setPanel] = useState<"selection" | "automatic" | "runs">();
+  const [editing, setEditing] = useState(false);
   const [publishPending, setPublishPending] = useState(false);
   const [reload, setReload] = useState(0);
   const [publishMsg, setPublishMsg] = useState<string | null>(null);
@@ -138,7 +144,13 @@ export default function Gallery() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white">圖庫</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="mr-2 text-2xl font-bold text-white">圖庫</h1>
+        <button className={btn} disabled={publishPending} onClick={() => setPanel("runs")}>修圖進度</button>
+        <button className={btn} disabled={!foldersEnabled || publishPending}
+          title={foldersEnabled ? "未分批及所有未發佈資料夾" : "請先啟用工作資料夾"}
+          onClick={() => setPanel("automatic")}>自動修圖</button>
+      </div>
       <p className="text-slate-400 mt-1">這裡顯示圖庫原圖。到<a className="mx-1 text-emerald-400 hover:underline" href="/publishing">發佈頁</a>查看修圖與上傳紀錄。</p>
 
       <fieldset className="mt-6 flex flex-wrap gap-3" disabled={publishPending || approvalOpen}>
@@ -224,6 +236,7 @@ export default function Gallery() {
             >
               撤回選取
             </button>
+            <button disabled={publishPending || !checked.length} className={btn} onClick={() => setPanel("selection")}>修圖選取</button>
             {publishMsg && <span role="alert" className="text-amber-400">{publishMsg}</span>}
             {approvalResult && (
               <span role="status" className="break-all text-emerald-400">
@@ -259,6 +272,10 @@ export default function Gallery() {
                       }}
                     />
                     <PublishBadge state={item.publish_state} />
+                    {item.retouch && (item.retouch.pinned || item.retouch.status !== "none") &&
+                      <span className="absolute bottom-1 left-1 rounded bg-slate-950/90 px-1.5 py-1 text-xs text-sky-200">
+                        {retouchLabel[item.retouch.status]}{item.retouch.pinned && " · 已鎖定"}
+                      </span>}
                   </div>
                   <div className="p-2 truncate text-sm text-slate-400">
                     {item.prompt?.slice(0, 40) || `#${item.id}`}...
@@ -341,8 +358,14 @@ export default function Gallery() {
           }}
         />
       )}
-      {selected && (
-        <DetailModal item={selected} onClose={() => setSelected(null)} imageUrl={imageUrl(selected)} />
+      {panel && <RetouchBatchPanel mode={panel} selected={checked} filters={filters} expectedScope={expectedScope}
+        onClose={() => { setPanel(undefined); setReload((n) => n + 1); }} />}
+      {selected && editing && (
+        <RetouchEditor imageId={selected.id} approved={!!selected.publish_state?.approved}
+          onClose={() => { setEditing(false); setSelected(null); setReload((n) => n + 1); }} />
+      )}
+      {selected && !editing && (
+        <DetailModal item={selected} onRetouch={() => setEditing(true)} onClose={() => setSelected(null)} imageUrl={imageUrl(selected)} />
       )}
     </div>
   );
@@ -350,10 +373,12 @@ export default function Gallery() {
 
 function DetailModal({
   item,
+  onRetouch,
   onClose,
   imageUrl,
 }: {
   item: GalleryDisplayItem;
+  onRetouch: () => void;
   onClose: () => void;
   imageUrl: string;
 }) {
@@ -441,6 +466,9 @@ function DetailModal({
           className="mt-4 max-w-xs"
         />
         <div className="mt-4 flex flex-wrap gap-2">
+          <button className="rounded-lg border border-emerald-600 px-4 py-2 text-emerald-300 hover:bg-slate-800" onClick={onRetouch}>
+            修圖
+          </button>
           <button
             onClick={handleRerun}
             disabled={rerunStatus === "loading"}

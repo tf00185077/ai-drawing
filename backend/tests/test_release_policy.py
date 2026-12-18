@@ -516,6 +516,50 @@ def test_only_fresh_incumbent_recheck_reconciles_interrupted_work(policy, monkey
             assert lost.status == download.status == registration.status == "running"
 
 
+def test_managed_retouch_needs_a_second_capability_to_change_delivery(policy, monkeypatch):
+    from app import main
+    from app.api import retouch
+
+    gate = maintenance.ReleaseAdmission(policy=policy)
+    monkeypatch.setattr(main, "release_control", SimpleNamespace(gate=gate))
+    app = web(gate)
+    app.include_router(retouch.router)
+    client = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 1001))
+    state = publish(policy, "workbench", "generation", "comfy")
+    gate.ready = frozenset(state["opened"])
+    response = client.post("/api/retouch/runs", json={
+        "request_id": "held-pin", "image_ids": [1], "settings": {}, "pin": True,
+    })
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "release_closed"
+    assert client.post("/api/retouch/images/1/pin", json={"job_id": None}).status_code == 503
+    state = publish(policy, "workbench", "publishing")
+    gate.ready = frozenset(state["opened"])
+    assert client.post("/api/retouch/runs", json={}).status_code == 503
+    assert client.post("/api/retouch/images/1/pin", json={"job_id": None}).is_success
+
+
+def test_interrupted_drain_keeps_submitted_retouch_ids_for_later_recovery():
+    from app.db.retouch import RetouchJob
+    from app.services import retouch_worker
+
+    with database.SessionLocal() as db:
+        for status in ("running", "sending", "submitted", "recording"):
+            db.add(RetouchJob(id=status, run_id="batch", source="original", status=status,
+                              source_hash="a" * 64, root_hash="a" * 64, render_key="b" * 64,
+                              settings={}, attempt=None if status == "running" else "accepted-" + status,
+                              prompt_id="prompt" if status in ("submitted", "recording") else None))
+        db.commit()
+        assert not retouch_worker.idle()
+        retouch_worker.settle_interrupted()
+        assert retouch_worker.idle()
+        assert db.get(RetouchJob, "running").status == "queued"
+        for status in ("sending", "submitted", "recording"):
+            job = db.get(RetouchJob, status)
+            assert job.status == "uncertain" and job.attempt == "accepted-" + status
+            assert job.prompt_id == (None if status == "sending" else "prompt")
+
+
 def test_trial_blocks_incompatible_workflow_or_unsettled_queue_without_repairing_them(policy, monkeypatch, tmp_path):
     from app import main
     from app.core import workflow

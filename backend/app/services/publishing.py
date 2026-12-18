@@ -352,10 +352,16 @@ def approve_pool_in_transaction(db: Session, image_ids: list[int], via: str) -> 
     for image_id in ids:
         if db.get(GeneratedImage, image_id) is None:
             raise PublishingError("image_not_found", f"Image {image_id} does not exist in the Gallery.")
+    added = []
     for image_id in ids:
         if db.get(PublishApproval, image_id) is None:
             db.add(PublishApproval(image_id=image_id, approved_via=via, approved_at=datetime.utcnow()))
+            added.append(image_id)
     db.flush()
+    if added:
+        from app.services import retouch
+        for image_id in added:
+            retouch.bind_approval(db, image_id)
     return ids
 
 
@@ -422,9 +428,17 @@ def _withdraw_one(db: Session, image_id: int) -> None:
         db.delete(member)
     approval = db.get(PublishApproval, image_id)
     if approval is not None:
-        db.delete(approval)
+        _delete_approval(db, approval)
     if batch is not None:
         _demote_if_small(db, batch)
+
+
+def _delete_approval(db: Session, approval: PublishApproval) -> None:
+    from app.db.retouch import RetouchState
+    pin = db.get(RetouchState, f"pin:{approval.image_id}")
+    if pin and pin.value["approval"] == approval.revision:
+        db.delete(pin)
+    db.delete(approval)
 
 
 @_working_edit
@@ -516,6 +530,9 @@ def ready_in_transaction(db: Session, batch_id: int) -> PublishBatch:
     settings = get_settings(db)
     _check_ready(batch, settings)
     if batch.status == DRAFT:
+        if settings.folders_activated:
+            from app.services import retouch_folders
+            retouch_folders.freeze(db, batch)
         batch.status = READY
         batch.last_error_code = None
         last = (
@@ -696,6 +713,9 @@ def _claimable_batch(db: Session, settings: PublishSettings, now: datetime, code
         raise PublishingError("batch_locked", "Check the already recorded post before claiming.")
     try:
         _check_ready(batch, settings)
+        if settings.folders_activated:
+            from app.services import retouch_folders
+            retouch_folders.check_claim(db, batch)
         files = [] if folders_enabled(db) else resolve_files(db, batch)
     except PublishingError as exc:
         _record_skip(db, now, OUTCOME_SKIPPED_BLOCKED, batch.id, exc.code)
@@ -838,6 +858,11 @@ def capture_attempt(db: Session, attempt_id: int, *, title: str, tier: str, draf
             raise PublishingError("folder_empty", "Provide at least one complete still image.")
         if len(manifest["files"]) > get_settings(db).max_images:
             raise PublishingError("folder_too_large", "Reduce the working folder to the configured maximum.")
+        try:
+            files.verify_current_capture(db, batch, attempt_id, manifest)
+        except files.FolderError as exc:
+            raise PublishingError(exc.code, exc.hint) from exc
+        _live_attempt(db, attempt_id)
         manifest.update(batch_id=batch.id, batch_name=batch.name, title=title, tier=tier,
                         working_revision=revision, original_members=_members_at_capture(db, batch))
         upload = PublishUpload(attempt_id=attempt.id, batch_id=batch.id, captured_at=_wall(_clock()),
@@ -972,7 +997,7 @@ def _confirm_publication(db: Session, batch: PublishBatch, attempt: PublishAttem
                 and member.revision == saved["assignment_revision"]
                 and approval.revision == saved["approval_revision"]):
             db.delete(member)
-            db.delete(approval)
+            _delete_approval(db, approval)
     batch.history_saved = True
     upload.confirmed = True
 
@@ -1134,6 +1159,10 @@ def error_hint(code: str | None) -> str | None:
         "folder_unavailable": "Restore access to the publishing root and retry local synchronization.",
         "folder_conflict": "Review the conflicting files and retry local synchronization.",
         "capture_mismatch": "Check the saved upload before any further publishing.",
+        "file_changed": "Refresh the working folder and review the current files.",
+        "retouch_pending": "Wait for the selected publishing retouches to finish.",
+        "retouch_failed": "Review the failed retouch and retry it in Automatic retouch.",
+        "retouch_blocked": "Resolve edited files, unavailable versions or delivery name conflicts.",
         "returned_to_draft": "The owner returned the selection to draft before upload.",
         "batch_too_small": "Add approved images or lower the configured minimum.",
         "batch_too_large": "Remove images or raise the configured maximum.",

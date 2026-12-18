@@ -235,10 +235,16 @@ class ComfyUIClient:
             payload["extra_data"] = extra_data
             if "ai_drawing_series_attempt" in extra_data:
                 payload["prompt_id"] = extra_data["ai_drawing_series_attempt"]
+            elif "ai_drawing_retouch_attempt" in extra_data:
+                payload["prompt_id"] = extra_data["ai_drawing_retouch_attempt"]
 
         with httpx.Client(timeout=self._timeout_submit) as client:
             r = client.post(self._url("/prompt"), json=payload)
             if not r.is_success:
+                if extra_data and "ai_drawing_retouch_attempt" in extra_data:
+                    error = ComfyUIError("Retouch submission was rejected.")
+                    error.rejected = r.status_code == 400
+                    raise error
                 if extra_data and "ai_drawing_series_attempt" in extra_data:
                     # Validation details may echo entire private text inputs.
                     error = ComfyUIError("Series submission was rejected.")

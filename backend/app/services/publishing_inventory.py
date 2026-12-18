@@ -259,9 +259,10 @@ class Inventory:
             src = self.temporary()
             src.mkdir()
             if old:
-                # An edit to a settled batch starts from the exact archived media,
-                # including any extras without Gallery identities.
-                for item in self.directory(key).iterdir():
+                # Enhanced archives can have different names and pixels. Reopen
+                # the working sources, including extras, without double filtering.
+                saved = self.path(PRIVATE, "recovery", old["recovery"]) if old.get("recovery") else self.directory(key)
+                for item in saved.iterdir():
                     if not checked(self.root, item).is_file():
                         raise conflict()
                     copy_bytes(item, src / item.name)

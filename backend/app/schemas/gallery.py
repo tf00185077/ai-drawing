@@ -22,6 +22,7 @@ class GalleryItem(BaseModel):
     revision_context_error: str | None = None
     image_path: str
     image_url: str | None = None  # 前端顯示用，/gallery/ 開頭
+    retouch: dict[str, str | bool] | None = None
     checkpoint: str | None = None
     lora: str | None = None
     template: str | None = None

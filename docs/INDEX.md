@@ -42,6 +42,7 @@ Source code and the live API schema (`/openapi.json`) are authoritative over pro
 | Patreon publishing in Codex | [Patreon skill](../publisher/codex/patreon-publish/SKILL.md) and [Gallery claims and results](../publisher/codex/patreon-publish/references/gallery.md) |
 | Publishing API, approvals, batches, queue, claims and error codes | [publishing.md](publishing.md) |
 | Editable publishing folders, Gallery status filters, backfill and archive recovery | [publishing-folders.md](publishing-folders.md) |
+| Gallery retouch, previews, local models, presets and automatic delivery choices | [gallery-retouch.md](gallery-retouch.md) |
 
 ## Team
 

@@ -158,7 +158,7 @@ export default function GalleryApprovalDialog({
             </div>
           ))}
         </fieldset>
-        <p className="text-xs text-slate-400">核准後不會自動發佈。請到「發佈」頁確認批次，再標為就緒。</p>
+        <p className="text-xs text-slate-400">啟用自動修圖後，核准的圖片會依目的資料夾設定準備。核准後不會自動發佈。請到「發佈」頁確認批次，再標為就緒。</p>
         {error && <p role="alert" className="text-amber-400">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" disabled={submitting} onClick={onCancel}

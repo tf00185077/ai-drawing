@@ -180,6 +180,7 @@ async def list_images(
     from_date: str | None = Query(None, description="ISO 日期起"),
     to_date: str | None = Query(None, description="ISO 日期迄"),
     publish_status: Literal["all", "unapproved", "approved", "batched", "published"] = "all",
+    retouch_status: Literal["all", "none", "completed", "pending", "failed", "pinned"] = "all",
     batch_id: int | None = Query(None, ge=1),
     checked_ids: str | None = Query(None, pattern=r"^[1-9][0-9]{0,17}(,[1-9][0-9]{0,17})*$"),
     image_id: int | None = Query(None, description="依圖片 ID 精確查詢"),
@@ -213,6 +214,10 @@ async def list_images(
         except ValueError:
             pass
 
+    from app.services.retouch_runs import badge_expressions, badges
+    if retouch_status != "all":
+        status, pinned = badge_expressions()
+        q = q.filter(pinned if retouch_status == "pinned" else status == retouch_status)
     q, total, counts, choices = _filter_publication(db, q, publish_status, batch_id)
     matches = None
     if checked_ids:
@@ -222,8 +227,10 @@ async def list_images(
 
     items = [_image_to_item(r) for r in rows]
     states = publishing.publish_state_for(db, [r.id for r in rows])
+    retouches = badges(db, [r.id for r in rows])
     for item in items:
         item.publish_state = states.get(item.id)
+        item.retouch = retouches.get(item.id)
     return GalleryListResponse(items=items, total=total, status_counts=counts, batches=choices,
                                folders_enabled=publishing.folders_enabled(db), matching_ids=matches)
 

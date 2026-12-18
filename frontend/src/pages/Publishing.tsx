@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "../api/publishing";
 import BatchFolderPanel, { patreonPostLink } from "../components/BatchFolderPanel";
+import { FolderToggle } from "../components/retouch/FolderRetouch";
 import { batchLabels } from "../types/publishing";
 import type {
   BatchStatus,
@@ -160,6 +161,7 @@ export default function Publishing() {
         </p>
       </div>
 
+      {state.folders_enabled && <FolderToggle onChange={refresh} refreshToken={state} />}
       {error && <ErrorBanner error={error} />}
       {state.folders_enabled && state.folder_error && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded border border-amber-600 bg-amber-950/40 px-3 py-2 text-sm text-amber-300">
@@ -170,6 +172,7 @@ export default function Publishing() {
 
       <section>
         <h2 className="text-lg font-semibold text-white">未分批圖片（{state.pool.length}）</h2>
+        {state.folders_enabled && <FolderToggle batchId={0} onChange={refresh} refreshToken={state} />}
         <div
           className="mt-2 flex flex-wrap gap-3 min-h-24 p-2 rounded border border-dashed border-slate-700"
           onDragOver={(e) => e.preventDefault()}
@@ -422,6 +425,7 @@ function BatchCard({
       )}
       {state.folders_enabled && (
         <>
+          {["draft", "ready", "failed"].includes(batch.status) && <FolderToggle batchId={batch.id} onChange={refresh} refreshToken={state} />}
           <BatchFolderPanel
             batch={batch}
             maxImages={state.settings.max_images}

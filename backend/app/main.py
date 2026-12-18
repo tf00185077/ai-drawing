@@ -40,7 +40,7 @@ else:
         submit as queue_submit,
     )
     from app.services import comfyui_history_watcher as _history, lora_trainer, watcher as _caption
-    from app.services import series_worker
+    from app.services import retouch_worker, series_worker
     from app.services.comfyui_history_watcher import start_watcher as start_comfyui_watcher
     from app.services.comfyui_history_watcher import stop_watcher as stop_comfyui_watcher
     from app.services.watcher import start_watching, stop_watching
@@ -86,7 +86,7 @@ else:
 
 
     def _local_writers_idle() -> bool:
-        if not series_worker.idle() or any(_queue.get_status().values()):
+        if not retouch_worker.idle() or not series_worker.idle() or any(_queue.get_status().values()):
             return False
         training = lora_trainer.get_status()
         durable_training = training["durable"]
@@ -150,7 +150,7 @@ else:
         def stop_generation():
             # The queue consumes accepted requests and recovers existing
             # series attempts even after new series reservations are fenced.
-            if any(_queue.get_status().values()) or not series_worker.idle():
+            if any(_queue.get_status().values()) or not series_worker.idle() or not retouch_worker.idle():
                 return False
             return stop_queue_worker(timeout=0)
 
@@ -174,7 +174,10 @@ else:
         def settle_interrupted():
             from app.core.generation_batches import reconcile_interrupted_batches
 
-            if alive(_queue._worker_thread) or not _local_writers_idle():
+            if alive(_queue._worker_thread):
+                return
+            retouch_worker.settle_interrupted()
+            if not _local_writers_idle():
                 return
             # The monitor verifies ComfyUI is idle before a resumed close.
             # Acquire the exclusive owner lock before declaring any work lost.
@@ -211,6 +214,9 @@ else:
 
     release_control = None
     if release_configuration is not None:
+        if release_configuration.policy:
+            managed_policy = release_configuration.policy
+            retouch_worker.configure(lambda op: op in managed_policy.permits(managed_policy.snapshot()))
         release_control = ReleaseControl(release_configuration, _release_workers(release_configuration.policy))
 
 
@@ -301,6 +307,8 @@ else:
         prompt_recipes,
         publishing,
         publishing_folders,
+        retouch,
+        retouch_folders,
         series,
         series_catalog,
         series_discord,
@@ -328,6 +336,8 @@ else:
     app.include_router(series_picker.router)
     app.include_router(publishing.router)
     app.include_router(publishing_folders.router)
+    app.include_router(retouch.router)
+    app.include_router(retouch_folders.router)
     app.include_router(analytics.router)
     app.include_router(comfyui.router)
     app.include_router(workflow_catalog.router)
