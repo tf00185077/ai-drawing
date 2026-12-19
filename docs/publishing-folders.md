@@ -27,6 +27,16 @@ covers the owner decisions. A checkout alone does not change the running service
    If only the archive remains, edit the batch through the app to start a
    separate working copy before retouching.
 
+When the last image leaves a published batch with a settled or reconstructed
+archive, synchronization removes its empty directory under `發布批次`.
+The batch view returns to the original archive under `已發佈`. Deleting
+that empty working directory yourself also leaves other batches free to
+retouch and publish. If you later add images to the emptied batch, its new
+working copy starts with those images only. The archived images stay in
+place. Extra files (including hidden files), subdirectories and pending
+assignments keep a working directory in use. Drafts keep their directories
+even when empty.
+
 ### What controls the post
 
 The working folder decides which files to send. Use top-level, visible, regular

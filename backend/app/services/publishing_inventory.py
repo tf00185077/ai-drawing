@@ -244,6 +244,28 @@ class Inventory:
             raise conflict()
         return path
 
+    def _retire_empty_work(self, key: str, archive_name: str):
+        """Return an unassigned published batch to its saved archive."""
+        current = self.batches[key]
+        if current["archived"]:
+            return
+        if current["name"] != batch_name(int(key), current["title"]):
+            raise conflict()
+        working = self.directory(key)
+        if not self.path(POSTED, archive_name).is_dir():
+            return
+        try:
+            # rmdir is atomic and fails if even a hidden file arrived. A missing
+            # directory also covers a restart between removal and inventory save.
+            working.rmdir()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            # Keep extra files, subdirectories and open working folders in place.
+            return
+        self.batches[key] = dict(current, name=archive_name, archived=True, empty_working=True)
+        self.save()
+
     def ensure_batch(self, batch: PublishBatch, *, historical=False):
         key = str(batch.id)
         old = self.batches.get(key)
@@ -258,7 +280,7 @@ class Inventory:
         if old is None or old["archived"]:
             src = self.temporary()
             src.mkdir()
-            if old:
+            if old and not old.get("empty_working"):
                 # Enhanced archives can have different names and pixels. Reopen
                 # the working sources, including extras, without double filtering.
                 saved = self.path(PRIVATE, "recovery", old["recovery"]) if old.get("recovery") else self.directory(key)
@@ -279,9 +301,6 @@ class Inventory:
 
     def reconcile(self, db: Session, *, historical=False):
         self.recover()
-        for batch in db.query(PublishBatch).order_by(PublishBatch.id):
-            self.ensure_batch(batch, historical=historical and batch.status == "published")
-
         approvals = {
             str(a.image_id): (a.revision, path, member)
             for a, path, member in (
@@ -290,6 +309,27 @@ class Inventory:
                 .outerjoin(PublishBatchMember, PublishBatchMember.image_id == PublishApproval.image_id)
             )
         }
+        # A committed assignment can precede the disk move, including after a restart.
+        destinations = {str(member.batch_id) for _, _, member in approvals.values() if member}
+        sources = {image["batch"] for image in self.images.values()}
+        archives = {key: record["name"] for key, record in self.data.get("historical", {}).items()}
+        archives.update({str(record["batch_id"]): record["name"] for record in self.data["archives"].values()
+                         if record["settled"]})
+        retire = {}
+        for batch in db.query(PublishBatch).order_by(PublishBatch.id):
+            key = str(batch.id)
+            if not historical and batch.status == "published" and key in archives:
+                if key not in destinations:
+                    retire[key] = archives[key]
+                # Previously emptied work may already be gone. Reopen from an empty
+                # source only when the owner actually assigns new images to it.
+                if (key not in sources and key in self.batches and not self.batches[key]["archived"]
+                        and not self.directory(key).exists()):
+                    if key not in destinations:
+                        continue
+                    self.directory(key).mkdir(exist_ok=True)
+            self.ensure_batch(batch, historical=historical and batch.status == "published")
+
         for key, old in list(self.images.items()):
             if key in approvals and old["revision"] == approvals[key][0]:
                 continue
@@ -330,3 +370,7 @@ class Inventory:
                 src = self.temporary()
                 record["hash"] = copy_bytes(original(int(key), locator), src)
             self.move(src, target, "images", key, record)
+
+        # Moving or withdrawing the final member can empty a working copy in this pass.
+        for key, name in retire.items():
+            self._retire_empty_work(key, name)

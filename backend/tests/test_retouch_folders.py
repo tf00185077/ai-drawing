@@ -196,6 +196,37 @@ def test_enhanced_archive_retires_only_working_bytes_and_reopens_the_original_so
     assert [files.digest(archive / n) for n in upload.names] == upload.hashes
 
 
+def test_deleted_published_work_does_not_block_automatic_retouch_and_capture(selection):
+    from app.services import retouch_folders as folders
+
+    db, posted, work = selection
+    pub.mark_ready(db, posted.id)
+    first = _capture(db, pub.claim_next(db))
+    pub.report_attempt(db, first.attempt_id, "published", post_url="https://patreon.com/posts/1234")
+    archive = files.inspect_folder(db, posted)["archive_path"]
+
+    other = pub.create_batch(db, "Next", [1])
+    edit = work / "extra.png"
+    sha = _write(edit, 193)
+    pub.append_to_batch(db, other.id, list(range(2, 11)))
+    assert files.digest(edit) == sha
+    _policy(db, other.id)
+    pub.mark_ready(db, other.id)
+    edit.rename(work.parent / "saved.png")
+    work.rmdir()
+
+    folders.tick()
+    _finish(db)
+    upload = _capture(db, pub.claim_next(db, codex_head=other.id))
+    completed = {job.image_id: job.output_hash for job in db.query(RetouchJob).filter_by(status="completed")}
+    assert upload.image_ids == first.image_ids
+    assert upload.hashes == [completed[i] for i in upload.image_ids]
+    assert not work.exists() and not pub.get_settings(db).folder_error
+    current = files.inspect_folder(db, posted)
+    assert current["archived"] and current["path"] == archive
+    assert [files.digest(Path(archive) / n) for n in first.names] == first.hashes
+
+
 def test_manual_pin_wins_while_automatic_is_off_and_conflicts_block_capture(selection):
     db, batch, work = selection
     from app.services import retouch, retouch_folders as folders

@@ -367,6 +367,53 @@ def test_staged_backfill_replays_and_labels_reconstructed_publications(workspace
     assert _working(db, posted) != Path(history["path"])
 
 
+def test_empty_published_work_retires_without_repopulating_future_edits(workspace):
+    from app.services import publishing as pub
+
+    db, root, gallery = workspace
+    posted = _batch(db, "Beach", status="published")
+    original = _approve(db, gallery, 1, posted)
+    _approve(db, gallery, 2)
+    backfill(db, activate=True)
+    archive = folders.inspect_archive(db, posted)
+    work = root / "發布批次" / Path(archive["path"]).name
+
+    other = pub.create_batch(db, "Beach", [1])
+    assert (_working(db, other) / "001_1.png").read_bytes() == original.read_bytes()
+    current = folders.inspect_folder(db, posted)
+    assert current["archived"] and current["path"] == archive["path"]
+    assert not work.exists()
+
+    pub.set_batch_images(db, posted.id, [2])
+    assert [p.name for p in work.iterdir()] == ["001_2.png"]
+    assert folders.inspect_archive(db, posted) == archive
+
+
+def test_interrupted_assignment_into_empty_published_work_resumes(workspace, monkeypatch):
+    from app.services import publishing as pub
+
+    db, root, gallery = workspace
+    posted = _batch(db, "Beach", status="published")
+    _approve(db, gallery, 1, posted)
+    incoming = _approve(db, gallery, 2)
+    backfill(db, activate=True)
+    pub.set_batch_images(db, posted.id, [])
+    move = folders.Inventory.move
+
+    def interrupt(self, src, dst, group, key, record):
+        if group == "images" and key == "2":
+            raise OSError("interrupted after creating the working folder")
+        return move(self, src, dst, group, key, record)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(folders.Inventory, "move", interrupt)
+        pub.append_to_batch(db, posted.id, [2])
+    assert pub.get_settings(db).folder_error == "folder_unavailable"
+    pub.retry_folders(db, posted.id)
+    assert not pub.get_settings(db).folder_error
+    assert (_working(db, posted) / "001_2.png").read_bytes() == incoming.read_bytes()
+
+
 def test_backfill_blocks_activation_on_missing_source_or_staged_conflict(workspace):
     db, root, gallery = workspace
     original = _approve(db, gallery, 1)
